@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='ba94b26b37a4',U='fcx.bin?t='+TOK;
+var TOK='af41a251667b',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -1276,6 +1276,17 @@ html.hubm.gms-rup .top{background-image:radial-gradient(120% 160% at 100% 0,rgba
 .gmgt th[scope=row] .gmgs{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px;white-space:normal}
 .gmgt th[scope=row] .gmcds{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .gmgt tbody tr{cursor:pointer}
+/* visualizador 3D (modelo enviado pelo mestre) */
+.mdv-b.m3d{padding:0;align-items:stretch;justify-content:stretch}
+.mdv-3d{position:relative;flex:1;width:100%;height:100%;min-height:60vh;background:radial-gradient(circle at 50% 40%,#2a2a33,#0e0e12)}
+.v3d-c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+.v3d-c:active{cursor:grabbing}
+.mdv-3d .mdv-load{position:absolute;inset:0;display:grid;place-items:center;color:#eee;padding:20px;text-align:center}
+.mdv-3dh{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-size:12px;color:#ddd;background:rgba(0,0,0,.45);border-radius:10px;padding:6px 8px;pointer-events:none}
+
+/* abas do mestre: 7+ abas viram 2 linhas no celular */
+html:not(.pc) #nav:has(button[data-gmt]:nth-of-type(7)){display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;padding-left:4px;padding-right:4px;row-gap:2px}
+html:not(.pc) #nav:has(button[data-gmt]:nth-of-type(7)) button{min-width:0;padding:9px 2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 /* ===== Bestiário do mestre ===== */
 .bsbar{margin:6px 2px 4px}
 .bsbar .gmi{width:100%}
@@ -1728,6 +1739,132 @@ html.dnd[data-theme="dark"] .btn.r,html.dnd[data-theme="dark"] .yseg button.on{c
 .slimsw.on .slimk{background:var(--red,#c33)}.slimsw.on .slimk i{transform:translateX(18px)}
 .slimt{display:flex;flex-direction:column;gap:2px;min-width:0}.slimt b{font-size:14px}.slimt small{font-size:12px;color:var(--mut);line-height:1.35}
 @media (prefers-reduced-motion:reduce){.slimk,.slimk i{transition:none}}
+/* ===== Base (Heróis de Arton): árvore de cômodos ===== */
+.bzbox{position:relative;margin:4px 0 10px;padding:18px 10px 14px;border-radius:18px;color:#f3e9e6;
+ background:radial-gradient(ellipse at 50% 15%,rgba(150,18,18,.35),transparent 60%),radial-gradient(ellipse at 50% 110%,rgba(110,10,10,.4),transparent 55%),#0d0909;
+ box-shadow:inset 0 0 0 1px rgba(255,60,50,.18);overflow:hidden}
+.bzh{display:flex;flex-direction:column;align-items:center;margin-bottom:10px;text-align:center;line-height:1}
+.bzh span{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#e04a3c;font-weight:800}
+.bzh b{font-size:34px;font-weight:900;text-transform:uppercase;color:#ff3b2f;text-shadow:0 0 18px rgba(255,40,30,.55),0 2px 0 #4a0505;margin:4px 0 8px;font-style:italic;max-width:100%;overflow-wrap:anywhere}
+.bzh small{font-size:12px;color:#c9a9a4;line-height:1.35}
+.bzw{position:relative}
+.bzl{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.bzl path{fill:none;stroke:#ff3b2f;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(255,50,35,.8))}
+.bzl path.off{stroke:#5a4040;stroke-dasharray:4 6;filter:none}
+.bzr{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:22px 10px;margin-top:28px;justify-items:center}
+.bzr.r0{display:flex;justify-content:center;margin-top:0}
+.bzn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;max-width:160px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center}
+button.bzn{cursor:pointer}
+.bzi{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;transform:rotate(45deg);background:#c0201a;border:2px solid #ffd2c8;color:#fff;box-shadow:0 0 0 4px #0d0909,0 0 22px rgba(255,50,35,.8)}
+.bzi svg{transform:rotate(-45deg)}
+.bzn.root .bzi{width:76px;height:76px;border-radius:20px}
+.bzn b{margin-top:10px;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:#ff4a3d;line-height:1.1}
+.bzn small{font-size:11.5px;color:#e8dcd9;line-height:1.3}
+.bzn em{font-style:normal;font-size:10.5px;padding:1px 7px;border-radius:9px;border:1px solid currentColor;margin-top:2px;color:#ffb3a9}
+.bzn.st-b{opacity:.6}.bzn.st-b .bzi{background:#1b1414;border-color:#8a7f7f;color:#8a7f7f;box-shadow:0 0 0 4px #0d0909}.bzn.st-b b{color:#b0a6a6}
+.bzmb{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:2px}.bzmb i{font-style:normal;font-size:10.5px;background:#2a1414;border:1px solid #6b211b;border-radius:7px;padding:1px 6px;color:#ffd2c8}
+button.bzn:focus-visible .bzi{outline:3px solid #ffd2c8;outline-offset:6px}
+.bzempty{text-align:center;color:#c9a9a4;font-size:13px;margin:18px 0 4px}
+.bzgg{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;font-size:12.5px;color:#ffd2c8}
+.bzact{margin-top:4px}.bzact button[disabled]{opacity:.5}
+.bzinfo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.bzinfo div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:12px;border:1px solid var(--line,#444);text-align:center}
+.bzinfo b{font-size:17px}.bzinfo small{font-size:11px;color:var(--mut)}
+.bzben,.bzrg{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#444)}
+.bzben summary,.bzrg summary{font-weight:700;cursor:pointer}
+.bzben ul,.bzrg ul{margin:8px 0 4px;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.4}
+.bzben p{font-size:12px;margin:6px 0 0}
+.bznote{font-size:13px}
+.bzopt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bzopt button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line,#444);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bzopt button b{font-size:13.5px}.bzopt button small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.bzopt button.on{border-color:#c0201a;background:rgba(192,32,26,.15)}
+.bzopt.po{grid-template-columns:1fr}
+.bzwarn{color:#e05a4d;font-size:13px}
+.bzlist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+.bzli{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line,#444);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bzli span{display:flex;flex-direction:column;gap:2px;min-width:0}.bzli b{font-size:14px}.bzli small{font-size:12px;color:var(--mut);line-height:1.35}
+.bzli em{font-style:normal;font-size:11.5px;color:#d0574b}.bzli em.ok{color:var(--mut)}
+.bzli.off{opacity:.55}.bzli.on{border-color:#c0201a;background:rgba(192,32,26,.15)}
+.bzli-i{flex:none;display:grid!important;place-items:center;width:36px;height:36px;border-radius:10px;background:#c0201a;color:#fff}
+.bzhd{display:flex;gap:10px;align-items:flex-start}
+.bzck{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:13.5px}.bzck input{width:20px;height:20px}
+.bzstep{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0}.bzstep b{font-size:26px;min-width:30px;text-align:center}
+.bzstep button{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line,#444);background:transparent;color:inherit;font-size:22px;cursor:pointer}
+/* jogador */
+.mesab{display:flex;align-items:center;gap:10px;width:100%;margin:-4px 0 10px;padding:10px 12px;border-radius:12px;border:1.5px solid #7a1712;background:linear-gradient(90deg,#1b0d0c,#120a0a);color:#f3e9e6;font:inherit;text-align:left;cursor:pointer}
+.mesab-i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#c0201a;color:#fff;flex:none}
+.mesab .mst{flex:1;min-width:0;display:flex;flex-direction:column}.mesab small{color:#c9a9a4}.mesab i{font-style:normal;opacity:.7}
+.bzpl{position:fixed;inset:0;z-index:60;overflow:auto;background:#0d0909;color:#f3e9e6;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 24px;--line:#3a2422;--mut:#b49a96}
+.bzpl .bzbox{box-shadow:none;margin:0}
+.bzpl-t{display:flex;align-items:center;justify-content:space-between;color:#c9a9a4;margin-bottom:4px}
+.bzpl-x{width:42px;height:42px;border-radius:50%;border:1.5px solid #5a2a26;background:transparent;color:#f3e9e6;font-size:18px;cursor:pointer}
+.bzpl-n{text-align:center;color:#a8908c;font-size:12.5px;margin:10px 0 0}
+@media (min-width:900px){.bzr{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.bzbox{padding:24px 24px 18px}}
+/* metas: dinheiro dos jogadores */
+.bzpj{margin:12px 0}
+.bzpj h4{margin:0 0 6px;font-size:16px}
+.bzpjc{border:1.5px solid var(--line,#444);border-radius:12px;padding:10px 12px;margin:8px 0}
+.bzpjc.full{border-color:#c9302c}
+.bzpjh{display:flex;gap:10px;align-items:center}
+.bzpjh b{display:block;font-size:14.5px}
+.bzpjh small{font-size:12.5px;color:var(--mut)}
+.bzbar{height:12px;border-radius:99px;background:rgba(128,128,128,.22);overflow:hidden;margin:9px 0 6px}
+.bzbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8e1410,#ff3b2f);transition:width .5s ease}
+.bzbar.full i{background:linear-gradient(90deg,#b8860b,#ffcf4a)}
+.bzdps{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.bzdps span{font-size:12px;border-radius:99px;padding:2px 9px;background:rgba(128,128,128,.16)}
+.bzpjc .bkbt{margin-top:8px}
+.bzpend{font-size:12.5px;color:#e0a53c;margin:6px 0 0}
+.bzpaid{font-size:12px;color:#e0a53c;margin-top:4px}
+.bzask{border:1.5px solid #e0a53c;border-radius:10px;padding:8px 10px;margin:6px 0}
+.bzask p{margin:0 0 6px}
+.bzgh{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mut);margin:8px 2px 0}
+.bzdlg{position:fixed;inset:0;z-index:61;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.bzdlg-c{width:min(520px,100%);max-height:88vh;overflow:auto;background:#1a1010;color:#f3e9e6;border-radius:16px 16px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px rgba(0,0,0,.6)}
+.bzdlg-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bzdlg-t b{font-size:17px}
+.bzdlg-t button{background:none;border:0;color:inherit;font-size:20px;padding:4px 8px;cursor:pointer}
+.bzdlg label{display:block;font-size:13px;margin:10px 0 4px}
+.bzdlg input{width:100%;box-sizing:border-box;font-size:18px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:#0d0909;color:inherit}
+.bzchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bzchips button{border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.bzdlg .bzlist{max-height:none}
+@media (prefers-reduced-motion:reduce){.bzbar i{transition:none}}
+.bzpl .bkbt button{border-color:#c9302c;color:#ff6a5f}
+.bzpl .bkbt button.go{background:#c9302c;color:#fff6ee}
+.bzpl .bkbt button:disabled{opacity:.45}
+.bzhid{margin:6px 0;padding:8px 10px;border-radius:10px;border:1.5px dashed #e0a53c;color:#b07a10;font-size:13px}
+/* ===== Base em 3D (Casa sobre Rodas) ===== */
+.b3d{position:fixed;inset:0;z-index:70;overflow:hidden;background:linear-gradient(180deg,#86b8dc 0%,#c9dde4 52%,#ece2c6 100%);color:#2a1c12;font:16px/1.45 Georgia,"Times New Roman",serif;--panel:rgba(255,250,238,.94);--line:rgba(42,28,18,.18);--mut:#6b5643;--acc:#d4a640}
+.b3d *{box-sizing:border-box}
+.b3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.b3d-top{position:absolute;left:16px;top:calc(12px + env(safe-area-inset-top,0px));right:64px;pointer-events:none}
+.b3d-top h1{font:700 clamp(22px,3.4vw,32px)/1.05 Georgia,serif;margin:0;text-shadow:0 2px 0 rgba(255,255,255,.55);overflow-wrap:anywhere}
+.b3d-top p{margin:4px 0 0;font-size:14px;color:#4a3826}
+.b3d-x{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#2a1c12;font-size:18px;cursor:pointer;z-index:2}
+.b3d-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(40,25,10,.18)}
+.b3d-info{position:absolute;left:12px;top:84px;width:min(300px,calc(100% - 24px));padding:14px 16px}
+.b3d-info[hidden]{display:none}
+.b3d-info b{display:block;font-size:19px;line-height:1.15;padding-right:28px}
+.b3d-info small{color:var(--mut);font-size:13.5px}
+.b3d-info p{margin:6px 0 0;font-size:15px}
+.b3d-ix{position:absolute;right:6px;top:6px;min-height:40px;min-width:40px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;border-radius:8px}
+.b3d-bar{position:absolute;top:auto;right:auto;height:auto;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(900px,calc(100% - 24px));padding:10px;display:grid;gap:8px}
+.b3d-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.b3d-scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.b3d-seg{display:flex;flex-wrap:nowrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px;max-width:100%;overflow-x:auto}
+.b3d-b{flex:none;min-height:42px;padding:0 13px;border-radius:10px;border:1px solid transparent;background:transparent;color:#2a1c12;font:700 14.5px Georgia,serif;cursor:pointer;white-space:nowrap}
+.b3d-scroll .b3d-b{border-color:var(--line)}
+.b3d-b.vz{color:var(--mut);font-weight:400;font-style:italic}
+.b3d-b.on{background:var(--acc);color:#2a1c12}
+.b3d-motor{background:#8e2f28;color:#fff4e0}.b3d-motor.on{background:#3f7a3a}
+.b3d button:focus-visible{outline:3px solid #2a6fdb;outline-offset:2px}
+.b3d-lbl{font-size:13px;color:var(--mut);flex:none;padding-left:4px}
+.b3d-load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 22px Georgia,serif;color:#2a1c12;padding:20px}
+@media(max-width:700px){.b3d-info{top:auto;bottom:calc(var(--barH,150px) + 24px)}}
+/* botão de abrir o 3D */
+.bz3d{display:flex;align-items:center;justify-content:center;gap:8px}
 </style><style>
 /* cartões de ataque (T20) */
 .atk{border:1.5px solid var(--line);border-radius:12px;padding:12px 12px 10px;margin:0 0 16px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
@@ -4886,7 +5023,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mgvClose();if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.mgv!==undefined){e.preventDefault();mgvOpen(+e.target.dataset.mgv)}});
 // ===== MAGIAS (fim) =====
 // ===== BACKUP (início) =====
-const APP_V='6.7',APP_D='02/12/2026';
+const APP_V='6.8',APP_D='02/12/2026';
 const BK_K='t20_bk',BK_S='t20fichas_snap';
 const bkGet=()=>{try{return JSON.parse(localStorage.getItem(BK_K)||'{}')||{}}catch(e){return{}}};
 const bkPut=o=>{try{localStorage.setItem(BK_K,JSON.stringify(Object.assign(bkGet(),o)))}catch(e){}};
@@ -5268,6 +5405,1092 @@ const css=document.createElement('style');css.textContent=`.rcit{padding:10px 0;
 .rcps{display:flex;gap:4px;margin:6px 0}.rcp{min-width:36px;padding:3px 6px;border-radius:8px;border:1.5px solid var(--line);font-size:12px;text-align:center;color:var(--mut)}.rcp.on{border-color:currentColor;color:inherit}.rcp.cur{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .rcb{margin-top:4px}.rcl{font-size:12px;margin-top:4px}`;
 document.head.append(css);
+})();
+// Visualizador 3D próprio (sem bibliotecas): abre .glb, .gltf (arquivo único), .stl e .obj.
+// fc3d(caixa, blob, nome) -> Promise<{stop}>. Arrastar gira, pinça/roda dá zoom, dois dedos/botão direito movem, toque duplo recentraliza.
+(()=>{
+const M4={
+ id:()=>{const m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m},
+ mul:(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o},
+ persp:(fy,asp,n,f)=>{const t=1/Math.tan(fy/2),o=new Float32Array(16);o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o},
+ look:(e,c,u)=>{let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];let l=Math.hypot(...z)||1;z=z.map(v=>v/l);let x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];l=Math.hypot(...x)||1;x=x.map(v=>v/l);
+  const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];const o=new Float32Array(16);
+  o[0]=x[0];o[4]=x[1];o[8]=x[2];o[1]=y[0];o[5]=y[1];o[9]=y[2];o[2]=z[0];o[6]=z[1];o[10]=z[2];o[12]=-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]);o[13]=-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]);o[14]=-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]);o[15]=1;return o},
+ trs:(t,r,s)=>{t=t||[0,0,0];r=r||[0,0,0,1];s=s||[1,1,1];const[x,y,z,w]=r;const o=new Float32Array(16);
+  o[0]=(1-2*(y*y+z*z))*s[0];o[1]=(2*(x*y+z*w))*s[0];o[2]=(2*(x*z-y*w))*s[0];o[4]=(2*(x*y-z*w))*s[1];o[5]=(1-2*(x*x+z*z))*s[1];o[6]=(2*(y*z+x*w))*s[1];
+  o[8]=(2*(x*z+y*w))*s[2];o[9]=(2*(y*z-x*w))*s[2];o[10]=(1-2*(x*x+y*y))*s[2];o[12]=t[0];o[13]=t[1];o[14]=t[2];o[15]=1;return o},
+ // matriz das normais: inversa transposta do bloco 3x3
+ nrm:m=>{const a=m[0],b=m[1],c=m[2],d=m[4],e=m[5],f=m[6],g=m[8],h=m[9],i=m[10];const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g;let det=a*A+b*B+c*C;if(!det)det=1;det=1/det;
+  return new Float32Array([A*det,B*det,C*det,-(b*i-c*h)*det,(a*i-c*g)*det,-(a*h-b*g)*det,(b*f-c*e)*det,-(a*f-c*d)*det,(a*e-b*d)*det])},
+ tp:(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]]};
+
+// normais suaves a partir das posições (e índices, se houver)
+function calcN(p,idx){const n=new Float32Array(p.length);const cnt=idx?idx.length:p.length/3;
+ for(let t=0;t<cnt;t+=3){const a=(idx?idx[t]:t)*3,b=(idx?idx[t+1]:t+1)*3,c=(idx?idx[t+2]:t+2)*3;
+  const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const k of[a,b,c]){n[k]+=nx;n[k+1]+=ny;n[k+2]+=nz}}
+ for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l}return n}
+
+// ---------- leitores ----------
+function readSTL(buf){const dv=new DataView(buf);const nT=buf.byteLength>=84?dv.getUint32(80,true):0;
+ if(nT&&84+nT*50===buf.byteLength){const p=new Float32Array(nT*9),n=new Float32Array(nT*9);
+  for(let t=0;t<nT;t++){const o=84+t*50;const nx=dv.getFloat32(o,true),ny=dv.getFloat32(o+4,true),nz=dv.getFloat32(o+8,true);
+   for(let v=0;v<3;v++){for(let k=0;k<3;k++)p[t*9+v*3+k]=dv.getFloat32(o+12+v*12+k*4,true);n[t*9+v*3]=nx;n[t*9+v*3+1]=ny;n[t*9+v*3+2]=nz}}
+  const bad=!n.some(v=>v);return[{p,n:bad?calcN(p):n,c:[.78,.76,.72,1]}]}
+ const txt=new TextDecoder().decode(buf);const P=[];txt.replace(/vertex\s+([-+.\deE]+)\s+([-+.\deE]+)\s+([-+.\deE]+)/g,(_,a,b,c)=>{P.push(+a,+b,+c);return ''});
+ if(!P.length)throw new Error('modelo vazio');const p=new Float32Array(P);return[{p,n:calcN(p),c:[.78,.76,.72,1]}]}
+
+function readOBJ(txt){const V=[],T=[],N=[],p=[],u=[],n=[];let hasN=false,hasT=false;
+ for(const raw of txt.split('\n')){const l=raw.trim();if(!l||l[0]==='#')continue;const s=l.split(/\s+/);
+  if(s[0]==='v')V.push([+s[1],+s[2],+s[3]]);else if(s[0]==='vt')T.push([+s[1],+s[2]]);else if(s[0]==='vn')N.push([+s[1],+s[2],+s[3]]);
+  else if(s[0]==='f'){const f=s.slice(1).map(x=>x.split('/').map(y=>y===''?NaN:parseInt(y,10)));const ix=(i,L)=>i<0?L.length+i:i-1;
+   for(let k=1;k+1<f.length;k++)for(const q of[f[0],f[k],f[k+1]]){const v=V[ix(q[0],V)]||[0,0,0];p.push(...v);
+    if(!isNaN(q[1])&&T.length){hasT=true;const t=T[ix(q[1],T)]||[0,0];u.push(t[0],1-t[1])}else u.push(0,0);
+    if(!isNaN(q[2])&&N.length){hasN=true;n.push(...(N[ix(q[2],N)]||[0,1,0]))}else n.push(0,0,0)}}}
+ if(!p.length)throw new Error('modelo vazio');const P=new Float32Array(p);return[{p:P,n:hasN?new Float32Array(n):calcN(P),c:[.78,.76,.72,1]}]}
+
+async function readGLTF(buf,isGlb){let J,BIN=null;
+ if(isGlb){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('glb inválido');let o=12;
+  while(o<buf.byteLength){const len=dv.getUint32(o,true),ty=dv.getUint32(o+4,true);const ch=buf.slice(o+8,o+8+len);
+   if(ty===0x4E4F534A)J=JSON.parse(new TextDecoder().decode(ch));else if(ty===0x004E4942)BIN=ch;o+=8+len}}
+ else J=JSON.parse(new TextDecoder().decode(buf));
+ const bufs=await Promise.all((J.buffers||[]).map(async(b,i)=>{if(b.uri){if(!/^data:/.test(b.uri))throw new Error('externo');return(await fetch(b.uri)).arrayBuffer()}return BIN}));
+ const bv=i=>{const v=J.bufferViews[i];return{buf:bufs[v.buffer],off:v.byteOffset||0,len:v.byteLength,st:v.byteStride||0}};
+ const CT={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array};const NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+ const acc=i=>{const a=J.accessors[i],T=CT[a.componentType],nc=NC[a.type];if(a.bufferView===undefined)return new T(a.count*nc);const v=bv(a.bufferView);const off=v.off+(a.byteOffset||0);
+  const es=T.BYTES_PER_ELEMENT*nc;let out;if(!v.st||v.st===es)out=new T(v.buf.slice(off,off+a.count*es));
+  else{out=new T(a.count*nc);const dv=new DataView(v.buf);const g={1:'getInt8',2:'getInt16',4:T===Float32Array?'getFloat32':'getUint32'}[T.BYTES_PER_ELEMENT];
+   for(let k=0;k<a.count;k++)for(let c=0;c<nc;c++){const at=off+k*v.st+c*T.BYTES_PER_ELEMENT;out[k*nc+c]=T===Uint8Array?dv.getUint8(at):T===Uint16Array?dv.getUint16(at,true):dv[g](at,true)}}
+  if(a.normalized&&T!==Float32Array){const mx={1:127,2:32767}[T.BYTES_PER_ELEMENT]*(T===Uint8Array||T===Uint16Array?2.0078:1);const f=new Float32Array(out.length);for(let k=0;k<out.length;k++)f[k]=out[k]/(T===Uint8Array?255:T===Uint16Array?65535:mx);return f}
+  return out};
+ const imgs={};const img=async i=>{if(i in imgs)return imgs[i];const im=J.images[i];let blob;
+  if(im.bufferView!==undefined){const v=bv(im.bufferView);blob=new Blob([v.buf.slice(v.off,v.off+v.len)],{type:im.mimeType||'image/png'})}else if(im.uri&&/^data:/.test(im.uri))blob=await(await fetch(im.uri)).blob();
+  try{imgs[i]=blob?await createImageBitmap(blob,{imageOrientation:'none'}):null}catch(e){try{imgs[i]=blob?await createImageBitmap(blob):null}catch(_){imgs[i]=null}}return imgs[i]};
+ const out=[];
+ const walk=async(ni,pm)=>{const nd=J.nodes[ni];const lm=nd.matrix?new Float32Array(nd.matrix):M4.trs(nd.translation,nd.rotation,nd.scale);const m=M4.mul(pm,lm);
+  if(nd.mesh!==undefined)for(const pr of J.meshes[nd.mesh].primitives){if(pr.mode!==undefined&&pr.mode!==4)continue;if(pr.attributes.POSITION===undefined)continue;
+   const p=acc(pr.attributes.POSITION);const idx=pr.indices!==undefined?acc(pr.indices):null;const n=pr.attributes.NORMAL!==undefined?acc(pr.attributes.NORMAL):calcN(p,idx);
+   const mt=pr.material!==undefined?J.materials[pr.material]:{};const pb=mt.pbrMetallicRoughness||{};const c=(pb.baseColorFactor||[1,1,1,1]).slice();
+   let tex=null,uv=null;if(pb.baseColorTexture&&J.textures){const t=J.textures[pb.baseColorTexture.index];const tc=pb.baseColorTexture.texCoord||0;
+    if(t&&t.source!==undefined&&pr.attributes['TEXCOORD_'+tc]!==undefined){tex=await img(t.source);uv=acc(pr.attributes['TEXCOORD_'+tc])}}
+   const vc=pr.attributes.COLOR_0!==undefined?acc(pr.attributes.COLOR_0):null;const ncol=vc?J.accessors[pr.attributes.COLOR_0].type==='VEC4'?4:3:0;
+   out.push({p,n,idx,uv,tex,c,vc,ncol,m,blend:mt.alphaMode==='BLEND',two:!!mt.doubleSided})}
+  for(const ch of nd.children||[])await walk(ch,m)};
+ const sc=J.scenes?J.scenes[J.scene||0]:{nodes:J.nodes.map((_,i)=>i)};for(const r of sc.nodes)await walk(r,M4.id());
+ if(!out.length)throw new Error('modelo vazio');return out}
+
+// ---------- desenho ----------
+const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;attribute vec4 aC;uniform mat4 uM,uV,uP;uniform mat3 uNM;varying vec3 vN,vW;varying vec2 vU;varying vec4 vC;
+void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=normalize(uNM*aN);vU=aU;vC=aC;gl_Position=uP*uV*w;}`;
+const FS=`precision mediump float;varying vec3 vN,vW;varying vec2 vU;varying vec4 vC;uniform vec4 uCol;uniform sampler2D uT;uniform float uHasT;uniform vec3 uEye;
+void main(){vec3 n=normalize(vN);vec3 v=normalize(uEye-vW);if(dot(n,v)<0.)n=-n;vec4 b=uCol*vC;if(uHasT>.5)b*=texture2D(uT,vU);
+ vec3 L1=normalize(vec3(.4,1.,.6)),L2=normalize(v+vec3(0.,.3,0.));float h=.5+.5*n.y;
+ vec3 amb=mix(vec3(.30,.28,.27),vec3(.62,.64,.68),h);float d=max(dot(n,L1),0.)*.55+max(dot(n,L2),0.)*.45;
+ gl_FragColor=vec4(b.rgb*(amb*.75+d*.85),b.a);}`;
+
+window.fc3d=async(box,blob,name)=>{
+ const cv=document.createElement('canvas');cv.className='v3d-c';cv.setAttribute('aria-label','Modelo 3D: '+(name||''));box.prepend(cv);
+ const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:false})||cv.getContext('webgl',{antialias:true,premultipliedAlpha:false});
+ if(!gl)throw new Error('sem webgl');const g2=typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext;if(!g2)gl.getExtension('OES_element_index_uint');
+ const buf=await blob.arrayBuffer();const ext=(String(name||'').match(/\.([a-z0-9]+)$/i)||[,''])[1].toLowerCase();
+ const parts=ext==='stl'?readSTL(buf):ext==='obj'?readOBJ(new TextDecoder().decode(buf)):await readGLTF(buf,ext!=='gltf');
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+ const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);gl.useProgram(pg);
+ const A=n=>gl.getAttribLocation(pg,n),U=n=>gl.getUniformLocation(pg,n);const aP=A('aP'),aN=A('aN'),aU=A('aU'),aC=A('aC');
+ const white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
+ const pot=x=>(x&(x-1))===0;
+ // caixa envolvente para centralizar
+ let lo=[1e30,1e30,1e30],hi=[-1e30,-1e30,-1e30];let tris=0;
+ const G=parts.map(q=>{const m=q.m||M4.id();for(let i=0;i<q.p.length;i+=3){const w=M4.tp(m,[q.p[i],q.p[i+1],q.p[i+2]]);for(let k=0;k<3;k++){if(w[k]<lo[k])lo[k]=w[k];if(w[k]>hi[k])hi[k]=w[k]}}
+  const mk=(d,tg)=>{const b=gl.createBuffer();gl.bindBuffer(tg||gl.ARRAY_BUFFER,b);gl.bufferData(tg||gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b};
+  const o={m,nm:M4.nrm(m),c:q.c,blend:q.blend||q.c[3]<1,bp:mk(q.p),bn:mk(q.n),bu:q.uv?mk(q.uv instanceof Float32Array?q.uv:new Float32Array(q.uv)):null,bc:q.vc?mk(q.vc instanceof Float32Array?q.vc:new Float32Array(q.vc)):null,ncol:q.ncol,cnt:q.idx?q.idx.length:q.p.length/3,idx:null,it:0,tex:null};
+  tris+=o.cnt/3;
+  if(q.idx){const ix=q.idx instanceof Uint8Array?new Uint16Array(q.idx):q.idx;o.idx=mk(ix,gl.ELEMENT_ARRAY_BUFFER);o.it=ix instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT}
+  if(q.tex){o.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,o.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,q.tex);
+   const ok=g2||(pot(q.tex.width)&&pot(q.tex.height));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,ok?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,ok?gl.REPEAT:gl.CLAMP_TO_EDGE);
+   if(ok){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)}
+  return o});
+ const ctr=[0,1,2].map(k=>(lo[k]+hi[k])/2),rad=Math.max(1e-6,Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2);
+ // câmera em órbita
+ const asp0=(cv.clientWidth||box.clientWidth||1)/(cv.clientHeight||box.clientHeight||1),fy=.85,fx=2*Math.atan(Math.tan(fy/2)*asp0);
+ const C0={yaw:-.7,pitch:.45,dist:rad/Math.sin(Math.min(fy,fx)/2)*1.08,t:ctr.slice()};let C={...C0,t:C0.t.slice()};let raf=0,dirty=true,alive=true;
+ const draw=()=>{raf=0;if(!alive)return;const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth|0,h=cv.clientHeight|0;if(!w||!h){raf=requestAnimationFrame(draw);return}
+  if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}gl.viewport(0,0,cv.width,cv.height);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+  const cp=Math.cos(C.pitch),eye=[C.t[0]+C.dist*cp*Math.sin(C.yaw),C.t[1]+C.dist*Math.sin(C.pitch),C.t[2]+C.dist*cp*Math.cos(C.yaw)];
+  gl.uniformMatrix4fv(U('uV'),false,M4.look(eye,C.t,[0,1,0]));gl.uniformMatrix4fv(U('uP'),false,M4.persp(.85,w/h,Math.max(rad*1e-4,C.dist*.01),C.dist+rad*8));gl.uniform3fv(U('uEye'),eye);
+  for(const pass of[0,1])for(const o of G){if(o.blend!==!!pass)continue;if(pass){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}else{gl.disable(gl.BLEND);gl.depthMask(true)}
+   gl.uniformMatrix4fv(U('uM'),false,o.m);gl.uniformMatrix3fv(U('uNM'),false,o.nm);gl.uniform4fv(U('uCol'),o.c);
+   gl.bindBuffer(gl.ARRAY_BUFFER,o.bp);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);
+   gl.bindBuffer(gl.ARRAY_BUFFER,o.bn);gl.enableVertexAttribArray(aN);gl.vertexAttribPointer(aN,3,gl.FLOAT,false,0,0);
+   if(o.bu&&o.tex){gl.bindBuffer(gl.ARRAY_BUFFER,o.bu);gl.enableVertexAttribArray(aU);gl.vertexAttribPointer(aU,2,gl.FLOAT,false,0,0)}else{gl.disableVertexAttribArray(aU);gl.vertexAttrib2f(aU,0,0)}
+   if(o.bc){gl.bindBuffer(gl.ARRAY_BUFFER,o.bc);gl.enableVertexAttribArray(aC);gl.vertexAttribPointer(aC,o.ncol,gl.FLOAT,false,0,0)}else{gl.disableVertexAttribArray(aC);gl.vertexAttrib4f(aC,1,1,1,1)}
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.tex||white);gl.uniform1i(U('uT'),0);gl.uniform1f(U('uHasT'),o.tex&&o.bu?1:0);
+   if(o.idx){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.idx);gl.drawElements(gl.TRIANGLES,o.cnt,o.it,0)}else gl.drawArrays(gl.TRIANGLES,0,o.cnt)}
+  gl.depthMask(true)};
+ const req=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+ // controles: ponteiro (mouse e toque)
+ const P=new Map();let last=null,tap=0;
+ const pan=(dx,dy)=>{const k=C.dist*.0018,cy=Math.cos(C.yaw),sy=Math.sin(C.yaw),sp=Math.sin(C.pitch);
+  C.t[0]+=(-dx*cy+dy*sp*sy)*k;C.t[1]+=dy*Math.cos(C.pitch)*k;C.t[2]+=(dx*sy+dy*sp*cy)*k};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});
+  const now=Date.now();if(P.size===1&&now-tap<300){C={...C0,t:C0.t.slice()};req()}tap=now;last=null});
+ cv.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;
+  if(P.size===1){if(q.b===2||e.shiftKey)pan(dx,dy);else{C.yaw-=dx*.008;C.pitch=Math.max(-1.5,Math.min(1.5,C.pitch+dy*.008))}}
+  else if(P.size===2){const[a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+   if(last){C.dist=Math.max(rad*.02,Math.min(rad*20,C.dist*last.d/(d||1)));pan(mx-last.mx,my-last.my)}last={d,mx,my}}req()});
+ const up=e=>{P.delete(e.pointerId);last=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('wheel',e=>{e.preventDefault();C.dist=Math.max(rad*.02,Math.min(rad*20,C.dist*Math.exp(e.deltaY*.0012)));req()},{passive:false});
+ const ro=new ResizeObserver(req);ro.observe(cv);req();
+ return{tris:Math.round(tris),parts:G.length,stop(){alive=false;ro.disconnect();if(raf)cancelAnimationFrame(raf);const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();cv.remove()},
+  reset(){C={...C0,t:C0.t.slice()};req()},_cam:()=>C};
+};
+window.fc3dIs=nm=>/\.(glb|gltf|stl|obj)$/i.test(String(nm||''));
+})();
+// ===== REGRA DE BASE (Tormenta20 · Heróis de Arton, cap. 3 "Base") =====
+// Liga-se nos complementos da campanha (Heróis de Arton → Bases). O mestre monta a base na aba Base:
+// tipo, porte, cômodos (com pré-requisitos), mobílias e gárgulas. A segurança é calculada.
+// O estado fica na campanha (aparelho do mestre) e vai para os jogadores pelo estado da mesa (campo "ba").
+// Textos de regras resumidos com palavras próprias; consulte o livro.
+(()=>{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T$=n=>'T$ '+Number(n).toLocaleString('pt-BR');
+// ---------- dados ----------
+const TIPOS={
+ poder:{n:'Centro de Poder',b:'Erguida sobre energias mágicas. Residentes: +1 PM.',ic:'estrela'},
+ emp:{n:'Empreendimento',b:'Parte de um negócio. Entre aventuras, um residente testa Inteligência (+ nº de cômodos possíveis) e a base rende esse valor em T$; administrando com sua ação, rende o dobro.',ic:'moeda'},
+ esc:{n:'Esconderijo',b:'Local oculto ou disfarçado. Residentes: +1 em testes de resistência.',ic:'olho'},
+ fort:{n:'Fortificação',b:'Estrutura fortificada ou de difícil acesso. Segurança +5 e residentes +1 na Defesa.',ic:'muro'},
+ movel:{n:'Móvel',b:'Veículo terrestre ou aquático (deslocamento 12m). Residentes: +1,5m de deslocamento.',ic:'carro'},
+ res:{n:'Residência',b:'Confortável e aconchegante. Residentes: +3 PV e, 1x por aventura, um prato especial.',ic:'casa'}};
+const PORTES=[['min','Mínima',1000,100,0,'Quarto de estalagem, tenda reforçada, carroça coberta'],['mod','Modesta',3000,300,3,'Casebre, gruta, barcaça'],['bas','Básica',6000,600,6,'Casa, torre pequena, caverna, veleiro'],
+ ['for','Formidável',10000,1000,9,'Casarão, torre média, complexo de cavernas, nau'],['gra','Grandiosa',15000,1500,12,'Forte, torre grande, galeão'],['sup','Suprema',21000,2100,15,'Castelo, cidadela']];
+const PI=k=>Math.max(0,PORTES.findIndex(p=>p[0]===k));
+// cômodos: b = benefício; r = cômodo pré-requisito; p = porte mínimo; s = segurança; m = pode repetir
+const CM={
+ adega:{n:'Adega',b:'Preparados e poções ingeridos pelos residentes: +1 por dado no efeito.',ic:'barril'},
+ criados:{n:'Ala dos criados',b:'Início de cada aventura: cada residente recebe 1d4 PM temporários por patamar (duram até serem gastos).',p:'for',ic:'sino'},
+ armorial:{n:'Armorial',b:'Proficiência com um item à escolha (troque no início de cada aventura).',ic:'espada'},
+ biblioteca:{n:'Biblioteca',b:'+1 em Conhecimento.',ic:'livro'},
+ calabouco:{n:'Calabouço',b:'+1 em Intimidação e na CD dos seus efeitos de medo.',ic:'grade'},
+ meditacao:{n:'Câmara de meditação',b:'+1 em Vontade.',ic:'lotus'},
+ chapelaria:{n:'Chapelaria',b:'Pode usar um item vestido adicional.',p:'for',ic:'chapeu'},
+ cozinha:{n:'Cozinha',b:'Início de cada aventura: escolha 2 pratos especiais; os residentes levam “para viagem” (0,5 espaço, duram a aventura).',ic:'panela'},
+ despensa:{n:'Despensa',b:'+2 espaços no limite de carga.',ic:'caixa'},
+ enfermaria:{n:'Enfermaria',b:'+1 em Cura e nos testes para estancar sangramento e testes de morte.',ic:'cruz'},
+ estabulo:{n:'Estábulo',b:'Cada parceiro animal ou monstro aumenta um dos bônus que fornece em +1 (montaria: pode ser +3m de deslocamento).',ic:'ferradura'},
+ estufa:{n:'Estufa',b:'+1 na CD de todos os seus preparados e poções.',ic:'folha'},
+ gabinete:{n:'Gabinete místico',b:'+1 em Misticismo.',ic:'estrela'},
+ domo:{n:'Domo protetor',b:'Segurança +2. Se a base for móvel, pode ir a ambientes inóspitos (como debaixo d’água) sem risco.',r:'gabinete',s:2,ic:'domo'},
+ laboratorio:{n:'Laboratório arcano',b:'Início de cada aventura: escolha uma magia arcana; ela custa –1 PM até o fim da aventura.',r:'gabinete',ic:'frasco'},
+ ginasio:{n:'Ginásio',b:'+1 em Atletismo e nas rolagens de dano desarmado e de armas naturais.',ic:'peso'},
+ guarita:{n:'Guarita',b:'Segurança +4.',s:4,ic:'torre'},
+ casaguarda:{n:'Casa da guarda',b:'Segurança +4 a mais. Os guardas podem acompanhar um personagem como pelotão de infantaria veterano (parceiro capanga).',r:'guarita',p:'for',s:4,ic:'escudo'},
+ capitao:{n:'Quarto do capitão',b:'Segurança +2 a mais. O capitão é um parceiro veterano (atirador, combatente, fortão ou guardião, escolhido ao construir).',r:'casaguarda',s:2,ic:'elmo'},
+ jardim:{n:'Jardim ornamental',b:'+1 em Enganação.',ic:'flor'},
+ lavanderia:{n:'Lavanderia',b:'Um item de vestuário que modifica perícia dá +1 a mais nela (troque a cada aventura).',ic:'gota'},
+ memorial:{n:'Memorial',b:'Se um residente morrer, o próximo personagem do mesmo jogador recebe +1 em um atributo.',ic:'vela'},
+ observatorio:{n:'Observatório',b:'Treinados em Misticismo: 1x por aventura, rolam dois dados num teste de perícia e ficam com o melhor.',ic:'luneta'},
+ oficina:{n:'Oficina de trabalho',b:'+1 em um Ofício à escolha (troque a cada aventura).',ic:'martelo'},
+ forjaria:{n:'Forjaria',b:'+1 nas rolagens de dano com uma arma à escolha (troque a cada aventura).',r:'oficina',ic:'bigorna'},
+ oratorio:{n:'Oratório',b:'+1 em Religião.',ic:'mao'},
+ tabernaculo:{n:'Tabernáculo',b:'Início de cada aventura: escolha uma magia divina; ela custa –1 PM até o fim da aventura.',r:'oratorio',ic:'sol'},
+ patio:{n:'Pátio de treinamento',b:'+1 nos testes de ataque com uma arma à escolha (troque a cada aventura).',ic:'alvo'},
+ sacada:{n:'Sacada',b:'+1 em Diplomacia.',ic:'janela'},
+ estar:{n:'Sala de estar',b:'Pode ter até três mobílias diferentes (os outros cômodos têm uma).',ic:'sofa'},
+ guerra:{n:'Sala de guerra',b:'+1 em Guerra e Iniciativa.',ic:'bandeira'},
+ jogos:{n:'Sala de jogos',b:'+1 em Jogatina; recupera 1 PM ao tirar 1 natural num teste relevante.',ic:'dado'},
+ mapas:{n:'Sala de mapas',b:'+2 em testes de buscas e de perigos complexos de viagem.',ic:'mapa'},
+ tesouro:{n:'Sala do tesouro',b:'+5% nas rolagens de d% de tesouro aleatório.',ic:'moeda'},
+ baile:{n:'Salão de baile',b:'+1 em Nobreza.',ic:'mascara'},
+ sauna:{n:'Sauna',b:'1x por aventura, num teste de resistência, rola dois dados e fica com o melhor.',p:'for',ic:'vapor'},
+ seguranca:{n:'Sistema de segurança',b:'Segurança +4; residentes +2 nos testes de resistência contra armadilhas.',s:4,ic:'cadeado'},
+ perigo:{n:'Sala de perigo',b:'+2 nos testes da ação treinamento.',r:'seguranca',ic:'boneco'},
+ suite:{n:'Suíte',b:'Até dois residentes (que durmam juntos) recebem +3 PV, e o descanso na base fica confortável. Pode ser construída várias vezes.',p:'bas',m:1,ic:'cama'},
+ tablado:{n:'Tablado',b:'+1 em Atuação.',ic:'musica'},
+ vergel:{n:'Vergel',b:'+1 em Sobrevivência.',ic:'arvore'}};
+// mobílias: em = cômodos onde pode ficar ('*' = qualquer; 'ext' = exterior)
+const MB={
+ armadura:{n:'Armadura decorativa',v:2000,em:'*',b:'+1 na Defesa dos residentes.'},
+ remedios:{n:'Armário de remédios',v:2000,em:['enfermaria','estufa'],b:'Preparados e poções de cura recuperam +1 PV por dado.'},
+ banheira:{n:'Banheira',v:300,em:['suite'],b:'Quem dorme na suíte: 1x por aventura, rola dois dados em Fortitude.'},
+ bar:{n:'Bar',v:1000,em:['estar','baile','jogos'],b:'+1 PM para os residentes.'},
+ bau:{n:'Baú reforçado',v:300,em:['despensa'],b:'O bônus de carga da despensa sobe para +3 espaços.'},
+ bigorna:{n:'Bigorna',v:500,em:['oficina','forjaria'],b:'Na oficina: Ofício +3. Na forjaria: dano +2.'},
+ colchao:{n:'Colchão de penas exóticas',v:500,em:['suite'],b:'Os PV extras da suíte aumentam em +3.'},
+ colmeia:{n:'Colmeia de pergaminhos',v:2500,em:['biblioteca','gabinete'],b:'Conjuradores arcanos aprendem uma magia de um círculo que possam lançar.'},
+ empalhada:{n:'Criatura empalhada',v:1000,em:'*',b:'Bônus no dano contra criaturas do mesmo tipo igual ao patamar da criatura (o grupo fornece a carcaça).'},
+ engenho:{n:'Engenho automatizado',v:3000,em:['oficina'],b:'Fabricar itens não consumíveis e não mágicos na base leva metade do tempo.'},
+ espelho:{n:'Espelho de corpo',v:2000,em:['chapelaria','suite'],b:'Na chapelaria: mais um item vestido. Na suíte: +1 em perícias de Carisma.'},
+ gargula:{n:'Gárgula animada',v:10000,em:'ext',b:'Fica do lado de fora. Segurança +2 cada; pode acompanhar o grupo como parceiro fortão e guardião veterano. Uma por porte acima de básica.'},
+ idolo:{n:'Ídolo dourado',v:1200,em:'*',b:'Aumenta em +1 um bônus de perícia do cômodo.'},
+ lareira:{n:'Lareira',v:2500,em:['estar','cozinha','suite'],b:'+1 na CD de efeitos de fogo e redução de fogo 2.'},
+ lustre:{n:'Lustre de cristal',v:2500,em:['estar','baile'],b:'1x por aventura, um efeito de luz ganha +1 por dado.'},
+ mapamundi:{n:'Mapa-múndi',v:1500,em:['guerra','mapas'],b:'Os bônus do cômodo aumentam em +1.'},
+ mesa:{n:'Mesa de reuniões',v:2000,em:['guerra','estar'],b:'No início de cada combate, os personagens podem trocar entre si as iniciativas roladas.'},
+ arte:{n:'Obra de arte',v:2000,em:'*',b:'1x por aventura, cada residente recupera PM igual ao patamar × obras de arte na base.'},
+ planetario:{n:'Planetário',v:1500,em:['observatorio'],b:'O bônus do observatório pode ser usado uma vez a mais por aventura.'},
+ prataria:{n:'Prataria',v:2000,em:['cozinha'],b:'Mais uma refeição para viagem.'},
+ prateleiras:{n:'Prateleiras reforçadas',v:2000,em:['biblioteca'],b:'Uma perícia treinada.'},
+ diagramas:{n:'Quadro de diagramas',v:3000,em:['oficina'],b:'Fabricar itens mundanos na base custa 1/4 do preço; consertar, 1/8.'},
+ reliquia:{n:'Relíquia abençoada',v:2500,em:['oratorio','estar'],b:'No oratório: conjuradores divinos aprendem uma magia. Na sala de estar: +1 em testes de resistência.'},
+ retratos:{n:'Retratos',v:1750,em:'*',b:'+5 em testes de perícia para ajudar outros residentes.'},
+ roleta:{n:'Roleta ahleniense',v:2000,em:['jogos'],b:'1x por aventura, role de novo um teste de perícia.'}};
+// ---------- ícones ----------
+const IC={casa:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M9 20v-6h6v6"/>',estrela:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',moeda:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 0 1 0 3.5h-3a1.8 1.8 0 0 0 0 3.5h4"/>',
+ olho:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',muro:'<path d="M3 20V9h3V6h3v3h2V6h3v3h2V6h3v3h3v11z"/><path d="M3 14h18"/>',carro:'<path d="M3 16v-4l2-5h14l2 5v4z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
+ barril:'<ellipse cx="12" cy="5" rx="6" ry="2"/><path d="M6 5c-1 4-1 10 0 14M18 5c1 4 1 10 0 14M6 19c0 1.1 2.7 2 6 2s6-.9 6-2M5.5 12h13"/>',sino:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',espada:'<path d="M14 4l6-1-1 6-9 9-5-5z"/><path d="M7 15l-3 3 2 2 3-3"/>',livro:'<path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0zM21 6c-3-1.5-6-1.5-9 0v13c3-1.5 6-1.5 9 0z"/>',
+ grade:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M8 4v16M12 4v16M16 4v16"/>',lotus:'<path d="M12 18c-4 0-7-3-8-6 3 0 5 1 8 4 3-3 5-4 8-4-1 3-4 6-8 6z"/><path d="M12 16c-1.5-2-1.5-6 0-10 1.5 4 1.5 8 0 10z"/>',chapeu:'<path d="M3 17c2 1 16 1 18 0"/><path d="M7 16V9a5 5 0 0 1 10 0v7"/>',panela:'<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 10h20M9 6v2M12 5v3M15 6v2"/>',
+ caixa:'<path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/>',cruz:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',ferradura:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h2M16 8h2"/>',folha:'<path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14z"/><path d="M5 19l8-8"/>',
+ domo:'<path d="M3 18a9 9 0 0 1 18 0z"/><path d="M12 9v3M7 13l2 1M17 13l-2 1"/>',frasco:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',peso:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',torre:'<path d="M7 21l2-11h6l2 11M6 10h12l-1-4H7z"/><path d="M10 6V3h4v3"/>',
+ escudo:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',elmo:'<path d="M4 15a8 8 0 0 1 16 0v4H4z"/><path d="M12 7v12M8 15h8"/>',flor:'<circle cx="12" cy="9" r="2"/><path d="M12 11v10M12 7c-1-3 2-4 2-4s3 1 0 4M14 9c3-1 4 2 4 2s-1 3-4 0M10 9c-3-1-4 2-4 2s1 3 4 0"/>',gota:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+ vela:'<path d="M9 21V10h6v11M12 10V7"/><path d="M12 3c1 1.5 1 2.5 0 4-1-1.5-1-2.5 0-4z"/>',luneta:'<path d="M3 14l14-7 2 4-14 7z"/><path d="M10 15l-2 6M13 13l3 8"/>',martelo:'<path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L3 15l3 3 8-8"/>',bigorna:'<path d="M4 8h13a3 3 0 0 0 3-3v3a4 4 0 0 1-4 4h-1v3H9v-3a5 5 0 0 1-5-4z"/><path d="M7 20h10l-2-5H9z"/>',
+ mao:'<path d="M12 21v-6M8 14l4-11 4 11"/><path d="M6 21h12"/>',sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',alvo:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',janela:'<rect x="5" y="3" width="14" height="18" rx="7"/><path d="M12 3v18M5 12h14"/>',
+ sofa:'<path d="M4 12V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 12h20v5H2zM5 17v2M19 17v2"/>',bandeira:'<path d="M5 21V3M5 4h12l-2 4 2 4H5"/>',dado:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>',
+ mapa:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',mascara:'<path d="M3 7c4 0 6 1 9 1s5-1 9-1c0 6-3 10-9 10S3 13 3 7z"/><circle cx="8.5" cy="11" r="1.3"/><circle cx="15.5" cy="11" r="1.3"/>',vapor:'<path d="M8 20c-2-3 2-5 0-8s2-5 0-8M16 20c-2-3 2-5 0-8s2-5 0-8M12 21c-2-3 2-5 0-8"/>',
+ cadeado:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',boneco:'<circle cx="12" cy="5" r="2"/><path d="M12 7v7M7 10h10M9 21l3-7 3 7"/>',cama:'<path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="11" r="1.8"/>',
+ musica:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',arvore:'<path d="M12 21v-6"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>',gargula:'<path d="M5 20l2-8-3-4 4 1 4-5 4 5 4-1-3 4 2 8z"/><circle cx="10" cy="11" r=".8"/><circle cx="14" cy="11" r=".8"/>'};
+const ico=(k,sz)=>`<svg viewBox="0 0 24 24" width="${sz||26}" height="${sz||26}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||IC.casa}</svg>`;
+
+// ---------- cálculo ----------
+window.baseDefault=()=>({on:1,n:'',tp:'movel',po:'mod',cm:[],gg:0});
+const fix=B=>{B.tp=TIPOS[B.tp]?B.tp:'res';B.po=PORTES.some(p=>p[0]===B.po)?B.po:'min';B.cm=Array.isArray(B.cm)?B.cm.filter(x=>x&&CM[x.k]):[];B.cm.forEach(x=>{x.mb=Array.isArray(x.mb)?x.mb.filter(m=>MB[m]&&m!=='gargula'):[]});B.gg=Math.max(0,+B.gg||0);
+ B.pj=Array.isArray(B.pj)?B.pj.filter(p=>p&&p.id&&PJT[p.t]&&(p.t==='gg'||(p.t==='po'?PORTES.some(q=>q[0]===p.k):p.t==='cm'?CM[p.k]:MB[p.k]))):[];B.pj.forEach(p=>{p.dp=Array.isArray(p.dp)?p.dp.filter(d=>d&&+d.v>0):[];p.v=Math.max(0,+p.v||0)});
+ B.dids=Array.isArray(B.dids)?B.dids:[];B.rf=Array.isArray(B.rf)?B.rf:[];B.gf=Array.isArray(B.gf)?B.gf.slice(0,B.gg):[];return B};
+const PJT={cm:'Cômodo',mb:'Mobília',po:'Porte',gg:'Gárgula'};
+const maxG=B=>Math.max(0,PI(B.po)-2);
+window.baseCalc=B=>{fix(B);const P=PORTES[PI(B.po)];let seg=B.tp==='fort'?5:0;
+ B.cm.forEach(x=>{const c=CM[x.k];if(c.s&&!x.dn)seg+=c.s});const g=Math.min(B.gg,maxG(B));seg+=2*g;
+ return {porte:P,max:P[4],usados:B.cm.length,seg:Math.min(20,seg),manut:P[3],cdCm:20+P[4]}};
+// motivo de não poder construir (ou '')
+const pode=(B,k)=>{const c=CM[k],R=baseCalc(B);if(!c.m&&B.cm.some(x=>x.k===k))return 'Já construído';if(R.usados>=R.max)return R.max?'Sem espaço: o porte permite '+R.max+' cômodos':'Base mínima não tem cômodos: aumente o porte';
+ if(c.p&&PI(B.po)<PI(c.p))return 'Precisa de base '+PORTES[PI(c.p)][1].toLowerCase()+' ou maior';if(c.r&&!B.cm.some(x=>x.k===c.r))return 'Precisa de '+CM[c.r].n.toLowerCase();return ''};
+const mbOk=(x,m)=>{const em=MB[m].em;return em==='*'||(Array.isArray(em)&&em.includes(x.k))};
+const mbMax=x=>x.k==='estar'?3:1;
+// o que vai para os jogadores
+window.baseShare=c=>{const B=c&&c.base;if(!B||!B.on)return null;fix(B);if(B.hid)return {hid:1,dids:B.dids.slice(-200),rf:B.rf.slice(-120)};return {n:B.n,tp:B.tp,po:B.po,cm:B.cm.map(x=>({id:x.id,k:x.k,dn:x.dn?1:0,mb:x.mb})),gg:B.gg,m3:window.FC_B3D_ON?1:0,
+ pj:B.pj.map(p=>({id:p.id,t:p.t,k:p.k,cm:p.cm||'',v:p.v,dp:dpSum(p.dp)})),dids:B.dids.slice(-200),rf:B.rf.slice(-120)}};
+
+// ---------- metas: os jogadores juntam dinheiro para uma melhoria ----------
+// p = {id,t:'cm'|'mb'|'po'|'gg',k,cm(id do cômodo, p/ mobília),v(preço),dp:[{p:pid,n:nome,v}]}
+const dpSum=dp=>{const o={};(dp||[]).forEach(d=>{const q=d.p||d.n;(o[q]||(o[q]={p:d.p,n:d.n,v:0})).v+=+d.v||0});return Object.values(o)};
+const pjTot=p=>(p.dp||[]).reduce((a,d)=>a+(+d.v||0),0);
+const pjKey=p=>p.t+':'+p.k+':'+(p.t==='mb'?p.cm||'':'');
+const roomN=(B,id)=>{const x=B.cm.find(y=>y.id===id);return x?CM[x.k].n:'cômodo demolido'};
+const pjName=(B,p)=>p.t==='cm'?CM[p.k].n:p.t==='mb'?MB[p.k].n+' na '+roomN(B,p.cm).toLowerCase():p.t==='po'?'Aumentar para porte '+PORTES[PI(p.k)][1].toLowerCase():'Gárgula animada';
+const pjIco=p=>p.t==='cm'?CM[p.k].ic:p.t==='mb'?'sofa':p.t==='po'?'casa':'gargula';
+const pjCost=(B,p)=>p.t==='cm'?1000:p.t==='mb'?MB[p.k].v:p.t==='po'?Math.max(0,PORTES[PI(p.k)][2]-PORTES[PI(B.po)][2]):MB.gargula.v;
+// motivo de a meta não poder existir/ser construída (ou '')
+const pjWhy=(B,p,build)=>{if(p.t==='cm')return CM[p.k]?pode(B,p.k):'Cômodo desconhecido';
+ if(p.t==='mb'){const x=B.cm.find(y=>y.id===p.cm);if(!x||!MB[p.k]||p.k==='gargula')return 'O cômodo não existe mais';if(!mbOk(x,p.k))return 'Essa mobília não fica nesse cômodo';if(x.mb.includes(p.k))return 'O cômodo já tem essa mobília';if(x.mb.length>=mbMax(x))return x.k==='estar'?'A sala de estar já tem três mobílias':'O cômodo já tem uma mobília';return ''}
+ if(p.t==='po'){const i=PI(p.k);if(!PORTES.some(q=>q[0]===p.k))return 'Porte desconhecido';if(i<=PI(B.po))return 'A base já tem esse porte';if(i>PI(B.po)+1)return 'Aumente um porte de cada vez';return ''}
+ if(p.t==='gg'){const pend=build?0:B.pj.filter(q=>q.t==='gg'&&q.id!==p.id).length;return B.gg+pend>=maxG(B)?(maxG(B)?'Limite de gárgulas do porte':'Gárgulas só a partir do porte formidável'):''}
+ return 'Meta desconhecida'};
+const refund=(B,pid,v,w)=>{v=Math.round((+v||0)*10)/10;if(!pid||v<=0)return;B.rf.push({id:(X()&&X().uid?X().uid():Date.now().toString(36))+Math.random().toString(36).slice(2,5),p:pid,v,w:String(w||'').slice(0,80)});if(B.rf.length>160)B.rf=B.rf.slice(-160)};
+const refundDp=(B,dp,w)=>{dpSum(dp).forEach(d=>refund(B,d.p,d.v,w));return (dp||[]).reduce((a,d)=>a+(+d.v||0),0)};
+const cleanSp=sp=>{if(!sp||typeof sp!=='object'||!PJT[sp.t])return null;const p={t:sp.t,k:String(sp.k||''),cm:sp.t==='mb'?String(sp.cm||''):''};if(p.t==='gg')p.k='gargula';return p};
+// mestre recebe depósitos (chamado por mestre.js). Retorna true se mudou algo.
+window.baseDepRx=(c,pid,list,pn)=>{const B=c.base;if(!B)return false;fix(B);let ch=false;const got=[];
+ list.slice(0,60).forEach(d=>{if(!d||typeof d.id!=='string'||d.id.length>40||B.dids.includes(d.id))return;B.dids.push(d.id);ch=true;
+  const v=Math.floor(+d.v||0);if(v<=0)return;const nm=String(d.n||pn||'Jogador').slice(0,40);const sp=d.sp||{};
+  let p=sp.j?B.pj.find(q=>q.id===sp.j):null;const sp2=cleanSp(sp);
+  if(!p&&sp2)p=B.pj.find(q=>pjKey(q)===pjKey(sp2));
+  if(!p&&sp2&&!pjWhy(B,sp2)){p=Object.assign({id:X().uid()},sp2,{v:pjCost(B,sp2),dp:[]});if(p.v>0)B.pj.push(p);else p=null}
+  if(!p){refund(B,pid,v,'a meta não está mais disponível');return}
+  const use=Math.min(Math.max(0,p.v-pjTot(p)),v);if(use>0){p.dp.push({p:pid,n:nm,v:use});got.push(nm+' juntou '+T$(use)+' para '+pjName(B,p).toLowerCase())}
+  if(v-use>0)refund(B,pid,v-use,'troco: '+pjName(B,p).toLowerCase())});
+ if(B.dids.length>400)B.dids=B.dids.slice(-400);
+ if(got.length)toast(got.slice(0,2).join(' · '));return ch};
+// mestre: constrói a meta na hora (paga ou não)
+function pjBuild(c,id){const B=c.base,p=B.pj.find(q=>q.id===id);if(!p)return;const why=pjWhy(B,p,true);if(why){toast(why);return}
+ const dp=p.dp.slice();
+ if(p.t==='cm')B.cm.push({id:X().uid(),k:p.k,mb:[],fd:dp});
+ else if(p.t==='mb'){const x=B.cm.find(y=>y.id===p.cm);x.mb.push(p.k);(x.mf||(x.mf={}))[p.k]=dp}
+ else if(p.t==='po')B.po=p.k;
+ else if(p.t==='gg'){B.gf[B.gg]=dp;B.gg++}
+ B.pj=B.pj.filter(q=>q.id!==id);save(c,pjName(B,p)+': pronto')}
+function pjCancel(c,id){const B=c.base,p=B.pj.find(q=>q.id===id);if(!p)return;const tot=pjTot(p),nm=pjName(B,p);
+ const body=`<p>${tot?`Cancelar “${esc(nm)}” e devolver ${T$(tot)} para ${esc(dpSum(p.dp).map(d=>d.n+' ('+T$(d.v)+')').join(', '))}?`:`Cancelar “${esc(nm)}”? Ninguém depositou ainda.`}</p><p class="mut">O dinheiro volta sozinho para as fichas quando cada jogador estiver conectado.</p>
+ <div class="bkbt"><button type="button" class="go" data-gmp="ok">${tot?'Cancelar e devolver':'Cancelar meta'}</button><button type="button" data-gmp="x">Voltar</button></div>`;
+ X().popOpen('bzw5','Cancelar meta',body,a=>{if(a==='ok'){refundDp(B,p.dp,'meta cancelada: '+nm.toLowerCase());B.pj=B.pj.filter(q=>q.id!==id);X().popClose('bzw5');save(c,tot?'Meta cancelada, '+T$(tot)+' devolvidos':'Meta cancelada')}else X().popClose('bzw5')})}
+const bar=(a,v)=>{const pc=v>0?Math.min(100,Math.round(a/v*100)):0;return `<div class="bzbar${pc>=100?' full':''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>`};
+const pjCard=(B,p,gm,mine)=>{const a=pjTot(p)+(mine||0),full=a>=p.v;
+ return `<div class="bzpjc${full?' full':''}"><div class="bzpjh"><span class="bzli-i">${ico(pjIco(p),20)}</span><div><b>${esc(pjName(B,p))}</b><small>${T$(Math.min(a,p.v))} de ${T$(p.v)}${full?' · completo':''}</small></div></div>${bar(a,p.v)}
+ ${p.dp.length?`<div class="bzdps">${dpSum(p.dp).map(d=>`<span>${esc(d.n)} <b>${T$(d.v)}</b></span>`).join('')}</div>`:''}
+ ${mine?`<p class="bzpend">Seu depósito de ${T$(mine)} está a caminho do mestre…</p>`:''}
+ ${gm?`<div class="bkbt"><button type="button" class="go" data-bza="pjok" data-j="${esc(p.id)}">${full?'Construir':'Construir agora'}</button><button type="button" data-bza="pjx" data-j="${esc(p.id)}">Cancelar e devolver</button></div>`
+ :full?`<p class="mut">Dinheiro completo. Agora é com o mestre.</p>`:`<div class="bkbt"><button type="button" class="go" data-bzp="dep" data-j="${esc(p.id)}">Depositar</button></div>`}</div>`};
+const pjGM=B=>`<section class="bzpj"><h4>Metas dos jogadores</h4>${B.pj.length?B.pj.map(p=>pjCard(B,p,true)).join(''):'<p class="mut">Os jogadores juntam dinheiro pela mesa online para comprar cômodos, mobílias, gárgulas ou um porte maior. As metas aparecem aqui com o progresso; você constrói quando quiser.</p>'}</section>`;
+
+// ---------- desenho em árvore ----------
+// raiz = a base; filhos = cômodos (os que dependem de outro ficam ligados a ele)
+function rows(B){const R=[[{root:1}]];const lvl={};const depth=x=>{const c=CM[x.k];if(!c.r)return 1;const p=B.cm.find(y=>y.k===c.r);return p?depth(p)+1:1};
+ B.cm.forEach(x=>{const d=depth(x);(lvl[d]=lvl[d]||[]).push(x)});Object.keys(lvl).sort((a,b)=>a-b).forEach(d=>R.push(lvl[d]));return R}
+const nodeH=(B,x,ed)=>{const tag=ed?'button type="button"':'div',end=ed?'button':'div';
+ if(x.root){const t=TIPOS[B.tp],R=baseCalc(B);
+  return `<${tag} class="bzn root st-f" data-bzr="1"><span class="bzi">${ico(t.ic,34)}</span><b>${esc(B.n||'Base do grupo')}</b><small>${esc(t.n)} · ${esc(R.porte[1])}</small><em>Segurança ${R.seg} · ${R.usados}/${R.max} cômodos</em></${end}>`}
+ const c=CM[x.k];
+ return `<${tag} class="bzn ${x.dn?'st-b':'st-f'}" data-bzc="${esc(x.id)}"><span class="bzi">${ico(c.ic,26)}</span><b>${esc(c.n)}</b><small>${esc(c.b)}</small>${x.mb.length?`<span class="bzmb">${x.mb.map(m=>`<i>${esc(MB[m].n)}</i>`).join('')}</span>`:''}${x.dn?'<em>Danificado</em>':''}</${end}>`};
+window.baseTree=(B,ed)=>{fix(B);const R=baseCalc(B);const rs=rows(B);
+ let h=`<div class="bzt"><div class="bzh"><span>Base</span><b>${esc(B.n||'do grupo')}</b><small>${esc(TIPOS[B.tp].n)} · porte ${esc(R.porte[1].toLowerCase())} · manutenção ${T$(R.manut)} por aventura</small></div>
+ <div class="bzw"><svg class="bzl" aria-hidden="true"></svg>${rs.map((row,i)=>`<div class="bzr${i?'':' r0'}">${row.map(x=>nodeH(B,x,ed)).join('')}</div>`).join('')}</div>`;
+ if(!B.cm.length)h+=`<p class="bzempty">${R.max?'Nenhum cômodo ainda.':'A base mínima não tem espaço para cômodos. Aumente o porte para construir.'}</p>`;
+ if(B.gg)h+=`<div class="bzgg">${ico('gargula',20)} ${Math.min(B.gg,maxG(B))} gárgula${B.gg>1?'s':''} animada${B.gg>1?'s':''} guardando a base</div>`;
+ return h+`</div>`};
+window.baseLines=box=>{const w=box&&box.querySelector('.bzw');if(!w)return;const svg=w.querySelector('.bzl');const R=w.getBoundingClientRect();svg.setAttribute('width',R.width);svg.setAttribute('height',R.height);svg.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);
+ const pos=k=>{const n=w.querySelector(k);if(!n)return null;const r=n.querySelector('.bzi').getBoundingClientRect();return {x:r.left+r.width/2-R.left,t:r.top-R.top,b:r.bottom-R.top,off:n.classList.contains('st-b')}};
+ const B=w._B;if(!B)return;const root=pos('[data-bzr]');let h='';
+ B.cm.forEach(x=>{const c=CM[x.k];const pa=c.r&&B.cm.find(y=>y.k===c.r);const a=pa?pos(`[data-bzc="${CSS.escape(pa.id)}"]`):root,b=pos(`[data-bzc="${CSS.escape(x.id)}"]`);if(!a||!b)return;
+  const my=(a.b+b.t)/2;h+=`<path class="${b.off?'off':''}" d="M${a.x} ${a.b} C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.t}"/>`});svg.innerHTML=h};
+const draw=(box,B,ed)=>{box.innerHTML=baseTree(B,ed);const w=box.querySelector('.bzw');w._B=B;requestAnimationFrame(()=>baseLines(box))};
+window.addEventListener('resize',()=>document.querySelectorAll('.bzbox').forEach(b=>baseLines(b)));
+// resumo dos benefícios para os residentes
+const benH=B=>{const L=[['Tipo · '+TIPOS[B.tp].n,TIPOS[B.tp].b]];
+ B.cm.forEach(x=>{if(x.dn)return;L.push([CM[x.k].n,CM[x.k].b]);x.mb.forEach(m=>L.push(['· '+MB[m].n,MB[m].b]))});
+ if(B.gg)L.push(['Gárgulas',MB.gargula.b]);
+ return `<details class="bzben" open><summary>Benefícios dos residentes</summary><ul>${L.map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}</ul><p class="mut">Os benefícios da base contam como benefícios de estruturas: somam entre si, mas não com os de outras estruturas (dádivas, domínios, negócios).</p></details>`};
+
+// ---------- mestre: aba Base ----------
+const X=()=>window.GMX;
+window.baseTab=c=>{if(!c.base)c.base=baseDefault();const B=fix(c.base),R=baseCalc(B);setTimeout(()=>{const b=document.getElementById('bzgm');if(b)draw(b,B,true)},0);if(window.base3dOn&&base3dOn())base3dUpdate(B);
+ return `<div class="bzbox bzgm" id="bzgm"></div>
+ <div class="bkbt bzact">${window.base3dOpen&&window.FC_B3D_ON?'<button type="button" class="go bz3d" data-bza="3d">Ver a casa em 3D</button>':''}<button type="button" class="go" data-bza="new">+ Construir cômodo</button><button type="button" data-bza="cfg">Tipo, porte e nome</button><button type="button" data-bza="gg">Gárgulas (${Math.min(B.gg,maxG(B))}/${maxG(B)})</button><button type="button" data-bza="vis" aria-pressed="${B.hid?'true':'false'}">${B.hid?'Mostrar aos jogadores':'Esconder dos jogadores'}</button></div>
+ ${B.hid?'<p class="bzhid">Escondida: os jogadores não veem a base nem as metas. Devoluções de dinheiro continuam chegando.</p>':''}
+ <div class="bzinfo"><div><b>${R.usados}/${R.max}</b><small>cômodos</small></div><div><b>${R.seg}</b><small>segurança</small></div><div><b>${T$(R.manut)}</b><small>manutenção</small></div><div><b>CD ${R.cdCm}</b><small>construir cômodo</small></div></div>
+ ${pjGM(B)}
+ ${benH(B)}
+ <details class="bzrg"><summary>Como funciona (Heróis de Arton)</summary><ul>
+ <li><b>Construir a base:</b> ação entre aventuras, ${T$(1000)} e teste de Nobreza CD 20 (outros podem ajudar). Passou: base mínima. Comprar pronta custa 3× o valor do porte.</li>
+ <li><b>Aumentar o porte:</b> ação entre aventuras, a diferença de preço e teste com CD 20 + cômodos do novo porte.</li>
+ <li><b>Construir cômodo:</b> ação entre aventuras, ${T$(1000)} e Nobreza CD ${R.cdCm}. Falhou: pode tentar de novo pagando outra vez.</li>
+ <li><b>Manutenção:</b> paga no início de cada aventura. Sem pagar, um cômodo fica danificado e sem bônus até ser reparado (ação entre aventuras e metade do custo).</li>
+ <li><b>Segurança:</b> invasores com ND abaixo da segurança sofrem a diferença como penalidade em perícias e dano; com ND 5 abaixo, nem conseguem entrar.</li>
+ <li><b>Mobílias:</b> compradas como itens; uma por cômodo (a sala de estar aceita três). Podem mudar de cômodo entre aventuras.</li>
+ <li><b>Reforma:</b> trocar o tipo custa metade da construção, CD 20 + nº de cômodos; cômodos que exigiam o tipo antigo são destruídos.</li></ul></details>
+ <p class="mut bznote">${B.hid?'A base está escondida dos jogadores.':'Os jogadores veem a base na ficha, pelo cartão da mesa online, e ela se atualiza na hora.'}</p>`};
+const save=(c,msg)=>{X().gmSave();X().gmPubSoon(c);X().campRender();if(msg)toast(msg)};
+function cfg(c){const B=c.base;let tp=B.tp,po=B.po;
+ const html=()=>`<label for="bzn1">Nome da base</label><input id="bzn1" class="gmi" value="${esc(B.n||'')}" placeholder="Ex.: Torre do Grifo" autocomplete="off">
+ <div class="mut" style="margin:12px 0 4px">Tipo</div><div class="bzopt">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" class="${tp===k?'on':''}" data-gmp="tp" data-v="${k}" aria-pressed="${tp===k}"><span>${ico(t.ic,20)}</span><b>${esc(t.n)}</b><small>${esc(t.b)}</small></button>`).join('')}</div>
+ <div class="mut" style="margin:12px 0 4px">Porte</div><div class="bzopt po">${PORTES.map(p=>`<button type="button" class="${po===p[0]?'on':''}" data-gmp="po" data-v="${p[0]}" aria-pressed="${po===p[0]}"><b>${p[1]}</b><small>${p[4]} cômodos · manutenção ${T$(p[3])} · construir ${T$(p[2])}</small><small>${esc(p[5])}</small></button>`).join('')}</div>
+ ${B.cm.length>PORTES[PI(po)][4]?`<p class="bzwarn">Este porte comporta ${PORTES[PI(po)][4]} cômodos e a base tem ${B.cm.length}. Demola alguns antes de diminuir.</p>`:''}
+ <div class="bkbt"><button type="button" class="go" data-gmp="ok">Salvar</button></div>`;
+ X().popOpen('bzw1','Tipo, porte e nome',html(),(a,b)=>{const n=document.getElementById('bzn1');if(n)B.n=n.value.trim();
+  if(a==='tp'){tp=b.dataset.v;X().popBody('bzw1',html())}else if(a==='po'){po=b.dataset.v;X().popBody('bzw1',html())}
+  else if(a==='ok'){if(B.cm.length>PORTES[PI(po)][4]){toast('A base tem mais cômodos do que esse porte comporta');return}B.tp=tp;B.po=po;B.gg=Math.min(B.gg,maxG(B));X().popClose('bzw1');save(c,'Base salva')}},t=>{if(t.id==='bzn1')B.n=t.value})}
+function novo(c){const B=c.base,R=baseCalc(B);
+ const html=()=>`<p class="mut">Ação entre aventuras, ${T$(1000)} e teste de Nobreza CD ${R.cdCm}. Toque no cômodo construído.</p><div class="bzlist">${Object.entries(CM).map(([k,x])=>{const why=pode(B,k);
+  return `<button type="button" class="bzli${why?' off':''}" data-gmp="add" data-v="${k}" ${why?'aria-disabled="true"':''}><span class="bzli-i">${ico(x.ic,22)}</span><span><b>${esc(x.n)}</b><small>${esc(x.b)}</small>${why?`<em>${esc(why)}</em>`:x.r||x.p?`<em class="ok">${esc([x.r?'Depois de '+CM[x.r].n.toLowerCase():'',x.p?'Base '+PORTES[PI(x.p)][1].toLowerCase()+'+':''].filter(Boolean).join(' · '))}</em>`:''}</span></button>`}).join('')}</div>`;
+ X().popOpen('bzw2','Construir cômodo',html(),(a,b)=>{if(a!=='add')return;const k=b.dataset.v,why=pode(B,k);if(why){toast(why);return}B.cm.push({id:X().uid(),k,mb:[]});X().popClose('bzw2');save(c,CM[k].n+' construído')})}
+function room(c,id){const B=c.base,x=B.cm.find(y=>y.id===id);if(!x)return;const k=CM[x.k];let ask='';
+ const casc=()=>{const rm=new Set([x.id]);let ch=true;while(ch){ch=false;B.cm.forEach(y=>{const r=CM[y.k].r;if(r&&!rm.has(y.id)&&!B.cm.some(z=>z.k===r&&!rm.has(z.id))){rm.add(y.id);ch=true}})}return rm};
+ const paidOf=y=>(y.fd||[]).reduce((a,d)=>a+(+d.v||0),0)+Object.entries(y.mf||{}).filter(([m])=>y.mb.includes(m)).reduce((a,[,dp])=>a+(dp||[]).reduce((b,d)=>b+(+d.v||0),0),0);
+ const mfOf=m=>((x.mf||{})[m]||[]);const mfTot=m=>mfOf(m).reduce((a,d)=>a+(+d.v||0),0);
+ const html=()=>{const avail=Object.entries(MB).filter(([m])=>m!=='gargula'&&mbOk(x,m));const rm=casc(),deps=B.cm.filter(y=>rm.has(y.id)&&y.id!==x.id),paid=B.cm.filter(y=>rm.has(y.id)).reduce((a,y)=>a+paidOf(y),0);
+  return `<div class="bzhd"><span class="bzli-i">${ico(k.ic,26)}</span><div><b>${esc(k.n)}</b><div class="mut">${esc(k.b)}</div>${(x.fd||[]).length?`<div class="bzpaid">Pago pelos jogadores: ${esc(dpSum(x.fd).map(d=>d.n+' '+T$(d.v)).join(', '))}</div>`:''}</div></div>
+  <div class="mut" style="margin:12px 0 4px">Mobília${mbMax(x)>1?'s (até '+mbMax(x)+')':' (uma)'}</div>
+  ${ask?`<div class="bzask"><p>Tirar ${esc(MB[ask].n.toLowerCase())}? Os jogadores pagaram ${T$(mfTot(ask))} por ela.</p><div class="bkbt"><button type="button" class="go" data-gmp="mbr">Tirar e devolver ${T$(mfTot(ask))}</button><button type="button" data-gmp="mbk">Só tirar</button><button type="button" data-gmp="mbc">Manter</button></div></div>`:''}
+  <div class="bzlist">${avail.map(([m,v])=>{const on=x.mb.includes(m),pd=on&&mfTot(m);return `<button type="button" class="bzli mb${on?' on':''}" data-gmp="mb" data-v="${m}" aria-pressed="${on}"><span><b>${esc(v.n)} · ${T$(v.v)}</b><small>${esc(v.b)}</small>${pd?`<em class="ok">Pago pelos jogadores</em>`:''}</span></button>`}).join('')}</div>
+  <label class="bzck"><input type="checkbox" data-bzdn ${x.dn?'checked':''}> Danificado (manutenção não paga): sem bônus até o reparo</label>
+  <div class="bkbt"><button type="button" class="go" data-gmp="x">Pronto</button>${paid?`<button type="button" data-gmp="delr">Demolir e devolver ${T$(paid)}</button>`:''}<button type="button" data-gmp="del">Demolir</button></div>
+  ${deps.length?`<p class="mut">Demolir também remove: ${esc(deps.map(y=>CM[y.k].n).join(', '))}.</p>`:''}`};
+ const rmMb=(m,back)=>{if(back)refundDp(B,mfOf(m),MB[m].n.toLowerCase()+' retirada');x.mb=x.mb.filter(q=>q!==m);if(x.mf)delete x.mf[m]};
+ const m=X().popOpen('bzw3',k.n,html(),(a,b)=>{
+  if(a==='mb'){const v=b.dataset.v;
+   if(x.mb.includes(v)){if(mfTot(v)){ask=v;X().popBody('bzw3',html());return}rmMb(v,false)}
+   else if(x.mb.length>=mbMax(x)){if(mbMax(x)===1){const old=x.mb[0];if(mfTot(old)){toast('A mobília atual foi paga pelos jogadores: tire ela antes');return}rmMb(old,false);x.mb=[v]}else{toast('A sala de estar comporta até três mobílias');return}}else x.mb.push(v);
+   X().popBody('bzw3',html());X().gmSave();X().gmPubSoon(c)}
+  else if(a==='mbr'||a==='mbk'){const v=ask;ask='';rmMb(v,a==='mbr');X().popBody('bzw3',html());X().gmSave();X().gmPubSoon(c);if(a==='mbr')toast('Devolvido aos jogadores')}
+  else if(a==='mbc'){ask='';X().popBody('bzw3',html())}
+  else if(a==='del'||a==='delr'){const rm=casc();let tot=0;if(a==='delr')B.cm.filter(y=>rm.has(y.id)).forEach(y=>{tot+=refundDp(B,y.fd,CM[y.k].n.toLowerCase()+' demolido');Object.entries(y.mf||{}).forEach(([q,dp])=>{if(y.mb.includes(q))tot+=refundDp(B,dp,MB[q].n.toLowerCase()+' retirada')})});
+   B.cm=B.cm.filter(y=>!rm.has(y.id));X().popClose('bzw3');save(c,k.n+' demolido'+(tot?', '+T$(tot)+' devolvidos':''))}},
+  null,()=>{X().campRender()});
+ m.addEventListener('change',e=>{if(e.target.matches('[data-bzdn]')){x.dn=e.target.checked?1:0;X().gmSave();X().gmPubSoon(c)}})}
+function garg(c){const B=c.base;const mx=maxG(B);const lastPaid=()=>{const dp=B.gf[B.gg-1];return dp?dp.reduce((a,d)=>a+(+d.v||0),0):0};
+ const html=()=>`<p>${esc(MB.gargula.b)} Preço ${T$(MB.gargula.v)} cada.</p><p class="mut">Porte ${esc(PORTES[PI(B.po)][1].toLowerCase())}: até ${mx} gárgula${mx===1?'':'s'}.${B.gf.filter(Boolean).length?' '+B.gf.filter(Boolean).length+' paga'+(B.gf.filter(Boolean).length>1?'s':'')+' pelos jogadores.':''}</p>
+ <div class="bzstep"><button type="button" data-gmp="m" ${B.gg<=0?'disabled':''} aria-label="Menos">−</button><b>${Math.min(B.gg,mx)}</b><button type="button" data-gmp="p" ${B.gg>=mx?'disabled':''} aria-label="Mais">+</button></div>
+ <div class="bkbt"><button type="button" class="go" data-gmp="x">Pronto</button>${lastPaid()?`<button type="button" data-gmp="mr">Tirar uma e devolver ${T$(lastPaid())}</button>`:''}</div>`;
+ X().popOpen('bzw4','Gárgulas animadas',html(),a=>{if(a==='m'){B.gg=Math.max(0,B.gg-1);B.gf=B.gf.slice(0,B.gg)}else if(a==='mr'&&B.gg>0){const dp=B.gf[B.gg-1]||[];refundDp(B,dp,'gárgula retirada');B.gg--;B.gf=B.gf.slice(0,B.gg);toast('Devolvido aos jogadores')}else if(a==='p')B.gg=Math.min(mx,B.gg+1);X().popBody('bzw4',html());X().gmSave();X().gmPubSoon(c)},null,()=>X().campRender())}
+document.addEventListener('click',e=>{if(!e.target.closest)return;const t=e.target.closest('#bzgm [data-bzc],#bzgm [data-bzr],[data-bza]');if(!t)return;const app=document.getElementById('app');if(!app||!app.contains(t))return;
+ const c=X()&&X().camp&&X().camp();if(!c||!c.base)return;
+ if(t.dataset.bzc)room(c,t.dataset.bzc);else if(t.dataset.bzr)cfg(c);
+ else{const a=t.dataset.bza;if(a==='new')novo(c);else if(a==='cfg')cfg(c);else if(a==='gg')garg(c);else if(a==='pjok')pjBuild(c,t.dataset.j);else if(a==='pjx')pjCancel(c,t.dataset.j);else if(a==='3d'&&window.FC_B3D_ON){base3dOpen(c.base)}else if(a==='vis'){c.base.hid=c.base.hid?0:1;save(c,c.base.hid?'Base escondida dos jogadores':'Base visível para os jogadores')}}});
+
+// ---------- jogador: tela cheia (ver a base e juntar dinheiro) ----------
+const G=()=>window.GMX||{};
+const plMine=(sid,j)=>(G().bzPending?G().bzPending(sid):[]).filter(d=>d.sp&&d.sp.j===j).reduce((a,d)=>a+(+d.v||0),0);
+// opções de nova meta para o jogador
+const plOpts=B=>{const o=[];const has=sp=>B.pj.some(q=>pjKey(q)===pjKey(sp));
+ Object.entries(CM).forEach(([k,c])=>{const sp={t:'cm',k};if(!has(sp)&&!pjWhy(B,sp))o.push(['Cômodos',sp,c.n,c.b,c.ic])});
+ B.cm.forEach(x=>Object.entries(MB).forEach(([m,v])=>{if(m==='gargula')return;const sp={t:'mb',k:m,cm:x.id};if(!has(sp)&&!pjWhy(B,sp))o.push(['Mobílias · '+CM[x.k].n,sp,v.n,v.b,'sofa'])}));
+ const nx=PORTES[PI(B.po)+1];if(nx){const sp={t:'po',k:nx[0]};if(!has(sp)&&!pjWhy(B,sp))o.push(['Base',sp,'Porte '+nx[1].toLowerCase(),nx[4]+' cômodos · '+nx[5],'casa'])}
+ const sg={t:'gg',k:'gargula'};if(!pjWhy(B,sg))o.push(['Base',sg,'Gárgula animada',MB.gargula.b,'gargula']);
+ return o};
+function plRender(m){const B=m._B,sid=m.dataset.sid;const box=m.querySelector('.bzpj-pl');if(!box)return;
+ if(!sid||!G().bzDeposit){box.innerHTML='';return}
+ const pend=(G().bzPending?G().bzPending(sid):[]);const orphan=pend.filter(d=>!d.sp||!d.sp.j||!B.pj.some(q=>q.id===d.sp.j)).reduce((a,d)=>a+(+d.v||0),0);
+ box.innerHTML=`<section class="bzpj"><h4>Juntar dinheiro</h4><p class="mut">Suas economias: <b>${T$(G().bzTot(sid))}</b>. O valor sai da sua ficha na hora e vai para a meta.</p>
+ ${B.pj.map(p=>pjCard(B,p,false,plMine(sid,p.id))).join('')}
+ ${orphan?`<p class="bzpend">${T$(orphan)} a caminho do mestre para uma meta nova…</p>`:''}
+ <div class="bkbt"><button type="button" data-bzp="new">+ Nova meta</button></div></section>`}
+function plDlg(m,title,body,on){let d=m.querySelector('.bzdlg');if(d)d.remove();d=document.createElement('div');d.className='bzdlg';d.setAttribute('role','dialog');d.setAttribute('aria-label',title);
+ d.innerHTML=`<div class="bzdlg-c"><div class="bzdlg-t"><b>${esc(title)}</b><button type="button" data-bzd="x" aria-label="Fechar">✕</button></div><div class="bzdlg-b">${body}</div></div>`;m.append(d);
+ d.addEventListener('click',e=>{const t=e.target.closest('[data-bzd]');if(e.target===d||(t&&t.dataset.bzd==='x')){d.remove();return}if(t)on(t.dataset.bzd,t,d)});return d}
+function plAmount(m,sp,p){const B=m._B,sid=m.dataset.sid,eco=G().bzTot(sid);const v=p?p.v:pjCost(B,sp);const falta=Math.max(0,v-(p?pjTot(p):0)-(p?plMine(sid,p.id):0));const nm=p?pjName(B,p):pjName(B,Object.assign({},sp));
+ const mx=Math.floor(Math.min(falta,eco));
+ const body=`<p><b>${esc(nm)}</b><br><span class="mut">Faltam ${T$(falta)} · suas economias: ${T$(eco)}</span></p>
+ <label for="bzval">Quanto depositar (T$)</label><input id="bzval" class="gmi" type="number" inputmode="numeric" min="1" max="${mx}" step="1" placeholder="Ex.: ${Math.min(mx,500)||100}">
+ <div class="bzchips">${[100,500,1000].filter(q=>q<mx).map(q=>`<button type="button" data-bzd="q" data-v="${q}">${T$(q)}</button>`).join('')}${mx>0?`<button type="button" data-bzd="q" data-v="${mx}">${mx>=falta?'Tudo que falta':'Tudo que tenho'} (${T$(mx)})</button>`:''}</div>
+ ${mx<=0?`<p class="bzwarn">${falta<=0?'Essa meta já está completa.':'Você não tem dinheiro na ficha.'}</p>`:''}
+ <div class="bkbt"><button type="button" class="go" data-bzd="ok" ${mx<=0?'disabled':''}>Depositar</button></div>`;
+ plDlg(m,'Depositar',body,(a,t,d)=>{const inp=d.querySelector('#bzval');if(a==='q'){inp.value=t.dataset.v;return}
+  if(a!=='ok')return;const val=Math.floor(+inp.value||0);if(val<=0){toast('Digite um valor');return}if(val>falta){toast('Faltam só '+T$(falta)+' para essa meta');return}
+  const err=G().bzDeposit(sid,Object.assign({j:p?p.id:''},sp),val);if(err){toast(err);return}d.remove();toast(T$(val)+' enviados para '+nm.toLowerCase());plRender(m)})}
+function plNew(m){const B=m._B;const o=plOpts(B);let g='';
+ const body=o.length?`<p class="mut">Escolha o que o grupo quer comprar. O preço segue o Heróis de Arton (cômodo ${T$(1000)}; mobília pelo preço dela).</p><div class="bzlist">${o.map(([gr,sp,n,b,ic],i)=>{const h=gr!==g?`<div class="bzgh">${esc(gr)}</div>`:'';g=gr;return h+`<button type="button" class="bzli" data-bzd="pick" data-i="${i}"><span class="bzli-i">${ico(ic,22)}</span><span><b>${esc(n)} · ${T$(pjCost(B,sp))}</b><small>${esc(b)}</small></span></button>`}).join('')}</div>`
+  :'<p class="mut">Não há nada novo para comprar agora: a base está sem espaço ou tudo já é uma meta.</p>';
+ plDlg(m,'Nova meta',body,(a,t,d)=>{if(a!=='pick')return;const sp=o[+t.dataset.i][1];d.remove();plAmount(m,sp,null)})}
+window.baseOpenPlayer=(B,camp,sid)=>{if(!B||B.hid)return;let m=document.getElementById('bzpl');if(m)m.remove();m=document.createElement('div');m.id='bzpl';m.className='bzpl';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Base do grupo');m.dataset.sid=sid||'';
+ m.innerHTML=`<div class="bzpl-t"><small>${esc(camp||'Campanha')}</small><button type="button" class="bzpl-x" aria-label="Fechar">✕</button></div><div class="bzbox"></div>${window.base3dOpen&&(B.m3||window.FC_B3D_ON)?'<div class="bkbt"><button type="button" class="go bz3d" data-bzp="3d">Ver a casa em 3D</button></div>':''}<div class="bzpj-pl"></div><div class="bzpl-b"></div><p class="bzpl-n">Quem constrói e organiza a base é o mestre.</p>`;
+ document.body.append(m);document.body.style.overflow='hidden';const B2=fix(JSON.parse(JSON.stringify(B)));m._B=B2;draw(m.querySelector('.bzbox'),B2,false);m.querySelector('.bzpl-b').innerHTML=benH(B2);plRender(m);
+ const close=()=>{m.remove();document.body.style.overflow='';document.removeEventListener('keydown',k)};const k=ev=>{if(ev.key==='Escape'){const d=m.querySelector('.bzdlg');if(d)d.remove();else close()}};document.addEventListener('keydown',k);
+ m.querySelector('.bzpl-x').addEventListener('click',close);
+ m.addEventListener('click',e=>{const t=e.target.closest('[data-bzp]');if(!t||t.closest('.bzdlg'))return;if(t.dataset.bzp==='3d')base3dOpen(m._B);else if(t.dataset.bzp==='new')plNew(m);else if(t.dataset.bzp==='dep'){const p=m._B.pj.find(q=>q.id===t.dataset.j);if(p)plAmount(m,{t:p.t,k:p.k,cm:p.cm||''},p)}})};
+window.baseRefreshPlayer=(B,camp,sid)=>{const m=document.getElementById('bzpl');if(!m)return;if(sid&&m.dataset.sid&&m.dataset.sid!==sid)return;if(!B||B.hid){if(window.base3dClose)base3dClose();m.remove();document.body.style.overflow='';return}const B2=fix(JSON.parse(JSON.stringify(B)));m._B=B2;if(window.base3dUpdate)base3dUpdate(B2);draw(m.querySelector('.bzbox'),B2,false);m.querySelector('.bzpl-b').innerHTML=benH(B2);plRender(m)};
+window.baseCard=B=>{if(!B||B.hid)return null;const b=fix(JSON.parse(JSON.stringify(B))),R=baseCalc(b);return {t:b.n||'Base do grupo',s:TIPOS[b.tp].n+' · '+R.usados+' cômodo'+(R.usados===1?'':'s')+' · segurança '+R.seg}};
+window.BASE_DATA={TIPOS,PORTES,CM,MB};
+})();
+// ===== BASE EM 3D: "Casa sobre Rodas" (modelo do mestre, ligado à regra de Bases) =====
+// Mostra só o que o grupo construiu: cômodos (B.cm), mobílias de cada cômodo (x.mb), domo e gárgulas.
+// Os espaços livres do porte aparecem como cômodos vazios. three.js r128 é carregado só ao abrir.
+(()=>{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let THREE_P=null;
+const need3=()=>THREE_P||(THREE_P=new Promise((ok,no)=>{if(window.THREE&&THREE.OrbitControls)return ok();
+ const load=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src=u;s.onload=a;s.onerror=()=>{s.remove();b()};document.head.append(s)});
+ const sets=[['three3d.js'],['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js']];
+ (async()=>{for(const set of sets){try{for(const u of set){if(window.THREE&&THREE.OrbitControls)break;await load(u)}if(window.THREE&&THREE.OrbitControls)return ok()}catch(e){}}no(new Error('3d'))})()}).catch(e=>{THREE_P=null;throw e}));
+
+let CUR=null; // cena aberta
+window.base3dOn=()=>!!CUR;
+window.base3dClose=()=>{if(CUR)CUR.close()};
+window.base3dUpdate=B=>{if(CUR&&B)CUR.update(B)};
+window.base3dOpen=async(B,opt)=>{opt=opt||{};if(CUR)CUR.close();
+ const ov=document.createElement('div');ov.className='b3d';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Base em 3D');
+ ov.innerHTML=`<canvas class="b3d-cv"></canvas><div class="b3d-top"><h1></h1><p class="b3d-sub"></p></div><button type="button" class="b3d-x" aria-label="Fechar">✕</button>
+ <aside class="b3d-info b3d-card" hidden><button type="button" class="b3d-ix" aria-label="Fechar">×</button><b></b><small></small><p class="b3d-d"></p><p class="b3d-m"></p></aside>
+ <div class="b3d-bar b3d-card" role="toolbar" aria-label="Controles da casa"><div class="b3d-row"><button type="button" class="b3d-b b3d-motor">Ligar motor</button><div class="b3d-seg b3d-vistas"><button type="button" class="b3d-b on" data-v="fechada">Fachada</button><button type="button" class="b3d-b" data-v="corte">Corte</button></div><div class="b3d-seg b3d-andares"></div></div><div class="b3d-row b3d-scroll b3d-comodos"></div></div>
+ <div class="b3d-load">Montando a casa…</div>`;
+ document.body.append(ov);document.body.style.overflow='hidden';
+ let closed=false;const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
+ const close=()=>{if(closed)return;closed=true;document.removeEventListener('keydown',kd);try{api&&api.dispose()}catch(e){}ov.remove();if(!document.getElementById('bzpl'))document.body.style.overflow='';if(CUR===me)CUR=null};
+ ov.querySelector('.b3d-x').addEventListener('click',close);
+ let api=null;const me={close,update:b=>{if(api)api.update(b)}};CUR=me;
+ try{await need3()}catch(e){if(!closed){ov.querySelector('.b3d-load').innerHTML='Não deu para carregar o 3D.<br><small>Confira a internet e tente de novo.</small>'}return}
+ if(closed)return;
+ try{api=cena(ov,B,opt)}catch(e){console.error(e);ov.querySelector('.b3d-load').textContent='Não deu para montar a casa neste aparelho.';return}
+ const ld=ov.querySelector('.b3d-load');if(ld)ld.remove()};
+
+function cena(ov,B0,opt){
+const $=s=>ov.querySelector(s);
+const D=window.BASE_DATA,CMN=D.CM,MBN=D.MB,PORTES=D.PORTES;
+const MAX_CM=15,POR_ANDAR=4,ALT=2.3;
+
+/* ---------- PALETA ---------- */
+const COR={
+ madeira:0x8a5a34,madeiraEsc:0x4e2f1a,madeiraClara:0xb98552,viga:0x3b2414,
+ reboco:0xeadfc4,rebocoInt:0xf1e7d2,ardosia:0x5b6b82,ardosiaEsc:0x3c4859,
+ ferro:0x3a3836,latao:0xc9a043,vermelho:0x8e2f28,vidro:0x9cc9d4,branco:0xf4f0e6,
+ tecido:0xa8394a,azul:0x4c6fa8,rosa:0xd98aa0,verde:0x5f8a3f,folha:0x4f7f3a,verdeEsc:0x2f5a3a,
+ grama:0x86a55a,terra:0x6b4a2e,pedra:0x8d8780,pedraEsc:0x6a655f,pedraClara:0xc4bcae,
+ agua:0x6fa8c8,barro:0xa0522d,areia:0xd9c08a,tatame:0xb7b07a,feno:0xd9b950,papel:0xe8d9b0,
+ roxo:0x6a3d8a,preto:0x1e1a18,pele:0xd9a77a,couro:0x6a3a1a,laranja:0xe07a2a
+};
+const mat=o=>new THREE.MeshStandardMaterial(Object.assign({flatShading:true,roughness:.85},o));
+const MT={
+ metal:mat({color:0xb9bec6,metalness:.75,roughness:.32}),ouro:mat({color:0xf0c04a,metalness:.85,roughness:.28,emissive:0x3a2600}),
+ prata:mat({color:0xdfe3e8,metalness:.9,roughness:.2}),cobre:mat({color:0xc06a3a,metalness:.7,roughness:.35}),
+ vidro:mat({color:COR.vidro,emissive:0x2e2412,roughness:.2,metalness:.3}),
+ vidroT:mat({color:0xbfe6ee,transparent:true,opacity:.32,roughness:.1,depthWrite:false,side:THREE.DoubleSide}),
+ cristal:mat({color:0xa8f0ff,transparent:true,opacity:.7,emissive:0x2aa8c8,emissiveIntensity:.6,roughness:.05}),
+ magia:mat({color:0xc9a0ff,emissive:0x8a3cff,emissiveIntensity:1}),magiaV:mat({color:0x9dffc8,emissive:0x20d070,emissiveIntensity:1}),
+ fogo:mat({color:0xffa040,emissive:0xff6a10,emissiveIntensity:1}),luz:mat({color:0xfff0b0,emissive:0xffc850,emissiveIntensity:.9}),
+ espelho:mat({color:0xe6eef2,metalness:1,roughness:.05}),olhoV:mat({color:0xff3030,emissive:0xff1010}),
+ cupula:mat({color:COR.ardosia,side:THREE.DoubleSide}),pisoA:mat({color:0xf1e6d2,roughness:.25,metalness:.15}),pisoB:mat({color:0x5a3a28,roughness:.25,metalness:.15}),
+ domo:mat({color:0x8fe3ff,transparent:true,opacity:.14,emissive:0x3ab8e8,emissiveIntensity:.5,side:THREE.DoubleSide,depthWrite:false}),
+ vitral:[0xd23b3b,0x2f6fd8,0xe8b020,0x3aa860,0x8a3cc8].map(c=>mat({color:c,emissive:c,emissiveIntensity:.45,roughness:.3}))
+};
+
+/* ---------- visual de cada cômodo (id = cm_ + chave da regra) ---------- */
+const COMODOS=[
+ {id:'cm_adega',desc:'barris, garrafas e porão de pedra',pos:'baixo',parede:'pedra',janela:'grade',chao:COR.pedra},
+ {id:'cm_armorial',desc:'armas e escudos expostos'},
+ {id:'cm_biblioteca',desc:'estantes altas, escada e mesa de leitura'},
+ {id:'cm_calabouco',desc:'celas com grades, correntes e tochas',pos:'baixo',parede:'pedra',janela:'grade',chao:COR.pedra},
+ {id:'cm_meditacao',desc:'almofadas, incenso e ambiente calmo',pos:'alto'},
+ {id:'cm_cozinha',desc:'fogão a lenha, panelas penduradas e mesa',pos:'baixo'},
+ {id:'cm_despensa',desc:'caixotes, sacos de grãos e mantimentos',pos:'baixo'},
+ {id:'cm_enfermaria',desc:'macas, ataduras e ervas secando'},
+ {id:'cm_estabulo',desc:'baias, feno e selas',pos:'baixo',chao:COR.feno},
+ {id:'cm_estufa',desc:'teto de vidro e plantas raras',pos:'alto',parede:'vidro',telhado:'vidro',chao:COR.pedraClara},
+ {id:'cm_gabinete',desc:'tomos, símbolos arcanos e bola de cristal'},
+ {id:'cm_domo',desc:'cúpula mágica translúcida sobre a casa',especial:'domo'},
+ {id:'cm_laboratorio',desc:'frascos, alambiques e círculo mágico'},
+ {id:'cm_ginasio',desc:'pesos, saco de pancada e tatame',chao:COR.tatame},
+ {id:'cm_guarita',desc:'pequena torre de vigia',pos:'alto',telhado:'torre'},
+ {id:'cm_jardim',desc:'canteiros, fonte e sebes',pos:'alto',aberto:true,chao:COR.grama},
+ {id:'cm_lavanderia',desc:'tinas, varais e roupas'},
+ {id:'cm_memorial',desc:'estátuas, velas e placas com nomes',parede:'pedra',chao:COR.pedraClara},
+ {id:'cm_observatorio',desc:'cúpula aberta com telescópio',pos:'alto',telhado:'cupula'},
+ {id:'cm_oficina',desc:'bancada e ferramentas',pos:'baixo'},
+ {id:'cm_forjaria',desc:'forja acesa, fole e armas',pos:'baixo',parede:'pedra',janela:'grade',chao:COR.pedra},
+ {id:'cm_oratorio',desc:'pequeno altar com velas',janela:'vitral'},
+ {id:'cm_tabernaculo',desc:'altar maior com vitrais',janela:'vitral',chao:COR.pedraClara},
+ {id:'cm_patio',desc:'bonecos de treino e alvos',aberto:true,chao:COR.areia},
+ {id:'cm_sacada',desc:'varanda com parapeito',pos:'alto',aberto:true,parapeito:'pedra',chao:COR.pedraClara},
+ {id:'cm_estar',desc:'sofás, poltronas e tapete'},
+ {id:'cm_guerra',desc:'mesa com mapa tático e estandartes'},
+ {id:'cm_jogos',desc:'mesas de cartas e dados'},
+ {id:'cm_mapas',desc:'mapas nas paredes e globo'},
+ {id:'cm_tesouro',desc:'moedas, baús e joias',janela:'grade'},
+ {id:'cm_baile',desc:'salão amplo com piso polido'},
+ {id:'cm_seguranca',desc:'armadilhas, alavancas e trancas',pos:'baixo',parede:'pedra',janela:'grade',chao:COR.pedra},
+ {id:'cm_perigo',desc:'arena de treino com obstáculos',aberto:true,chao:COR.areia},
+ {id:'cm_suite',desc:'quarto com cama de casal'},
+ {id:'cm_tablado',desc:'pequeno palco com cortina'},
+ {id:'cm_vergel',desc:'pomar e horta',pos:'alto',aberto:true,chao:COR.grama}
+];
+const CMV={};COMODOS.forEach(c=>CMV[c.id]=c);
+const TETO={mb_lustre:1};
+
+/* ---------- utilidades de modelagem ---------- */
+const _m={};
+const M=c=>_m[c]||(_m[c]=mat({color:c}));
+function mesh(geo,c,p){const m=new THREE.Mesh(geo,typeof c==='number'?M(c):c);m.castShadow=!m.material.transparent;m.receiveShadow=true;if(p)p.add(m);return m}
+function B(p,w,h,d,c,x=0,y=0,z=0){const m=mesh(new THREE.BoxGeometry(w,h,d),c,p);m.position.set(x,y+h/2,z);return m}
+function C(p,r,h,c,x=0,y=0,z=0,s=8,r2){const m=mesh(new THREE.CylinderGeometry(r,r2??r,h,s),c,p);m.position.set(x,y+h/2,z);return m}
+function S(p,r,c,x=0,y=0,z=0,det=0){const m=mesh(new THREE.IcosahedronGeometry(r,det),c,p);m.position.set(x,y,z);return m}
+function K(p,r,h,c,x=0,y=0,z=0,s=6){const m=mesh(new THREE.ConeGeometry(r,h,s),c,p);m.position.set(x,y+h/2,z);return m}
+function G(p,x=0,y=0,z=0,ry=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;if(p)p.add(g);return g}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ANIM=[];
+
+const P={
+ barril(g,x,z){C(g,.3,.8,COR.madeira,x,0,z,8,.27);C(g,.32,.06,COR.ferro,x,.15,z);C(g,.32,.06,COR.ferro,x,.6,z)},
+ barrilDeitado(g,x,y,z){const b=mesh(new THREE.CylinderGeometry(.3,.3,.75,8),COR.madeira,g);b.rotation.x=Math.PI/2;b.position.set(x,y,z);
+  for(const dz of[-.22,.22]){const a=mesh(new THREE.TorusGeometry(.305,.025,4,8),COR.ferro,g);a.position.set(x,y,z+dz)}},
+ caixote(g,x,z,s=.6,y=0){B(g,s,s*.8,s,COR.madeiraClara,x,y,z);B(g,s+.02,.06,s+.02,COR.madeiraEsc,x,y+s*.35,z)},
+ vela(g,x,y,z){C(g,.03,.16,COR.branco,x,y,z,6);B(g,.03,.06,.03,MT.luz,x,y+.16,z)},
+ tocha(g,x,y,z){B(g,.05,.3,.05,COR.madeiraEsc,x,y,z);K(g,.07,.18,MT.fogo,x,y+.3,z,5)},
+ cadeira(g,x,z,ry=0){const c=G(g,x,0,z,ry);B(c,.42,.44,.42,COR.madeiraClara);B(c,.42,.55,.06,COR.madeiraEsc,0,.44,-.18)},
+ mesa(g,x,z,L=1.2,Pr=.7,cor=COR.madeira){B(g,L,.06,Pr,cor,x,.7,z);for(const sx of[-1,1])for(const sz of[-1,1])B(g,.07,.7,.07,COR.madeiraEsc,x+sx*(L/2-.08),0,z+sz*(Pr/2-.08))},
+ livros(g,x,y,z,w,dz=.24){const cs=[COR.tecido,COR.azul,COR.verde,COR.latao,COR.rosa,COR.madeiraClara,COR.roxo];let k=Math.floor(x*13+y*7)&7,xx=x-w/2;
+  while(xx<x+w/2-.08){const bw=.06+(k*37%5)*.012,bh=.24+(k*13%4)*.04;B(g,bw,bh,dz,cs[k%cs.length],xx+bw/2,y,z);xx+=bw+.01;k++}},
+ estante(g,x,z,w=1.2,h=2,ry=0){const e=G(g,x,0,z,ry);B(e,w,h,.06,COR.madeiraEsc,0,0,-.15);B(e,.06,h,.36,COR.madeiraEsc,-w/2);B(e,.06,h,.36,COR.madeiraEsc,w/2);B(e,w,.05,.36,COR.madeiraEsc,0,h-.05);
+  for(let y=.06;y<h-.35;y+=.44){B(e,w,.04,.36,COR.madeiraEsc,0,y);P.livros(e,0,y+.04,.02,w-.1)}},
+ planta(g,x,z,s=1){C(g,.2*s,.32*s,COR.barro,x,0,z,7,.15*s);S(g,.36*s,COR.folha,x,.62*s,z)},
+ lampiao(g,x,z){C(g,.04,1.4,COR.ferro,x,0,z,5);B(g,.22,.3,.22,MT.luz,x,1.4,z);B(g,.28,.06,.28,COR.ferro,x,1.7,z)},
+ sofa(g,x,z,ry=0,cor=COR.tecido){const s=G(g,x,0,z,ry);B(s,1.6,.42,.75,cor);B(s,1.6,.5,.18,cor,0,.42,-.28);B(s,.16,.25,.75,cor,-.72,.42);B(s,.16,.25,.75,cor,.72,.42)},
+ poltrona(g,x,z,ry=0,cor=COR.verde){const s=G(g,x,0,z,ry);B(s,.8,.42,.75,cor);B(s,.8,.55,.16,cor,0,.42,-.29);B(s,.14,.22,.75,cor,-.33,.42);B(s,.14,.22,.75,cor,.33,.42)},
+ cama(g,x,z,L=1,cor=COR.tecido){B(g,L,.32,1.9,COR.madeira,x,0,z);B(g,L-.06,.16,1.82,COR.branco,x,.32,z);B(g,L-.02,.18,1.2,cor,x,.33,z+.32);
+  for(const dx of(L>1.2?[-L/4,L/4]:[0]))B(g,.55,.12,.3,COR.branco,x+dx,.48,z-.68);B(g,L,.95,.1,COR.madeiraEsc,x,0,z-.95);B(g,L,.55,.1,COR.madeiraEsc,x,0,z+.95)},
+ engrenagem(p,r,c,n){const g=G(p);const d=mesh(new THREE.CylinderGeometry(r,r,.06,12),c,g);d.rotation.x=Math.PI/2;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,t=mesh(new THREE.BoxGeometry(.06,.08,.06),c,g);t.position.set(Math.cos(a)*(r+.03),Math.sin(a)*(r+.03),0);t.rotation.z=a}
+  const h=mesh(new THREE.CylinderGeometry(r*.3,r*.3,.09,6),COR.ferro,g);h.rotation.x=Math.PI/2;return g},
+ bigorna(g){C(g,.24,.45,COR.madeiraEsc,0,0,0,8);B(g,.2,.18,.3,COR.ferro,0,.45);B(g,.26,.1,.5,COR.ferro,0,.63);const c=mesh(new THREE.ConeGeometry(.06,.22,6),COR.ferro,g);c.rotation.x=Math.PI/2;c.position.set(0,.68,.36)},
+ mapa(g,x,y,z,ry=0){const m=G(g,x,y,z,ry);B(m,.8,.6,.02,COR.papel);B(m,.3,.2,.025,COR.verde,-.15,.25);B(m,.22,.16,.025,0x7aa04a,.18,.1);B(m,.06,.4,.025,COR.azul,.02,.08);B(m,.84,.04,.03,COR.madeiraEsc,0,.58)}
+};
+
+/* ---------- INTERIORES ---------- */
+const SALAS={
+ cm_adega(g,r){B(g,2.8,.08,.9,COR.madeiraEsc,0,0,-1.45);for(const x of[-.85,0,.85])for(const j of[0,1])P.barrilDeitado(g,x,.38+j*.66,-1.45);
+  for(const x of[-1.35,1.35])B(g,.08,1.45,.9,COR.madeiraEsc,x,0,-1.45);
+  B(g,.4,1.6,1.1,COR.madeiraEsc,1.25,0,-.2);for(let y=.25;y<1.5;y+=.24)for(let z=-.6;z<.3;z+=.2){const b=mesh(new THREE.CylinderGeometry(.045,.045,.36,6),COR.verdeEsc,g);b.rotation.z=Math.PI/2;b.position.set(1.1,y,z)}
+  P.barril(g,-1.1,.4);P.barril(g,-.45,.55);P.tocha(g,-1.38,1.2,-.6)},
+ cm_armorial(g,r){B(g,2.7,1.5,.06,COR.madeiraEsc,0,.5,-1.88);
+  for(let i=0;i<5;i++){const x=-1+i*.5;B(g,.07,1.0,.03,MT.metal,x,.75,-1.83);B(g,.3,.05,.06,COR.latao,x,.7,-1.83);B(g,.05,.22,.05,COR.couro,x,.48,-1.83)}
+  for(const[x,c]of[[-1.38,COR.tecido],[1.38,COR.azul]])for(const z of[-1.25,-.6]){const s=mesh(new THREE.CylinderGeometry(.3,.3,.06,10),c,g);s.rotation.z=Math.PI/2;s.position.set(x,1.25,z);S(g,.07,MT.ouro,x+(x<0?.04:-.04),1.25,z)}
+  B(g,1.1,.1,.3,COR.madeiraEsc,0,0,-.4);for(let i=0;i<4;i++){C(g,.025,1.9,COR.madeira,-.4+i*.27,0,-.4,5);K(g,.05,.18,MT.metal,-.4+i*.27,1.9,-.4,4)}
+  B(g,.5,.9,.06,COR.madeiraEsc,1.05,0,.3);const m=mesh(new THREE.BoxGeometry(.4,.06,.04),MT.metal,g);m.position.set(1.05,1.0,.34)},
+ cm_biblioteca(g,r){P.estante(g,-.72,-1.72,1.35,2.1);P.estante(g,.72,-1.72,1.35,2.1);
+  const e=G(g,1.15,0,-.95);e.rotation.x=-.22;B(e,.05,2.1,.05,COR.madeira,-.2);B(e,.05,2.1,.05,COR.madeira,.2);for(let y=.25;y<2;y+=.3)B(e,.4,.04,.04,COR.madeira,0,y);
+  P.mesa(g,-.25,.05,1.3,.7);for(const s of[-1,1]){const p=B(g,.3,.02,.4,COR.branco,-.25+s*.16,.76,.05);p.rotation.z=s*-.12}P.vela(g,-.75,.76,-.1);P.cadeira(g,-.25,.62,Math.PI)},
+ cm_calabouco(g,r){for(let x=-1.42;x<=1.43;x+=.18)C(g,.025,r.hc-.25,COR.ferro,x,0,-.5,5);B(g,2.9,.06,.06,COR.ferro,0,.15,-.5);B(g,2.9,.06,.06,COR.ferro,0,r.hc-.35,-.5);
+  for(let z=-1.85;z<-.5;z+=.18)C(g,.025,r.hc-.25,COR.ferro,0,0,z,5);
+  for(const x of[-.75,.75]){for(let k=0;k<6;k++){const l=mesh(new THREE.TorusGeometry(.05,.015,4,6),COR.ferro,g);l.position.set(x,1.6-k*.09,-1.86);l.rotation.y=k%2?Math.PI/2:0}const a=mesh(new THREE.TorusGeometry(.08,.02,4,8),COR.ferro,g);a.position.set(x,1.02,-1.84)}
+  const p=S(g,.45,COR.feno,-.8,.06,-1.3);p.scale.set(1.2,.25,.9);C(g,.12,.22,COR.madeira,.8,0,-1.4,7);P.tocha(g,-1.38,1.2,.3);P.tocha(g,1.38,1.2,.3)},
+ cm_meditacao(g,r){C(g,1.1,.02,0x8a6fb0,0,0,-.5,14);[COR.tecido,COR.latao,COR.azul,COR.verde,COR.rosa,COR.roxo].forEach((c,i)=>{const a=i/6*Math.PI*2;C(g,.24,.12,c,Math.cos(a)*.8,.02,-.5+Math.sin(a)*.8,8)});
+  C(g,.3,.18,COR.madeiraEsc,0,.02,-.5,6);C(g,.01,.25,0x6a3a2a,0,.2,-.5,4);
+  const fum=[0,1,2].map(i=>S(g,.05,mat({color:0xffffff,transparent:true,opacity:.5}),0,.5,-.5));
+  ANIM.push(t=>fum.forEach((s,i)=>{const k=(t*.35+i/3)%1;s.position.set(Math.sin(k*9+i)*.08,.45+k*1.2,-.5);s.scale.setScalar(1+k*2);s.material.opacity=.5*(1-k)}));
+  for(const x of[-1.1,1.1]){C(g,.01,.4,COR.ferro,x,r.hc-.4,-1.5,4);B(g,.22,.3,.22,MT.luz,x,r.hc-.7,-1.5)}P.planta(g,1.15,-1.65,.8);P.planta(g,-1.15,-1.65,.6)},
+ cm_cozinha(g,r){B(g,.9,.8,.6,COR.ferro,-.95,0,-1.55);B(g,.96,.05,.66,0x222222,-.95,.8,-1.55);B(g,.45,.28,.04,MT.fogo,-.95,.14,-1.24);C(g,.07,r.hc-.85,COR.ferro,-.7,.85,-1.7,6);C(g,.16,.18,MT.cobre,-1.15,.85,-1.5,8);
+  B(g,1.4,.85,.55,COR.madeira,.65,0,-1.62);B(g,1.46,.05,.6,COR.madeiraClara,.65,.85,-1.62);C(g,.14,.12,COR.branco,.4,.9,-1.6,8);
+  B(g,2.4,.04,.04,COR.ferro,0,r.hc-.5,-.75);for(let i=0;i<4;i++){const x=-.9+i*.6;B(g,.02,.2,.02,COR.ferro,x,r.hc-.7,-.75);const p=mesh(new THREE.CylinderGeometry(.14,.12,.05,8),MT.cobre,g);p.rotation.x=Math.PI/2;p.position.set(x,r.hc-.86,-.75)}
+  P.mesa(g,.1,.25,1.2,.7);S(g,.12,0xc8955a,.0,.82,.25);C(g,.12,.08,COR.branco,.4,.76,.2,8);P.cadeira(g,-.75,.25,Math.PI/2)},
+ cm_despensa(g,r){P.caixote(g,-1.1,-1.5,.6);P.caixote(g,-1.1,-1.5,.55,.48);P.caixote(g,-.45,-1.55,.5);
+  const e=G(g,.55,0,-1.72);B(e,1.5,1.8,.06,COR.madeiraEsc,0,0,-.12);for(let y=.3;y<1.8;y+=.45){B(e,1.5,.04,.3,COR.madeiraEsc,0,y);for(let x=-.6;x<.65;x+=.2)C(e,.06,.16,[COR.vermelho,COR.latao,COR.verde,COR.branco][Math.round(x*5+y*3)&3],x,y+.04,0,6)}
+  for(const[x,z]of[[.9,.2],[.35,.4],[1.1,.65],[-.3,.3]]){const s=S(g,.28,0xd8c49a,x,.3,z);s.scale.set(1,1.2,.9);C(g,.06,.08,COR.couro,x,.6,z,5)}
+  P.barril(g,-1.1,.4);for(const x of[-.6,0,.6]){C(g,.01,.3,COR.couro,x,r.hc-.3,-.6,3);const s=S(g,.08,0x8a3a2a,x,r.hc-.42,-.6);s.scale.y=2}},
+ cm_enfermaria(g,r){for(const x of[-.75,.75]){B(g,.7,.45,1.6,COR.madeiraClara,x,0,-1.05);B(g,.66,.1,1.55,COR.branco,x,.45,-1.05);B(g,.4,.1,.25,COR.branco,x,.55,-1.65);B(g,.68,.04,.8,0x9cb8d8,x,.55,-.6)}
+  B(g,.5,.7,.4,COR.madeira,0,0,.4);C(g,.06,.1,COR.branco,-.1,.7,.4,8);C(g,.06,.1,COR.branco,.08,.7,.35,8);C(g,.05,.2,COR.verdeEsc,.15,.7,.5,6);
+  B(g,2.8,.02,.02,COR.madeiraEsc,0,r.hc-.45,.2);for(let i=0;i<9;i++){const c=mesh(new THREE.ConeGeometry(.07,.3,5),[COR.verde,COR.folha,0x8a9a4a][i%3],g);c.rotation.x=Math.PI;c.position.set(-1.2+i*.3,r.hc-.62,.2)}
+  C(g,.2,.12,COR.branco,1.15,0,.5,8)},
+ cm_estabulo(g,r){B(g,.08,1.1,1.5,COR.madeira,0,0,-1.15);B(g,1.3,.8,.06,COR.madeira,-.72,0,-.4);
+  const c=G(g,-.72,0,-1.15),cor=0x7a4b2a,esc=0x3a2414;B(c,.38,.42,1.0,cor,0,.62);for(const sx of[-1,1])for(const sz of[-1,1])B(c,.1,.62,.1,cor,sx*.13,0,sz*.38);
+  const n=mesh(new THREE.BoxGeometry(.2,.55,.26),cor,c);n.position.set(0,1.18,.46);n.rotation.x=.55;const hd=mesh(new THREE.BoxGeometry(.18,.2,.46),cor,c);hd.position.set(0,1.42,.72);hd.rotation.x=.25;
+  const mn=mesh(new THREE.BoxGeometry(.06,.5,.1),esc,c);mn.position.set(0,1.25,.36);mn.rotation.x=.55;const tl=mesh(new THREE.BoxGeometry(.07,.55,.07),esc,c);tl.position.set(0,.75,-.55);tl.rotation.x=.35;
+  ANIM.push(t=>{tl.rotation.z=Math.sin(t*2.3)*.25;hd.rotation.x=.25+Math.sin(t*.9)*.08});
+  B(g,.7,.4,.45,COR.feno,.75,0,-1.6);B(g,.7,.4,.45,COR.feno,.75,.4,-1.6);B(g,.7,.4,.45,COR.feno,.75,0,-1.1);const f=S(g,.4,COR.feno,.4,.05,-.5);f.scale.set(1.2,.35,1);
+  for(const x of[.5,1.2])B(g,.06,.8,.06,COR.madeiraEsc,x,0,.35);B(g,.8,.06,.06,COR.madeiraEsc,.85,.8,.35);B(g,.4,.14,.5,COR.couro,.85,.82,.35);B(g,.12,.12,.22,COR.couro,.85,.95,.2);
+  B(g,.9,.35,.35,COR.madeira,-.6,0,.45);B(g,.8,.03,.25,COR.agua,-.6,.33,.45)},
+ cm_estufa(g,r){B(g,2.7,.7,.5,COR.madeira,0,0,-1.6);
+  for(let i=0;i<5;i++){const x=-1.1+i*.55;C(g,.12,.18,COR.barro,x,.7,-1.6,6);if(i%2)S(g,.1,i===1?MT.magia:MT.magiaV,x,1.12,-1.6);if(i%2){C(g,.015,.3,COR.verde,x,.88,-1.6,4)}else if(i===2)K(g,.12,.45,COR.verde,x,.88,-1.6);else S(g,.16,COR.folha,x,.98,-1.6)}
+  C(g,.3,.4,COR.barro,0,0,-.35,8);C(g,.06,.6,COR.madeira,0,.4,-.35,5);
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2,f=mesh(new THREE.ConeGeometry(.1,.9,4),COR.folha,g);f.position.set(Math.cos(a)*.3,1.15,-.35+Math.sin(a)*.3);f.rotation.set(Math.sin(a)*1.1,0,-Math.cos(a)*1.1)}
+  for(const[x,z,m]of[[.15,-.2,MT.magia],[-.12,-.5,MT.magiaV],[.05,-.6,MT.magia]])S(g,.07,m,x,1.05,z);
+  for(const x of[-1.1,-.4,.6,1.2]){const v=B(g,.04,.5+((x*10)&3)*.12,.04,COR.folha,x,r.hc-.8,-.9);v.position.y=r.hc-v.geometry.parameters.height/2}
+  P.planta(g,-1.15,.5,.9);P.planta(g,1.15,.5,.7)},
+ cm_gabinete(g,r){B(g,1.4,.06,.6,COR.madeiraEsc,-.5,.75,-1.6);for(const x of[-1.1,.1])B(g,.08,.75,.55,COR.madeiraEsc,x,0,-1.6);
+  for(let k=0;k<4;k++){const b=B(g,.32,.07,.24,[COR.tecido,COR.roxo,COR.azul,COR.verdeEsc][k],-.95,.81+k*.07,-1.6);b.rotation.y=k*.15}P.vela(g,-.2,.81,-1.7);P.vela(g,-.05,.81,-1.55);
+  P.estante(g,.78,-1.72,1.1,2.0);
+  const c1=mesh(new THREE.TorusGeometry(.85,.03,4,28),MT.magia,g);c1.rotation.x=Math.PI/2;c1.position.set(0,.02,-.35);const c2=mesh(new THREE.TorusGeometry(.6,.02,4,24),MT.magia,g);c2.rotation.x=Math.PI/2;c2.position.set(0,.02,-.35);
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;B(g,.08,.01,.08,MT.magia,Math.cos(a)*.72,.02,-.35+Math.sin(a)*.72).rotation.y=a}
+  C(g,.1,.65,COR.madeiraEsc,0,0,-.35,6);C(g,.16,.06,COR.latao,0,.65,-.35,8);const bola=S(g,.2,MT.cristal,0,.92,-.35,1);
+  const tomos=[0,1].map(i=>B(g,.22,.05,.16,i?COR.tecido:COR.azul,0,0,0));
+  ANIM.push(t=>{bola.position.y=.92+Math.sin(t*1.5)*.03;tomos.forEach((b,i)=>{const a=t*.7+i*Math.PI;b.position.set(Math.cos(a)*.55,1.1+Math.sin(t*2+i)*.06,-.35+Math.sin(a)*.55);b.rotation.y=-a});c2.rotation.z=t*.3})},
+ cm_laboratorio(g,r){B(g,2.7,.85,.6,COR.madeira,0,0,-1.6);B(g,2.76,.05,.66,COR.madeiraEsc,0,.85,-1.6);
+  const pc=[0xd23b3b,0x3aa860,0x2f6fd8,0xe8b020].map(c=>mat({color:c,emissive:c,emissiveIntensity:.5,transparent:true,opacity:.85}));
+  for(let i=0;i<6;i++){const x=-1.15+i*.3;S(g,.08,pc[i%4],x,.98,-1.55,1);C(g,.025,.12,MT.vidroT,x,1.04,-1.55,5)}
+  S(g,.22,MT.cobre,.85,1.12,-1.65,1);const tb=mesh(new THREE.CylinderGeometry(.025,.025,.6,5),MT.cobre,g);tb.rotation.z=-1;tb.position.set(1.08,1.38,-1.65);const co=mesh(new THREE.TorusGeometry(.1,.025,4,8),MT.cobre,g);co.position.set(1.3,1.05,-1.55);K(g,.08,.1,MT.fogo,.85,.88,-1.65);
+  B(g,2.4,.04,.22,COR.madeiraEsc,0,1.55,-1.82);for(let i=0;i<9;i++)C(g,.05,.16,pc[i%4],-1.05+i*.26,1.59,-1.82,6);
+  const c=mesh(new THREE.TorusGeometry(.8,.03,4,28),MT.magiaV,g);c.rotation.x=Math.PI/2;c.position.set(0,.02,-.35);
+  const pt=[...Array(5)].map((_,i)=>{const a=Math.PI/2+i*2*Math.PI/5;return[Math.cos(a)*.75,Math.sin(a)*.75]});
+  for(let i=0;i<5;i++){const[x1,z1]=pt[i],[x2,z2]=pt[(i+2)%5],L=Math.hypot(x2-x1,z2-z1);const l=mesh(new THREE.BoxGeometry(L,.01,.03),MT.magiaV,g);l.position.set((x1+x2)/2,.03,-.35+(z1+z2)/2);l.rotation.y=-Math.atan2(z2-z1,x2-x1)}},
+ cm_ginasio(g,r){for(let x=-1.2;x<1.3;x+=.8)B(g,.78,.04,3.6,x%1.6?COR.tatame:0x9faa6a,x+.2,0,-.15);
+  B(g,1.6,.06,.5,COR.ferro,-.55,.5,-1.65);for(const x of[-1.25,.15])B(g,.06,.5,.45,COR.ferro,x,0,-1.65);
+  for(let i=0;i<4;i++){const x=-1.1+i*.36,b=mesh(new THREE.CylinderGeometry(.025,.025,.34,5),COR.ferro,g);b.rotation.x=Math.PI/2;b.position.set(x,.64,-1.65);for(const dz of[-.13,.13]){const d=mesh(new THREE.CylinderGeometry(.07,.07,.05,8),COR.preto,g);d.rotation.x=Math.PI/2;d.position.set(x,.64,-1.65+dz)}}
+  for(const x of[.55,1.35])B(g,.08,1.1,.08,COR.ferro,x,0,-1.6);const bar=mesh(new THREE.CylinderGeometry(.025,.025,1.3,5),MT.metal,g);bar.rotation.z=Math.PI/2;bar.position.set(.95,1.08,-1.6);
+  for(const x of[.42,1.48]){const d=mesh(new THREE.CylinderGeometry(.2,.2,.06,10),COR.preto,g);d.rotation.z=Math.PI/2;d.position.set(x,1.08,-1.6)}
+  const pv=G(g,.85,r.hc,-.45);C(pv,.015,.5,COR.ferro,0,-.5,0,4);C(pv,.2,.9,COR.vermelho,0,-1.4,0,8);ANIM.push(t=>{pv.rotation.z=Math.sin(t*2.1)*.09;pv.rotation.x=Math.sin(t*1.3)*.05});
+  B(g,.35,.45,1.1,COR.couro,-.6,0,-.45)},
+ cm_guarita(g,r){const e=G(g,0,0,-1.75);B(e,.05,r.hc,.05,COR.madeira,-.22);B(e,.05,r.hc,.05,COR.madeira,.22);for(let y=.3;y<r.hc;y+=.3)B(e,.44,.04,.04,COR.madeira,0,y);
+  B(g,.5,.7,.5,COR.madeira,.85,0,-1.1);const l=mesh(new THREE.CylinderGeometry(.04,.06,.5,6),COR.latao,g);l.rotation.z=Math.PI/2;l.position.set(.85,.76,-1.1);
+  P.cadeira(g,.85,-.4,Math.PI);P.lampiao(g,-1.1,-1.5);C(g,.15,.5,COR.couro,-1.1,0,-.5,6);for(let i=0;i<5;i++)B(g,.015,.35,.015,COR.madeiraClara,-1.15+i*.025,.45,-.5);
+  B(g,.04,.3,.04,COR.ferro,0,r.hc-.3,-.6);const s=mesh(new THREE.ConeGeometry(.16,.25,8,1,true),MT.ouro,g);s.position.set(0,r.hc-.42,-.6)},
+ cm_jardim(g,r){B(g,2.8,.25,.5,COR.terra,0,0,-1.6);const fl=[COR.rosa,COR.vermelho,COR.latao,COR.branco,0x8a6fd0];
+  for(let x=-1.25;x<1.3;x+=.25)for(const z of[-1.72,-1.48])B(g,.1,.12,.1,fl[Math.abs(Math.round(x*8+z*3))%5],x,.25,z);
+  B(g,.35,.75,1.2,COR.folha,-1.25,0,-.55);B(g,.35,.75,1.2,COR.folha,1.25,0,-.55);
+  C(g,.62,.3,COR.pedraClara,0,0,-.4,10);C(g,.55,.04,COR.agua,0,.27,-.4,10);C(g,.08,.6,COR.pedraClara,0,.3,-.4,6);C(g,.26,.08,COR.pedraClara,0,.88,-.4,8);C(g,.2,.03,COR.agua,0,.95,-.4,8);
+  const j=S(g,.07,COR.agua,0,1.05,-.4);ANIM.push(t=>{j.position.y=1.05+Math.abs(Math.sin(t*4))*.12})},
+ cm_lavanderia(g,r){for(const[x,z]of[[-.95,-1.4],[.1,-1.5]]){C(g,.45,.5,COR.madeira,x,0,z,9);C(g,.4,.04,COR.agua,x,.48,z,9);C(g,.47,.06,COR.ferro,x,.2,z,9)}
+  for(const x of[-1.25,1.25])B(g,.06,1.7,.06,COR.madeiraEsc,x,0,-.35);B(g,2.5,.02,.02,COR.branco,0,1.65,-.35);
+  [COR.azul,COR.branco,COR.rosa,COR.verde,COR.branco].forEach((c,i)=>B(g,.38,.5,.03,c,-.9+i*.45,1.12,-.35));
+  C(g,.25,.35,COR.feno,1.05,0,-1.5,8);B(g,.3,.06,.2,COR.azul,1.05,.35,-1.5)},
+ cm_memorial(g,r){for(const x of[-.95,.95]){B(g,.5,.6,.5,COR.pedraClara,x,0,-1.55);C(g,.16,.85,COR.pedra,x,.6,-1.55,7,.24);S(g,.13,COR.pedra,x,1.58,-1.55);const a=mesh(new THREE.BoxGeometry(.08,.45,.08),COR.pedra,g);a.position.set(x+(x<0?.2:-.2),1.15,-1.45);a.rotation.z=x<0?-.4:.4}
+  for(const x of[-.2,.2])for(const y of[1.05,1.4,1.75])B(g,.32,.22,.03,COR.latao,x,y,-1.9);
+  B(g,.8,.5,.35,COR.madeiraEsc,0,0,-1.6);for(let i=0;i<5;i++)P.vela(g,-.3+i*.15,.5,-1.6+(i%2)*.08);
+  B(g,.8,.02,2.0,COR.vermelho,0,0,-.2);const w=mesh(new THREE.TorusGeometry(.22,.05,4,10),COR.folha,g);w.position.set(0,.9,-1.82)},
+ cm_observatorio(g,r){const t=G(g,0,0,-.5);for(let i=0;i<3;i++){const a=i*2.094,l=mesh(new THREE.BoxGeometry(.06,1.3,.06),COR.madeiraEsc,t);l.position.set(Math.cos(a)*.25,.62,Math.sin(a)*.25);l.rotation.set(Math.sin(a)*.2,0,-Math.cos(a)*.2)}
+  const tb=mesh(new THREE.CylinderGeometry(.13,.2,1.9,10),COR.latao,t);tb.position.set(.2,1.6,.15);tb.rotation.set(.5,0,-.6);const ey=mesh(new THREE.CylinderGeometry(.04,.04,.3,6),COR.ferro,t);ey.position.set(-.35,1.05,-.25);
+  B(g,1.6,1,.03,0x1d2a4a,0,.9,-1.9);seed=11;for(let i=0;i<22;i++)B(g,.03,.03,.02,MT.luz,-.75+rnd()*1.5,.95+rnd()*.9,-1.88);
+  C(g,.2,.45,COR.madeira,-.9,0,.3,6)},
+ cm_oficina(g,r){B(g,2.2,.85,.6,COR.madeira,-.3,0,-1.6);B(g,2.26,.06,.66,COR.madeiraEsc,-.3,.85,-1.6);B(g,.2,.18,.16,COR.ferro,-1.15,.91,-1.4);
+  B(g,2.2,1,.03,COR.madeiraClara,-.3,1.15,-1.9);for(let i=0;i<6;i++){const x=-1.2+i*.36;if(i%3===0){B(g,.04,.3,.02,COR.madeira,x,1.3,-1.87);B(g,.14,.06,.03,COR.ferro,x,1.58,-1.87)}else if(i%3===1){B(g,.34,.12,.01,MT.metal,x,1.4,-1.87);B(g,.08,.14,.02,COR.madeira,x+.2,1.38,-1.87)}else B(g,.04,.32,.02,MT.metal,x,1.3,-1.87)}
+  for(const x of[-.5,.5])for(const s of[-1,1]){const l=B(g,.05,.6,.05,COR.madeira,x,0,-.45+s*.12);l.rotation.x=s*.2}B(g,1.3,.06,.28,COR.madeiraClara,0,.58,-.45);
+  for(let i=0;i<3;i++){const p=B(g,.25,1.9,.04,COR.madeiraClara,1.2,0,-1.75+i*.07);p.rotation.x=-.12}
+  B(g,.5,.25,.25,COR.vermelho,.9,0,.45);B(g,.3,.04,.04,COR.ferro,.9,.3,.45)},
+ cm_forjaria(g,r){B(g,1.2,.8,.9,COR.pedra,-.8,0,-1.4);B(g,.9,.08,.6,MT.fogo,-.8,.8,-1.4);
+  const cap=mesh(new THREE.ConeGeometry(.75,.6,4),COR.ferro,g);cap.rotation.y=Math.PI/4;cap.position.set(-.8,1.65,-1.4);C(g,.15,Math.max(.1,r.hc-1.95),COR.ferro,-.8,1.95,-1.4,6);
+  const fole=B(g,.55,.14,.35,COR.couro,.0,.55,-1.55);fole.rotation.z=.25;B(g,.2,.55,.3,COR.madeiraEsc,.0,0,-1.55);
+  const a=G(g,.35,0,-.55);P.bigorna(a);C(g,.3,.6,COR.madeira,1.1,0,-1.55,8);C(g,.27,.03,COR.agua,1.1,.58,-1.55,8);
+  for(const x of[.6,1.3])B(g,.06,1.3,.06,COR.madeiraEsc,x,0,-.1);B(g,.8,.06,.06,COR.madeiraEsc,.95,1.2,-.1);for(let i=0;i<3;i++){const s=B(g,.06,1.0,.03,MT.metal,.75+i*.2,.15,-.15);s.rotation.x=-.12}},
+ cm_oratorio(g,r){B(g,1.1,.85,.5,COR.madeiraClara,0,0,-1.6);B(g,1.15,.03,.55,COR.branco,0,.85,-1.6);B(g,.3,.5,.02,COR.vermelho,0,.38,-1.34);
+  C(g,.03,.4,COR.latao,0,.88,-1.7,5);const s=mesh(new THREE.TorusGeometry(.22,.035,4,16),MT.ouro,g);s.position.set(0,1.5,-1.72);for(const x of[-.42,-.28,.28,.42])P.vela(g,x,.88,-1.55);
+  B(g,.9,.2,.3,COR.madeira,0,0,-.6);B(g,.9,.04,.3,COR.tecido,0,.2,-.6);B(g,.9,.06,.06,COR.madeira,0,.75,-.78);for(const x of[-.42,.42])B(g,.05,.75,.05,COR.madeira,x,0,-.78);
+  for(const x of[-1.05,1.05]){C(g,.12,.05,COR.latao,x,0,-1.6,6);C(g,.03,1.2,COR.latao,x,0,-1.6,5);P.vela(g,x,1.2,-1.6)}},
+ cm_tabernaculo(g,r){B(g,2.7,.2,1.3,COR.pedraClara,0,0,-1.3);B(g,1.4,.9,.6,COR.branco,0,.2,-1.45);B(g,1.45,.06,.65,MT.ouro,0,1.1,-1.45);
+  B(g,1.3,.95,.04,COR.viga,0,1.15,-1.9);for(let i=0;i<4;i++)for(let j=0;j<3;j++)B(g,.26,.26,.05,MT.vitral[(i+j)%5],-.45+i*.3,1.2+j*.29,-1.89);
+  for(const x of[-1.15,1.15]){C(g,.15,.06,COR.latao,x,.2,-1.5,6);C(g,.035,1.3,COR.latao,x,.2,-1.5,5);B(g,.4,.03,.03,COR.latao,x,1.45,-1.5);for(const dx of[-.18,0,.18])P.vela(g,x+dx,1.48,-1.5)}
+  for(const z of[-.15,.55])for(const x of[-.75,.75]){B(g,1.1,.45,.35,COR.madeira,x,0,z);B(g,1.1,.4,.06,COR.madeiraEsc,x,.45,z+.17)}},
+ cm_patio(g,r){for(const[x,z]of[[-1,-1.3],[-.2,-1.0]]){B(g,.4,.08,.4,COR.madeiraEsc,x,0,z);C(g,.05,1.2,COR.madeira,x,0,z,5);B(g,.8,.06,.06,COR.madeira,x,1.15,z);const s=S(g,.26,0xc8a878,x,1.1,z);s.scale.y=1.4;S(g,.15,0xc8a878,x,1.62,z)}
+  const a=G(g,.9,0,-1.55);for(const s of[-1,1]){const l=B(a,.05,1.25,.05,COR.madeira,s*.25,0,0);l.rotation.z=s*-.12}
+  [[.45,COR.branco],[.33,COR.vermelho],[.2,COR.branco],[.09,COR.latao]].forEach(([rr,c],i)=>{const d=mesh(new THREE.CylinderGeometry(rr,rr,.06,14),c,a);d.rotation.x=Math.PI/2;d.position.set(0,1.0,.06+i*.012)});
+  for(const[x,y]of[[.08,1.05],[-.12,.92]]){const f=mesh(new THREE.BoxGeometry(.015,.015,.4),COR.madeiraEsc,a);f.position.set(x,y,.28)}
+  B(g,1,.08,.25,COR.madeiraEsc,.6,0,-.2);for(let i=0;i<4;i++)C(g,.025,1.5,COR.madeira,.25+i*.22,0,-.2,5)},
+ cm_sacada(g,r){B(g,1.2,.45,.4,COR.madeira,0,0,-1.6);B(g,1.2,.45,.06,COR.madeiraEsc,0,.45,-1.78);P.planta(g,-1.15,-1.6);P.planta(g,1.15,-1.6);P.planta(g,1.15,.4,.8);
+  C(g,.32,.04,COR.madeira,0,.6,-.7,10);C(g,.05,.6,COR.ferro,0,0,-.7,5);S(g,.09,COR.branco,0,.72,-.7);for(const x of[-.18,.18])C(g,.05,.06,COR.branco,x,.64,-.65,6);P.lampiao(g,-1.15,.4)},
+ cm_estar(g,r){B(g,2.2,.02,1.7,COR.vermelho,0,0,-.75);P.sofa(g,0,-1.45);P.poltrona(g,-1.08,-.4,Math.PI/2);P.poltrona(g,1.08,-.4,-Math.PI/2);
+  B(g,.9,.35,.5,COR.madeiraEsc,0,0,-.5);C(g,.08,.1,COR.branco,.15,.35,-.5,6);P.lampiao(g,-1.2,-1.7);P.planta(g,1.2,-1.65)},
+ cm_guerra(g,r){B(g,2.0,.08,1.1,COR.madeiraEsc,0,.72,-.7);for(const sx of[-1,1])for(const sz of[-1,1])B(g,.1,.72,.1,COR.madeiraEsc,sx*.9,0,-.7+sz*.45);
+  B(g,1.9,.01,1.0,COR.papel,0,.8,-.7);B(g,.6,.012,.35,COR.verde,-.45,.8,-.85);B(g,.4,.012,.3,0x7aa04a,.5,.8,-.5);const rio=B(g,.07,.012,.9,COR.azul,.1,.8,-.7);rio.rotation.y=.4;
+  for(let i=0;i<7;i++)K(g,.04,.12,i%2?COR.vermelho:COR.azul,-.7+i*.23,.81,-.7+Math.sin(i*2)*.3,5);
+  [COR.vermelho,COR.azul,COR.verde].forEach((c,i)=>{const x=-1+i;C(g,.025,1.9,COR.latao,x,0,-1.84,5);B(g,.5,.9,.02,c,x,.9,-1.82);B(g,.15,.15,.025,MT.ouro,x,1.3,-1.81);K(g,.04,.1,MT.ouro,x,1.9,-1.84,4)});
+  P.cadeira(g,-1.25,-.7,Math.PI/2);P.cadeira(g,1.25,-.7,-Math.PI/2)},
+ cm_jogos(g,r){for(const x of[-.72,.72]){C(g,.42,.05,COR.verdeEsc,x,.7,-.9,12);C(g,.06,.7,COR.madeiraEsc,x,0,-.9,6);C(g,.25,.04,COR.madeiraEsc,x,0,-.9,8);
+   for(let i=0;i<4;i++){const c=B(g,.1,.005,.14,COR.branco,x-.15+i*.1,.75,-.9+((i*7)%3-1)*.1);c.rotation.y=i*.7}B(g,.06,.06,.06,COR.vermelho,x+.18,.75,-.75);B(g,.06,.06,.06,COR.branco,x+.25,.75,-.85);
+   for(let k=0;k<3;k++){const a=k*2.094+.5;C(g,.15,.45,COR.madeira,x+Math.cos(a)*.65,0,-.9+Math.sin(a)*.6,7)}}
+  [[.25,COR.preto],[.18,COR.branco],[.1,COR.vermelho],[.03,COR.latao]].forEach(([rr,c],i)=>{const d=mesh(new THREE.CylinderGeometry(rr,rr,.04,12),c,g);d.rotation.x=Math.PI/2;d.position.set(0,1.5,-1.89+i*.01)});
+  B(g,1,.04,.2,COR.madeira,-.9,1.2,-1.82);for(let i=0;i<4;i++)C(g,.05,.12,MT.prata,-1.25+i*.22,1.24,-1.82,6)},
+ cm_mapas(g,r){for(let i=0;i<3;i++)P.mapa(g,-.95+i*.95,1.0,-1.89);P.mapa(g,-1.42,1.0,-1.1,Math.PI/2);P.mapa(g,1.42,1.0,-1.1,-Math.PI/2);
+  C(g,.18,.05,COR.madeiraEsc,0,0,-.6,8);C(g,.03,.7,COR.latao,0,0,-.6,5);S(g,.3,COR.azul,0,.98,-.6,1);S(g,.2,COR.verde,.1,1.06,-.48);
+  B(g,.9,.55,.45,COR.madeiraEsc,.85,0,-1.55);for(let i=0;i<3;i++){const s=mesh(new THREE.CylinderGeometry(.05,.05,.7,6),COR.papel,g);s.rotation.z=Math.PI/2;s.position.set(.85,.6+i*.02,-1.7+i*.12)}
+  C(g,.2,.5,COR.feno,-1,0,-1.45,8);for(let i=0;i<4;i++)C(g,.04,.5,COR.papel,-1.08+(i%2)*.14,.25,-1.5+(i>>1)*.12,6)},
+ cm_tesouro(g,r){for(const[x,z,s]of[[-.8,-1.4,1],[.25,-1.55,.8],[.95,-.5,.6],[-.35,-.45,.55]])K(g,.5*s,.4*s,MT.ouro,x,0,z,8);
+  const jo=[0xd2202a,0x20b050,0x2050e0,0xb040e0].map(c=>mat({color:c,emissive:c,emissiveIntensity:.6,roughness:.1}));
+  for(let i=0;i<12;i++)S(g,.06,jo[i%4],-.8+Math.cos(i)*.3,.15+((i*3)%4)*.05,-1.4+Math.sin(i)*.3);
+  const bx=1.0,bz=-1.55;B(g,.7,.4,.45,COR.madeira,bx,0,bz);B(g,.66,.08,.41,MT.ouro,bx,.36,bz);const lp=G(g,bx,.4,bz-.22);lp.rotation.x=-1.1;B(lp,.72,.08,.47,COR.madeiraEsc,0,0,.23);
+  B(g,.4,.8,.4,COR.pedraClara,-.2,0,-.95);const cr=mesh(new THREE.TorusGeometry(.12,.03,4,10),MT.ouro,g);cr.rotation.x=Math.PI/2;cr.position.set(-.2,.88,-.95);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;K(g,.03,.1,MT.ouro,-.2+Math.cos(a)*.12,.88,-.95+Math.sin(a)*.12,4)}
+  ANIM.push(t=>{cr.rotation.z=t*.6})},
+ cm_baile(g,r){const n=Math.floor((r.w-.1)/.5);for(let i=0;i<n;i++)for(let j=0;j<7;j++)B(g,.5,.02,.5,(i+j)%2?MT.pisoA:MT.pisoB,-n*.25+.25+i*.5,0,-1.65+j*.5);
+  for(const x of[-1.22,1.22]){C(g,.2,.1,COR.branco,x,0,-1.7,8);C(g,.13,r.hc-.32,COR.branco,x,.1,-1.7,8);B(g,.36,.14,.36,COR.branco,x,r.hc-.22,-1.7)}
+  for(const x of[-.75,.75])B(g,.5,r.hc-.3,.06,COR.tecido,x,.1,-1.88);for(const x of[-.2,.2]){B(g,.08,.2,.08,COR.latao,x,1.55,-1.88);B(g,.06,.1,.06,MT.luz,x,1.75,-1.88)}},
+ cm_seguranca(g,r){B(g,1.3,.02,1.1,COR.preto,0,0,-.55);for(let i=0;i<4;i++)for(let j=0;j<3;j++)K(g,.06,.3,MT.metal,-.45+i*.3,.02,-.85+j*.3,4);
+  for(const[x,z,w,d]of[[0,-1.12,1.4,.08],[0,.02,1.4,.08],[-.68,-.55,.08,1.1],[.68,-.55,.08,1.1]])B(g,w,.06,d,COR.pedraClara,x,0,z);
+  [-.15,.15,.45].forEach((x,i)=>{B(g,.18,.3,.08,COR.ferro,x,.9,-1.88);const pv=G(g,x,1.05,-1.82);pv.rotation.x=i===1?.55:-.55;B(pv,.04,.45,.04,COR.ferro);S(pv,.05,COR.vermelho,0,.47,0)});
+  const eg=P.engrenagem(g,.32,COR.latao,12);eg.position.set(1.05,1.45,-1.86);ANIM.push(t=>{eg.rotation.z=t*.4});
+  B(g,.75,1.65,.08,COR.ferro,-1.0,0,-1.86);for(const y of[.4,1.2])B(g,.8,.06,.1,COR.preto,-1.0,y,-1.82);B(g,.16,.2,.08,COR.latao,-1.0,.75,-1.78);
+  for(const[x,z]of[[1.0,-.3],[-1.05,.3]])B(g,.4,.03,.4,COR.pedraClara,x,0,z)},
+ cm_perigo(g,r){for(const z of[-1.45,-.45]){for(const s of[-1,1])B(g,.06,.5,.06,COR.madeira,-.75+s*.45,0,z);B(g,.95,.05,.05,COR.vermelho,-.75,.45,z)}
+  for(const x of[.3,1.35])B(g,.1,2.0,.1,COR.madeiraEsc,x,0,-1.1);B(g,1.15,.1,.1,COR.madeiraEsc,.82,2.0,-1.1);
+  const pv=G(g,.82,2.0,-1.1);for(const s of[-1,1])B(pv,.02,.9,.02,COR.couro,s*.35,-.9,0);const lg=mesh(new THREE.CylinderGeometry(.15,.15,.9,8),COR.madeira,pv);lg.rotation.z=Math.PI/2;lg.position.y=-1.0;
+  ANIM.push(t=>{pv.rotation.x=Math.sin(t*2.2)*.6});
+  [[-1.15,.5,.4],[-.7,.5,.65],[-.25,.5,.9],[.25,.45,.55]].forEach(([x,z,h])=>C(g,.17,h,COR.pedra,x,0,z,7))},
+ cm_suite(g,r){P.cama(g,0,-1.0,1.6,COR.vermelho);for(const x of[-1.12,1.12]){B(g,.4,.5,.38,COR.madeiraEsc,x,0,-1.7);B(g,.12,.16,.12,MT.luz,x,.5,-1.7)}
+  B(g,2,.02,1.1,COR.azul,0,0,.25)},
+ cm_tablado(g,r){B(g,2.8,.45,1.3,COR.madeira,0,0,-1.25);for(let x=-1.2;x<1.3;x+=.4)B(g,.02,.005,1.3,COR.madeiraEsc,x,.45,-1.25);
+  for(const x of[-1.2,1.2])B(g,.4,r.hc-.45,.08,COR.vermelho,x,.45,-.62);B(g,2.85,.35,.1,COR.vermelho,0,r.hc-.35,-.6);B(g,2.8,r.hc-.6,.04,0x5a1a1a,0,.45,-1.88);
+  for(let x=-.9;x<1;x+=.3)B(g,.12,.08,.1,MT.luz,x,.45,-.68);for(const x of[-.65,.65])B(g,1.1,.4,.3,COR.madeira,x,0,.35)},
+ cm_vergel(g,r){for(const x of[-.95,.95]){C(g,.08,.85,COR.madeiraEsc,x,0,-1.4,5);S(g,.58,COR.folha,x,1.3,-1.4);for(let i=0;i<7;i++){const a=i*.9;S(g,.07,i%2?COR.vermelho:COR.laranja,x+Math.cos(a)*.5,1.2+Math.sin(i*1.7)*.25,-1.4+Math.sin(a)*.5)}}
+  for(const z of[-.45,.1,.6]){B(g,2.6,.12,.32,COR.terra,0,0,z);for(let x=-1.1;x<1.2;x+=.3){if(z>0.5)K(g,.05,.18,COR.laranja,x,.12,z,5);else{const s=S(g,.1,COR.verde,x,.2,z);s.scale.y=.7}}}
+  C(g,.1,.2,MT.metal,1.25,0,.85,7)}
+};
+
+/* ---------- MOBÍLIAS ---------- */
+const MOBS={
+ mb_armadura(g){B(g,.5,.08,.5,COR.madeiraEsc);for(const s of[-1,1])B(g,.13,.72,.15,MT.metal,s*.1,.08);B(g,.4,.12,.24,MT.metal,0,.78);B(g,.44,.5,.26,MT.metal,0,.88);
+  for(const s of[-1,1]){S(g,.11,MT.metal,s*.27,1.36,0);B(g,.11,.5,.12,MT.metal,s*.28,.86)}C(g,.13,.26,MT.metal,0,1.4,0,8,.11);B(g,.2,.03,.02,COR.preto,0,1.52,.13);K(g,.05,.3,COR.tecido,0,1.66,-.02,5)},
+ mb_remedios(g){B(g,.7,1.5,.36,COR.branco);B(g,.56,.75,.02,MT.vidro,0,.55,.19);for(let i=0;i<4;i++)C(g,.04,.12,[COR.vermelho,COR.verde,COR.azul,COR.latao][i],-.15+i*.1,.62,.2,6);
+  B(g,.26,.07,.02,COR.vermelho,0,1.27,.19);B(g,.07,.26,.02,COR.vermelho,0,1.19,.19);for(let i=0;i<3;i++)C(g,.05,.14,COR.verdeEsc,-.2+i*.2,1.5,0,6)},
+ mb_banheira(g){B(g,1.0,.45,.56,COR.branco,0,.08);B(g,.86,.03,.42,COR.agua,0,.52);for(const x of[-.42,.42])for(const z of[-.2,.2])B(g,.08,.08,.08,COR.latao,x,0,z);C(g,.03,.25,COR.latao,-.45,.5,0,5)},
+ mb_bar(g){B(g,.85,.95,.42,COR.madeira);B(g,.9,.05,.48,COR.madeiraClara,0,.95);for(let i=0;i<4;i++)C(g,.04,.24,[COR.verdeEsc,COR.vermelho,COR.latao,0x5a2a10][i],-.3+i*.2,1.0,-.1,6);
+  B(g,.85,.03,.03,COR.latao,0,.15,.23);C(g,.15,.55,COR.madeiraEsc,0,0,.45,7)},
+ mb_bau(g){B(g,.7,.4,.45,COR.madeira);B(g,.72,.16,.47,COR.madeiraEsc,0,.4);for(const x of[-.25,0,.25])B(g,.06,.58,.49,COR.ferro,x);B(g,.1,.13,.03,COR.latao,0,.3,.25)},
+ mb_bigorna(g){P.bigorna(g);B(g,.25,.04,.04,COR.madeira,.05,.74,-.1);B(g,.06,.07,.1,COR.ferro,.17,.73,-.1)},
+ mb_colchao(g){B(g,.85,.22,1.0,COR.roxo);B(g,.3,.1,.2,COR.branco,-.2,.22,-.35);B(g,.3,.1,.2,COR.branco,.2,.22,-.35);
+  const pc=[0x30d0e0,0xf0c04a,0xe040a0,0x40d070];seed=5;for(let i=0;i<12;i++){const f=mesh(new THREE.ConeGeometry(.025,.22,4),pc[i%4],g);f.position.set(-.38+rnd()*.76,.32,-.45+rnd()*.9);f.rotation.set(rnd()-.5,0,rnd()-.5)}},
+ mb_colmeia(g){B(g,.8,1.5,.35,COR.madeiraEsc);for(let rr=0;rr<5;rr++)for(let c=0;c<4;c++){const x=-.27+c*.18+(rr%2?.09:0);if(x>.34)continue;const s=mesh(new THREE.CylinderGeometry(.065,.065,.05,6),COR.papel,g);s.rotation.x=Math.PI/2;s.position.set(x,.22+rr*.27,.18);const d=mesh(new THREE.CylinderGeometry(.02,.02,.052,5),COR.couro,g);d.rotation.x=Math.PI/2;d.position.set(x,.22+rr*.27,.185)}},
+ mb_empalhada(g){B(g,.65,.25,.65,COR.madeiraEsc);const c=0x6b4a2e;const b=S(g,.3,c,0,.6,-.02);b.scale.set(1,.8,1.25);S(g,.19,c,0,.82,.3);B(g,.1,.08,.14,0x3a2414,0,.78,.47);
+  for(const s of[-1,1]){const h=mesh(new THREE.ConeGeometry(.04,.22,5),0xe8dcc0,g);h.position.set(s*.1,1.04,.28);h.rotation.z=-s*.4;B(g,.08,.26,.08,c,s*.15,.25,.18);B(g,.08,.26,.08,c,s*.15,.25,-.22);B(g,.03,.03,.02,MT.olhoV,s*.07,.88,.46)}},
+ mb_engenho(g){B(g,.75,.55,.45,COR.ferro);B(g,.65,.5,.04,COR.ferro,0,.55,.18);const a=P.engrenagem(g,.2,MT.ouro,10),b=P.engrenagem(g,.13,MT.cobre,8),c=P.engrenagem(g,.1,MT.ouro,7);
+  a.position.set(-.13,.82,.24);b.position.set(.2,.96,.24);c.position.set(.17,.62,.24);C(g,.05,.4,COR.ferro,.25,.55,-.1,6);B(g,.14,.14,.05,COR.branco,-.25,.35,.24);
+  ANIM.push(t=>{a.rotation.z=t;b.rotation.z=-t*1.54;c.rotation.z=-t*2})},
+ mb_espelho(g){B(g,.5,.06,.3,COR.madeiraEsc);B(g,.6,1.7,.08,MT.ouro,0,.06);B(g,.5,1.58,.02,MT.espelho,0,.12,.045)},
+ mb_idolo(g){B(g,.45,.75,.45,COR.pedra);B(g,.24,.32,.16,MT.ouro,0,.75);S(g,.13,MT.ouro,0,1.2,0);for(const s of[-1,1]){B(g,.07,.25,.08,MT.ouro,s*.16,.8);B(g,.03,.03,.02,MT.olhoV,s*.05,1.22,.12);K(g,.04,.12,MT.ouro,s*.08,1.3,0,4)}},
+ mb_lareira(g,r){B(g,.9,1.0,.45,COR.pedra);B(g,.5,.5,.06,0x1b1512,0,.06,.21);B(g,.3,.25,.08,MT.fogo,0,.08,.2);B(g,1.0,.08,.52,COR.madeiraEsc,0,1.0);B(g,.5,Math.max(.1,r.hc-1.08),.35,COR.pedra,0,1.08,-.03)},
+ mb_lustre(g){C(g,.015,.35,COR.latao,0,-.35,0,4);const a=mesh(new THREE.TorusGeometry(.35,.03,4,16),COR.latao,g);a.rotation.x=Math.PI/2;a.position.y=-.45;
+  for(let i=0;i<8;i++){const t=i/8*Math.PI*2;if(i%2===0)P.vela(g,Math.cos(t)*.35,-.45,Math.sin(t)*.35);const k=mesh(new THREE.ConeGeometry(.035,.16,4),MT.cristal,g);k.rotation.x=Math.PI;k.position.set(Math.cos(t+.4)*.3,-.55,Math.sin(t+.4)*.3)}
+  S(g,.08,MT.cristal,0,-.62,0);ANIM.push(t=>{g.rotation.y=t*.15})},
+ mb_mapamundi(g){for(const s of[-1,1]){const l=B(g,.05,1.5,.05,COR.madeira,s*.3,0,0);l.rotation.z=s*-.08}const b=G(g,0,.85,.03);b.rotation.x=-.12;
+  B(b,.9,.62,.03,COR.madeiraEsc);B(b,.84,.56,.035,COR.agua,0,.03);B(b,.2,.22,.04,COR.verde,-.25,.25);B(b,.16,.3,.04,COR.verde,-.18,.1);B(b,.3,.2,.04,0x7aa04a,.15,.28);B(b,.12,.12,.04,COR.verde,.3,.1)},
+ mb_mesa(g){C(g,.42,.05,COR.madeira,0,.72,0,12);C(g,.07,.72,COR.madeiraEsc,0,0,0,6);C(g,.25,.05,COR.madeiraEsc,0,0,0,8);B(g,.22,.005,.3,COR.papel,-.1,.77,0);P.vela(g,.15,.77,-.1)},
+ mb_arte(g){const l=G(g);for(const[x,z,rx,rz]of[[-.22,.08,-.1,.08],[.22,.08,-.1,-.08],[0,-.22,.2,0]]){const p=B(l,.04,1.5,.04,COR.madeira,x,0,z);p.rotation.set(rx,0,rz)}
+  const q=G(g,0,.75,.08);q.rotation.x=-.1;B(q,.66,.54,.04,MT.ouro);B(q,.56,.44,.05,0x8fbfe0,0,.05);B(q,.56,.18,.055,COR.verde,0,.05);S(q,.06,MT.luz,.15,.36,.03);B(q,.2,.12,.056,0xa04030,-.12,.2)},
+ mb_planetario(g){C(g,.25,.12,COR.madeiraEsc,0,0,0,8);C(g,.03,.85,COR.latao,0,.12,0,5);S(g,.12,MT.luz,0,1.0,0,1);
+  [[.22,COR.vermelho,1.2],[.32,COR.azul,.8],[.4,COR.laranja,.5]].forEach(([rr,c,v])=>{const pv=G(g,0,1.0,0);const o=mesh(new THREE.TorusGeometry(rr,.006,3,28),COR.latao,pv);o.rotation.x=Math.PI/2;S(pv,.035+rr*.05,c,rr,0,0);ANIM.push(t=>{pv.rotation.y=t*v})})},
+ mb_prataria(g){B(g,.85,.8,.42,COR.madeiraEsc);for(let i=0;i<3;i++){const p=mesh(new THREE.CylinderGeometry(.13,.13,.02,12),MT.prata,g);p.rotation.x=Math.PI/2-.25;p.position.set(-.27+i*.27,.94,-.12)}
+  for(const x of[-.3,-.15])C(g,.04,.16,MT.prata,x,.8,.1,7,.02);S(g,.08,MT.prata,.25,.88,.08)},
+ mb_prateleiras(g){for(const x of[-.38,.38])for(const z of[-.15,.15])B(g,.05,1.7,.05,COR.ferro,x,0,z);for(const y of[.25,.7,1.15,1.6]){B(g,.8,.04,.36,COR.madeira,0,y);B(g,.8,.03,.03,COR.ferro,0,y-.04,.17)}
+  P.caixote(g,-.18,0,.3,.29);C(g,.08,.18,COR.barro,.2,.74,0,7);C(g,.08,.18,COR.latao,.0,.74,0,7);P.livros(g,0,1.19,0,.7,.2)},
+ mb_diagramas(g){for(const s of[-1,1])B(g,.05,1.5,.05,COR.madeira,s*.4);B(g,.9,.7,.04,COR.madeira,0,.68);B(g,.84,.64,.045,0x2b3a32,0,.71);
+  for(let i=0;i<5;i++){const l=B(g,.25-i*.03,.012,.05,COR.branco,-.2+(i%2)*.1,.9+i*.08,.01);l.rotation.z=(i-2)*.3}const c=mesh(new THREE.TorusGeometry(.12,.01,3,16),COR.branco,g);c.position.set(.2,1.08,.03);B(g,.9,.04,.08,COR.madeira,0,.66,.05)},
+ mb_reliquia(g){B(g,.4,.85,.4,COR.pedraClara);B(g,.32,.06,.32,COR.vermelho,0,.85);B(g,.2,.18,.14,MT.ouro,0,.91);K(g,.06,.12,MT.ouro,0,1.09,0,4);
+  const h=G(g,0,1.4,0);mesh(new THREE.TorusGeometry(.18,.02,4,16),MT.luz,h);ANIM.push(t=>{h.rotation.y=t*.8;h.position.y=1.4+Math.sin(t*1.6)*.05})},
+ mb_retratos(g){for(const s of[-1,1])B(g,.06,.3,.3,COR.madeiraEsc,s*.35);B(g,.85,1.3,.06,COR.madeiraEsc,0,.3);
+  [[-.2,0x2f4a6a],[.2,0x6a2f3a]].forEach(([x,c])=>{B(g,.32,.42,.03,MT.ouro,x,.75,.04);B(g,.26,.36,.035,c,x,.78,.045);S(g,.06,COR.pele,x,1.0,.07);B(g,.16,.1,.02,COR.preto,x,.86,.065)})},
+ mb_roleta(g){C(g,.42,.06,COR.verdeEsc,0,.7,0,12);C(g,.07,.7,COR.madeiraEsc,0,0,0,6);C(g,.25,.05,COR.madeiraEsc,0,0,0,8);
+  const w=G(g,0,.76,0);C(w,.26,.05,COR.madeiraEsc,0,0,0,12);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const s=B(w,.09,.02,.07,i%2?COR.vermelho:COR.preto,Math.cos(a)*.17,.05,Math.sin(a)*.17);s.rotation.y=-a}C(w,.03,.1,COR.latao,0,.05,0,6);
+  ANIM.push(t=>{w.rotation.y=t*1.5})},
+ // gárgula animada (fica do lado de fora)
+ gargula(g){B(g,.55,.35,.55,COR.pedraClara);const c=COR.pedraEsc;const b=S(g,.26,c,0,.62,0);b.scale.set(1,1.1,.9);S(g,.17,c,0,.98,.1);
+  for(const s of[-1,1]){K(g,.04,.16,c,s*.09,1.08,.08,4);B(g,.03,.03,.02,MT.olhoV,s*.06,1.0,.25);const w=mesh(new THREE.BoxGeometry(.04,.45,.35),c,g);w.position.set(s*.28,.82,-.12);w.rotation.z=s*.5;B(g,.08,.22,.12,c,s*.13,.35,.12)}
+  const tl=mesh(new THREE.ConeGeometry(.05,.4,5),c,g);tl.rotation.x=-1.9;tl.position.set(0,.45,-.3)}
+};
+
+/* ---------- cena ---------- */
+const canvas=$('.b3d-cv');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe3e0cc,50,160);
+const camera=new THREE.PerspectiveCamera(38,1,.1,400);
+const controls=new THREE.OrbitControls(camera,canvas);controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.08;controls.minDistance=4;controls.maxDistance=80;controls.target.set(0,4,0);
+scene.add(new THREE.HemisphereLight(0xfff4e0,0x6a7a4a,.8));
+const sol=new THREE.DirectionalLight(0xfff0d6,1.05);sol.position.set(14,24,12);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);
+Object.assign(sol.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:1,far:80});sol.shadow.bias=-.0006;scene.add(sol);
+const body=G(scene),rodasRoot=G(scene);
+const RODAS_OBJ=[],PISTOES=[],BANDEIRAS=[];
+
+/* ---------- carroça, motor e varanda ---------- */
+const CHASSI={comprimento:16,largura:5,deck:2.2},RODA_Z=2.8;
+const RODAS=[{x:-5.8,r:1.6,motriz:true},{x:-1.9,r:1.05},{x:2.2,r:1.05},{x:6.2,r:.9}];
+function grade(p,x1,z1,x2,z2,y,pedra){
+ const L=Math.hypot(x2-x1,z2-z1),g=G(p,(x1+x2)/2,y,(z1+z2)/2);g.rotation.y=-Math.atan2(z2-z1,x2-x1);
+ if(pedra){const n=Math.max(2,Math.round(L/.3));for(let i=0;i<=n;i++)C(g,.07,.7,COR.pedraClara,-L/2+L*i/n,0,0,6,.1);B(g,L+.1,.1,.2,COR.pedraClara,0,.7);return}
+ const n=Math.max(2,Math.round(L/.4));for(let i=0;i<=n;i++)B(g,.06,.8,.06,COR.madeiraEsc,-L/2+L*i/n);B(g,L+.06,.07,.1,COR.madeira,0,.8);
+}
+function construirCarroca(){
+ const{comprimento:L,largura:W,deck:y}=CHASSI;
+ B(body,L+.2,.18,W,COR.madeiraClara,0,y-.18);for(let x=-L/2+.5;x<L/2;x+=.7)B(body,.03,.02,W,COR.madeiraEsc,x,y-.01);
+ B(body,L,.45,W-.6,COR.madeiraEsc,0,y-.63);
+ for(const s of[-1,1]){B(body,L+.3,.3,.18,COR.vermelho,0,y-.5,s*W/2);for(let x=-L/2+.4;x<L/2;x+=.9)B(body,.08,.08,.04,COR.latao,x,y-.39,s*(W/2+.1))}
+ for(const R of RODAS){
+  const ax=mesh(new THREE.CylinderGeometry(.08,.08,RODA_Z*2+.4,6),COR.ferro,rodasRoot);ax.rotation.x=Math.PI/2;ax.position.set(R.x,R.r,0);
+  for(const s of[-1,1]){
+   B(rodasRoot,.32,Math.max(.25,y-.6-R.r+.1),.14,COR.ferro,R.x,Math.min(R.r,y-.85),s*(W/2-.25));
+   const g=G(rodasRoot,R.x,R.r,s*RODA_Z);
+   mesh(new THREE.TorusGeometry(R.r-.07,.1,4,20),COR.madeira,g);mesh(new THREE.TorusGeometry(R.r,.06,4,20),COR.ferro,g);
+   const hub=mesh(new THREE.CylinderGeometry(.22,.22,.36,8),COR.latao,g);hub.rotation.x=Math.PI/2;
+   const n=R.r>1.2?14:10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,sp=mesh(new THREE.BoxGeometry(R.r-.12,.08,.06),COR.madeiraEsc,g);sp.position.set(Math.cos(a)*(R.r-.12)/2,Math.sin(a)*(R.r-.12)/2,0);sp.rotation.z=a}
+   RODAS_OBJ.push({g,r:R.r});
+   if(R.motriz){
+    const f=mesh(new THREE.TorusGeometry(R.r+.28,.16,4,14,Math.PI),COR.vermelho,body);f.position.set(R.x,R.r,s*RODA_Z);
+    const fase=s>0?0:Math.PI/2,zr=s*(RODA_Z+.38),pino=mesh(new THREE.CylinderGeometry(.07,.07,.5,6),COR.latao,g);pino.rotation.x=Math.PI/2;pino.position.set(Math.cos(fase)*.75,Math.sin(fase)*.75,s*.25);
+    const biela=mesh(new THREE.BoxGeometry(2.2,.12,.08),COR.ferro,rodasRoot),cruz=mesh(new THREE.BoxGeometry(.3,.22,.18),COR.latao,rodasRoot),haste=mesh(new THREE.BoxGeometry(1.2,.06,.06),COR.ferro,rodasRoot);
+    const cil=mesh(new THREE.CylinderGeometry(.22,.22,1,8),COR.latao,rodasRoot);cil.rotation.z=Math.PI/2;cil.position.set(R.x+3.6,R.r,zr);
+    PISTOES.push({g,R,zr,biela,cruz,haste,fase});
+   }
+  }
+ }
+ const cx=-7.05;C(body,.7,1.9,COR.latao,cx,y,0,12);for(const yy of[.3,1.0,1.7])C(body,.73,.08,COR.ferro,cx,y+yy,0,12);S(body,.7,COR.latao,cx,y+1.9,0,1).scale.y=.45;
+ B(body,.5,.5,.1,COR.ferro,cx,y+.2,.68);B(body,.36,.3,.04,MT.fogo,cx,y+.28,.73);C(body,.12,.05,COR.branco,cx+.35,y+1.3,.6,10).rotation.x=Math.PI/2;
+ C(body,.2,6.4,COR.ferro,cx,y+2.1,0,8);C(body,.24,.1,COR.latao,cx,y+5,0,8);const coroa=mesh(new THREE.CylinderGeometry(.42,.24,.45,8),COR.ferro,body);coroa.position.set(cx,y+8.7,0);
+ B(body,.8,.5,.8,COR.madeiraEsc,cx-.25,y,-1.65);for(let i=0;i<5;i++)S(body,.12,COR.preto,cx-.45+i*.1,y+.55,-1.65+(i%2)*.15);
+ for(const s of[-1,1]){const p=mesh(new THREE.CylinderGeometry(.06,.06,4.2,6),COR.cobre,body);p.rotation.z=Math.PI/2;p.position.set(-4.75,y-.2,s*2.05)}
+ grade(body,-8,-2.35,-8,2.35,y);grade(body,-8,-2.35,-6.2,-2.35,y);grade(body,-8,2.35,-6.2,2.35,y);
+ grade(body,6.3,2.35,8,2.35,y);grade(body,6.3,-2.35,8,-2.35,y);grade(body,8,-2.35,8,-.85,y);grade(body,8,.85,8,2.35,y);
+ for(const z of[-2.35,2.35]){B(body,.14,1.9,.14,COR.madeiraEsc,7.95,y,z);B(body,.06,.25,.06,COR.ferro,7.95,y+1.9,z);B(body,.18,.24,.18,MT.luz,7.95,y+1.6,z+(z>0?-.18:.18))}
+
+ // posto do condutor na varanda: banco, coluna com volante e dois pedais (olhando para a frente, +X)
+ const pc=G(body,6.75,y,0);
+ B(pc,.5,.42,.5,COR.madeiraEsc,-.35,0,0);B(pc,.52,.1,.52,COR.tecido,-.35,.42,0);B(pc,.08,.55,.5,COR.madeiraEsc,-.58,.52,0);
+ B(pc,.36,.12,.5,COR.madeira,.42,0,0);
+ const col=mesh(new THREE.CylinderGeometry(.06,.09,1.0,8),COR.latao,pc);col.position.set(.42,.6,0);col.rotation.z=.35;
+ C(pc,.16,.08,COR.ferro,.42,0,0,8);
+ const vol=G(pc,.27,1.08,0);vol.rotation.z=.35;
+ const aro=G(vol);aro.rotation.y=Math.PI/2;
+ mesh(new THREE.TorusGeometry(.32,.035,6,24),COR.madeiraEsc,aro);
+ const cubo=mesh(new THREE.CylinderGeometry(.06,.06,.08,8),COR.latao,aro);cubo.rotation.x=Math.PI/2;
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2,r=mesh(new THREE.BoxGeometry(.32,.03,.03),COR.madeira,aro);r.position.set(Math.cos(a)*.16,Math.sin(a)*.16,0);r.rotation.z=a;
+  const pg=mesh(new THREE.CylinderGeometry(.02,.025,.12,5),COR.madeiraClara,aro);pg.position.set(Math.cos(a)*.4,Math.sin(a)*.4,0);pg.rotation.z=a-Math.PI/2}
+ const pedais=[-.13,.13].map(z=>{const h=G(pc,.22,.06,z);B(h,.04,.04,.12,COR.ferro,0,-.02,0);const p=B(h,.2,.03,.1,COR.latao,.1,0,0);p.position.y=.0;return h});
+ B(pc,.36,.05,.42,COR.ferro,.2,0,0);
+ const rampa=G(body,8.05,y-.05,0);B(rampa,3.4,.12,1.6,COR.madeiraClara,1.7,-.06);for(let x=.3;x<3.4;x+=.35)B(rampa,.06,.05,1.6,COR.madeiraEsc,x,.06);
+ const angR=Math.atan2(y,3.0);rampa.rotation.z=-angR;rampa.userData={baixo:-angR,cima:.25};
+ return{rampa,fumaca:new THREE.Vector3(cx,y+9,0),vol:aro,pedais};
+}
+const EXT=construirCarroca();
+
+/* ---------- planta: vem da base ---------- */
+let casa=null,domo=null;const ROOMS=[];let ONDE={};let BB=null;
+const NOME_ANDAR=['Térreo','1º andar','2º andar','3º andar'];
+function vizinho(r,k){const e=.05,ov=(a1,a2,b1,b2)=>Math.min(a2,b2)-Math.max(a1,b1)>.3;
+ return ROOMS.find(o=>o!==r&&o.andar===r.andar&&(
+  k==='L'?Math.abs(o.x-(r.x+r.w))<e&&ov(r.z,r.z+r.d,o.z,o.z+o.d):k==='O'?Math.abs(o.x+o.w-r.x)<e&&ov(r.z,r.z+r.d,o.z,o.z+o.d):
+  k==='S'?Math.abs(o.z-(r.z+r.d))<e&&ov(r.x,r.x+r.w,o.x,o.x+o.w):Math.abs(o.z+o.d-r.z)<e&&ov(r.x,r.x+r.w,o.x,o.x+o.w)))}
+function janela(wg,x,yc,t,tipo,flores){
+ if(tipo==='vitral'){B(wg,.7,1.05,t+.06,COR.viga,x,yc-.55);for(let i=0;i<2;i++)for(let j=0;j<3;j++)B(wg,.27,.28,t+.1,MT.vitral[(i+j*2)%5],x-.14+i*.28,yc-.47+j*.3);K(wg,.32,.3,COR.viga,x,yc+.48,0,4).scale.z=.2;return}
+ if(tipo==='grade'){B(wg,.6,.6,t+.06,COR.viga,x,yc-.25);B(wg,.46,.46,t+.08,0x23252a,x,yc-.18);for(let i=-1;i<=1;i++)C(wg,.02,.46,COR.ferro,x+i*.12,yc-.18,t/2+.04,4);return}
+ B(wg,.78,1,t+.06,COR.viga,x,yc-.5);B(wg,.6,.82,t+.12,MT.vidro,x,yc-.41);B(wg,.05,.82,t+.14,COR.viga,x,yc-.41);B(wg,.6,.05,t+.14,COR.viga,x,yc-.03);
+ if(flores){B(wg,.82,.18,.26,COR.madeira,x,yc-.62,t/2+.13);[COR.rosa,COR.vermelho,COR.latao].forEach((c,k)=>B(wg,.16,.14,.16,c,x+(k-1)*.24,yc-.46,t/2+.13))}
+}
+function paredeExterna(wg,r,l,h,t){
+ const def=r.def,tipo=def.parede||(r.andar===0?'madeira':'enxaimel'),L=l.len+(l.k==='N'||l.k==='S'?t:0),z0=t/2+.02;
+ if(tipo==='vidro'){B(wg,L,.45,t,COR.madeira);B(wg,L,h-.5,.06,MT.vidroT,0,.45);B(wg,L,.08,t,COR.ferro,0,h-.08);const n=Math.round(L/.6);for(let i=0;i<=n;i++)B(wg,.05,h-.45,.1,COR.ferro,-L/2+L*i/n,.45);return}
+ B(wg,L,h,t,tipo==='madeira'?COR.madeira:tipo==='pedra'?COR.pedra:COR.reboco);
+ const n=Math.max(1,Math.floor(l.len/1.5)),porta=r.porta&&r.porta.lado===l.k?0:null;
+ if(tipo==='madeira'){for(let y=.45;y<h;y+=.45)B(wg,L,.03,.03,COR.madeiraEsc,0,y,z0-.01);for(const s of[-1,1])B(wg,.18,h,.08,COR.madeiraEsc,s*(L/2-.09),0,z0)}
+ else if(tipo==='pedra'){for(let y=.4,k=0;y<h;y+=.4,k++){B(wg,L,.04,.03,COR.pedraEsc,0,y,z0-.01);for(let x=-L/2+(k%2?.35:.7);x<L/2;x+=.7)B(wg,.04,.4,.03,COR.pedraEsc,x,y-.4,z0-.01)}for(const s of[-1,1])for(let y=0;y<h;y+=.5)B(wg,.3,.24,.06,COR.pedraClara,s*(L/2-.15),y,z0)}
+ else{for(const s of[-1,1])B(wg,.16,h,.06,COR.viga,s*(L/2-.08),0,z0);B(wg,L,.12,.06,COR.viga,0,0,z0);B(wg,L,.12,.06,COR.viga,0,h-.12,z0);B(wg,L,.08,.06,COR.viga,0,.68,z0);for(let i=1;i<n;i++)B(wg,.12,h,.06,COR.viga,-l.len/2+l.len*i/n,0,z0)}
+ if(porta!==null){B(wg,.95,1.9,.08,COR.viga,0,0,z0);B(wg,.78,1.8,.1,COR.madeiraEsc,0,0,z0);B(wg,.08,.08,.08,COR.latao,.25,.9,z0+.08)}
+ for(let i=0;i<n;i++){const x=-l.len/2+l.len*(i+.5)/n;if(porta!==null&&Math.abs(x)<.9)continue;janela(wg,x,1.8,t,def.janela,r.andar>0&&tipo==='enxaimel')}
+}
+function divisoria(p,l,h){const wg=G(p,l.x,0,l.z,l.ry),v=.85,s=(l.len-v)/2;
+ B(wg,s,h,.1,COR.rebocoInt,-(v+s)/2);B(wg,s,h,.1,COR.rebocoInt,(v+s)/2);B(wg,v,h-1.75,.1,COR.rebocoInt,0,1.75);
+ B(wg,.07,1.75,.14,COR.viga,-v/2);B(wg,.07,1.75,.14,COR.viga,v/2);B(wg,v+.14,.07,.14,COR.viga,0,1.75)}
+function bandeira(p,y,cor=COR.tecido){C(p,.03,1,COR.ferro,0,y,0,5);const f=G(p,0,y+.8,0);B(f,.6,.3,.02,cor,.3,-.15);BANDEIRAS.push(f)}
+function telhado(p,tipo,hR,w,d){
+ const ov=.3;
+ if(tipo==='cupula'){const R=Math.max(w,d)/2*.9,g=G(p);const dm=mesh(new THREE.SphereGeometry(R,14,7,0,Math.PI*2-.8,0,Math.PI/2),MT.cupula,g);dm.rotation.y=-Math.PI/2+.4;
+  const an=mesh(new THREE.TorusGeometry(R,.08,4,20),COR.latao,g);an.rotation.x=Math.PI/2;B(g,w+.3,.12,d+.3,COR.madeiraEsc,0,-.12);S(g,.1,COR.latao,0,R,0);return R}
+ if(tipo==='duasAguas'||tipo==='vidro'){
+  const g=G(p),span=w,len=d,h=hR,a=Math.atan2(h,span/2),hyp=Math.hypot(span/2,h),vidro=tipo==='vidro';
+  const sh=new THREE.Shape();sh.moveTo(-span/2,0);sh.lineTo(span/2,0);sh.lineTo(0,h);sh.lineTo(-span/2,0);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false});geo.translate(0,0,-len/2);mesh(geo,vidro?MT.vidroT:COR.reboco,g);
+  for(const s of[-1,1]){const m=mesh(new THREE.BoxGeometry(hyp+ov,vidro?.04:.14,len+ov*2),vidro?MT.vidroT:COR.ardosia,g);m.rotation.z=-s*a;m.position.set(s*span/4+s*Math.cos(a)*ov/2+s*Math.sin(a)*.07,h/2-Math.sin(a)*ov/2+Math.cos(a)*.07,0);
+   if(vidro)for(let z=-len/2;z<=len/2+.01;z+=len/4){const rb=mesh(new THREE.BoxGeometry(hyp+ov,.06,.06),COR.ferro,g);rb.rotation.z=-s*a;rb.position.set(m.position.x,m.position.y+.02,z)}}
+  B(g,.18,.18,len+ov*2,vidro?COR.ferro:COR.ardosiaEsc,0,h-.04);
+  if(!vidro)for(const s of[-1,1]){const z=s*(len/2+.03);B(g,.5,.62,.06,COR.viga,0,h*.28,z);B(g,.36,.48,.1,MT.vidro,0,h*.28+.07,z);C(g,.04,.5,COR.ferro,0,h,s*len/2,5)}
+  return h}
+ const geo=new THREE.ConeGeometry(1,hR,4);geo.rotateY(Math.PI/4);geo.translate(0,hR/2,0);
+ const m=mesh(geo,COR.ardosia,p);m.scale.set((w+ov*2)/Math.SQRT2,1,(d+ov*2)/Math.SQRT2);B(p,w+ov*2,.1,d+ov*2,COR.ardosiaEsc);
+ if(tipo==='torre')bandeira(p,hR-.05);else C(p,.04,.45,COR.ferro,0,hR-.05,0,5);
+ return hR;
+}
+function construirComodo(r,idx){
+ const{w,d,h,def}=r,t=.14;
+ const g=G(casa,r.x+w/2,r.y,r.z+d/2);g.userData.roomId=r.uid;r.g=g;
+ const parts=r.parts={casca:G(g),frente:G(g),teto:G(g),telhado:G(g,0,h+.15,0),dentro:G(g)};
+ B(parts.dentro,w,.12,d,def.chao??COR.madeiraClara);
+ const tipoT=def.telhado||(idx%3===2?'piramide':'duasAguas'),semTeto=def.aberto||(r.topo&&(tipoT==='cupula'||tipoT==='vidro'));
+ if(!semTeto)B(parts.teto,w+.3,.15,d+.3,COR.madeiraEsc,0,h);
+ const lados=[{k:'N',len:w,x:0,z:-d/2,ry:Math.PI},{k:'S',len:w,x:0,z:d/2,ry:0},{k:'O',len:d,x:-w/2,z:0,ry:-Math.PI/2},{k:'L',len:d,x:w/2,z:0,ry:Math.PI/2}];
+ for(const l of lados){
+  const viz=vizinho(r,l.k),dest=l.k==='S'?parts.frente:parts.casca;
+  if(def.aberto){if(viz)continue;const a=[-w/2,-d/2],b=[w/2,-d/2],c=[w/2,d/2],e=[-w/2,d/2],seg={N:[a,b],S:[e,c],O:[a,e],L:[b,c]}[l.k];grade(dest,seg[0][0],seg[0][1],seg[1][0],seg[1][1],.12,def.parapeito==='pedra');continue}
+  if(viz&&!viz.def.aberto){if(l.k==='S'||l.k==='L')divisoria(parts.dentro,l,h);continue}
+  const wg=G(dest,l.x,0,l.z,l.ry);paredeExterna(wg,r,l,h,t);
+ }
+ if(def.aberto&&!r.topo)for(const sx of[-1,1])for(const sz of[-1,1])C(parts.casca,.08,h,COR.madeiraEsc,sx*(w/2-.08),0,sz*(d/2-.08),6);
+ const cg=G(parts.dentro,0,.12,0);(SALAS[def.id]||(()=>{}))(cg,r);
+ let ponta=0;if(r.topo&&!def.aberto)ponta=telhado(parts.telhado,tipoT,tipoT==='torre'?3.4:[2.3,2.8,1.9][idx%3],w,d);
+ r.topoY=r.y+h+.15+ponta;
+ const hl=new THREE.Mesh(new THREE.BoxGeometry(w+.08,h,d+.08),new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.14,depthWrite:false}));
+ const sel=new THREE.LineSegments(new THREE.EdgesGeometry(hl.geometry),new THREE.LineBasicMaterial({color:0xffc020}));
+ hl.position.y=sel.position.y=h/2;hl.visible=sel.visible=false;g.add(hl,sel);r.hl=hl;r.sel=sel;
+}
+const slotsOf=b=>{const p=PORTES.find(q=>q[0]===b.po);return p?p[4]:0};
+function montarCasa(b){BB=b;
+ if(casa){body.remove(casa);casa.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.type==='MeshBasicMaterial')o.material.dispose()})}
+ casa=G(body);ANIM.length=0;ROOMS.length=0;BANDEIRAS.length=0;ONDE={};
+ const cm=(b.cm||[]).filter(x=>x&&CMN[x.k]);
+ const temDomo=cm.some(x=>x.k==='domo');
+ let lista=cm.filter(x=>x.k!=='domo').slice(0,MAX_CM).map(x=>{const v=CMV['cm_'+x.k]||{id:'cm_'+x.k,desc:CMN[x.k].b};return Object.assign({},v,{nome:CMN[x.k].n+(x.dn?' (danificado)':''),uid:x.id,mb:(x.mb||[]).filter(m=>MBN[m]),dn:!!x.dn})});
+ const vaz=Math.max(0,Math.min(MAX_CM,slotsOf(b))-cm.length);
+ for(let v=1;v<=vaz||lista.length<1;v++)lista.push({id:'vazio_'+v,uid:'vazio_'+v,nome:'Espaço livre',desc:'Cabe mais um cômodo aqui.',vazio:true,mb:[]});
+ const peso=c=>c.vazio?3:c.pos==='baixo'?0:c.pos==='alto'?2:1;
+ lista=lista.map((c,i)=>({c,i})).sort((a,c)=>peso(a.c)-peso(c.c)||a.i-c.i).map(o=>o.c);
+ const n=lista.length,nf=Math.ceil(n/POR_ANDAR),cont=[];let rest=n;for(let i=0;i<nf;i++){const c=Math.ceil(rest/(nf-i));cont.push(c);rest-=c}
+ let k=0;cont.forEach((c,fi)=>{const w=Math.min(3.2,12/c),x0=-w*c/2+.1;
+  for(let i=0;i<c;i++){const def=lista[k++];ROOMS.push({def,uid:def.uid,nome:def.nome,desc:def.desc,andar:fi,idx:i,x:x0+i*w,z:-2,w,d:4,h:ALT,hc:ALT-.12,y:CHASSI.deck+fi*(ALT+.15),mobs:[]})}});
+ const ov=(a,c)=>Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x)>.3;
+ for(const r of ROOMS){r.topo=!ROOMS.some(o=>o.andar===r.andar+1&&ov(r,o));
+  if(r.andar===0&&!r.def.aberto){const ch=ROOMS.filter(o=>o.andar===0);if(r===ch[ch.length-1])r.porta={lado:'L'}}}
+ ROOMS.forEach(r=>construirComodo(r,r.idx));
+ // mobílias: cada uma no cômodo em que foi comprada
+ for(const r of ROOMS){const w=r.w;r.vagas=[[-w/3,1.35],[w/3,1.35],[0,1.35]];r.tetoLivre=!r.def.aberto}
+ const varanda=[[7.2,-1.45],[7.2,1.45]];
+ for(const r of ROOMS)for(const m of r.def.mb){const id='mb_'+m,fn=MOBS[id];if(!fn)continue;let g=null;
+  if(TETO[id]&&r.tetoLivre){r.tetoLivre=false;g=G(r.parts.dentro,0,r.h,0)}
+  else if(r.vagas.length){const[x,z]=r.vagas.shift();g=G(r.parts.dentro,x,.12,z)}
+  if(g){fn(g,r);r.mobs.push(MBN[m].n);ONDE[id]=r.nome;continue}
+  if(!TETO[id]&&varanda.length){const[x,z]=varanda.shift();const gg=G(casa,x,CHASSI.deck,z,-Math.PI/2);fn(gg,{hc:2.2});r.mobs.push(MBN[m].n+' (na varanda)')}}
+ // gárgulas: nos cantos do convés
+ const gp=[[-7.55,-1.95,Math.PI/2],[-7.55,1.95,Math.PI/2],[6.75,-1.95,-Math.PI/2],[6.75,1.95,-Math.PI/2]];
+ for(let i=0;i<Math.min(4,+b.gg||0);i++){const[x,z,ry]=gp[i];MOBS.gargula(G(casa,x,CHASSI.deck,z,ry))}
+ domo=null;
+ if(temDomo){const rx=8.8,ry=Math.max(...ROOMS.map(r=>r.topoY))-CHASSI.deck+1.4;
+  domo=G(casa,0,CHASSI.deck-.2,0);const geo=new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2);
+  const s=new THREE.Mesh(geo,MT.domo);s.scale.set(rx,ry,4.3);domo.add(s);
+  const wf=new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(1,14,6,0,Math.PI*2,0,Math.PI/2)),new THREE.LineBasicMaterial({color:0x8fe8ff,transparent:true,opacity:.35}));wf.scale.copy(s.scale);domo.add(wf);
+  ANIM.push(t=>{MT.domo.opacity=.12+Math.sin(t*1.3)*.04;wf.rotation.y=t*.05})}
+ atualizaUI();
+}
+
+/* ---------- cenário ---------- */
+const chao=mesh(new THREE.PlaneGeometry(400,400),COR.grama,scene);chao.rotation.x=-Math.PI/2;chao.castShadow=false;
+B(scene,400,.03,7.5,0xbf9a66).castShadow=false;
+const MOVE=[],FAIXA=170;seed=7;
+for(let x=-FAIXA/2;x<FAIXA/2;x+=2.6)for(const z of[-1.8,1.8]){const m=B(scene,1+rnd(),.015,.14,0x9a7a4e,x,.03,z+rnd()*.3);m.castShadow=false;MOVE.push(m)}
+for(let i=0;i<70;i++){const x=rnd()*FAIXA-FAIXA/2,z=(rnd()<.5?-1:1)*(8+rnd()*45),g=G(scene,x,0,z),s=.8+rnd()*.9;C(g,.15*s,1.1*s,COR.madeiraEsc,0,0,0,5);
+ if(rnd()<.6)K(g,1.1*s,2.8*s,rnd()<.5?COR.folha:0x3f6b34,0,1.1*s,0,6);else S(g,1.2*s,rnd()<.5?COR.verde:0x6f9a48,0,2.1*s,0);MOVE.push(g)}
+for(let i=0;i<40;i++){const r=S(scene,.2+rnd()*.5,COR.pedra,rnd()*FAIXA-FAIXA/2,.1,(rnd()<.5?-1:1)*(4.5+rnd()*30));r.rotation.set(rnd()*3,rnd()*3,0);MOVE.push(r)}
+for(let i=0;i<9;i++){const m=S(scene,18+rnd()*14,rnd()<.5?0x7f9c5a:0x8daa66,-120+i*30,-8,-95-rnd()*20,1);m.scale.y=.55;m.castShadow=false}
+const FUMACA=[];for(let i=0;i<22;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.35,0),mat({color:0xe9e5dc,transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);FUMACA.push({m,v:0})}
+
+/* ---------- vistas e seleção ---------- */
+let ultimoNf=0,vista='fechada',nivel='tudo',selecionado=null,motor=false,vel=0,tween=null;
+function aplicaVista(){
+ const corte=vista==='corte',N=nivel==='tudo'?99:nivel;
+ for(const r of ROOMS){const vis=!corte||r.andar<=N;r.g.visible=vis;if(!vis)continue;
+  r.parts.frente.visible=!corte;r.parts.telhado.visible=!corte||(N!==99&&r.andar<N);r.parts.teto.visible=!corte||r.andar!==N}
+ if(domo)domo.visible=!corte;
+ ov.querySelectorAll('.b3d-vistas .b3d-b').forEach(b=>b.classList.toggle('on',b.dataset.v===vista));
+ ov.querySelectorAll('.b3d-andares .b3d-b').forEach(b=>b.classList.toggle('on',corte&&String(nivel)===b.dataset.n));
+}
+function centro(r){const v=new THREE.Vector3();r.g.getWorldPosition(v);v.y+=r.h/2;return v}
+function seleciona(id,voar){
+ const r=ROOMS.find(x=>x.uid===id);selecionado=r?id:null;
+ for(const x of ROOMS)x.hl.visible=x.sel.visible=x===r;
+ ov.querySelectorAll('.b3d-comodos .b3d-b').forEach(b=>b.classList.toggle('on',b.dataset.id===selecionado));
+ const info=$('.b3d-info');if(!r){info.hidden=true;return}
+ info.hidden=false;info.querySelector('b').textContent=r.nome;
+ info.querySelector('small').textContent=NOME_ANDAR[r.andar]||(r.andar+'º andar');
+ info.querySelector('.b3d-d').textContent=r.desc||'';
+ info.querySelector('.b3d-m').textContent=r.mobs.length?'Mobílias: '+r.mobs.join(', '):'';
+ if(voar){vista='corte';nivel=r.andar;aplicaVista();const a=centro(r);
+  tween={t:0,t0:controls.target.clone(),t1:a,c0:camera.position.clone(),c1:a.clone().add(new THREE.Vector3(2.5,4.5,8.5))};
+  const bt=ov.querySelector(`.b3d-comodos [data-id="${CSS.escape(id)}"]`);if(bt)bt.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
+}
+function atualizaUI(){
+ const nf=Math.max(...ROOMS.map(r=>r.andar))+1;if(nivel!=='tudo'&&nivel>=nf)nivel='tudo';
+ const elA=$('.b3d-andares');elA.innerHTML='';
+ [['tudo','Tudo'],...NOME_ANDAR.slice(0,nf).map((n,i)=>[i,n])].forEach(([n,t])=>{const b=document.createElement('button');b.type='button';b.className='b3d-b';b.dataset.n=n;b.textContent=t;b.onclick=()=>{vista='corte';nivel=n;aplicaVista()};elA.append(b)});
+ const elC=$('.b3d-comodos');elC.innerHTML='<span class="b3d-lbl">Cômodos</span>';
+ ROOMS.slice().sort((a,b)=>a.andar-b.andar||a.x-b.x).forEach(r=>{const b=document.createElement('button');b.type='button';b.className='b3d-b'+(r.def.vazio?' vz':'');b.dataset.id=r.uid;b.textContent=r.nome;b.onclick=()=>seleciona(r.uid,true);elC.append(b)});
+ if(domo){const b=document.createElement('button');b.type='button';b.className='b3d-b';b.textContent='Domo protetor';b.onclick=()=>{vista='fechada';aplicaVista();seleciona(null)};elC.append(b)}
+ const nc=ROOMS.filter(r=>!r.def.vazio).length+(domo?1:0),nm=ROOMS.reduce((a,r)=>a+r.mobs.length,0),gg=Math.min(4,+BB.gg||0);
+ $('.b3d-top h1').textContent=BB.n||'Base do grupo';
+ $('.b3d-sub').textContent=[nc+' cômodo'+(nc===1?'':'s'),nm+' mobília'+(nm===1?'':'s'),gg?gg+' gárgula'+(gg>1?'s':''):'','arraste para girar'].filter(Boolean).join(' · ');
+ if(nf!==ultimoNf){const a=new THREE.Vector3(0,CHASSI.deck+nf*1.25,0),L=21+nf*4.5,off=camera.position.clone().sub(controls.target).setLength(L);
+  if(ultimoNf===0){controls.target.copy(a);camera.position.copy(a).add(new THREE.Vector3(.62,.33,.71).setLength(L))}else tween={t:0,t0:controls.target.clone(),t1:a,c0:camera.position.clone(),c1:a.clone().add(off)};ultimoNf=nf}
+ aplicaVista();if(selecionado&&!ROOMS.find(r=>r.uid===selecionado))seleciona(null);else if(selecionado)seleciona(selecionado,false);
+ ajusta();
+}
+ov.querySelectorAll('.b3d-vistas .b3d-b').forEach(b=>b.onclick=()=>{vista=b.dataset.v;aplicaVista()});
+const bM=$('.b3d-motor');bM.onclick=()=>{motor=!motor;bM.classList.toggle('on',motor);bM.textContent=motor?'Desligar motor':'Ligar motor'};
+$('.b3d-ix').onclick=()=>seleciona(null);
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const rc=canvas.getBoundingClientRect();
+ ptr.set((e.clientX-rc.left)/rc.width*2-1,-((e.clientY-rc.top)/rc.height)*2+1);ray.setFromCamera(ptr,camera);
+ const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+ for(const h of ray.intersectObject(casa,true)){if(!vis(h.object)||h.object.material===MT.domo)continue;let o=h.object;while(o&&!o.userData.roomId)o=o.parent;if(o){seleciona(o.userData.roomId,false);return}}
+ seleciona(null)});
+function ajusta(){const W=ov.clientWidth||innerWidth,H=ov.clientHeight||innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.fov=38*Math.max(1,Math.pow(1/camera.aspect,.75));camera.updateProjectionMatrix();ov.style.setProperty('--barH',$('.b3d-bar').offsetHeight+'px')}
+addEventListener('resize',ajusta);
+
+ajusta();montarCasa(B0);
+
+/* ---------- animação ---------- */
+const clock=new THREE.Clock(),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;let tF=0,ang=0;
+renderer.setAnimationLoop(()=>{
+ const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ vel+=((motor?2.6:0)-vel)*Math.min(1,dt*1.2);ang-=vel*dt;
+ for(const w of RODAS_OBJ)w.g.rotation.z=ang/w.r;
+ for(const Pp of PISTOES){const th=Pp.g.rotation.z+Pp.fase,R=.75,px=Pp.R.x+Math.cos(th)*R,py=Pp.R.r+Math.sin(th)*R,Lb=2.2,sx=px+Math.sqrt(Lb*Lb-(py-Pp.R.r)**2);
+  Pp.biela.position.set((px+sx)/2,(py+Pp.R.r)/2,Pp.zr);Pp.biela.rotation.z=Math.atan2(Pp.R.r-py,sx-px);Pp.cruz.position.set(sx,Pp.R.r,Pp.zr);Pp.haste.position.set(sx+.6,Pp.R.r,Pp.zr)}
+ for(const m of MOVE){m.position.x-=vel*dt;if(m.position.x<-FAIXA/2)m.position.x+=FAIXA}
+ body.position.y=reduz?0:Math.sin(t*9)*.025*vel/2.6;
+ EXT.vol.rotation.z=reduz?0:Math.sin(t*.7)*.5*Math.min(1,vel);EXT.pedais.forEach((h,i)=>{h.rotation.z=-(reduz?0:(.15+Math.sin(t*6+i*Math.PI)*.15)*Math.min(1,vel))});
+ const rp=EXT.rampa;rp.rotation.z+=((vel>.3?rp.userData.cima:rp.userData.baixo)-rp.rotation.z)*Math.min(1,dt*2);
+ for(const f of BANDEIRAS)f.rotation.y=Math.sin(t*3+f.position.y)*.35-.2*vel;
+ MT.fogo.emissiveIntensity=.8+Math.sin(t*13)*.15+Math.sin(t*7.3)*.1+vel*.15;
+ const pul=.75+Math.sin(t*2)*.35;MT.magia.emissiveIntensity=pul;MT.magiaV.emissiveIntensity=1.5-pul;MT.cristal.emissiveIntensity=.4+pul*.4;
+ if(!reduz)for(const a of ANIM)a(t,dt);
+ tF-=dt;if(tF<=0){tF=motor?.12:.4;const p=FUMACA.find(f=>!f.m.visible);if(p){p.v=0;p.m.visible=true;p.m.position.copy(EXT.fumaca).add(body.position);p.m.scale.setScalar(.6)}}
+ for(const f of FUMACA){if(!f.m.visible)continue;f.v+=dt;f.m.position.y+=dt*(1.2+vel*.2);f.m.position.x-=dt*(.3+vel*.9);f.m.rotation.y+=dt;f.m.scale.setScalar(.6+f.v*.9);f.m.material.opacity=Math.max(0,.75-f.v*.22);if(f.v>3.4)f.m.visible=false}
+ for(const r of ROOMS)if(r.hl.visible)r.hl.material.opacity=.1+Math.sin(t*4)*.06;
+ if(tween){tween.t=Math.min(1,tween.t+dt/.9);const e=1-(1-tween.t)**3;controls.target.lerpVectors(tween.t0,tween.t1,e);camera.position.lerpVectors(tween.c0,tween.c1,e);if(tween.t>=1)tween=null}
+ controls.update();renderer.render(scene,camera);
+});
+
+return{
+ update(b){const sig=JSON.stringify([b.n,b.po,b.gg,(b.cm||[]).map(x=>[x.id,x.k,x.dn?1:0,x.mb])]);if(sig===this._s)return;this._s=sig;montarCasa(b)},
+ dispose(){renderer.setAnimationLoop(null);removeEventListener('resize',ajusta);controls.dispose();
+  scene.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.dispose&&x.dispose())});renderer.dispose();try{renderer.forceContextLoss()}catch(e){}}
+};
+}
 })();
 // ícones próprios de cada sistema (desenho original, sem logos oficiais)
 window.SYSICON={
@@ -7350,6 +8573,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
+{v:'6.8',d:'02/12/2026',i:["Mestre: nova regra opcional de Bases do Heróis de Arton. Monte tipo, porte, cômodos e mobílias na aba Base, e os jogadores acompanham pela mesa online", "Bases: os jogadores juntam dinheiro da ficha para comprar melhorias, com barra de progresso, e o mestre constrói na hora ou cancela e devolve o dinheiro", "Mestre: dá para esconder a base dos jogadores quando quiser", "Mestre: envie modelos 3D (.glb, .gltf, .stl, .obj) e os jogadores giram e dão zoom na hora, no próprio celular", "Mestre: com muitas abas na campanha, elas ficam em duas linhas no celular"]},
 {v:'6.7',d:'02/12/2026',i:["Mestre: a aba Jogadores mostra só o Resumo do grupo, com raça, classe, nível e condições em cada linha", "Dado de recursos oficial: agora o dado desce quando cair 1 ou 2, e quem cria a própria regra escolhe esse limite"]},
 {v:'6.6',d:'02/12/2026',i:["Biblioteca: crie regras da casa para Tormenta20, começando pelo Dado de recursos para munição, e compartilhe na Comunidade", "Comunidade: regra oficial Dado de recursos, do criador do app, fixada no topo para baixar", "Mestre: edite a ficha de um jogador da mesa online, e cada mudança chega na hora no celular dele"]},
 {v:'6.5',d:'01/12/2026',i:["Ao criar uma ficha de Tormenta20 ou Ordem Paranormal, a escolha de livros e regras aparece antes", "Ordem Paranormal: nas armas ágeis, escolha se o ataque usa Agilidade ou Força", "Novo interruptor \"Sem limites\" em cada ficha: libera atributos e perícias além das regras, para NPCs ou regra da casa", "Biblioteca: crie origens para Tormenta20 e Ordem Paranormal e compartilhe na Comunidade"]},
@@ -8682,6 +9906,7 @@ regras:[
  {g:'Combate',id:'mortealt',nome:'Morte alternativa',x:'Não existem PV negativos nem morte instantânea. Com 0 PV o personagem fica moribundo e faz testes de Constituição, que podem acordá-lo, causar uma lesão ou matá-lo.'},
  {g:'Combate',id:'lesoes',nome:'Lesões',x:'Cada vez que os PV chegam a 0 ou menos, o personagem sofre uma lesão: –2 cumulativo em perícias até se recuperar com noites de sono.'},
  {g:'Combate',id:'ferim',dep:['mortealt','lesoes'],nome:'Ferimentos permanentes',x:'No lugar da lesão, o personagem perde 1 ponto permanente num atributo sorteado.'},
+ {g:'Grupo',id:'base',nome:'Bases',x:'O grupo tem uma base com tipo, porte, cômodos e mobílias. O mestre monta e atualiza na aba Base da campanha, e os jogadores acompanham pela ficha.'},
  {g:'Combate',id:'lanc',f:1,nome:'Lancinante revisado',x:'No acerto crítico, o bônus de dano do encanto dilacerante também é multiplicado.'},
  {g:'Combate',id:'agil',f:1,nome:'Mais armas ágeis',x:'Azagaia (corpo a corpo), bordão e lança passam a ser armas ágeis.'},
  {g:'Combate',id:'movint',nome:'Movimento intercalado',x:'Você pode dividir o movimento: andar um pouco, fazer outra ação e terminar de andar.'},
@@ -8728,11 +9953,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function compOpen(o){const app=document.getElementById('app');const prev={t:$('#ttl').textContent,bk:$('#bk').hidden,nav:$('#nav').hidden};
  $('#ttl').textContent=o.titulo||'Complementos';$('#bk').hidden=false;$('#nav').hidden=true;window.scrollTo(0,0);
  const m=document.createElement('div');m.id='cpw';m.className='cpw'+(o.soFicha?' cp-mini':'');
- const sel=new Set(o.sel||[]),comRg=!!o.regras,rg={};if(comRg)Object.keys(o.regras).forEach(k=>{rg[k]=new Set(o.regras[k]||[])});
+ const sel=new Set(o.sel||[]),comRg=!!o.regras,rg={},exs=new Set(o.exSel||[]);if(comRg)Object.keys(o.regras).forEach(k=>{rg[k]=new Set(o.regras[k]||[])});
  const sw=(on,attrs,label)=>`<input type="checkbox" role="switch" class="cp-sw" ${attrs} ${on?'checked':''} aria-label="${esc(label)}">`;
 const has=(lv,id)=>{const S=rg[lv];if(!S)return false;return S.has(id)||[...S].some(v=>v.startsWith(id+'='))};
  const opv=(lv,id)=>{const v=[...(rg[lv]||[])].find(v=>v.startsWith(id+'='));return v?v.split('=')[1]:''};
- const rgRows=c=>{let g='',h='';c.regras.filter(r=>!o.soFicha||r.f).forEach(r=>{if(r.dep&&!r.dep.some(d=>has(c.id,d)))return;if(r.g&&r.g!==g){g=r.g;h+=`<div class="cp-gh">${esc(g)}</div>`}
+ const rgRows=c=>{let g='',h='';c.regras.filter(r=>(!o.soFicha||r.f)&&(!r.pv||window.FC_BASE_ON)).forEach(r=>{if(r.dep&&!r.dep.some(d=>has(c.id,d)))return;if(r.g&&r.g!==g){g=r.g;h+=`<div class="cp-gh">${esc(g)}</div>`}
   const on=has(c.id,r.id);h+=`<div class="cp-rw${r.dep?' sub':''}"><label class="cp-rr"><span class="cp-t"><b>${esc(r.nome)}</b><span class="cp-x">${esc(r.x||'')}</span></span>${sw(on,`data-cpr="${esc(c.id)}|${esc(r.id)}"`,r.nome)}</label>${r.op&&on?`<select class="cp-op" data-cpo="${esc(c.id)}|${esc(r.id)}" aria-label="${esc(r.nome)}">${r.op.map(([v,t])=>`<option value="${esc(v)}" ${opv(c.id,r.id)===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}</div>`});return h};
  const redraw=()=>{const y=window.scrollY;m.innerHTML=draw();window.scrollTo(0,y)};
  const card=c=>{const on=c.fixo||sel.has(c.id),R=comRg&&on&&!c.fixo&&Array.isArray(c.regras)&&c.regras.length?c.regras:null;
@@ -8740,7 +9965,8 @@ const has=(lv,id)=>{const S=rg[lv];if(!S)return false;return S.has(id)||[...S].s
   ${R?`<div class="cp-rg"><div class="cp-rgh"><b>Quais regras adicionais você quer usar?</b><span class="mut">${esc(o.rgSub||'Vale só para esta campanha.')}</span></div>${(c.estilos||[]).length&&!o.soFicha?`<div class="cp-es"><span class="mut">Estilos prontos:</span>${c.estilos.map((e,k)=>`<button type="button" class="cp-ec" data-cpe="${esc(c.id)}|${k}" title="${esc(e.x)}">${esc(e.nome)}</button>`).join('')}</div>`:''}${rgRows(c)}</div>`:''}</div>`};
  const draw=()=>`<div class="cp-b">
   <p class="mut cp-intro">${esc(o.texto||'')}</p>
-  ${[{id:'_base',nome:'Tormenta20 · Jogo do Ano',sub:'Livro básico, sempre ligado',img:typeof IMG_T20==='string'?IMG_T20:'',fixo:1},...LIST()].map(card).join('')}</div>
+  ${[{id:'_base',nome:'Tormenta20 · Jogo do Ano',sub:'Livro básico, sempre ligado',img:typeof IMG_T20==='string'?IMG_T20:'',fixo:1},...LIST()].map(card).join('')}
+  ${(o.extra||[]).length?`<div class="cp-r cp-ex"><div class="cp-rg"><div class="cp-rgh"><b>Regras da mesa</b><span class="mut">Recursos extras desta campanha.</span></div>${o.extra.map(r=>`<div class="cp-rw"><label class="cp-rr"><span class="cp-t"><b>${esc(r.nome)}</b><span class="cp-x">${esc(r.x||'')}</span></span>${sw(exs.has(r.id),`data-cpx="${esc(r.id)}"`,r.nome)}</label></div>`).join('')}</div></div>`:''}</div>
   <div class="cp-bar bkbt"><button type="button" class="go cp-go" data-cp="ok">${esc(o.botao||'Continuar')}</button></div>`;
  m.innerHTML=draw();app.innerHTML='';app.append(m);
  let done=false;const close=()=>{done=true;window.CP_BACK=null;$('#ttl').textContent=prev.t};
@@ -8753,19 +9979,20 @@ const has=(lv,id)=>{const S=rg[lv];if(!S)return false;return S.has(id)||[...S].s
   else if(t.dataset.cpr){const [lv,id]=t.dataset.cpr.split('|');const S=rg[lv]||(rg[lv]=new Set());const L=LIST().find(x=>x.id===lv),r=L&&L.regras.find(x=>x.id===id);
    [...S].forEach(v=>{if(v===id||v.startsWith(id+'='))S.delete(v)});if(t.checked)S.add(r&&r.op?id+'='+r.op[0][0]:id);
    if(!t.checked&&L)L.regras.forEach(x=>{if(x.dep&&!x.dep.some(d=>has(lv,d)))[...S].forEach(v=>{if(v===x.id)S.delete(v)})});redraw()}
+  else if(t.dataset.cpx){if(t.checked)exs.add(t.dataset.cpx);else exs.delete(t.dataset.cpx)}
   else if(t.dataset.cpo){const [lv,id]=t.dataset.cpo.split('|');const S=rg[lv]||(rg[lv]=new Set());[...S].forEach(v=>{if(v.startsWith(id+'='))S.delete(v)});S.add(id+'='+t.value)}});
  m.addEventListener('click',e=>{const es=e.target.closest&&e.target.closest('[data-cpe]');if(es){const [lv,k]=es.dataset.cpe.split('|');const L=LIST().find(x=>x.id===lv);if(L){rg[lv]=new Set(L.estilos[+k].r);redraw();toast('Estilo '+L.estilos[+k].nome+': '+L.estilos[+k].x)}return}
  const b=e.target.closest('[data-cp]');if(!b)return;
-  const out={sel:[...sel]};if(comRg){out.regras={};out.sel.forEach(k=>{if(rg[k]&&rg[k].size)out.regras[k]=[...rg[k]]})}close();o.onOk(out)})}
+  const out={sel:[...sel],ex:[...exs]};if(comRg){out.regras={};out.sel.forEach(k=>{if(rg[k]&&rg[k].size)out.regras[k]=[...rg[k]]})}close();o.onOk(out)})}
 window.compOpen=compOpen;
 document.addEventListener('click',e=>{if(!window.CP_BACK)return;const b=e.target&&e.target.closest?e.target.closest('#bk'):null;if(!b)return;if(!document.getElementById('cpw')){window.CP_BACK=null;return}e.preventDefault();e.stopImmediatePropagation();window.CP_BACK()},true);
 // ---- mestre: complementos e regras adicionais da campanha ----
 window.campComplOn=()=>LIST().length>0;
 window.campLivro=(c,src)=>!!c&&LIST().some(x=>x.id===src)&&(c.compl||[]).includes(src);
-window.campComplTxt=c=>{const L=LIST(),on=(c.compl||[]).filter(id=>L.some(x=>x.id===id));if(!on.length)return 'Só o livro básico';
- const n=Object.values(c.regras||{}).reduce((s,a)=>s+a.length,0);return on.map(id=>L.find(x=>x.id===id).nome).join(', ')+(n?' · '+n+(n>1?' regras adicionais':' regra adicional'):'')};
+window.campComplTxt=c=>{const L=LIST(),on=(c.compl||[]).filter(id=>L.some(x=>x.id===id));const bs='';if(!on.length)return 'Só o livro básico'+bs;
+ const n=Object.values(c.regras||{}).reduce((s,a)=>s+a.length,0);return on.map(id=>L.find(x=>x.id===id).nome).join(', ')+(n?' · '+n+(n>1?' regras adicionais':' regra adicional'):'')+bs};
 window.campCompl=(c,done)=>compOpen({titulo:'Complementos da campanha',texto:'Marque os livros que esta campanha usa. Ao ligar um livro, escolha também quais regras adicionais dele valem na mesa.',botao:'Salvar',sel:c.compl||[],regras:c.regras||{},
- onOk:r=>{c.compl=r.sel;c.regras=r.regras;if(done)done(true)},onX:()=>{if(done)done(false)}});
+ onOk:r=>{c.compl=r.sel;c.regras=r.regras;const bOn=(r.sel||[]).includes('ha')&&((r.regras||{}).ha||[]).includes('base');if(bOn){if(!c.base||!Array.isArray(c.base.cm))c.base=Object.assign(baseDefault(),{n:(c.base&&c.base.n)||''});c.base.on=1}else if(c.base)c.base.on=0;if(done)done(true)},onX:()=>{if(done)done(false)}});
 })();
 // ===== COMPLEMENTOS (fim) =====
 
@@ -11743,7 +12970,9 @@ function onGM(k,o){
    if(!isHost(c)){if(Array.isArray(o.rm))c.ban=o.rm;if(o.n)c.nome=o.n}}});
  linksBy(k).forEach(id=>{const lk=LK[id];
   if(Array.isArray(o.rm)&&o.rm.includes(lk.pid)){const nm=(sheetBy(id)||{}).nome||'A ficha';delete LK[id];lkSave();roomSync();toast(nm+' foi removida da campanha pelo mestre');return}
-  if(lk.cn!==o.n||lk.gmn!==o.m||(lk.sy||'')!==(o.sy||'')){lk.cn=o.n||'';lk.gmn=o.m||'';lk.sy=o.sy||'';lkSave()}});
+  if(lk.cn!==o.n||lk.gmn!==o.m||(lk.sy||'')!==(o.sy||'')){lk.cn=o.n||'';lk.gmn=o.m||'';lk.sy=o.sy||'';lkSave()}
+  if('ba' in o&&JSON.stringify(lk.ba||null)!==JSON.stringify(o.ba||null)){lk.ba=o.ba||null;lkSave();try{window.baseRefreshPlayer&&baseRefreshPlayer(lk.ba,lk.cn,id)}catch(e){}}
+  if('ba' in o)try{bzSyncP(id,o.ba)}catch(e){}});
  const had=!!CBS[k];
  if('cb' in o)CBS[k]=o.cb||null;
  if('cb' in o&&had&&!o.cb){delete LASTV[k];linksBy(k).forEach(id=>{try{window.efOnEnd&&efOnEnd(sheetBy(id))}catch(e){}})}
@@ -11759,7 +12988,7 @@ function onP(k,pid,o){
 function onHB(k,pid){if(pid==='gm'){GMSEEN[k]=Date.now();mesaRefresh();mesaPopRender();return}campsBy(k).forEach(c=>{const pl=c.pl[pid];if(!pl)return;pl.seen=Date.now();if(GMS.camp===c.id&&!GMS.view)listSoon()})}
 function onRM(k,pid){campsBy(k).forEach(c=>{const pl=c.pl[pid];if(!pl)return;const nm=smOf(pl).n||'Um jogador';delete c.pl[pid];gmSave();if(GMS.camp===c.id){if(GMS.view===pid){toast(nm+' saiu da campanha')}else{toast(nm+' saiu da campanha');listSoon(1)}}})}
 function onUp(k,cl){
- linksBy(k).forEach(id=>pushOne(id,true,cl));
+ linksBy(k).forEach(id=>{pushOne(id,true,cl);if((LK[id].bd||[]).length)bzPub(id)});
  campsBy(k).forEach(c=>{if(!c.pend&&isHost(c)){gmPub(c,cl);const e=RM.get(k);if(e)e.room.pubHB('gm')}})}
 function onSt(k){mesaRefresh();mesaPopRender();const c=camp();if(c&&FC.norm(c.code)===k)stRefresh()}
 // ---------- mestre: publicar a campanha ----------
@@ -11782,6 +13011,7 @@ function gmPub(c,only){if(c.pend||!isHost(c))return;
  const o={n:c.nome,m:c.mestre||'',sy:c.sy||'t20',rm:c.ban||[],h:DEV,ht:c.hts||0,hn:devName(),ha:c.ha?1:0};
  // servidor assumido sozinho (ninguém respondeu) e sem combate: não manda "sem combate", para nunca apagar o combate de um servidor de verdade que só estava reconectando
  if(!(c.ha&&!(c.cb&&c.cb.ord&&c.cb.ord.length)))o.cb=cbShare(c);
+ o.ba=baseOn(c)?baseShare(c):null;
  roomFor(c.code).pubGM(o,only)}
 let pubT=0;const gmPubSoon=c=>{clearTimeout(pubT);pubT=setTimeout(()=>gmPub(c),500)};
 // ---------- janelas (pop-ups) ----------
@@ -11803,9 +13033,11 @@ function mesaTxt(c){const lk=LK[c.id];if(!lk)return {t:'Entrar numa campanha do 
  let t=(lk.cn||'Campanha')+' · '+(n?'conectado':'sem conexão')+(ms&&!cb?' · mestre '+ms:'');
  if(cb)t=(lk.cn||'Campanha')+' · rodada '+cb.rd+(cb.v===lk.pid?': é a sua vez!':cb.vn?': vez de '+cb.vn:cb.hv?': vez do mestre':'');
  return {t,on:n>0,cb:!!cb,me:!!cb&&cb.v===lk.pid}}
+const mesaBase=c=>{const lk=LK[c.id];if(!lk||!lk.ba||!window.baseCard)return '';const bc=baseCard(lk.ba);if(!bc)return '';
+ return `<button type="button" class="mesab" data-mbase="${esc(c.id)}"><span class="mesab-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M9 20v-6h6v6"/></svg></span><span class="mst"><b>${esc(bc.t)}</b><small>${esc(bc.s)} · toque para ver</small></span><i aria-hidden="true">›</i></button>`};
 const mesaRow=c=>{if(RO||!c||!c.id)return '';const m=mesaTxt(c);
- return `<button type="button" class="mesar${LK[c.id]?' lk':''}${m.on?' on':''}${m.cb?' cb':''}${m.me?' me':''}" data-mesa="${esc(c.id)}"><span class="msd" aria-hidden="true"></span><span class="mst"><b>${m.cb?'Combate em andamento':'Mesa online'}</b><small>${esc(m.t)}</small></span><i aria-hidden="true">›</i></button>`};
-function mesaRefresh(){const b=document.querySelector('.mesar');if(!b||RO)return;const c=sheetBy(b.dataset.mesa);if(!c)return;const t=document.createElement('div');t.innerHTML=mesaRow(c);const n=t.firstElementChild;if(n)b.replaceWith(n)}
+ return `<button type="button" class="mesar${LK[c.id]?' lk':''}${m.on?' on':''}${m.cb?' cb':''}${m.me?' me':''}" data-mesa="${esc(c.id)}"><span class="msd" aria-hidden="true"></span><span class="mst"><b>${m.cb?'Combate em andamento':'Mesa online'}</b><small>${esc(m.t)}</small></span><i aria-hidden="true">›</i></button>`+mesaBase(c)};
+function mesaRefresh(){const b=document.querySelector('.mesar');if(!b||RO)return;const c=sheetBy(b.dataset.mesa);if(!c)return;const t=document.createElement('div');t.innerHTML=mesaRow(c);const n=t.firstElementChild;const old=b.nextElementSibling&&b.nextElementSibling.classList.contains('mesab')?b.nextElementSibling:null;if(old)old.remove();if(n){const nb=n.nextElementSibling;b.replaceWith(n);if(nb)n.after(nb)}}
 const bar=(a,m,l)=>`<div class="vb pv"><i style="width:${pct(a,m)}%"></i><span>${l} ${a}/${m}</span></div>`;
 // jogador: o combate que o mestre liberou
 function cbPHtml(k,lk,c){const cb=CBS[k];if(!cb)return '';
@@ -11927,18 +13159,19 @@ function delCamp(id){const c=GM.camps.find(x=>x.id===id);if(!c)return;
  popOpen('gdw','Apagar campanha',`<div class="bkc"><b>Apagar “${esc(c.nome)}”?</b><div class="mut">As anotações, o combate e as fichas guardadas dos jogadores somem deste aparelho. As fichas dos jogadores não são afetadas.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Apagar campanha</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
   if(a!=='ok')return;GM.camps=GM.camps.filter(x=>x.id!==id);gmSaveNow();popClose('gdw');roomSync();gmHome()})}
 // ---------- mestre: dentro da campanha ----------
-const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Bestiário'],['qd','Quadro'],['rl','Rolagens'],['nt','Notas']];
-const ctabs=c=>CTABS.filter(([k])=>k!=='bs'||(c&&(c.sy==='t20'||c.sy==='op'||c.sy==='dnd')&&!!window.besTab));
+const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Bestiário'],['ba','Base'],['qd','Quadro'],['rl','Rolagens'],['nt','Notas']];
+const baseOn=c=>!!(c&&(c.sy||'t20')==='t20'&&c.base&&c.base.on&&Array.isArray(c.base.cm)&&window.baseTab&&(c.compl||[]).includes('ha')&&((c.regras||{}).ha||[]).includes('base'));
+const ctabs=c=>CTABS.filter(([k])=>(k!=='bs'||(c&&(c.sy==='t20'||c.sy==='op'||c.sy==='dnd')&&!!window.besTab))&&(k!=='ba'||baseOn(c)));
 function campOpen(id){gedStop();trans(()=>{GMS.camp=id;GMS.view=null;GMS.tab='jg';{const cc=GM.camps.find(x=>x.id===id);if(cc&&cc.sy)GMS.sys=cc.sy}ROset(false);SYS='gm';themeHub();roomSync();campRender();window.scrollTo(0,0)},1)}
 const tabOn=k=>(window.pcWinOn&&pcWinOn()&&window.pcHas)?pcHas(k):GMS.tab===k;
 const cpBox=c=>c.sy==='t20'&&window.campComplOn&&campComplOn()?`<div class="gmsv cpbx"><b>Complementos</b><div class="mut">${esc(campComplTxt(c))}</div><div class="bkbt"><button type="button" data-gm="compl">Escolher complementos e regras</button></div></div>`:'';
 function campRender(){const c=camp();if(!c){gmHome();return}SYS='gm';GMS.sys=c.sy||GMS.sys;themeHub();if(isHost(c)&&!GMS.view)wakeOn();else wakeOff();
  $('#ttl').textContent=c.nome||'Campanha';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar às campanhas');
  if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();return}
- if(GMS.tab==='bs'&&!ctabs(c).some(x=>x[0]==='bs'))GMS.tab='jg';
+ if((GMS.tab==='bs'||GMS.tab==='ba')&&!ctabs(c).some(x=>x[0]===GMS.tab))GMS.tab='jg';
  const n=$('#nav');n.hidden=false;n.innerHTML=ctabs(c).map(([k,l])=>`<button type="button" data-gmt="${k}" class="${GMS.tab===k?'on':''}">${l}</button>`).join('');
  const y=window.scrollY;
- $('#app').innerHTML=GMS.tab==='jg'?cpBox(c)+tabJg(c):GMS.tab==='cb'?tabCb(c):GMS.tab==='bs'?besTab(c):GMS.tab==='tt'?(window.ttTab?ttTab(c):''):GMS.tab==='qd'?(window.qdTab?qdTab(c):''):GMS.tab==='rl'?(window.fcRollTab?fcRollTab(FC.norm(c.code)):''):tabNt(c);
+ $('#app').innerHTML=GMS.tab==='jg'?cpBox(c)+tabJg(c):GMS.tab==='cb'?tabCb(c):GMS.tab==='bs'?besTab(c):GMS.tab==='tt'?(window.ttTab?ttTab(c):''):GMS.tab==='qd'?(window.qdTab?qdTab(c):''):GMS.tab==='rl'?(window.fcRollTab?fcRollTab(FC.norm(c.code)):''):GMS.tab==='ba'?baseTab(c):tabNt(c);
  if(GMS.tab==='bs'&&window.besBind)besBind(c);
  window.scrollTo(0,y)}
 const NETHINT=' Se você abriu o app dentro do Claude, a rede pode estar bloqueada nesse modo: use o endereço próprio do app (veja o guia).';
@@ -12215,6 +13448,8 @@ window.gmData={camps:()=>GM.camps,links:()=>LK,link:id=>LK[id]?cp(LK[id]):null,s
 window.GMX={GM,LK,RM,GMS,CBS,GMSEEN,DEV,isHost,camp,pushOne,roomFor,showSheet,summary,get RO(){return RO}};
 // ---------- cliques ----------
 document.addEventListener('click',e=>{
+ const mb=e.target&&e.target.closest?e.target.closest('[data-mbase]'):null;
+ if(mb&&!RO){const lk=LK[mb.dataset.mbase];if(lk&&lk.ba&&window.baseOpenPlayer)baseOpenPlayer(lk.ba,lk.cn,mb.dataset.mbase);return}
  const m=e.target&&e.target.closest?e.target.closest('[data-mesa]'):null;
  if(m&&!RO){mesaOpen(m.dataset.mesa);return}
  const t=e.target&&e.target.closest?e.target.closest('[data-gmt]'):null;
@@ -12319,6 +13554,7 @@ function gedRx(k,pid,o){if(!o||!o.s||typeof o.s!=='object')return;
   toast('O mestre alterou sua ficha')})}
 function onX(k,s,o){const q=s.split('/');
  if(q[0]==='ge'&&q[1]){gedRx(k,q[1],o);return}
+ if(q[0]==='bd'&&q[1]){bzRx(k,q[1],o);return}
  if(q[0]==='rl'&&q[1]){if(window.fcRollRx)fcRollRx(k,q[1],o);return}
  if(q[0]==='tt'){if(window.ttRx)ttRx(k,q.slice(1),o);return}
  if(q[0]==='ma'&&q[1]&&q[2]){(MDACK[q[1]]||(MDACK[q[1]]=new Set())).add(q[2]);if(popOn('gfw'))mdRecent();return}
@@ -12345,23 +13581,26 @@ function mdNext(){const r=MDQ.shift();if(!r){MDON=null;return}MDON=r;const url=U
  const m=document.createElement('div');m.id='mdv';m.className='mdv';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',r.cap||r.nm||'Arquivo do mestre');
  const who=r.dir==='in'?'Do mestre'+(r.cn?' · '+r.cn:''):'Você enviou';
  m.innerHTML=`<div class="mdv-t"><div class="mdv-tt"><small>${esc(who)}</small>${r.cap?`<b>${esc(r.cap)}</b>`:`<b>${esc(r.nm||'')}</b>`}</div><button type="button" class="mdv-x" data-md="x" aria-label="Fechar">✕</button></div>
- <div class="mdv-b${mdIsPdf(r)||mdIsTxt(r)?' doc':''}">${r.kind==='vid'?`<video class="mdv-vid" src="${url}" controls playsinline autoplay preload="auto"></video><button type="button" class="mdv-snd" data-md="snd" hidden>🔇 Toque para ativar o som</button>`:r.kind==='img'?`<img src="${url}" alt="${esc(r.cap||r.nm||'Imagem do mestre')}">`:mdIsPdf(r)?`<div class="mdv-pdf"><div class="mdv-load">Abrindo documento…</div></div>`:mdIsTxt(r)?`<pre class="mdv-txt"></pre>`:`<div class="mdv-doc"><div class="mdv-ic" aria-hidden="true">📄</div><b>${esc(r.nm||'Documento')}</b><span>${mdSz(r.blob.size)}</span><button type="button" class="btn r" data-md="open">Abrir documento</button></div>`}</div>
- <div class="mdv-f">${mdIsPdf(r)?`<div class="mdv-zm"><button type="button" class="btn" data-md="zo" aria-label="Diminuir">−</button><span class="mdv-pg"></span><button type="button" class="btn" data-md="zi" aria-label="Aumentar">+</button></div>`:''}${MDQ.length?`<span class="mdv-q">+${MDQ.length} na fila</span>`:''}<button type="button" class="btn" data-md="save">${mdIsPdf(r)?'Salvar':'Salvar no aparelho'}</button><button type="button" class="btn r" data-md="x">${MDQ.length?'Próximo':'Fechar'}</button></div>`;
+ <div class="mdv-b${mdIsPdf(r)||mdIsTxt(r)?' doc':''}${mdIs3d(r)?' m3d':''}">${mdIs3d(r)?`<div class="mdv-3d"><div class="mdv-load">Montando o modelo 3D…</div><div class="mdv-3dh">Arraste para girar · pinça para zoom · dois dedos para mover · toque duplo recentraliza</div></div>`:r.kind==='vid'?`<video class="mdv-vid" src="${url}" controls playsinline autoplay preload="auto"></video><button type="button" class="mdv-snd" data-md="snd" hidden>🔇 Toque para ativar o som</button>`:r.kind==='img'?`<img src="${url}" alt="${esc(r.cap||r.nm||'Imagem do mestre')}">`:mdIsPdf(r)?`<div class="mdv-pdf"><div class="mdv-load">Abrindo documento…</div></div>`:mdIsTxt(r)?`<pre class="mdv-txt"></pre>`:`<div class="mdv-doc"><div class="mdv-ic" aria-hidden="true">📄</div><b>${esc(r.nm||'Documento')}</b><span>${mdSz(r.blob.size)}</span><button type="button" class="btn r" data-md="open">Abrir documento</button></div>`}</div>
+ <div class="mdv-f">${mdIs3d(r)?`<button type="button" class="btn" data-md="r3d">Recentralizar</button>`:''}${mdIsPdf(r)?`<div class="mdv-zm"><button type="button" class="btn" data-md="zo" aria-label="Diminuir">−</button><span class="mdv-pg"></span><button type="button" class="btn" data-md="zi" aria-label="Aumentar">+</button></div>`:''}${MDQ.length?`<span class="mdv-q">+${MDQ.length} na fila</span>`:''}<button type="button" class="btn" data-md="save">${mdIsPdf(r)?'Salvar':'Salvar no aparelho'}</button><button type="button" class="btn r" data-md="x">${MDQ.length?'Próximo':'Fechar'}</button></div>`;
  document.body.append(m);document.body.style.overflow='hidden';try{document.activeElement&&document.activeElement.blur()}catch(x){}
- const close=()=>{if(pdfv)pdfv.stop();try{const v=m.querySelector('video');v&&v.pause()}catch(_){}m.remove();URL.revokeObjectURL(url);document.body.style.overflow='';document.removeEventListener('keydown',esck);mdNext()};
+ let v3=null;const close=()=>{if(v3)try{v3.stop()}catch(_){}if(pdfv)pdfv.stop();try{const v=m.querySelector('video');v&&v.pause()}catch(_){}m.remove();URL.revokeObjectURL(url);document.body.style.overflow='';document.removeEventListener('keydown',esck);mdNext()};
  const esck=ev=>{if(ev.key==='Escape')close()};document.addEventListener('keydown',esck);
  const im=m.querySelector('.mdv-b img');if(im)mdZoom(m.querySelector('.mdv-b'),im);let pdfv=null;const vd=m.querySelector('.mdv-vid');
  if(vd){const sb=m.querySelector('.mdv-snd');const go=()=>vd.play().catch(()=>{vd.muted=true;vd.play().then(()=>{sb.hidden=false}).catch(()=>{})});go();vd.addEventListener('volumechange',()=>{if(!vd.muted)sb.hidden=true})}
- if(mdIsPdf(r))pdfv=mdPdf(m,r);else if(mdIsTxt(r))r.blob.text().then(t=>{const pre=m.querySelector('.mdv-txt');if(pre)pre.textContent=t.slice(0,400000)});
+ if(mdIs3d(r)){const bx=m.querySelector('.mdv-3d');fc3d(bx,r.blob,r.nm).then(v=>{v3=v;const l=bx.querySelector('.mdv-load');if(l)l.remove();if(!document.body.contains(m))v.stop()}).catch(e=>{const l=bx.querySelector('.mdv-load');if(l)l.textContent=/externo/.test(e&&e.message)?'Esse .gltf depende de outros arquivos. Exporte como .glb (arquivo único) e envie de novo.':/webgl/.test(e&&e.message)?'Este aparelho não consegue mostrar 3D.':'Não deu para abrir esse modelo 3D.'})}
+ else if(mdIsPdf(r))pdfv=mdPdf(m,r);else if(mdIsTxt(r))r.blob.text().then(t=>{const pre=m.querySelector('.mdv-txt');if(pre)pre.textContent=t.slice(0,400000)});
  m.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('[data-md]');if(!b)return;const a=b.dataset.md;
   if(a==='x')close();
   else if(a==='snd'){if(vd){vd.muted=false;vd.play().catch(()=>{});b.hidden=true}}
   else if(a==='zi'||a==='zo'){if(pdfv)pdfv.zoom(a==='zi'?1:-1)}
+  else if(a==='r3d'){if(v3)v3.reset()}
   else if(a==='save'){const l=document.createElement('a');l.href=url;l.download=r.nm||'arquivo';document.body.append(l);l.click();l.remove()}
   else if(a==='open'){if(!/^(application\/pdf|text\/plain|image\/|video\/|audio\/)/i.test(r.blob.type||'')){const l=document.createElement('a');l.href=url;l.download=r.nm||'arquivo';document.body.append(l);l.click();l.remove();return}const w=window.open(url,'_blank');if(!w)toast('Toque em “Salvar no aparelho” para abrir o documento')}})}
 // ---- documentos: PDF desenhado na própria tela (PDF.js embutido, carregado só quando precisa) ----
 const mdIsPdf=r=>r.kind==='doc'&&(/pdf/i.test(r.ty||'')||/\.pdf$/i.test(r.nm||''));
 const mdIsTxt=r=>r.kind==='doc'&&(/^text\//i.test(r.ty||'')||/\.txt$/i.test(r.nm||''));
+const mdIs3d=r=>r.kind==='doc'&&!!window.fc3dIs&&fc3dIs(r.nm);
 let PDFP=null;
 const pdfLib=()=>PDFP||(PDFP=(async()=>{if(typeof DecompressionStream==='undefined')throw new Error('sem suporte');if(!window.PDFJS_X){const _r=await fetch('pdfjs.json?v=b82532d604');if(!_r.ok)throw new Error('sem PDF.js');window.PDFJS_X=await _r.json()}const PDFJS_Z=window.PDFJS_X;
  const un=async b64=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const t=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();return URL.createObjectURL(new Blob([t],{type:'text/javascript'}))};
@@ -12406,8 +13645,8 @@ let MDF=null,MDTO=['*'],MDCAP='',MDBUSY=false;
 const mdNameOf=(c,pid)=>{const p=c.pl[pid];return (p&&(smOf(p).n||p.jn))||'Jogador'};
 function mdBody(c){const ids=Object.keys(c.pl).sort((a,b)=>mdNameOf(c,a).localeCompare(mdNameOf(c,b),'pt-BR'));const all=MDTO.includes('*');
  const pv=MDF?`<div class="mdpv">${MDF.kind==='img'?`<img alt="" src="${MDF.url}">`:MDF.kind==='vid'?`<span class="mdg-v"><video src="${MDF.url}#t=0.1" muted playsinline preload="metadata"></video><b aria-hidden="true">▶</b></span>`:'<span class="mdg-d" aria-hidden="true">📄</span>'}<div><b>${esc(MDF.nm)}</b><span>${mdSz(MDF.blob.size)}${MDF.kind==='img'?' · imagem':MDF.kind==='vid'?' · vídeo':' · documento'}</span></div><button type="button" class="btn" data-gmp="pick">Trocar</button></div>`
-  :`<button type="button" class="mdpick" data-gmp="pick"><span aria-hidden="true">${MDICO}</span><b>Escolher imagem ou documento</b><small>Foto, vídeo curto, mapa, carta, PDF… (até ${Math.round(MD_MAX/1048576)} MB; imagens grandes são ajustadas para 2560 px)</small></button>`;
- return `<div class="mdttl-b" role="note"><b>Nada vai para a nuvem.</b> Imagens, vídeos e PDFs vão direto do seu aparelho para o dos jogadores e ficam guardados só neles.</div><input type="file" id="mdfi" accept="image/*,video/*,application/pdf,.pdf,.txt" hidden>${pv}
+  :`<button type="button" class="mdpick" data-gmp="pick"><span aria-hidden="true">${MDICO}</span><b>Escolher imagem ou documento</b><small>Foto, vídeo curto, mapa, carta, PDF, modelo 3D… (até ${Math.round(MD_MAX/1048576)} MB; imagens grandes são ajustadas para 2560 px)</small></button>`;
+ return `<div class="mdttl-b" role="note"><b>Nada vai para a nuvem.</b> Imagens, vídeos e PDFs vão direto do seu aparelho para o dos jogadores e ficam guardados só neles.</div><input type="file" id="mdfi" accept="image/*,video/*,application/pdf,.pdf,.txt,.glb,.gltf,.stl,.obj" hidden>${pv}
  <label for="mdcap">Legenda (opcional)</label><input id="mdcap" class="gmi" placeholder="Ex.: A carta encontrada no baú" value="${esc(MDCAP)}" autocomplete="off">
  <label>Enviar para</label><div class="gmchs"><button type="button" class="gmch${all?' on':''}" data-gmp="to:*">Todos</button>${ids.map(pid=>`<button type="button" class="gmch${!all&&MDTO.includes(pid)?' on':''}" data-gmp="to:${esc(pid)}">${esc(mdNameOf(c,pid))}${isOn(c.pl[pid])?'':' · fora'}</button>`).join('')}</div>
  <div class="mut gmhint">Chega para quem estiver com a ficha aberta na mesa online agora. Quem estiver fora pode receber depois em “Reenviar”.</div>
@@ -12441,6 +13680,24 @@ window.gmPC={id:'gm',key:'fc_pcdock_gm',on:()=>typeof SYS!=='undefined'&&SYS==='
  names:{jg:'Jogadores',cb:'Combate',bs:'Bestiário',rl:'Rolagens',nt:'Notas'},def:()=>({cols:[{w:1,it:[{k:'jg',h:1}]},{w:1.3,it:[{k:'cb',h:1}]}]}),
  body:k=>{const c=camp();return k==='jg'?cpBox(c)+tabJg(c):k==='cb'?tabCb(c):k==='bs'?besTab(c):k==='rl'?(window.fcRollTab?fcRollTab(FC.norm(c.code)):''):tabNt(c)},
  after:()=>{if(window.pcHas&&pcHas('bs')&&window.besBind)besBind(camp())}};
+// ---------- base: dinheiro dos jogadores (depósitos e devoluções) ----------
+// O jogador desconta o valor da ficha na hora e manda o depósito (fica guardado no servidor até o mestre receber).
+// O mestre registra; o estado da base devolve os ids recebidos (dids) e as devoluções (rf), que o jogador soma na ficha uma vez só.
+const bzTot=s=>Math.round(((+s.ts||0)+(+s.tc||0)/10+(+s.to||0)*10)*10)/10;
+const bzPay=(s,v)=>{let c=Math.round(v*10);const T=Math.round((+s.ts||0)*10),C=Math.max(0,+s.tc||0),O=Math.max(0,+s.to||0)*100;if(T+C+O<c)return false;const a=Math.min(Math.max(T,0),c);c-=a;let T2=T-a;const b=Math.min(C,c);c-=b;let C2=C-b,O2=+s.to||0;if(c>0){const o=Math.ceil(c/100),ch=o*100-c;O2-=o;T2+=Math.floor(ch/10);C2+=ch%10}s.ts=T2/10;s.tc=C2;s.to=O2;return true};
+const bzOpenRefresh=c=>{try{if(typeof SYS!=='undefined'&&SYS==='t20'&&typeof cur!=='undefined'&&cur&&cur.id===c.id){const f=document.activeElement;if(!(f&&f.closest&&f.closest('#app')&&f.matches('input,textarea,select'))){const y=scrollY;cur=c;sheet();scrollTo(0,y)}}}catch(e){}};
+function bzPub(id){const lk=LK[id];if(!lk)return;const e=RM.get(FC.norm(lk.code));if(e)e.room.pubX('bd/'+lk.pid,{d:lk.bd||[]},true)}
+function bzDeposit(id,sp,v){const lk=LK[id],s=sheetBy(id);if(!lk||!s)return 'Ficha não encontrada';v=Math.floor(+v||0);if(v<=0)return 'Digite um valor';
+ if(bzTot(s)<v)return 'Você não tem esse dinheiro (economias: T$ '+bzTot(s).toLocaleString('pt-BR')+')';
+ if(!bzPay(s,v))return 'Você não tem esse dinheiro';try{save()}catch(e){}bzOpenRefresh(s);
+ lk.bd=lk.bd||[];lk.bd.push({id:uid()+Math.random().toString(36).slice(2,6),sp,v,n:s.nome||'Jogador'});lkSave();bzPub(id);mesaTick();return ''}
+function bzSyncP(id,ba){const lk=LK[id];if(!lk||!ba)return;let ch=0;const s=sheetBy(id);
+ if((lk.bd||[]).length&&Array.isArray(ba.dids)){const n=lk.bd.length;lk.bd=lk.bd.filter(d=>!ba.dids.includes(d.id));if(lk.bd.length!==n){ch=1;bzPub(id)}}
+ if(Array.isArray(ba.rf)&&s){lk.rfa=lk.rfa||[];ba.rf.forEach(r=>{if(!r||r.p!==lk.pid||lk.rfa.includes(r.id))return;const v=Math.max(0,+r.v||0);lk.rfa.push(r.id);if(!v)return;s.ts=Math.round(((+s.ts||0)+v)*10)/10;ch=2;toast('Base: T$ '+v.toLocaleString('pt-BR')+' devolvidos para '+(s.nome||'sua ficha')+(r.w?' ('+r.w+')':''))});if(lk.rfa.length>400)lk.rfa=lk.rfa.slice(-400)}
+ if(ch){lkSave();if(ch===2){try{save()}catch(e){}bzOpenRefresh(s);mesaTick()}try{window.baseRefreshPlayer&&baseRefreshPlayer(lk.ba,lk.cn,id)}catch(e){}}}
+function bzRx(k,pid,o){if(!o||!Array.isArray(o.d)||!o.d.length)return;campsBy(k).forEach(c=>{if(!isHost(c)||c.pend||!baseOn(c)||(c.ban||[]).includes(pid))return;const pl=c.pl[pid];
+ try{if(window.baseDepRx&&baseDepRx(c,pid,o.d,pl?smOf(pl).n:'')){gmSave();gmPubSoon(c);if(GMS.camp===c.id&&!GMS.view&&GMS.tab==='ba')campRender()}}catch(e){}})}
+Object.assign(window.GMX||(window.GMX={}),{bzDeposit,bzSyncP,bzTot:id=>{const s=sheetBy(id);return s?bzTot(s):0},bzPending:id=>((LK[id]||{}).bd||[])});
 roomSync();
 })();
 // ===== MESTRE E CAMPANHAS (fim) =====

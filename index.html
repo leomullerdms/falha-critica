@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='af41a251667b',U='fcx.bin?t='+TOK;
+var TOK='dc55cdc30e2d',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -14604,6 +14604,8 @@ async function check(){if(busy||Date.now()-last<60000)return;busy=true;last=Date
  try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_V='([\d.]+)'/);if(!m||!newer(m[1],APP_V))return;
   let k='';try{k=sessionStorage.getItem('fc_upd')||''}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('fc_upd',m[1])}catch(e){}
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
+  // a página guardada pelo service worker tem prioridade no reload: remova o cache para a versão nova entrar
+  try{const c=await caches.open('fc-orig-v1'),base=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');await Promise.all([c.delete(base+'fc-orig.html'),c.delete(base+'fc-orig.tok')])}catch(e){}
   const go=()=>{if(!idle()){setTimeout(go,4000);return}try{toast('Atualizando para a versão '+m[1]+'…')}catch(e){}setTimeout(()=>location.reload(),900)};go()}
  catch(e){}finally{busy=false}}
 setTimeout(check,2500);

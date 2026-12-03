@@ -913,7 +913,7 @@ html.fm nav#nav button.on{color:var(--navon);box-shadow:inset 0 -3px 0 var(--top
 #fmpk .fpkt{display:flex;gap:8px;padding:10px 14px 4px}
 #fmpk .fpkt input{flex:1;min-width:0;margin:0}#fmpk .fpkt select{max-width:46%;margin:0}
 #fmpk .fpkh{padding:0 14px 6px;font-size:12px}
-#fmpk .fpkl{padding:0 14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#fmpk .fpkl{padding:0 14px 16px;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch}
 #fmpk .fpki .btn{white-space:nowrap}
 @media(min-width:900px){#fmpk{align-items:center}}
 .ftmp{flex-wrap:wrap}.ftmp>span{flex:1 1 100%}
@@ -5023,7 +5023,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mgvClose();if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.mgv!==undefined){e.preventDefault();mgvOpen(+e.target.dataset.mgv)}});
 // ===== MAGIAS (fim) =====
 // ===== BACKUP (início) =====
-const APP_V='6.8',APP_D='02/12/2026';
+const APP_V='6.9',APP_D='03/12/2026';
 const BK_K='t20_bk',BK_S='t20fichas_snap';
 const bkGet=()=>{try{return JSON.parse(localStorage.getItem(BK_K)||'{}')||{}}catch(e){return{}}};
 const bkPut=o=>{try{localStorage.setItem(BK_K,JSON.stringify(Object.assign(bkGet(),o)))}catch(e){}};
@@ -8573,6 +8573,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
+{v:'6.9',d:'03/12/2026',i:["Feiticeiros & Maldições: a lista do seletor de habilidades, talentos e aptidões volta a rolar quando há muitos itens, sem travar a ficha."]},
 {v:'6.8',d:'02/12/2026',i:["Mestre: nova regra opcional de Bases do Heróis de Arton. Monte tipo, porte, cômodos e mobílias na aba Base, e os jogadores acompanham pela mesa online", "Bases: os jogadores juntam dinheiro da ficha para comprar melhorias, com barra de progresso, e o mestre constrói na hora ou cancela e devolve o dinheiro", "Mestre: dá para esconder a base dos jogadores quando quiser", "Mestre: envie modelos 3D (.glb, .gltf, .stl, .obj) e os jogadores giram e dão zoom na hora, no próprio celular", "Mestre: com muitas abas na campanha, elas ficam em duas linhas no celular"]},
 {v:'6.7',d:'02/12/2026',i:["Mestre: a aba Jogadores mostra só o Resumo do grupo, com raça, classe, nível e condições em cada linha", "Dado de recursos oficial: agora o dado desce quando cair 1 ou 2, e quem cria a própria regra escolhe esse limite"]},
 {v:'6.6',d:'02/12/2026',i:["Biblioteca: crie regras da casa para Tormenta20, começando pelo Dado de recursos para munição, e compartilhe na Comunidade", "Comunidade: regra oficial Dado de recursos, do criador do app, fixada no topo para baixar", "Mestre: edite a ficha de um jogador da mesa online, e cada mudança chega na hora no celular dele"]},

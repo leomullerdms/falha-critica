@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='36fe4b324bdf',U='fcx.bin?t='+TOK;
+var TOK='3b43acf57f09',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -14743,6 +14743,7 @@ const MARK='FCMIG1:';
 const MIG='fc_mig';
 const Q=new URLSearchParams(location.search);
 const WANT=Q.get('migrar');
+const FIRST=Q.get('first')==='1';
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SISN={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',dnd:'D&D 5e',cl:'Clarissima Luceat',rup:'A Ruptura',opr:'OP RPG'};
 const pl=(n,s,p)=>`${n} ${n===1?s:p}`;
@@ -14865,20 +14866,32 @@ window.addEventListener('message',e=>{
 if(WANT==='popup')return;
 if(WANT==='vazio'){
  clean();
+ if(FIRST)return;
  setTimeout(()=>{try{toast('Nenhuma ficha do endereço antigo foi encontrada')}catch(e){}},500);
  return;
 }
 
-// chegou pelo endereço antigo: passa uma vez pela ponte, que devolve os dados
+// chegou pelo endereço antigo ou é a primeira visita ao site novo:
+// passa uma vez pela ponte, que devolve os dados
 (()=>{
  try{
   if(WANT!=null)return;
   if(localStorage.getItem(MIG))return;
   const r=document.referrer;
-  if(!r)return;
-  if(!isOld(new URL(r).origin))return;
+  if(r&&isOld(new URL(r).origin)){
+   localStorage.setItem(MIG,String(Date.now()));
+   location.replace(BRIDGE+'?auto=1');
+   return;
+  }
+  if(window.top!==window.self)return;
+  if(!/^(www\.)?falhacritica\.app\.br$/.test(location.hostname))return;
+  if(location.pathname!=='/'&&location.pathname!=='/index.html')return;
+  if(location.search||location.hash)return;
+  try{
+   if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true)return;
+  }catch(e){}
   localStorage.setItem(MIG,String(Date.now()));
-  location.replace(BRIDGE+'?auto=1');
+  location.href=BRIDGE+'?auto=1&first=1';
  }catch(e){}
 })();
 

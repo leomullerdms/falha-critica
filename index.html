@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='3b43acf57f09',U='fcx.bin?t='+TOK;
+var TOK='e0c62f44ec60',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -77,7 +77,7 @@ input[type=checkbox]:focus-visible{outline:3px solid var(--red);outline-offset:2
 .card>div{flex:1;min-width:0}
 .card>.crest{flex:0 0 52px;height:52px;background:var(--red);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);color:#fff6ee;display:grid;place-items:center;font-family:var(--display);font-size:24px;line-height:1}
 .crest+div .ct{font-size:22px;line-height:1.1}
-nav[hidden]{display:none}
+nav[hidden]{display:none!important}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 auto;display:flex;background:#17161a;border-bottom:3px solid var(--red);padding:12px 4px 2px}
 nav button{flex:1;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none;color:#cfc8bf;font:400 14px var(--display);font-variant:small-caps;letter-spacing:.06em;padding:8px 0 9px;border-bottom:3px solid transparent}
 nav button.on{color:#fff;border-bottom-color:var(--red);background:linear-gradient(transparent 55%,rgba(201,64,61,.28))}

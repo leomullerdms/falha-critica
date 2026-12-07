@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='a7d1e04c92f5',U='fcx.bin?t='+TOK;
+var TOK='18bece2bfb8b',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -385,7 +385,7 @@ html.hubm .grp,html.hubm .mgh{font:700 16px var(--text);font-variant:normal;lett
 .lg-tabs button.on{color:inherit;border-color:currentColor;font-weight:700}
 .lg-b{font-size:14px;line-height:1.55;max-height:65vh;overflow:auto}
 .lg-b p{margin:0 0 10px}
-.lg-t{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 12px}
+.lg-ok{margin:6px 0 12px;padding-left:20px}.lg-ok li{margin:4px 0}.lg-age{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-weight:600}.lg-age input{margin-top:3px}.lg-t{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 12px}
 .lg-t th,.lg-t td{text-align:left;vertical-align:top;padding:6px;border-bottom:1px solid var(--line,rgba(127,127,127,.25))}
 html.hubm .top h1::before{width:58px!important;height:58px!important;margin:-12px 2px -12px -4px;background:var(--fclogo) center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important}
 .lg-logo{display:block;width:min(220px,60%);margin:2px auto 12px}
@@ -7354,7 +7354,7 @@ async function api(){const c=C();if(!c||!c.on())throw new Error('local');return 
 async function load(tab,force){if(!force&&CS.data[tab])return;CS.st[tab]='load';CS.err[tab]='';paint();
  try{const a=await api();let L;if(tab==='mine'){const u=me();if(!u){CS.data[tab]=[];CS.st[tab]='ok';paint();return}L=await a.commMine(u.uid)}else L=await a.commList(tab==='top'?'dl':'c',150);
   if(tab==='mine')L.sort((x,y)=>(y.u||0)-(x.u||0));CS.data[tab]=L;CS.st[tab]='ok';if(window.FCP)FCP.load(L.map(x=>x.uid)).then(ch=>{if(ch)paint()})}catch(e){CS.st[tab]='err';CS.err[tab]=String(e&&e.message)==='local'?'local':errTx(e)}paint()}
-const filt=L=>L.filter(x=>(!CS.rv||x.rv)&&sysOn().includes(x.sis)&&(!CS.fs||x.sis===CS.fs)&&(!CS.fk||x.k===CS.fk)&&(!CS.q||N(x.n+' '+x.d+' '+x.au+' '+au(x)).includes(N(CS.q))));
+const filt=L=>L.filter(x=>(!CS.rv||x.rv)&&sysOn().includes(x.sis)&&(!CS.fs||x.sis===CS.fs)&&(!CS.fk||x.k===CS.fk)&&(!CS.q||N(x.n+' '+x.d+' '+au(x)).includes(N(CS.q))));
 // ---------- telas ----------
 window.comHome=()=>{CS.v='list';CS.det=null;CS.pub=null;render();load(CS.tab)};
 window.comBack=()=>{if(CS.v==='prof'){trans(()=>{CS.v=CS.det?'det':'list';render();window.scrollTo(0,0)},-1);return}if(CS.from==='hb'&&CS.v==='pub'){CS.from='';CS.v='list';CS.pub=null;trans(()=>{SYS='hb';hbHome(true);window.scrollTo(0,0)},-1);return}if(CS.v==='list'){if(typeof goHub==='function')goHub();return}trans(()=>{CS.v='list';CS.det=null;CS.pub=null;render();window.scrollTo(0,0)},-1)};
@@ -7364,10 +7364,10 @@ function render(){if(typeof SYS==='undefined'||SYS!=='com')return;document.docum
  app().innerHTML=CS.v==='prof'?profH():CS.v==='det'?detH():CS.v==='pub'?pubH():listH()}
 // perfil público do autor
 function profH(){const P=CS.prof||{};const x0=(P.posts||[])[0];if(P.st==='load')return '<div class="hbw"><p class="mut hbem">Carregando…</p></div>';
- return `<div class="hbw">${window.FCP?FCP.pubH(P.uid,FCP.get(P.uid),P.posts,{fb:x0&&x0.au}):''}<h3 class="admh" style="margin:16px 2px 8px;font:700 15px Inter,system-ui,sans-serif">Publicações</h3>${(P.posts||[]).length?P.posts.map((x,i)=>rowH(x,99)).join(''):'<p class="mut">Nada publicado ainda.</p>'}</div>`}
+ return `<div class="hbw">${window.FCP?FCP.pubH(P.uid,FCP.get(P.uid),P.posts,{fb:x0&&auS(x0)}):''}<h3 class="admh" style="margin:16px 2px 8px;font:700 15px Inter,system-ui,sans-serif">Publicações</h3>${(P.posts||[]).length?P.posts.map((x,i)=>rowH(x,99)).join(''):'<p class="mut">Nada publicado ainda.</p>'}</div>`}
 const paint=()=>{if(typeof SYS!=='undefined'&&SYS==='com'&&CS.v==='list'){const l=document.getElementById('cml');if(l)l.innerHTML=itemsH();else render()}};
 const chips=(k,opts,cur)=>`<div class="hbchips" role="group">${opts.map(([v,l])=>`<button type="button" data-cmu="${k}" data-v="${E(v)}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${E(l)}</button>`).join('')}</div>`;
-const au=x=>window.FCP?FCP.name(x.uid,x.au):(x.au||'alguém');
+const auS=x=>x.pin||/^@/.test(x.au||'')?(x.au||'alguém'):'Jogador';const au=x=>window.FCP?FCP.name(x.uid,auS(x)):auS(x);
 // publicações oficiais do criador, embutidas no app (aparecem fixadas no topo para todo mundo)
 const PIN=[{id:'of_rcd',pin:1,uid:'',au:'@mestre',t:'hb',sis:'t20',k:'regra',n:'Dado de recursos',rv:1,c:Date.UTC(2026,11,2,15),u:Date.UTC(2026,11,2,17),
  d:'Regra da casa para munição. Cada munição do inventário (flechas, virotes, balas…) ganha o próprio dado, começando em 1d12. Ao recarregar, role o dado: se cair 1 ou 2, ele desce um passo (d12 → d8 → d6 → d4). Um 1 ou 2 no d4 acaba com aquela munição. Comprar recursos sobe um passo. Depois de baixar, o dado aparece na aba Combate das fichas de Tormenta20.',
@@ -7442,14 +7442,14 @@ async function publish(){const u=me(),P=CS.pub;if(!u||!P||!P.sel)return;const n=
  if(!n){toast('Dê um nome');return}const pk=pack(P.sel,fe?fe.checked:false);if(!pk){toast('Não encontrei o que publicar');return}if(pk.x.length>MAXX){toast('Grande demais para publicar ('+Math.round(pk.x.length/1000)+' KB). Tente sem a foto.');return}
  CS.busy=true;render();const id=u.uid+'_'+P.sel.id;await chkBan();if(CS.ban){CS.busy=false;render();return}
  try{const a=await api();const old=await a.commGet(id).catch(()=>null);const t=Date.now();
-  const v={uid:u.uid,au:(window.FCP&&FCP.get(u.uid)&&FCP.get(u.uid).nk?'@'+FCP.get(u.uid).nk:String(u.name||'Jogador')).slice(0,40),t:P.sel.t,sis:pk.sis,k:pk.k,n:n.slice(0,80),d:d.slice(0,1500),x:pk.x,dl:old?old.dl||0:0,c:old?old.c||t:t,u:t};
+  const v={uid:u.uid,au:(window.FCP&&FCP.get(u.uid)&&FCP.get(u.uid).nk?'@'+FCP.get(u.uid).nk:'Jogador').slice(0,40),t:P.sel.t,sis:pk.sis,k:pk.k,n:n.slice(0,80),d:d.slice(0,1500),x:pk.x,dl:old?old.dl||0:0,c:old?old.c||t:t,u:t};
   v.rv=!!(C().adm&&C().adm());if(v.rv)v.rvt=t;await a.commPut(id,v);CS.busy=false;CS.data={};toast(old?'Publicação atualizada':'Publicado na comunidade');if(CS.from==='hb'){CS.from='';CS.v='list';CS.pub=null;trans(()=>{SYS='hb';hbHome(true);window.scrollTo(0,0)},-1);return}CS.tab='mine';CS.v='list';CS.pub=null;render();load('mine',true)}
  catch(e){CS.busy=false;render();toast(errTx(e))}}
 // baixar
 async function download(x){const o=parse(x);if(!o){toast('Arquivo com defeito');return}
  if(x.t==='ficha'){const f=o.f||{};f.id=uid();if(!f.sis&&x.sis!=='t20')f.sis=x.sis;delete f.hbu;
   if(window.fcHB&&fcHB.addMany)fcHB.addMany(o.hb||[],x.id);
-  const n=window.fcHB?fcHB.addFicha(x.sis,x.n,x.d,x.au,{f,hb:(o.hb||[]).map(h=>h.id)},x.id):0;toast(n?'Foi para a sua Biblioteca, em '+SN[x.sis][0]+' › Fichas':'Já está na sua Biblioteca')}
+  const n=window.fcHB?fcHB.addFicha(x.sis,x.n,x.d,auS(x),{f,hb:(o.hb||[]).map(h=>h.id)},x.id):0;toast(n?'Foi para a sua Biblioteca, em '+SN[x.sis][0]+' › Fichas':'Já está na sua Biblioteca')}
  else{if(!window.fcHB||!fcHB.addMany){toast('Biblioteca indisponível');return}const n=fcHB.addMany([o],x.id,true);toast(n?'Foi para a sua Biblioteca, em '+SN[x.sis][0]:'Já está na sua Biblioteca')}
  const u=x.pin?null:me();if(u){try{const a=await api();if(await a.commDl(x.id,u.uid)){x.dl=(x.dl||0)+1;Object.values(CS.data).forEach(L=>(L||[]).forEach(y=>{if(y.id===x.id)y.dl=x.dl}));if(CS.v==='det')render()}}catch(e){}}}
 // ---------- eventos ----------
@@ -7511,6 +7511,7 @@ document.head.append(st);
 (()=>{
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAGE=30,MAXP=500,MAXD=2000;
+{const st=document.createElement('style');st.textContent='.fchpw{margin:6px 4px 4px;font-size:12.5px;line-height:1.35;color:var(--mut)}';document.head.append(st)}
 const DEMO=()=>window.FC_CHATDEMO||null;
 const C=()=>window.FCCOMM||null;
 const me=()=>{const d=DEMO();if(d)return d.user();try{return C()&&C().user()}catch(e){return null}};
@@ -7660,7 +7661,7 @@ function paneH(F,kind){
  const need=kind==='pub'&&!myNick();
  const comp=need?`<div class="fchneed"><span>Para escrever no chat público, escolha um nickname no seu perfil.</span><button type="button" class="btn r" data-chu="perfil">Escolher nickname</button></div>`
   :kind==='dm'&&ST.dm&&ST.dm.nokey?`<div class="fchneed"><span>${E(FCP.name(ST.dm.peer,'Essa pessoa'))} ainda não abriu o chat neste site. Quando abrir, vocês já podem conversar.</span></div>`
-  :`<form class="fchc" data-chu="send"><textarea id="fcht" rows="1" maxlength="${max}" placeholder="${kind==='pub'?'Mensagem para todo mundo':'Mensagem'}" aria-label="Mensagem">${E(v)}</textarea><button type="submit" class="fchs" aria-label="Enviar"${ST.busy?' disabled':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="currentColor"/></svg></button><span class="fchn${v.length>max-50?' on':''}" id="fchn">${v.length}/${max}</span></form>`;
+  :(kind==='pub'?'<p class="fchpw">👁️ Tudo o que você escreve aqui fica visível para todas as pessoas logadas no site. Não compartilhe dados pessoais, como telefone, endereço ou documentos.</p>':'')+`<form class="fchc" data-chu="send"><textarea id="fcht" rows="1" maxlength="${max}" placeholder="${kind==='pub'?'Mensagem para todo mundo':'Mensagem'}" aria-label="Mensagem">${E(v)}</textarea><button type="submit" class="fchs" aria-label="Enviar"${ST.busy?' disabled':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="currentColor"/></svg></button><span class="fchn${v.length>max-50?' on':''}" id="fchn">${v.length}/${max}</span></form>`;
  return `<div class="fchl" id="fchl" role="log" aria-live="polite">${list}</div><button type="button" class="fchnew" id="fchnew" data-chu="down" hidden>Novas mensagens ↓</button>${comp}`}
 const hm=t=>{try{return new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const dayK=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
@@ -8817,6 +8818,34 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   sugList:async()=>{const s=await F.getDocs(F.query(F.collection(db_,'sug'),F.orderBy('t0','desc'),F.limit(300)));return s.docs.map(d=>Object.assign({id:d.id},d.data()))},
   sugUpd:(id,v)=>F.updateDoc(F.doc(db_,'sug',id),v),
   sugDel:id=>F.deleteDoc(F.doc(db_,'sug',id)),
+  // LGPD: apaga tudo o que está ligado à conta fora de users/{uid}. Devolve o que não deu para apagar sozinho.
+  wipeAll:async uid=>{const left=new Set();const D=F.writeBatch;
+   const delDocs=async(nm,docs)=>{try{let b=D(db_),n=0;for(const d of docs){b.delete(d.ref||d);if(++n>=400){await b.commit();b=D(db_);n=0}}if(n)await b.commit()}catch(e){left.add(nm)}};
+   const delQ=async(nm,q)=>{try{const s=await F.getDocs(q);await delDocs(nm,s.docs)}catch(e){left.add(nm)}};
+   const del1=async(nm,r)=>{try{const d=await F.getDoc(r);if(d.exists())await F.deleteDoc(r)}catch(e){left.add(nm)}};
+   try{const p=await F.getDoc(F.doc(db_,'perfil',uid));const nk=p.exists()&&p.data().nk;if(nk){try{const n=await F.getDoc(F.doc(db_,'nick',nk));if(n.exists()&&n.data().uid===uid)await F.deleteDoc(F.doc(db_,'nick',nk))}catch(e){left.add('nickname')}}if(p.exists())await F.deleteDoc(F.doc(db_,'perfil',uid))}catch(e){left.add('perfil')}
+   await delQ('publicações da Comunidade',F.query(F.collection(db_,'comunidade'),F.where('uid','==',uid)));
+   await delQ('mensagens do chat público',F.query(F.collection(db_,'chat_pub'),F.where('u','==',uid)));
+   try{const s=await F.getDocs(F.query(F.collection(db_,'dm'),F.where('u','array-contains',uid)));for(const c of s.docs)await delQ('mensagens do chat privado',F.query(F.collection(db_,'dm',c.id,'m'),F.where('f','==',uid)))}catch(e){left.add('mensagens do chat privado')}
+   await delQ('chaves do chat privado',F.collection(db_,'chatkeys',uid,'dev'));
+   await del1('controle de envio do chat',F.doc(db_,'chat_rl',uid));
+   await delQ('sugestões enviadas',F.query(F.collection(db_,'sug'),F.where('uid','==',uid)));
+   await del1('registro do código de acesso',F.doc(db_,'xsys','config','users',uid));
+   await del1('registro de administrador',F.doc(db_,'adm',uid));
+   return [...left]},
+  // LGPD: cópia dos dados da conta guardados na nuvem (portabilidade)
+  exportAll:async uid=>{const o={};const g=async(k,f)=>{try{o[k]=await f()}catch(e){o[k]='não foi possível ler agora'}};const dd=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
+   await g('conta',async()=>{const d=await F.getDoc(F.doc(db_,'users',uid));return d.exists()?d.data():null});
+   await g('fichas_na_nuvem',async()=>dd(await F.getDocs(F.collection(db_,'users',uid,'fichas'))));
+   await g('campanhas_e_biblioteca',async()=>dd(await F.getDocs(F.collection(db_,'users',uid,'meta'))));
+   await g('perfil',async()=>{const d=await F.getDoc(F.doc(db_,'perfil',uid));return d.exists()?d.data():null});
+   await g('publicacoes_comunidade',async()=>dd(await F.getDocs(F.query(F.collection(db_,'comunidade'),F.where('uid','==',uid)))));
+   await g('chat_publico_minhas_mensagens',async()=>dd(await F.getDocs(F.query(F.collection(db_,'chat_pub'),F.where('u','==',uid)))).map(m=>Object.assign(m,{t:m.t&&m.t.toDate?m.t.toDate().toISOString():m.t})));
+   await g('chat_privado_conversas',async()=>dd(await F.getDocs(F.query(F.collection(db_,'dm'),F.where('u','array-contains',uid)))).map(c=>({id:c.id,pessoas:c.u,ultima:c.t&&c.t.toDate?c.t.toDate().toISOString():c.t,obs:'o conteúdo das mensagens é cifrado de ponta a ponta e só pode ser lido no chat do app'})));
+   return o},
+  getUser:async uid=>{const d=await F.getDoc(F.doc(db_,'users',uid));return d.exists()?d.data():null},
+  recent:()=>{try{return Date.now()-Date.parse(auth.currentUser.metadata.lastSignInTime)<4*60000}catch(e){return false}},
+  reauth:()=>Au.reauthenticateWithPopup(auth.currentUser,prov()),
   delUser:async()=>{const u=auth.currentUser;if(!u)return;try{await Au.deleteUser(u)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await Au.reauthenticateWithPopup(u,prov());await Au.deleteUser(auth.currentUser)}else throw e}}
  };
  FBR=api;return api})().catch(e=>{LP=null;throw e}));
@@ -8827,7 +8856,7 @@ const hubRefresh=()=>{if(typeof SYS!=='undefined'&&SYS===null&&document.getEleme
 const set=s=>{ST=s;paint()};
 const G='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 window.cloudHtml=()=>{if(!ON())return '';
- if(!U)return `<div class="cld" id="cld" data-st="out${ST==='load'?'l':''}"><div class="cld-t"><b>Suas fichas em qualquer aparelho</b><span class="mut">Entre com o Google para guardar as fichas na nuvem. Sem login, elas ficam só neste aparelho.</span></div><button type="button" class="cld-g" data-cld="in"${ST==='load'?' disabled':''}>${G}<span>${ST==='load'?'Conectando…':'Entrar com Google'}</span></button>${err?`<div class="cld-e">${esc(err)}</div>`:''}<div class="cld-lg mut">Ao entrar, você aceita os <a href="#" data-lg="termos">Termos de uso</a> e a <a href="#" data-lg="priv">Política de Privacidade</a>.</div></div>`;
+ if(!U)return `<div class="cld" id="cld" data-st="out${ST==='load'?'l':''}"><div class="cld-t"><b>Suas fichas em qualquer aparelho</b><span class="mut">Entre com o Google para guardar as fichas na nuvem. Sem login, elas ficam só neste aparelho.</span></div><button type="button" class="cld-g" data-cld="in"${ST==='load'?' disabled':''}>${G}<span>${ST==='load'?'Conectando…':'Entrar com Google'}</span></button>${err?`<div class="cld-e">${esc(err)}</div>`:''}<div class="cld-lg mut">Ao entrar, você aceita os <a href="#" data-lg="termos">Termos de uso</a> e a <a href="#" data-lg="priv">Política de Privacidade</a> e confirma ter 18 anos ou mais, ou a autorização do seu pai, mãe ou responsável.</div></div>`;
  const ini=(U.name||U.email||'?').trim().charAt(0).toUpperCase();
  return `<div class="cld in" id="cld" data-st="in"><button type="button" class="cld-me" data-cld="menu" aria-label="Conta: ${esc(U.name||U.email)}">${U.photo?`<img src="${esc(U.photo)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc(ini)}</span>`}</button><div class="cld-t"><b>${esc(U.name||U.email)}</b><span class="cld-s ${ST}" id="cldst">${esc(stTxt())}</span></div><button type="button" class="btn" data-cld="menu">Conta</button></div>`};
 // ---------- sincronização ----------
@@ -8875,11 +8904,12 @@ async function start(u){U=u;err='';first=true;set('sync');const api=await fb();
  if(S.uid&&S.uid!==u.uid){S.last={};S.mt={};S.q=[];S.dq=[]}
  S.uid=u.uid;sv();
  try{api.putUser(u.uid,Object.assign({name:u.name,email:u.email,last:now()},u.cr?{cr:u.cr}:{})).catch(()=>{})}catch(e){}
+ lgAsk(api,u);
  const metaChanged=await pullMeta(api,u.uid).catch(()=>false);
  try{if(xHas()){const m=await api.getMeta(u.uid,'xsys');if(!xOn()&&m&&m.c){await xApply(m.c,true);toast('Sistemas extras da sua conta ativados');return}
-  if(xOn()&&!(m&&m.c)){if(localStorage.getItem('fc_xsys_u')===u.uid){try{api.putMeta(u.uid,'xsys',{c:'1307T3',t:now()}).catch(()=>{})}catch(e){}}else{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u');RLOAD(300);return}}
+  if(xOn()&&!(m&&m.c)){if(localStorage.getItem('fc_xsys_u')===u.uid){try{api.putMeta(u.uid,'xsys',{h:XMAINH,t:now()}).catch(()=>{})}catch(e){}}else{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u');RLOAD(300);return}}
   if(xOn()&&m&&m.c){localStorage.setItem('fc_xsys_u',u.uid);let o={};try{o=JSON.parse(localStorage.getItem('fc_xsys'))||{}}catch(e){}if(!o.xk&&!sessionStorage.getItem('fc_xk_try')){sessionStorage.setItem('fc_xk_try','1');await xApply(m.c,true);return}}}}catch(e){}
- try{if(xOn()){const m=await api.getMeta(u.uid,'xsys');const code=(m&&m.c)||XMAIN;const why=await xBlocked(api,code);if(why){xDrop(why);return}xRegister(api,code)}}catch(e){}
+ try{if(xOn()){const m=await api.getMeta(u.uid,'xsys');const code=(m&&m.c)||'';const why=await xBlocked(api,code);if(why){xDrop(why);return}xRegister(api,code)}}catch(e){}
  if(unsub)try{unsub()}catch(e){}
  if(unsubM)try{unsubM()}catch(e){}unsubM=null;
  // aba do mestre ao vivo: o que outro aparelho da conta salvar entra aqui em segundos
@@ -8898,6 +8928,23 @@ async function start(u){U=u;err='';first=true;set('sync');const api=await fb();
   applyRemote(changes)},e=>{set('err')});
  paint();hubRefresh()}
 function stop(){U=null;if(unsubM)try{unsubM()}catch(e){}unsubM=null;if(xOn()&&XOUT){XOUT=false;try{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u')}catch(e){}RLOAD(300)}if(unsub)try{unsub()}catch(e){}unsub=null;first=true;set('off');hubRefresh()}
+// ---------- LGPD: aviso e consentimento no primeiro login (e de novo quando a política mudar) ----------
+const LGV='2026-12-07';
+async function lgAsk(api,u){const k='fc_lgpd_'+u.uid;try{if(localStorage.getItem(k)===LGV)return}catch(e){}
+ try{const r=api.getUser?await api.getUser(u.uid):null;if(r&&r.lg&&r.lg.v===LGV){localStorage.setItem(k,LGV);return}}catch(e){}
+ if(!U||U.uid!==u.uid||document.getElementById('lgok'))return;
+ const m=document.createElement('div');m.className='gmw';m.id='lgok';
+ m.innerHTML=`<div class="pgw" role="dialog" aria-modal="true" aria-labelledby="lgokt"><div class="pgh"><b id="lgokt">Antes de continuar</b></div><div class="gmb lg-b">
+<p>Com a conta, o Falha Crítica guarda seus dados no Firebase, do Google, em servidores fora do Brasil.</p>
+<ul class="lg-ok"><li><b>Só você vê</b> suas fichas, campanhas e anotações.</li><li><b>Fica visível para outras pessoas</b> o que você coloca no perfil (nickname, bio e, se você marcar, a foto), nas publicações da Comunidade e no chat público.</li><li><b>As conversas privadas</b> são cifradas de ponta a ponta.</li><li><b>Você manda nos seus dados:</b> em Sua conta dá para baixar uma cópia ou apagar tudo.</li></ul>
+<label class="lg-age"><input type="checkbox" id="lgage"> Tenho 18 anos ou mais, ou uso o app com autorização do meu pai, mãe ou responsável.</label>
+<p class="mut">Leia a <a href="#" data-lg="priv">Política de Privacidade</a> e os <a href="#" data-lg="termos">Termos de uso</a>.</p>
+<button type="button" class="btn r" data-lgk="ok" disabled style="width:100%">Concordo e quero continuar</button><button type="button" class="btn" data-lgk="no" style="width:100%;margin-top:8px">Agora não (sair da conta)</button></div></div>`;
+ document.body.append(m);document.body.style.overflow='hidden';
+ const age=m.querySelector('#lgage'),ok=m.querySelector('[data-lgk="ok"]');age.addEventListener('change',()=>{ok.disabled=!age.checked});
+ m.addEventListener('click',async e=>{const b=e.target.closest('[data-lgk]');if(!b)return;m.remove();document.body.style.overflow='';
+  if(b.dataset.lgk==='ok'){try{localStorage.setItem(k,LGV)}catch(e){}try{await api.putUser(u.uid,{lg:{v:LGV,t:now(),idade:true}})}catch(e){}toast('Tudo certo. Bom jogo!')}
+  else{XOUT=true;try{await api.signOut()}catch(e){}toast('Você saiu da conta. As fichas continuam neste aparelho.')}})}
 // ---------- código de ativação (sistemas extras) ----------
 const xHas=()=>!!document.getElementById('fcxe');
 const xOn=()=>{try{return !!localStorage.getItem('fc_xsys')}catch(e){return false}};
@@ -8908,7 +8955,7 @@ async function xOpen(code){const el=document.getElementById('fcxe');if(!el)throw
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:sa,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);return new TextDecoder().decode(pt)}
 const xNorm=c=>String(c||'').trim().toUpperCase().replace(/\s+/g,'');
-const XADM='leonardomullerdomingos16@gmail.com',XMAIN='1307T3',XPAN='PAINEL1307';
+const XADM='leonardomullerdomingos16@gmail.com',XMAINH='d618bf337eb124cc9144c2616baceeb5',XPANH='4d394fc231ab5b80f7ef2cce9df4f27c';
 const isAdm=()=>!!(U&&String(U.email||'').toLowerCase()===XADM);
 const xHash=async c=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fcx|'+xNorm(c)));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32)};
 const b64e=u=>btoa(String.fromCharCode(...u));
@@ -8917,8 +8964,8 @@ const xEnc=async(txt,code)=>{const sa=crypto.getRandomValues(new Uint8Array(16))
 const xDec=async(blob,code)=>{const [sa,iv,ct]=blob.split('.').map(b64);const k=await xKey(code,sa,'decrypt');return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct))};
 async function xMaster(code){try{if(xHas()){await xOpen(code);return code}}catch(e){}const api=await fb();if(!api.xcode)throw new Error('inv');const d=await api.xcode(await xHash(code));if(!d||!d.m)throw new Error('inv');return xDec(d.m,code)}
 async function xCfg(api){try{return api.xcfg?await api.xcfg():null}catch(e){return null}}
-async function xBlocked(api,code){const c=await xCfg(api);if(!c||isAdm())return '';if(c.off)return 'O acesso pelo código está desligado no momento.';if(U&&(c.rev||[]).includes(U.uid))return 'Seu acesso pelo código foi removido.';if(code&&(c.dis||[]).includes(await xHash(code)))return 'Este código foi desativado.';return ''}
-async function xRegister(api,code){try{if(!api.xreg||!U)return;const h=code?await xHash(code):'';const k='fc_xreg_'+U.uid;if(localStorage.getItem(k)===h+'|'+new Date().toDateString())return;await api.xreg(U.uid,{n:U.name||'',e:U.email||'',h,t:now()});localStorage.setItem(k,h+'|'+new Date().toDateString())}catch(e){}}
+async function xBlocked(api,code){const c=await xCfg(api);if(!c||isAdm())return '';if(c.off)return 'O acesso pelo código está desligado no momento.';if(U&&(c.rev||[]).includes(U.uid))return 'Seu acesso pelo código foi removido.';if((c.dis||[]).includes(code?await xHash(code):XMAINH))return 'Este código foi desativado.';return ''}
+async function xRegister(api,code){try{if(!api.xreg||!U)return;const h=code?await xHash(code):XMAINH;const k='fc_xreg_'+U.uid;if(localStorage.getItem(k)===h+'|'+new Date().toDateString())return;await api.xreg(U.uid,{n:U.name||'',e:U.email||'',h,t:now()});localStorage.setItem(k,h+'|'+new Date().toDateString())}catch(e){}}
 async function xDrop(msg){try{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u')}catch(e){}toast(msg);RLOAD(1800)}
 async function xApply(code,quiet){const t=await xOpen(await xMaster(code));JSON.parse(t);localStorage.setItem('fc_xsys',t);try{if(U&&U.uid)localStorage.setItem('fc_xsys_u',U.uid)}catch(e){}if(!quiet)toast('Código ativado! Os outros sistemas voltaram.');RLOAD(quiet?600:1200)}
 // ---------- ações ----------
@@ -8929,21 +8976,38 @@ function modal(title,body,on){const m=document.createElement('div');m.className=
  const close=()=>{m.remove();document.body.style.overflow=''};
  m.addEventListener('click',async e=>{if(e.target===m){close();return}const b=e.target.closest('[data-cw]');if(!b)return;if(b.dataset.cw==='x'){close();return}await on(b.dataset.cw,b,close,m)});return m}
 function menu(){if(!U)return;
- const body=()=>`<div class="cld-acc">${U.photo?`<img src="${esc(U.photo)}" alt="" referrerpolicy="no-referrer">`:''}<div><b>${esc(U.name||'')}</b><span class="mut">${esc(U.email||'')}</span></div></div><p class="mut" style="margin:10px 0 14px">${esc(stTxt())}. As fichas também continuam salvas neste aparelho.</p><button type="button" class="btn" data-cw="sync" style="width:100%">Sincronizar agora</button><button type="button" class="btn" data-cw="out" style="width:100%;margin-top:8px">Sair da conta</button>${isAdm()?'<button type="button" class="btn r" data-cw="xadm" style="width:100%;margin-top:8px">Controle do código</button><button type="button" class="btn r" data-cw="sugs" style="width:100%;margin-top:8px">Sugestões recebidas</button>':''}<div id="cldcode">${xOn()?'<p class="mut" style="margin:10px 0 0;text-align:center">Código ativo: todos os sistemas liberados.</p><button type="button" class="btn" data-cw="code" style="width:100%;margin-top:8px">Inserir código</button>':xHas()?'<button type="button" class="btn" data-cw="code" style="width:100%;margin-top:8px">Inserir código</button>':''}</div><p class="mut" style="margin:12px 0 0;text-align:center">${window.legalLinks?legalLinks():''}</p><div class="cld-dz" id="clddz"><button type="button" class="btn cld-del" data-cw="delask" style="width:100%">Excluir conta</button></div>`;
+ const body=()=>`<div class="cld-acc">${U.photo?`<img src="${esc(U.photo)}" alt="" referrerpolicy="no-referrer">`:''}<div><b>${esc(U.name||'')}</b><span class="mut">${esc(U.email||'')}</span></div></div><p class="mut" style="margin:10px 0 14px">${esc(stTxt())}. As fichas também continuam salvas neste aparelho.</p><button type="button" class="btn" data-cw="sync" style="width:100%">Sincronizar agora</button><button type="button" class="btn" data-cw="exp" style="width:100%;margin-top:8px">Baixar meus dados</button><button type="button" class="btn" data-cw="out" style="width:100%;margin-top:8px">Sair da conta</button>${isAdm()?'<button type="button" class="btn r" data-cw="xadm" style="width:100%;margin-top:8px">Controle do código</button><button type="button" class="btn r" data-cw="sugs" style="width:100%;margin-top:8px">Sugestões recebidas</button>':''}<div id="cldcode">${xOn()?'<p class="mut" style="margin:10px 0 0;text-align:center">Código ativo: todos os sistemas liberados.</p><button type="button" class="btn" data-cw="code" style="width:100%;margin-top:8px">Inserir código</button>':xHas()?'<button type="button" class="btn" data-cw="code" style="width:100%;margin-top:8px">Inserir código</button>':''}</div><p class="mut" style="margin:12px 0 0;text-align:center">${window.legalLinks?legalLinks():''}</p><div class="cld-dz" id="clddz"><button type="button" class="btn cld-del" data-cw="delask" style="width:100%">Excluir conta</button></div>`;
  modal('Sua conta',body(),async(a,b,close)=>{
   if(a==='sync'){S.q=Array.from(new Set(S.q.concat(db.map(c=>c.id))));db.forEach(c=>{S.mt[c.id]=S.mt[c.id]||now()});sv();close();flushSoon(0);toast('Sincronizando…')}
   else if(a==='code'){const z=document.getElementById('cldcode');if(z)z.innerHTML='<label for="cldci" style="display:block;margin:12px 0 4px">Código</label><input id="cldci" class="gmi" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Digite o código" style="width:100%"><button type="button" class="btn r" data-cw="codeok" style="width:100%;margin-top:8px">Ativar</button>';return}
   else if(a==='codeok'){const c=xNorm((document.getElementById('cldci')||{}).value);if(!c){toast('Digite o código');return}
-   if(c===XPAN){close();xPanel(true);return}
+   if(await xHash(c)===XPANH){close();xPanel(true);return}
    if(xOn()){toast('O código já está ativo nesta conta.');return}b.disabled=true;b.textContent='Conferindo…';
    try{const api=await fb();const cf=await xCfg(api);if(cf&&!isAdm()&&cf.noNew){b.disabled=false;b.textContent='Ativar';toast('Novas ativações estão fechadas no momento.');return}const why=await xBlocked(api,c);if(why){b.disabled=false;b.textContent='Ativar';toast(why);return}await xApply(c,false);try{api.putMeta(U.uid,'xsys',{c,t:now()}).catch(()=>{});xRegister(api,c)}catch(e){}close()}catch(e){b.disabled=false;b.textContent='Ativar';toast('Código inválido')}}
+  else if(a==='exp'){b.disabled=true;b.textContent='Juntando seus dados…';try{const api=await fb();const nuv=api.exportAll?await api.exportAll(U.uid):{};
+   const loc={};['fc_gm','fc_links','fc_hb'].forEach(k=>{try{const v=localStorage.getItem(k);if(v)loc[k]=JSON.parse(v)}catch(e){}});
+   const o={gerado_em:new Date().toISOString(),app:'Falha Crítica',conta:{uid:U.uid,nome:U.name,email:U.email,foto:U.photo},nuvem:nuv,neste_aparelho:{fichas:typeof db!=='undefined'?db:[],outros:loc}};
+   const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a2.download='falha-critica-meus-dados-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a2);a2.click();setTimeout(()=>{URL.revokeObjectURL(a2.href);a2.remove()},2000);toast('Seus dados foram baixados')}catch(e){toast('Não deu para juntar os dados agora. Tente de novo.')}b.disabled=false;b.textContent='Baixar meus dados';return}
   else if(a==='xadm'){close();xPanel();return}
   else if(a==='sugs'){close();sugPanel();return}
   else if(a==='out'){close();XOUT=true;try{(await fb()).signOut()}catch(e){}toast('Você saiu da conta. As fichas continuam neste aparelho.')}
-  else if(a==='delask'){const z=document.getElementById('clddz');if(z)z.innerHTML='<p class="cld-dzt"><b>Excluir a conta?</b> Isso apaga da nuvem todas as fichas e campanhas desta conta e exclui o login. As fichas deste aparelho continuam aqui. Não dá para desfazer.</p><button type="button" class="btn cld-del" data-cw="del" style="width:100%">Excluir conta e dados da nuvem</button><button type="button" class="btn" data-cw="delno" style="width:100%;margin-top:8px">Cancelar</button>';return}
+  else if(a==='delask'){const z=document.getElementById('clddz');if(z)z.innerHTML='<p class="cld-dzt"><b>Excluir a conta?</b> Isso apaga da nuvem as fichas e campanhas, o perfil e o nickname, as suas mensagens do chat público e do privado, as suas publicações na Comunidade, as sugestões que você mandou e o login. As fichas deste aparelho continuam aqui. Não dá para desfazer.</p><button type="button" class="btn cld-del" data-cw="del" style="width:100%">Excluir conta e todos os dados</button><button type="button" class="btn" data-cw="delno" style="width:100%;margin-top:8px">Cancelar</button>';return}
   else if(a==='delno'){const z=document.getElementById('clddz');if(z)z.innerHTML='<button type="button" class="btn cld-del" data-cw="delask" style="width:100%">Excluir conta</button>';return}
   else if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo para excluir';return}
-   b.disabled=true;b.textContent='Apagando…';XOUT=true;try{const api=await fb(),uid=U.uid;clearTimeout(flushT);S.q=[];S.dq=[];if(unsub)try{unsub()}catch(e){}unsub=null;await api.wipe(uid);await api.delUser();S={last:{},mt:{},q:[],dq:[]};sv();close();toast('Conta e dados da nuvem apagados')}catch(e){b.disabled=false;b.dataset.arm='';b.textContent='Apagar conta e dados da nuvem';toast('Não deu para apagar agora. Tente de novo.')}}})}
+   b.disabled=true;b.textContent='Apagando…';try{const api=await fb(),uid=U.uid;
+    // confirma o login antes de apagar qualquer coisa, para a exclusão do login não falhar no fim
+    if(api.reauth&&!api.recent())await api.reauth();
+    XOUT=true;clearTimeout(flushT);S.q=[];S.dq=[];if(unsub)try{unsub()}catch(e){}unsub=null;
+    const left=api.wipeAll?await api.wipeAll(uid):[];
+    try{if(window.fcApoio&&fcApoio.is&&fcApoio.is(uid))left.push('TAG de apoiador')}catch(e){}
+    await api.wipe(uid);
+    // o que o app não conseguiu apagar sozinho vira um pedido de exclusão para o responsável
+    if(left.length){try{await api.sugAdd({t:'LGPD',s:'Exclusão de dados',m:'Pedido automático de exclusão: a conta foi excluída pelo app, mas não deu para apagar sozinho: '+left.join(', ')+'. Apague manualmente no Firebase (uid abaixo) em até 15 dias.',c:'',v:typeof APP_V!=='undefined'?APP_V:'',a:'',t0:now(),uid,n:'',e:'',r:false})}catch(e){}}
+    await api.delUser();
+    try{indexedDB.deleteDatabase('fc_chat')}catch(e){}
+    try{Object.keys(localStorage).forEach(k=>{if(/^(fc_pc|fc_chat_rd|fc_admk|fc_admr|fc_xreg_|fc_lgpd_)/.test(k))localStorage.removeItem(k)})}catch(e){}
+    S={last:{},mt:{},q:[],dq:[]};sv();close();toast(left.length?'Conta excluída. O que faltou apagar ('+left.join(', ')+') será apagado pelo responsável em até 15 dias.':'Conta e todos os dados da nuvem apagados')}
+   catch(e){XOUT=false;b.disabled=false;b.dataset.arm='';b.textContent='Excluir conta e todos os dados';toast(e&&String(e.code||'').includes('popup')?'É preciso confirmar o login do Google para excluir a conta.':'Não deu para apagar agora. Tente de novo.')}}})}
 // ---------- sugestões: qualquer um envia, só o dono lê ----------
 window.fcSugAdd=async v=>{const api=await fb();if(!api.sugAdd)throw new Error('sem');return api.sugAdd({t:String(v.t||'').slice(0,60),s:String(v.s||'').slice(0,60),m:String(v.m||'').slice(0,4000),c:String(v.c||'').slice(0,200),v:String(v.v||'').slice(0,20),a:String(v.a||'').slice(0,300),t0:now(),uid:U?U.uid:'',n:U?String(U.name||'').slice(0,80):'',e:U?String(U.email||'').slice(0,120):'',r:false})};
 async function sugPanel(){if(!isAdm())return;const api=await fb();let L=[];
@@ -8957,6 +9021,7 @@ async function sugPanel(){if(!isAdm())return;const api=await fb();let L=[];
   box.innerHTML=`<p class="mut" style="margin:0 0 8px">${L.length} sugestão(ões) · ${nr} não lida(s)</p>`+(L.length?L.map(x=>`<div class="hb" style="${x.r?'opacity:.7':'border-left:4px solid var(--red);padding-left:10px'}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.t||'Sugestão')} · ${esc(x.s||'Geral')}</b><span class="mut" style="white-space:nowrap">${dt(x.t0)}</span></div><div style="white-space:pre-wrap;margin:6px 0">${esc(x.m||'')}</div><div class="mut" style="overflow-wrap:anywhere">${x.c?'Contato: '+esc(x.c)+' · ':''}${x.e?'Conta: '+esc(x.n||'')+' ('+esc(x.e)+') · ':'Sem login · '}versão ${esc(x.v||'?')}</div><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn" data-cw="sread" data-id="${x.id}">${x.r?'Marcar não lida':'Marcar como lida'}</button><button type="button" class="btn" data-cw="sdel" data-id="${x.id}">Apagar</button></div></div>`).join(''):'<p class="mut">Nenhuma sugestão ainda.</p>')}
  load()}
 // ---------- painel do dono: controle do código ----------
+async function xMainCode(api){let c='';try{const m=await api.getMeta(U.uid,'xsys');c=m&&m.c?xNorm(m.c):''}catch(e){}if(c&&await xHash(c)===XMAINH)return c;c=xNorm(prompt('Digite o código original (ele não fica mais escrito no site):')||'');return c&&await xHash(c)===XMAINH?c:''}
 async function xPanel(byCode){if(!isAdm()&&!byCode)return;const api=await fb();
  const m=modal('Controle do código','<p class="mut">Carregando…</p>',async(a,b,close,M)=>{const d=b.dataset;
   try{
@@ -8966,8 +9031,8 @@ async function xPanel(byCode){if(!isAdm()&&!byCode)return;const api=await fb();
    else if(a==='cdel'){if(d.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo';return}await api.xdelCode(d.h);const c=Object.assign({},st.adm.codes||{});delete c[d.h];await api.xsetAdm({codes:c});const L=new Set(st.cfg.dis||[]);L.delete(d.h);await api.xsetCfg({dis:[...L]})}
    else if(a==='gen'){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint8Array(6));r.forEach(x=>c+=A[x%A.length]);const i=M.querySelector('#xnc');if(i)i.value=c;return}
    else if(a==='new'){const c=xNorm((M.querySelector('#xnc')||{}).value),lb=String((M.querySelector('#xnl')||{}).value||'').trim().slice(0,40);if(c.length<4){toast('Use pelo menos 4 caracteres');return}
-    const h=await xHash(c);if(h===await xHash(XMAIN)||(st.adm.codes||{})[h]){toast('Esse código já existe');return}
-    b.disabled=true;b.textContent='Criando…';await api.xputCode(h,{m:await xEnc(XMAIN,c),t:now()});await api.xsetAdm({codes:Object.assign({},st.adm.codes||{},{[h]:{c,lb,t:now()}})});toast('Código '+c+' criado')}
+    const h=await xHash(c);if(h===XMAINH||(st.adm.codes||{})[h]){toast('Esse código já existe');return}
+    b.disabled=true;b.textContent='Criando…';const mc=await xMainCode(api);if(!mc){b.disabled=false;b.textContent='Criar';toast('Código original não confere');return}await api.xputCode(h,{m:await xEnc(mc,c),t:now()});await api.xsetAdm({codes:Object.assign({},st.adm.codes||{},{[h]:{c,lb,t:now()}})});toast('Código '+c+' criado')}
    else if(a==='rev'||a==='unrev'){const L=new Set(st.cfg.rev||[]);if(a==='rev')L.add(d.u);else L.delete(d.u);await api.xsetCfg({rev:[...L]})}
    else if(a==='reload'){}
    else if(a==='udel'){if(d.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo';return}await api.xdelUser(d.u)}
@@ -8977,10 +9042,10 @@ async function xPanel(byCode){if(!isAdm()&&!byCode)return;const api=await fb();
  const tog=(on,act,lb,sub)=>`<div class="hb" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>${lb}</b><div class="mut">${sub}</div></div><button type="button" class="btn ${on?'r':''}" data-cw="${act}" style="min-width:96px">${on?'Ligado':'Desligado'}</button></div>`;
  const dt=t=>t?new Date(t).toLocaleDateString('pt-BR'):'';
  async function load(){const er=[];const g=async(nm,f,d)=>{try{return await f()}catch(e){er.push(nm+': '+((e&&(e.code||e.message))||'erro'));return d}};
-  st.cfg=await g('configuração',()=>api.xcfg(),{})||{};st.adm=await g('códigos',()=>api.xadm(),{})||{};st.users=await g('pessoas',()=>api.xusers(),[])||[];st.hm=await xHash(XMAIN);
+  st.cfg=await g('configuração',()=>api.xcfg(),{})||{};st.adm=await g('códigos',()=>api.xadm(),{})||{};st.users=await g('pessoas',()=>api.xusers(),[])||[];st.hm=XMAINH;
   if(er.length){const me=String((U&&U.email)||'');box.innerHTML=`<p><b>O Firebase recusou o painel.</b></p><p class="mut">Conta logada: <b>${esc(me||'nenhuma')}</b>${me.toLowerCase()===XADM?'':' — o painel só funciona logado com '+XADM+'.'}</p><p class="mut">Detalhes: ${esc(er.join(' · '))}</p><p class="mut">Se aparecer <b>permission-denied</b>: confira se as regras foram coladas em <b>Firestore Database › Regras</b> (não em Realtime Database nem Storage), no projeto <b>falha-critica-2f785</b>, e se você tocou em <b>Publicar</b>. Leva até 1 minuto para valer.</p><button type="button" class="btn" data-cw="reload" style="width:100%">Tentar de novo</button>`;return}
   const dis=new Set(st.cfg.dis||[]),rev=new Set(st.cfg.rev||[]);
-  const codes=[{h:st.hm,c:XMAIN,lb:'Código original',t:0,main:1}].concat(Object.entries(st.adm.codes||{}).map(([h,v])=>Object.assign({h},v)));
+  const codes=[{h:st.hm,c:'••••••',lb:'Código original',t:0,main:1}].concat(Object.entries(st.adm.codes||{}).map(([h,v])=>Object.assign({h},v)));
   const used=h=>st.users.filter(u=>u.h===h).length,cName=h=>{const x=codes.find(z=>z.h===h);return x?x.c:'—'};
   let h=tog(!st.cfg.off,'off','Acesso pelo código','Desligado: ninguém (fora você) usa os sistemas e textos do código.')+tog(!st.cfg.noNew,'nonew','Aceitar novas ativações','Desligado: quem já tem continua; ninguém novo entra.');
   h+=`<h3 style="margin:16px 0 6px">Códigos</h3>`+codes.map(x=>`<div class="hb"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b style="font-size:18px;letter-spacing:.08em">${esc(x.c)}</b>${x.lb?` <span class="mut">· ${esc(x.lb)}</span>`:''}<div class="mut">${dis.has(x.h)?'Desativado':'Ativo'} · ${used(x.h)} pessoa(s)${x.t?' · criado em '+dt(x.t):''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${dis.has(x.h)?`<button type="button" class="btn" data-cw="en" data-h="${x.h}">Reativar</button>`:`<button type="button" class="btn" data-cw="dis" data-h="${x.h}">Desativar</button>`}${x.main?'':`<button type="button" class="btn" data-cw="cdel" data-h="${x.h}">Apagar</button>`}</div></div></div>`).join('');
@@ -10450,36 +10515,52 @@ window.campCompl=(c,done)=>compOpen({titulo:'Complementos da campanha',texto:'Ma
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-t20slim]');if(!b||typeof cur==='undefined'||!cur)return;cur.semlim=cur.semlim?0:1;save();sheet();toast(cur.semlim?'Sem limites ligado nesta ficha':'Limites das regras de volta')});
 // ===== PRIVACIDADE, TERMOS E SOBRE (LGPD) =====
 (()=>{
-const LG_NOME='Leonardo Müller',LG_MAIL='leonardomullerdomingos16@gmail.com',LG_DATA='23/11/2026';
+const LG_NOME='Leonardo Müller',LG_MAIL='leonardomullerdomingos16@gmail.com',LG_DATA='07/12/2026';
 const only=()=>Array.isArray(window.FC_ONLY)?window.FC_ONLY:null;
 const M=`<a href="mailto:${LG_MAIL}">${LG_MAIL}</a>`;
 const P=(t,b)=>`<p><b>${t}</b> ${b}</p>`;
 const T={
+// Texto-base escrito a partir do que o código faz (auditoria LGPD de 07/12/2026). Não passou por revisão jurídica:
+// vale pedir para um advogado revisar antes de considerar definitivo.
 priv:()=>`<p class="mut">Atualizada em ${LG_DATA}</p>
-<p>O Falha Crítica guarda só o necessário para salvar suas fichas na sua conta e não vende nem compartilha seus dados.</p>
-${P('Quem é o responsável.',`O Falha Crítica é um projeto pessoal e gratuito mantido por ${LG_NOME}, que responde pelos dados tratados aqui. Contato: ${M}.`)}
-<p><b>Quais dados guardamos</b></p>
-<table class="lg-t"><tr><th>Dado</th><th>Para que serve</th></tr>
-<tr><td>Nome, e-mail e foto da conta Google</td><td>Identificar sua conta e mostrar quem está conectado</td></tr>
-<tr><td>Fichas, campanhas, anotações e preferências</td><td>Salvar e sincronizar entre seus aparelhos</td></tr>
-<tr><td>Identificador técnico da conta</td><td>Ligar seus dados à sua conta</td></tr></table>
-<p>Não pedimos CPF, telefone, endereço nem dados de pagamento. Não usamos anúncios, cookies de rastreamento nem ferramentas de análise.</p>
-${P('Sem login.','Tudo fica só no seu aparelho (no armazenamento do navegador) e nada é enviado para a nuvem.')}
-${P('Onde ficam.','Os dados da conta ficam no Firebase, serviço do Google, com acesso restrito: cada conta só lê e altera os próprios dados. Imagens, vídeos e documentos que o mestre envia na mesa online passam direto entre os aparelhos da mesa e não ficam guardados na nuvem.')}
-${P('Com quem compartilhamos.','Com ninguém, exceto: o Google, que opera o login, o armazenamento e as fontes de texto do app; e os participantes de uma campanha em que você entrar, que veem a ficha que você vincular a ela.')}
-${P('Base legal.','Tratamos os dados para executar o serviço que você pediu ao criar a conta (LGPD, art. 7º, V).')}
-${P('Seus direitos.',`Pela LGPD, você pode a qualquer momento confirmar quais dados temos, corrigi-los, exportá-los e apagá-los. No app, “Backup de todas as fichas” baixa suas fichas, e em Conta → “Apagar minha conta e meus dados” tudo é removido da nuvem na hora. Para qualquer outro pedido, escreva para ${M}; respondemos em até 15 dias.`)}
-${P('Quanto tempo guardamos.','Enquanto a conta existir. Ao apagar a conta, os dados saem da nuvem imediatamente; cópias de segurança do Google expiram em até 30 dias.')}
-${P('Menores de idade.','Menores de 18 anos devem usar o app com o conhecimento de um responsável.')}
-${P('Mudanças.','Se esta política mudar, a data no topo será atualizada e avisaremos no app.')}`,
+<p>O Falha Crítica guarda só o necessário para o app funcionar, não vende seus dados e não usa anúncios. Aqui está, sem letra miúda, o que acontece com eles.</p>
+${P('Quem é o responsável.',`O Falha Crítica é um projeto pessoal e gratuito mantido por ${LG_NOME}, que é o controlador dos dados tratados aqui e também atende como encarregado (canal de contato com os titulares e com a ANPD): ${M}.`)}
+${P('Sem login.','Tudo fica só no seu aparelho (no armazenamento do navegador) e nada vai para a nuvem, a não ser que você use a mesa online ou envie fichas para alguém (veja abaixo).')}
+<p><b>O que guardamos quando você entra com o Google</b></p>
+<table class="lg-t"><tr><th>Dado</th><th>Para que serve</th><th>Quem vê</th></tr>
+<tr><td>Nome, e-mail, link da foto e identificador da conta Google; data de criação e do último acesso</td><td>Identificar a sua conta, sincronizar e contar contas ativas</td><td>Você e o responsável</td></tr>
+<tr><td>Fichas, campanhas, anotações, Biblioteca e fotos de personagem</td><td>Salvar e sincronizar entre os seus aparelhos</td><td>Só você</td></tr>
+<tr><td>Perfil: nickname, bio, cor, como você joga, sistemas, desde quando usa o app e, só se você marcar, a foto do Google</td><td>Mostrar quem você é na Comunidade e no chat</td><td>Qualquer pessoa no app</td></tr>
+<tr><td>Publicações na Comunidade (nome, descrição, conteúdo, autor pelo @nickname, datas e downloads) e a marca de quais você baixou</td><td>Compartilhar criações</td><td>Publicações: qualquer pessoa. Marcas de download: só a contagem</td></tr>
+<tr><td>Chat público: @nickname, mensagem e horário</td><td>Conversar com quem usa o app</td><td>Todas as pessoas logadas</td></tr>
+<tr><td>Chat privado: mensagens cifradas, chaves públicas dos seus aparelhos, com quem você conversa e quando</td><td>Conversa entre duas pessoas</td><td>O conteúdo, só vocês dois; o servidor só guarda o texto cifrado</td></tr>
+<tr><td>Sugestões e pedidos de TAG: a mensagem, o contato que você escrever, a versão do app, o navegador e o aparelho e, se você estiver logado, nome e e-mail da conta. No pedido de TAG, também o nome usado no Pix e o dia ou valor</td><td>Responder, corrigir problemas e conferir doações</td><td>Só o responsável</td></tr>
+<tr><td>Denúncias de publicações (motivo e conta que denunciou), banimentos (conta, nome, motivo e data) e registros do modo administrador</td><td>Moderação e segurança da comunidade</td><td>Só o responsável</td></tr>
+<tr><td>Código de acesso aos sistemas extras: nome, e-mail, código usado e data</td><td>Controlar quem tem acesso</td><td>Só o responsável</td></tr>
+<tr><td>Contador de visitas (uma por aparelho por dia, sem identificar a pessoa)</td><td>Saber quantas pessoas usam o app</td><td>Só o responsável</td></tr></table>
+<p>Não pedimos CPF, telefone nem endereço. Não usamos cookies de rastreamento nem ferramentas de análise ou de anúncios. O navegador guarda no seu aparelho as fichas, as preferências e a chave privada do chat, que nunca sai dele.</p>
+${P('Mesa online e envio de fichas.','Na mesa online, no “Enviar para alguém” e no “Passar fichas para outro aparelho”, os dados vão cifrados com o código da campanha ou do envio por servidores públicos de mensagens (MQTT: EMQX, HiveMQ e Eclipse Mosquitto), fora do Brasil. Sem o código, ninguém lê. Os envios são apagados quando o outro aparelho recebe ou quando o código vence; as mensagens da campanha podem ficar guardadas nesses servidores, sempre cifradas, até serem substituídas ou apagadas.')}
+${P('Doações.','A doação por Pix acontece no app do seu banco: o Falha Crítica não recebe dados de pagamento. Como em qualquer Pix, o responsável vê no extrato o nome de quem doou. A TAG de apoiador é dada à mão e fica visível no seu perfil e no chat.')}
+${P('Com quem compartilhamos.','Não vendemos nem cedemos seus dados. Eles passam por serviços que fazem o app funcionar: o Google (login, banco de dados Firebase, fontes de texto e o código do Firebase), o GitHub (hospedagem do site), os servidores MQTT da mesa online e as redes Cloudflare (cdnjs) e jsDelivr, de onde vem o modelo 3D. Esses serviços recebem pelo menos o seu endereço IP. As pessoas da sua campanha veem a ficha que você ligar a ela.')}
+${P('Transferência internacional.','Esses serviços têm servidores nos Estados Unidos e em outros países. A transferência é necessária para prestar o serviço que você pediu (LGPD, art. 33, IX).')}
+${P('Base legal.','Conta, fichas, perfil, Comunidade e chat: execução do serviço que você pediu ao criar a conta (art. 7º, V). Moderação, segurança, estatísticas e sugestões: legítimo interesse em manter o app seguro e funcionando (art. 7º, IX). Mostrar a foto do Google no perfil: o seu consentimento, que você retira desmarcando a opção (art. 7º, I).')}
+${P('Quanto tempo guardamos.','Enquanto a conta existir. As mensagens do chat público ficam até você ou o responsável apagar. Registros de banimento ficam enquanto forem necessários para a segurança da comunidade.')}
+${P('Excluir a conta.','Em Sua conta › “Excluir conta e todos os dados”, o app apaga da nuvem as fichas e campanhas, o perfil e o nickname, as suas mensagens do chat público e do privado, as chaves do chat, as suas publicações, as sugestões que você mandou, o registro de código e o login. Se alguma parte não puder ser apagada na hora, o app envia um pedido automático e o responsável a apaga em até 15 dias. As fichas do seu aparelho continuam nele até você apagar. Conversas privadas que a outra pessoa recebeu continuam no aparelho e no chat dela.')}
+${P('Seus direitos.',`Pela LGPD (art. 18), você pode confirmar se tratamos seus dados, acessá-los, corrigi-los, pedir anonimização, bloqueio ou eliminação, levar seus dados para outro serviço, saber com quem são compartilhados e retirar o consentimento. No app: em Sua conta › “Baixar meus dados” você recebe uma cópia em arquivo; o perfil se corrige na tela Perfil (nome e foto vêm da conta Google); e “Excluir conta e todos os dados” apaga tudo. Para qualquer outro pedido, escreva para ${M}; respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).`)}
+${P('Crianças e adolescentes.','O app é feito para maiores de 18 anos. Adolescentes só podem usar com a autorização do pai, da mãe ou de um responsável, e crianças menores de 12 anos só com o consentimento específico de um deles (LGPD, art. 14). Ao entrar, pedimos essa confirmação. Um responsável pode pedir a exclusão da conta de um menor pelo e-mail acima. Não compartilhe dados pessoais no chat.')}
+${P('Segurança.','Usamos conexão segura (HTTPS), regras de acesso no banco de dados, criptografia de ponta a ponta no chat privado e criptografia na mesa online. Se acontecer um incidente de segurança que possa trazer risco ou dano relevante, avisaremos as pessoas afetadas e a ANPD, como manda a LGPD.')}
+${P('Mudanças.','Se esta política mudar, a data no topo será atualizada e o app pede a sua confirmação de novo.')}`,
 termos:()=>`<p class="mut">Atualizados em ${LG_DATA}</p>
 <p>Ao usar o Falha Crítica, você concorda com estes termos. Se não concordar, não use o app.</p>
 ${P('O que é.','Uma ferramenta gratuita de fichas e campanhas de RPG feita por fãs, para uso pessoal e em mesas de jogo. Não substitui os livros oficiais.')}
+${P('Idade.','O app é para maiores de 18 anos. Menores só podem usar com a autorização do pai, da mãe ou de um responsável.')}
 ${P('Sua conta.','Você entra com sua conta Google e responde pelo que acontece nela. Não compartilhe o acesso.')}
-${P('Seu conteúdo.','Fichas, anotações e arquivos que você cria ou envia continuam seus. Você nos autoriza apenas a guardá-los e mostrá-los a você e às pessoas das campanhas em que você entrar.')}
-${P('Conduta.','Não envie pela mesa online conteúdo ilegal, ofensivo, sexual envolvendo menores, ou que viole direitos de terceiros. Não tente acessar dados de outras pessoas nem sobrecarregar o serviço.')}
+${P('Seu conteúdo.','Fichas, anotações e arquivos que você cria ou envia continuam seus. Você nos autoriza apenas a guardá-los e mostrá-los a você e a quem você escolher: as pessoas das suas campanhas, quem recebe um envio seu e, no caso do perfil, das publicações da Comunidade e do chat público, todas as pessoas do app.')}
+${P('Conduta.','Na Comunidade, no chat e na mesa online, não envie conteúdo ilegal, ofensivo, discriminatório, sexual envolvendo menores, nem dados pessoais de outras pessoas, e não viole direitos de terceiros. Não tente acessar dados de outras pessoas nem sobrecarregar o serviço.')}
+${P('Moderação.','O responsável pode apagar mensagens e publicações e suspender ou banir contas que violem estes termos. Você pode denunciar publicações na Comunidade.')}
+${P('Doações.','Doar é opcional e não libera nenhuma função do app. A TAG de apoiador é só um agradecimento.')}
 ${P('Sem garantia.','O app é oferecido como está, sem garantia de funcionamento contínuo. Faça backup das fichas importantes. Não respondemos por perdas de dados nem por decisões tomadas com base nos cálculos do app.')}
-${P('Encerramento.','Você pode apagar sua conta quando quiser. Podemos suspender contas que violem estes termos e podemos encerrar o serviço, avisando com pelo menos 30 dias para você exportar seus dados.')}
+${P('Encerramento.','Você pode excluir sua conta e todos os dados quando quiser, em Sua conta. Podemos encerrar o serviço, avisando com pelo menos 30 dias para você baixar seus dados.')}
 ${P('Mudanças.','Se estes termos mudarem, a data no topo será atualizada e avisaremos no app.')}
 ${P('Lei aplicável.',`Vale a lei brasileira. Contato: ${M}.`)}`,
 sobre:()=>{const o=only(),t20=!o||o.includes('t20'),cl=!o||o.includes('cl'),ru=!o||o.includes('rup'),op=!o||o.includes('op');

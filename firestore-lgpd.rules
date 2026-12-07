@@ -1,0 +1,30 @@
+// Regras da LGPD do Falha Crítica: deixam a própria pessoa apagar (e achar) os dados dela
+// quando toca em "Excluir conta e todos os dados".
+// Como usar: no Firebase (Firestore Database > Regras), cole o bloco abaixo DENTRO de
+//   match /databases/{database}/documents { ... }
+// junto com as regras que já existem (não apague as outras), e clique em Publicar.
+// Estas regras só ACRESCENTAM permissões de leitura/exclusão dos próprios dados; não liberam nada de outras pessoas.
+// Enquanto elas não forem publicadas, o app manda um pedido automático em "Sugestões recebidas"
+// listando o que você precisa apagar à mão.
+
+    // ---------- LGPD (início) ----------
+    function lgMe(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // perfil e nickname
+    match /perfil/{uid} { allow delete: if lgMe(uid); }
+    match /nick/{nk} { allow delete: if request.auth != null && resource.data.uid == request.auth.uid; }
+
+    // publicações da Comunidade de quem está excluindo a conta
+    match /comunidade/{id} { allow delete: if request.auth != null && resource.data.uid == request.auth.uid; }
+
+    // chat: mensagens privadas que a pessoa enviou e o controle de envio
+    match /dm/{cid}/m/{mid} { allow delete: if request.auth != null && resource.data.f == request.auth.uid; }
+    match /chat_rl/{uid} { allow delete: if lgMe(uid); }
+
+    // sugestões e pedidos de TAG que a própria pessoa mandou
+    match /sug/{id} { allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid; }
+
+    // registros de código de acesso e de administrador da própria conta
+    match /xsys/config/users/{uid} { allow read, delete: if lgMe(uid); }
+    match /adm/{uid} { allow read, delete: if lgMe(uid); }
+    // ---------- LGPD (fim) ----------

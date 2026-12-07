@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='398563031496',U='fcx.bin?t='+TOK;
+var TOK='f72ac72bd180',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -7688,6 +7688,7 @@ const RM=[
  {n:'Aniquilação',ic:'olho',st:'plan',s:'Sistema de RPG independente de terror investigativo, com universo e regras próprios, sem ligação com Ordem Paranormal. Fichas feitas para as regras e o tom do sistema.'},
  {n:'Legend in the Mist',ic:'nevoa',st:'plan',s:'RPG narrativo de fantasia rústica: heróis comuns em um mundo encoberto pela névoa. Em vez de números, o personagem é feito de temas e etiquetas que entram nos testes.'},
  {n:'Bestiário de Arton',ic:'garra',st:'quando',w:'Quando o livro sair',s:'Primeiro catálogo de monstros de Tormenta20, com mais de 180 criaturas, chefes, parceiros e novas raças jogáveis. Entra no bestiário do Mestre e nas fichas quando for lançado.'},
+ {n:'Arquivos Secretos',ic:'sigilo',st:'plan',s:'Conteúdo adicional de Ordem Paranormal. O que os Arquivos Secretos trouxerem entra nas fichas de Ordem do app.'},
  {n:'Ordem Paranormal 2',ic:'sigilo',st:'quando',w:'Quando o livro sair',s:'A nova edição de Ordem Paranormal RPG, hoje em playtest. Novas fichas, perfis de agente e regras de investigação e combate. O app ganha a ficha nova quando a edição final sair.'}];
 const STN={feito:'Já no app',prox:'Próximo',plan:'Planejado',quando:'Quando sair'};
 window.roadHome=()=>{if(typeof SYS==='undefined'||SYS!=='road')return;document.documentElement.classList.remove('cl','rup','op','fm','opr','dnd','hubm');

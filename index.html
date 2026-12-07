@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='a7d1e04c92f5',U='fcx.bin?t='+TOK;
+var TOK='54a42dde4a07',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -1814,6 +1814,7 @@ button.bzn{cursor:pointer}
 .bzn b{margin-top:10px;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:#ff4a3d;line-height:1.1}
 .bzn small{font-size:11.5px;color:#e8dcd9;line-height:1.3}
 .bzn em{font-style:normal;font-size:10.5px;padding:1px 7px;border-radius:9px;border:1px solid currentColor;margin-top:2px;color:#ffb3a9}
+.bzn.bzfix .bzi{background:#7a5a2a;border-color:#f3d9a4;box-shadow:0 0 0 4px #0d0909,0 0 16px rgba(240,190,90,.55)}.bzn.bzfix b{color:#f0c46a}.bzn.bzfix em{color:#f3d9a4}
 .bzn.st-b{opacity:.6}.bzn.st-b .bzi{background:#1b1414;border-color:#8a7f7f;color:#8a7f7f;box-shadow:0 0 0 4px #0d0909}.bzn.st-b b{color:#b0a6a6}
 .bzmb{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:2px}.bzmb i{font-style:normal;font-size:10.5px;background:#2a1414;border:1px solid #6b211b;border-radius:7px;padding:1px 6px;color:#ffd2c8}
 button.bzn:focus-visible .bzi{outline:3px solid #ffd2c8;outline-offset:6px}
@@ -5811,22 +5812,26 @@ const pjGM=B=>`<section class="bzpj"><h4>Metas dos jogadores</h4>${B.pj.length?B
 
 // ---------- desenho em árvore ----------
 // raiz = a base; filhos = cômodos (os que dependem de outro ficam ligados a ele)
-function rows(B){const R=[[{root:1}]];const lvl={};const depth=x=>{const c=CM[x.k];if(!c.r)return 1;const p=B.cm.find(y=>y.k===c.r);return p?depth(p)+1:1};
- B.cm.forEach(x=>{const d=depth(x);(lvl[d]=lvl[d]||[]).push(x)});Object.keys(lvl).sort((a,b)=>a-b).forEach(d=>R.push(lvl[d]));return R}
+// quarto coletivo: cômodo fixo de toda base (10 camas em 5 beliches); não usa espaço do porte e não pode ser alterado
+window.BASE_FIXO={id:'fixo_quarto',n:'Quarto coletivo',camas:10,b:'Cômodo fixo: 5 beliches com 10 camas. Não ocupa espaço do porte e não pode ser alterado nem demolido.'};
+function rows(B){const R=[[{root:1}],[{fixo:1}]];const lvl={};const depth=x=>{const c=CM[x.k];if(!c.r)return 1;const p=B.cm.find(y=>y.k===c.r);return p?depth(p)+1:1};
+ B.cm.forEach(x=>{const d=depth(x);(lvl[d]=lvl[d]||[]).push(x)});Object.keys(lvl).sort((a,b)=>a-b).forEach((d,i)=>{if(i===0)R[1].push(...lvl[d]);else R.push(lvl[d])});return R}
 const nodeH=(B,x,ed)=>{const tag=ed?'button type="button"':'div',end=ed?'button':'div';
  if(x.root){const t=TIPOS[B.tp],R=baseCalc(B);
   return `<${tag} class="bzn root st-f" data-bzr="1"><span class="bzi">${ico(t.ic,34)}</span><b>${esc(B.n||'Base do grupo')}</b><small>${esc(t.n)} · ${esc(R.porte[1])}</small><em>Segurança ${R.seg} · ${R.usados}/${R.max} cômodos</em></${end}>`}
+ if(x.fixo){const F=window.BASE_FIXO;return `<div class="bzn st-f bzfix" data-bzfix="1" title="Cômodo fixo: não pode ser alterado"><span class="bzi">${ico('cama',26)}</span><b>${esc(F.n)}</b><small>${F.camas} camas em 5 beliches</small><em>Fixo</em></div>`}
  const c=CM[x.k];
  return `<${tag} class="bzn ${x.dn?'st-b':'st-f'}" data-bzc="${esc(x.id)}"><span class="bzi">${ico(c.ic,26)}</span><b>${esc(c.n)}</b><small>${esc(c.b)}</small>${x.mb.length?`<span class="bzmb">${x.mb.map(m=>`<i>${esc(MB[m].n)}</i>`).join('')}</span>`:''}${x.dn?'<em>Danificado</em>':''}</${end}>`};
 window.baseTree=(B,ed)=>{fix(B);const R=baseCalc(B);const rs=rows(B);
  let h=`<div class="bzt"><div class="bzh"><span>Base</span><b>${esc(B.n||'do grupo')}</b><small>${esc(TIPOS[B.tp].n)} · porte ${esc(R.porte[1].toLowerCase())} · manutenção ${T$(R.manut)} por aventura</small></div>
  <div class="bzw"><svg class="bzl" aria-hidden="true"></svg>${rs.map((row,i)=>`<div class="bzr${i?'':' r0'}">${row.map(x=>nodeH(B,x,ed)).join('')}</div>`).join('')}</div>`;
- if(!B.cm.length)h+=`<p class="bzempty">${R.max?'Nenhum cômodo ainda.':'A base mínima não tem espaço para cômodos. Aumente o porte para construir.'}</p>`;
+ if(!B.cm.length)h+=`<p class="bzempty">${R.max?'Nenhum cômodo construído ainda (o quarto coletivo já vem com a base).':'A base mínima não tem espaço para cômodos. Aumente o porte para construir.'}</p>`;
  if(B.gg)h+=`<div class="bzgg">${ico('gargula',20)} ${Math.min(B.gg,maxG(B))} gárgula${B.gg>1?'s':''} animada${B.gg>1?'s':''} guardando a base</div>`;
  return h+`</div>`};
 window.baseLines=box=>{const w=box&&box.querySelector('.bzw');if(!w)return;const svg=w.querySelector('.bzl');const R=w.getBoundingClientRect();svg.setAttribute('width',R.width);svg.setAttribute('height',R.height);svg.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);
  const pos=k=>{const n=w.querySelector(k);if(!n)return null;const r=n.querySelector('.bzi').getBoundingClientRect();return {x:r.left+r.width/2-R.left,t:r.top-R.top,b:r.bottom-R.top,off:n.classList.contains('st-b')}};
  const B=w._B;if(!B)return;const root=pos('[data-bzr]');let h='';
+ const fx=pos('[data-bzfix]');if(root&&fx){const my=(root.b+fx.t)/2;h+=`<path d="M${root.x} ${root.b} C ${root.x} ${my}, ${fx.x} ${my}, ${fx.x} ${fx.t}"/>`}
  B.cm.forEach(x=>{const c=CM[x.k];const pa=c.r&&B.cm.find(y=>y.k===c.r);const a=pa?pos(`[data-bzc="${CSS.escape(pa.id)}"]`):root,b=pos(`[data-bzc="${CSS.escape(x.id)}"]`);if(!a||!b)return;
   const my=(a.b+b.t)/2;h+=`<path class="${b.off?'off':''}" d="M${a.x} ${a.b} C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.t}"/>`});svg.innerHTML=h};
 const draw=(box,B,ed)=>{box.innerHTML=baseTree(B,ed);const w=box.querySelector('.bzw');w._B=B;requestAnimationFrame(()=>baseLines(box))};
@@ -6243,6 +6248,14 @@ const SALAS={
   const pv=G(g,.82,2.0,-1.1);for(const s of[-1,1])B(pv,.02,.9,.02,COR.couro,s*.35,-.9,0);const lg=mesh(new THREE.CylinderGeometry(.15,.15,.9,8),COR.madeira,pv);lg.rotation.z=Math.PI/2;lg.position.y=-1.0;
   ANIM.push(t=>{pv.rotation.x=Math.sin(t*2.2)*.6});
   [[-1.15,.5,.4],[-.7,.5,.65],[-.25,.5,.9],[.25,.45,.55]].forEach(([x,z,h])=>C(g,.17,h,COR.pedra,x,0,z,7))},
+ // quarto coletivo fixo: só 5 beliches (10 camas) encostados no fundo e os lampiões da parede
+ fixo_quarto(g,r){const W=r.w,n=5,bw=.82,gap=Math.min(.22,(W-.5-n*bw)/(n-1)),x0=-W/2+.3+bw/2,cores=[COR.tecido,COR.azul,COR.verde,COR.roxo,COR.laranja,COR.rosa,COR.latao,COR.vermelho,COR.verdeEsc,COR.madeiraClara];
+  for(let i=0;i<n;i++){const x=x0+i*(bw+gap),z=-.98;
+   for(const sx of[-1,1])for(const sz of[-1,1])B(g,.07,1.82,.07,COR.madeiraEsc,x+sx*(bw/2-.035),0,z+sz*.9);
+   [.28,1.2].forEach((y,j)=>{B(g,bw,.1,1.86,COR.madeira,x,y,z);B(g,bw-.06,.12,1.76,COR.branco,x,y+.1,z);B(g,bw-.04,.14,1.1,cores[(i*2+j)%cores.length],x,y+.11,z+.33);B(g,.48,.1,.28,COR.branco,x,y+.22,z-.66)});
+   B(g,bw,.06,.04,COR.madeiraEsc,x,1.62,z+.92);
+   const esq=G(g,x+bw/2-.12,0,z+.95);for(const sx of[-.09,.09])B(esq,.03,1.3,.03,COR.madeiraEsc,sx,0,0);for(let y=.3;y<1.3;y+=.3)B(esq,.2,.03,.03,COR.madeiraEsc,0,y,0);}
+  for(const x of[-W/2+.35,W/2-.35]){B(g,.16,.3,.16,MT.luz,x,1.75,-1.88);B(g,.2,.05,.2,COR.ferro,x,2.05,-1.88)}},
  cm_suite(g,r){P.cama(g,0,-1.0,1.6,COR.vermelho);for(const x of[-1.12,1.12]){B(g,.4,.5,.38,COR.madeiraEsc,x,0,-1.7);B(g,.12,.16,.12,MT.luz,x,.5,-1.7)}
   B(g,2,.02,1.1,COR.azul,0,0,.25)},
  cm_tablado(g,r){B(g,2.8,.45,1.3,COR.madeira,0,0,-1.25);for(let x=-1.2;x<1.3;x+=.4)B(g,.02,.005,1.3,COR.madeiraEsc,x,.45,-1.25);
@@ -6379,7 +6392,7 @@ const EXT=construirCarroca();
 
 /* ---------- planta: vem da base ---------- */
 let casa=null,domo=null;const ROOMS=[];let ONDE={};let BB=null;
-const NOME_ANDAR=['Térreo','1º andar','2º andar','3º andar'];
+const NOME_ANDAR=['Térreo','1º andar','2º andar','3º andar','4º andar'];
 function vizinho(r,k){const e=.05,ov=(a1,a2,b1,b2)=>Math.min(a2,b2)-Math.max(a1,b1)>.3;
  return ROOMS.find(o=>o!==r&&o.andar===r.andar&&(
   k==='L'?Math.abs(o.x-(r.x+r.w))<e&&ov(r.z,r.z+r.d,o.z,o.z+o.d):k==='O'?Math.abs(o.x+o.w-r.x)<e&&ov(r.z,r.z+r.d,o.z,o.z+o.d):
@@ -6453,12 +6466,18 @@ function montarCasa(b){BB=b;
  const temDomo=cm.some(x=>x.k==='domo');
  let lista=cm.filter(x=>x.k!=='domo').slice(0,MAX_CM).map(x=>{const v=CMV['cm_'+x.k]||{id:'cm_'+x.k,desc:CMN[x.k].b};return Object.assign({},v,{nome:CMN[x.k].n+(x.dn?' (danificado)':''),uid:x.id,mb:(x.mb||[]).filter(m=>MBN[m]),dn:!!x.dn})});
  const vaz=Math.max(0,Math.min(MAX_CM,slotsOf(b))-cm.length);
- for(let v=1;v<=vaz||lista.length<1;v++)lista.push({id:'vazio_'+v,uid:'vazio_'+v,nome:'Espaço livre',desc:'Cabe mais um cômodo aqui.',vazio:true,mb:[]});
- const peso=c=>c.vazio?3:c.pos==='baixo'?0:c.pos==='alto'?2:1;
+ for(let v=1;v<=vaz;v++)lista.push({id:'vazio_'+v,uid:'vazio_'+v,nome:'Espaço livre',desc:'Cabe mais um cômodo aqui.',vazio:true,mb:[]});
+ // quarto coletivo fixo: sempre existe, ocupa a largura de dois cômodos e não sai dos dados salvos (nada a migrar)
+ const FX=window.BASE_FIXO||{id:'fixo_quarto',n:'Quarto coletivo',camas:10,b:''};
+ lista.unshift({id:'fixo_quarto',uid:FX.id,nome:FX.n+' ('+FX.camas+' camas)',desc:'Cômodo fixo do carro-casa: 5 beliches, 10 camas. Não pode ser alterado nem demolido.',fixo:true,un:2,mb:[]});
+ const peso=c=>c.fixo?-1:c.vazio?3:c.pos==='baixo'?0:c.pos==='alto'?2:1;
  lista=lista.map((c,i)=>({c,i})).sort((a,c)=>peso(a.c)-peso(c.c)||a.i-c.i).map(o=>o.c);
- const n=lista.length,nf=Math.ceil(n/POR_ANDAR),cont=[];let rest=n;for(let i=0;i<nf;i++){const c=Math.ceil(rest/(nf-i));cont.push(c);rest-=c}
- let k=0;cont.forEach((c,fi)=>{const w=Math.min(3.2,12/c),x0=-w*c/2+.1;
-  for(let i=0;i<c;i++){const def=lista[k++];ROOMS.push({def,uid:def.uid,nome:def.nome,desc:def.desc,andar:fi,idx:i,x:x0+i*w,z:-2,w,d:4,h:ALT,hc:ALT-.12,y:CHASSI.deck+fi*(ALT+.15),mobs:[]})}});
+ // andares por largura: cada cômodo ocupa 1 vaga de largura (o quarto coletivo ocupa 2); até 4 vagas por andar
+ const un=c=>c.un||1,tot=lista.reduce((a,c)=>a+un(c),0),nf0=Math.ceil(tot/POR_ANDAR),cont=[];let rest=tot,k0=0;
+ for(let i=0;k0<lista.length;i++){const alvo=Math.min(POR_ANDAR,Math.ceil(rest/Math.max(1,nf0-i)));const f=[];let u=0;
+  while(k0<lista.length&&(!f.length||u+un(lista[k0])<=alvo)){u+=un(lista[k0]);f.push(lista[k0++])}cont.push(f);rest-=u}
+ cont.forEach((f,fi)=>{const uu=f.reduce((a,c)=>a+un(c),0),w=Math.min(3.2,12/uu);let x=-w*uu/2+.1;
+  f.forEach((def,i)=>{const ww=w*un(def);ROOMS.push({def,uid:def.uid,nome:def.nome,desc:def.desc,andar:fi,idx:i,x,z:-2,w:ww,d:4,h:ALT,hc:ALT-.12,y:CHASSI.deck+fi*(ALT+.15),mobs:[]});x+=ww})});
  const ov=(a,c)=>Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x)>.3;
  for(const r of ROOMS){r.topo=!ROOMS.some(o=>o.andar===r.andar+1&&ov(r,o));
   if(r.andar===0&&!r.def.aberto){const ch=ROOMS.filter(o=>o.andar===0);if(r===ch[ch.length-1])r.porta={lado:'L'}}}

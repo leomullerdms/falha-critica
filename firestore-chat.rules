@@ -45,21 +45,55 @@
     }
 
     // Chat privado: só as duas pessoas da conversa leem e escrevem. O conteúdo vai cifrado.
+    // Pedido de conversa: a primeira mensagem cria a conversa com st 'pend' e by = quem pediu.
+    // Quem pediu só manda essa mensagem; a outra pessoa aceita ('ok'), recusa ('rec') ou bloqueia ('blk').
+    // Conversas antigas, sem st, valem como aceitas.
+    function dmD() { return request.resource.data; }
+    function dmSt(d) { return d.get('st', 'ok'); }
+    function dmSame() { return dmD().t == resource.data.t && dmD().lu == resource.data.lu; }
     match /dm/{cid} {
       allow read: if chatIn() && request.auth.uid in resource.data.u;
-      allow create, update: if chatIn() && !chatBan()
-        && request.resource.data.keys().hasOnly(['u', 't', 'lu'])
-        && request.resource.data.u is list && request.resource.data.u.size() == 2
-        && request.auth.uid in request.resource.data.u
-        && request.resource.data.u[0] < request.resource.data.u[1]
-        && cid == request.resource.data.u[0] + '_' + request.resource.data.u[1]
-        && request.resource.data.lu == request.auth.uid
-        && request.resource.data.t == request.time;
+      allow create: if chatIn() && !chatBan()
+        && dmD().keys().hasOnly(['u', 't', 'lu', 'st', 'by'])
+        && dmD().u is list && dmD().u.size() == 2
+        && request.auth.uid in dmD().u
+        && dmD().u[0] < dmD().u[1]
+        && cid == dmD().u[0] + '_' + dmD().u[1]
+        && dmD().lu == request.auth.uid
+        && dmD().t == request.time
+        && dmD().st == 'pend' && dmD().by == request.auth.uid;
+      allow update: if chatIn()
+        && request.auth.uid in resource.data.u
+        && dmD().keys().hasOnly(['u', 't', 'lu', 'st', 'by', 'bk'])
+        && dmD().u == resource.data.u
+        && dmD().get('by', '') == resource.data.get('by', '')
+        && (
+          // mensagem nova numa conversa aceita
+          (!chatBan() && dmSt(resource.data) == 'ok' && dmSt(dmD()) == 'ok'
+            && dmD().lu == request.auth.uid && dmD().t == request.time
+            && dmD().get('bk', '') == resource.data.get('bk', ''))
+          // quem recebeu o pedido aceita ou recusa
+          || (dmSt(resource.data) in ['pend', 'rec'] && request.auth.uid != resource.data.get('by', '')
+            && dmD().st in ['ok', 'rec'] && !('bk' in dmD()) && dmSame())
+          // qualquer um dos dois bloqueia
+          || (dmSt(resource.data) != 'blk' && dmD().st == 'blk' && dmD().bk == request.auth.uid && dmSame())
+          // só quem bloqueou desbloqueia
+          || (dmSt(resource.data) == 'blk' && resource.data.bk == request.auth.uid
+            && dmD().st == 'ok' && !('bk' in dmD()) && dmSame())
+        );
       match /m/{mid} {
         allow read: if chatIn()
           && request.auth.uid in get(/databases/$(database)/documents/dm/$(cid)).data.u;
         allow create: if chatIn() && !chatBan()
           && request.auth.uid in getAfter(/databases/$(database)/documents/dm/$(cid)).data.u
+          && (
+            // conversa aceita
+            dmSt(getAfter(/databases/$(database)/documents/dm/$(cid)).data) == 'ok'
+            // ou a mensagem do pedido, criada junto com a conversa
+            || (!exists(/databases/$(database)/documents/dm/$(cid))
+              && getAfter(/databases/$(database)/documents/dm/$(cid)).data.st == 'pend'
+              && getAfter(/databases/$(database)/documents/dm/$(cid)).data.by == request.auth.uid)
+          )
           && request.resource.data.keys().hasOnly(['f', 't', 'sd', 'sx', 'sy', 'iv', 'c', 'k'])
           && request.resource.data.f == request.auth.uid
           && request.resource.data.t == request.time

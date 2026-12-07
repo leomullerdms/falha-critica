@@ -153,7 +153,14 @@ function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.include
   x.innerHTML=`<b>Mais</b>${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace('class="fcdcode"','class="fx-code"'):''}`;
   x.addEventListener('click',e=>{const o=e.target.closest('[data-fxo]');if(o&&G('openSys'))G('openSys')(o.dataset.fxo)});ap.appendChild(x)}}
 
-function tick(){const g=D.querySelector('#app .hubg');if(g)enhanceHub(g);enhanceTitle();enhanceApp();updBar()}
+// foto da conta no botão Perfil da barra (sem foto, fica o ícone)
+let lastPh=null;
+function updPhoto(){if(!bar)return;let ph='';try{const u=window.FCCOMM&&FCCOMM.user();ph=u&&typeof u.photo==='string'&&/^https:\/\//.test(u.photo)?u.photo:''}catch(e){}
+ if(ph===lastPh)return;lastPh=ph;const b=bar.querySelector('[data-fxb="p"]');if(!b)return;const old=b.querySelector('svg,.fx-ph');if(!old)return;
+ if(ph){const im=D.createElement('img');im.className='fx-ph';im.alt='';im.referrerPolicy='no-referrer';im.src=ph;im.onerror=()=>{im.replaceWith(mkIc());lastPh=''};old.replaceWith(im)}else old.replaceWith(mkIc())}
+const mkIc=()=>{const t=D.createElement('span');t.innerHTML=IC.user;return t.firstChild};
+setInterval(updPhoto,2000);
+function tick(){const g=D.querySelector('#app .hubg');if(g)enhanceHub(g);enhanceTitle();enhanceApp();updBar();updPhoto()}
 let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;tick()})};
 function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true});
  new MutationObserver(sched).observe(H,{attributes:true,attributeFilter:['class']});

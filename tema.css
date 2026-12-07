@@ -205,3 +205,5 @@ html.fxapp .hbintro{border-radius:20px!important;border-color:var(--fx-line)!imp
 html.fxapp .card.tutc{border:1px solid var(--fx-line)!important;border-radius:20px!important;overflow:hidden}
 html.fxapp .rmc{border-radius:20px!important;border-color:var(--fx-line2)!important;background:linear-gradient(180deg,var(--fx-card2),var(--fx-card))!important;box-shadow:none!important}
 html.fxapp .rmc::before,html.fxapp .rmc::after{display:none!important}
+#fxbar .fx-ph{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid transparent;margin:-1px 0}
+#fxbar button.on .fx-ph{border-color:var(--fx-em2);box-shadow:0 0 10px rgba(52,211,153,.45)}

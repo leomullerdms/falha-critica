@@ -131,7 +131,7 @@ const APPS=['com','hb','chat','perfil','tut','road','adm'],COMG=['com','hb','cha
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.includes(sys));if(!topApp())return;const ap=D.getElementById('app');if(!ap||!ap.firstElementChild)return;
- if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['hb','Minha biblioteca',IC.book],['chat','Chat',IC.chat]].filter(([id])=>SYS().some(x=>x.id===id));
+ if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['hb','Biblioteca',IC.book],['chat','Chat',IC.chat]].filter(([id])=>SYS().some(x=>x.id===id));
   if(it.length>1){const sg=D.createElement('div');sg.className='fx-seg';sg.setAttribute('role','tablist');sg.setAttribute('aria-label','Comunidade');
    sg.innerHTML=it.map(([id,l,i])=>`<button type="button" role="tab" aria-selected="${id===sys}" class="${id===sys?'on':''}" data-fxseg="${id}">${i}${l}</button>`).join('');
    sg.addEventListener('click',e=>{const x=e.target.closest('[data-fxseg]');if(x&&x.dataset.fxseg!==G('SYS')&&G('openSys'))G('openSys')(x.dataset.fxseg)});

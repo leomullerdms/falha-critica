@@ -174,7 +174,7 @@ html.fxapp input[type=search],html.fxapp .hbw input[type=text]{border:1px solid 
 /* abas da Comunidade (Explorar · Minha biblioteca · Chat) */
 .fx-seg{display:flex;gap:4px;margin:16px 0 6px;padding:4px;border-radius:16px;border:1px solid var(--fx-line);background:var(--fx-bg2);overflow-x:auto;scrollbar-width:none}
 .fx-seg::-webkit-scrollbar{display:none}
-.fx-seg button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--fx-mut);font:700 14.5px var(--fx-sans);cursor:pointer;white-space:nowrap}
+.fx-seg button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 8px;border:0;border-radius:12px;background:none;color:var(--fx-mut);font:700 14.5px var(--fx-sans);cursor:pointer;white-space:nowrap}
 .fx-seg button svg{width:18px;height:18px}
 .fx-seg button.on{background:var(--fx-em);color:#03231a;box-shadow:0 8px 18px -10px rgba(16,185,129,.8)}
 

@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='2367ec937464',U='fcx.bin?t='+TOK;
+var TOK='bd7a9263fc2f',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -7723,7 +7723,10 @@ function paneH(F,kind){
 const hm=t=>{try{return new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const dayK=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 const dayL=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);if(dayK(t)===dayK(n))return 'Hoje';if(dayK(t)===dayK(y))return 'Ontem';try{return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})}catch(e){return ''}};
-function msgsH(F,kind){const u=me(),L=sorted(F);let h='',pd='',pu='',pt=0;
+// mensagens novas entram com animação: guarda quando cada uma apareceu (F.anT) e quais já estavam na tela (F.shown).
+// A primeira carga e as antigas carregadas ao rolar para cima não animam.
+const ANIM=360;
+function msgsH(F,kind){const u=me(),L=sorted(F);let h='',pd='',pu='',pt=0;const first=!F.shown;F.shown=F.shown||new Set();F.anT=F.anT||{};const tn=Date.now();
  h+=F.more?`<div class="fchtop">${F.olderBusy?'Carregando mensagens anteriores…':'Role para cima para ver as anteriores'}</div>`:`<div class="fchtop">${kind==='pub'?'Começo do chat público':'Começo da conversa'}${kind==='dm'?'<br><span>🔒 As mensagens são protegidas com criptografia de ponta a ponta. Só vocês dois conseguem ler.</span>':''}</div>`;
  if(!L.length)h+=`<p class="mut fchem">${kind==='pub'?'Ninguém falou nada ainda. Diga oi!':'Mande uma mensagem para pedir para conversar.'}</p>`;
  L.forEach(m=>{const t=m.t||Date.now(),dk=dayK(t);if(dk!==pd){h+=`<div class="fchday"><span>${E(dayL(t))}</span></div>`;pd=dk;pu=''}
@@ -7733,7 +7736,9 @@ function msgsH(F,kind){const u=me(),L=sorted(F);let h='',pd='',pu='',pt=0;
   const nm=kind==='pub'&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(m.u)}" style="color:${E((window.FCP&&FCP.get(m.u)||{}).cor||'var(--red)')}">${apGet(m.u)?`${E(apGet(m.u))} <small class="fchnk">@${E(m.n||'alguém')}</small>`:'@'+E(m.n||'alguém')}${tagH(m.u)}</button>`:'';
   const av=kind==='pub'&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav" data-chu="who" data-u="${E(m.u)}" role="button" aria-label="Ver perfil">${window.FCP?FCP.av(m.u,FCP.get(m.u)||{nk:m.n},30):''}</span>`):'';
   const can=kind==='pub'&&(mine||isAdm());
-  h+=`<div class="fchm${mine?' me':''}${grp?' g':''}${m.p?' p':''}" data-id="${E(m.id)}">${av}<div class="fchb"${can?` data-chu="sel" data-id="${E(m.id)}" tabindex="0"`:''}>${nm}<span class="fchx">${body}</span><span class="fcht">${m.p?'enviando…':hm(t)}</span>${can&&ST.sel===m.id?`<span class="fchact"><button type="button" class="btn" data-chu="del" data-id="${E(m.id)}">Apagar</button></span>`:''}</div></div>`});
+  if(!first&&!F.shown.has(m.id)&&!F.anT[m.id])F.anT[m.id]=tn;F.shown.add(m.id);
+  const el=F.anT[m.id]?tn-F.anT[m.id]:ANIM;if(el>=ANIM&&F.anT[m.id])delete F.anT[m.id];
+  h+=`<div class="fchm${mine?' me':''}${grp?' g':''}${m.p?' p':''}${el<ANIM?' fchan':''}" data-id="${E(m.id)}"${el<ANIM&&el>0?` style="--and:-${el}ms"`:''}>${av}<div class="fchb"${can?` data-chu="sel" data-id="${E(m.id)}" tabindex="0"`:''}>${nm}<span class="fchx">${body}</span><span class="fcht">${m.p?'enviando…':hm(t)}</span>${can&&ST.sel===m.id?`<span class="fchact"><button type="button" class="btn" data-chu="del" data-id="${E(m.id)}">Apagar</button></span>`:''}</div></div>`});
  return h}
 function dmTopH(){const p=ST.dm&&ST.dm.peer;return `<div class="fchdh"><button type="button" class="fchdhp" data-chu="who" data-u="${E(p||'')}" aria-label="Ver perfil">${p&&window.FCP?FCP.av(p,FCP.get(p),34):''}<div><b>${p?nameH(p,'Conversa'):'Conversa'}${tagH(p)}</b><small>🔒 Ponta a ponta · toque para ver o perfil</small></div></button>${curState()==='ok'&&convOf(ST.dm.cid)?'<button type="button" class="btn fchhb" data-chu="blk" aria-label="Bloquear esta pessoa">Bloquear</button>':''}</div>`}
 const unreadN=()=>{const u=me();if(!u||!ST.dms||!ST.dms.L)return 0;const r=RD();return ST.dms.L.filter(c=>{const s=dmState(c,u.uid);return s==='req'||(s==='ok'&&c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0))}).length};
@@ -7802,7 +7807,7 @@ function watchDm(a,u){if(UN.dm||!ST.dm)return;const D=ST.dm,F=D.F=D.F||feed(),ci
 async function older(){const F=ST.v==='pub'?ST.pub:ST.dm&&ST.dm.F;if(!F||F.st!=='ok'||!F.more||F.olderBusy)return;const o=oldest(F);if(!o)return;
  F.olderBusy=true;paintList('older');const D=ST.dm,u=me();
  try{const a=await api();const L=ST.v==='pub'?await a.chatPubOlder(o.ts,PAGE):await a.dmOlder(D.cid,o.ts,PAGE);
-  L.forEach(m=>{if(!F.M.has(m.id))F.M.set(m.id,m)});F.more=L.length>=PAGE;
+  L.forEach(m=>{if(!F.M.has(m.id))F.M.set(m.id,m);if(F.shown)F.shown.add(m.id)});F.more=L.length>=PAGE;
   if(ST.v==='pub'){if(window.FCP)FCP.load(L.map(m=>m.u))}else await decAll(F,D.cid,u.uid,L.map(m=>m.id))}
  catch(e){toast('Não deu para carregar as mensagens anteriores')}
  F.olderBusy=false;paintList('older')}
@@ -7929,6 +7934,13 @@ const st=document.createElement('style');st.textContent=`
 .fchapr{display:flex;gap:8px}.fchapr input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15.5px;background:var(--bg);color:var(--ink)}
 .fchaprm{margin-top:10px;background:none;border:0;padding:4px 0;color:#c62828;font:700 13.5px Inter,system-ui,sans-serif;cursor:pointer}
 .fchpa{display:flex;gap:8px}.fchpa .btn{flex:1}
+
+.fchm.fchan .fchb{animation:fchpop .36s cubic-bezier(.2,.85,.25,1.25) both;animation-delay:var(--and,0ms);transform-origin:0% 100%}
+.fchm.me.fchan .fchb{transform-origin:100% 100%}
+.fchm.fchan .fchav{animation:fchfade .3s ease-out both;animation-delay:var(--and,0ms)}
+@keyframes fchpop{0%{opacity:0;transform:translateY(14px) scale(.86)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes fchfade{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fchm.fchan .fchb,.fchm.fchan .fchav{animation:none}}
 @media(min-width:700px){.fch{margin:0}}`;
 document.head.append(st);
 })();

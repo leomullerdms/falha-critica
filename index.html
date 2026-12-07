@@ -1539,6 +1539,7 @@ html.cl .fchero{border-radius:60px 60px 8px 8px;box-shadow:0 0 0 2px #c9a13f,0 0
 @media (min-width:700px){.fchero{height:170px}}
 html.cl .fchero-n{left:auto;top:auto;right:12px;bottom:10px}
 html.rup .fchero-n{left:auto;right:10px}
+html.rup .pcwh{background:linear-gradient(135deg,#4F1B46,#A80359)}
 /* ===== OP RPG (liga com html.opr): mar à noite, pergaminho de cartaz de procurado, corda dourada ===== */
 :root.opr{--bg:#ede4d1;--ink:#1d1a15;--red:#a93a2c;--redd:#7e261c;--card:#fbf6ea;--mut:#675e50;--line:#d6c8ab;--stain:rgba(60,40,10,.05);--bad:#c0392b;
  --tophd:linear-gradient(180deg,#0c2233,#153b56);--toptx:#f6ead0;--topfx:#d4a341;--navbg:#0b1d2b;--navtx:#a9bccb;--navon:#fff3d6;--yrope:#c9962f;--ypaper:#f1e2bd;--ypaperi:#3a2410}
@@ -11260,7 +11261,8 @@ window.CLDBG={get c(){return clc},get t(){return CLT},calc:c=>clCalc(c||clc)};
 let rc=null,RT='geral',RP=null,RARM='';
 const RK=['for','int','vig','men','soc','vel'];
 const RAT=Object.fromEntries(RUPD.atr.map(a=>[a.id,a]));
-const RTABS=[['geral','Geral'],['per','Perícias'],['hab','Habilid.'],['mag','Magias'],['itn','Itens']];
+const RTABS=[['geral','Geral'],['per','Perícias'],['com','Combate'],['hab','Habilid.'],['mag','Rituais'],['itn','Itens'],['not','Notas']];
+const rBody=(k,c,R)=>k==='geral'?rGeral(c,R):k==='per'?rPer(c,R):k==='com'?rCom(c,R):k==='hab'?rHab(c,R)+(window.fcHB?fcHB.box(c,'rup','pod'):''):k==='mag'?rMag(c,R)+(window.fcHB?fcHB.box(c,'rup','rit'):''):k==='not'?rNot(c,R):rItn(c,R)+(window.fcHB?fcHB.box(c,'rup','item'):'');
 const RRES=[['pv','Vida (PV)','PV'],['san','Sanidade','SAN'],['pm','Mana (PM)','PM'],['pe','Esforço (PE)','PE']];
 const RSKX={id:'atualidades',n:'Atualidades',a:'int',d:'Aparece na lista de perícias do Técnico, mas não consta na lista de perícias das regras.',x:1};
 const RSK=RUPD.sk.flatMap(g=>g.s.map(s=>({...s,a:g.a}))).concat([RSKX]);
@@ -11373,9 +11375,12 @@ function rupHome(){SYS='rup';rTheme(true);rc=null;cur=null;RP&&rPopClose();
  $('#app').insertAdjacentHTML('beforeend',bkFoot())}
 function rRender(){const c=rc;if(!c)return;SYS='rup';rTheme(true);
  $('#ttl').textContent=c.nome||'Nova ficha';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar às fichas');
+ if(!RTABS.some(x=>x[0]===RT))RT='geral';
+ if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();return}
  const n=$('#nav');n.hidden=false;n.innerHTML=RTABS.map(([k,l])=>`<button data-rx="tab" data-k="${k}" class="${RT===k?'on':''}">${l}</button>`).join('');
  const y=window.scrollY,R=rupCalc(c);
- $('#app').innerHTML=RT==='geral'?rGeral(c,R):RT==='per'?rPer(c,R):RT==='hab'?rHab(c,R)+(window.fcHB?fcHB.box(c,'rup','pod'):''):RT==='mag'?rMag(c,R)+(window.fcHB?fcHB.box(c,'rup','rit'):''):rItn(c,R)+(window.fcHB?fcHB.box(c,'rup','item'):'');
+ $('#app').innerHTML=rBody(RT,c,R);
+ try{const on=n.querySelector('.on');if(on&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,on.offsetLeft-(n.clientWidth-on.offsetWidth)/2)}catch(e){}
  window.scrollTo(0,y)}
 const rDp=x=>esc(x[0])+' '+(x[0]==='base'?x[1]:rsg(x[1]));
 function rClsCard(c,R,k,d,i){const many=c.kl.length>1,lvUp=rupLv(c)>=20;
@@ -11399,6 +11404,9 @@ function rGeral(c,R){const o=ROR(c.origem);let h=window.mesaRow?mesaRow(c):'';
    const parts=[`rolado ${rn(c.rol[a])}`,`pontos ${rn(c.pt[a])}`].concat(ms.map(m=>esc(m[0])+' '+rsg(m[1])));
    return `<div class="rat"><div class="rat-t rlc" data-rx="ratr" data-a="${a}" role="button" tabindex="0" aria-label="Rolar teste de ${x.n}">${R.tot[a]}<small>${x.ab}</small></div><div class="rat-n"><b>${x.n}</b><small>${parts.join(' · ')}</small>${Array.isArray(dd)&&dd.length===2?`<small>2d6: <span class="rdc">${dd.map((v,j)=>`<i${j===(dd[0]>=dd[1]?1:0)?' class="x"':''}>${v}</i>`).join('')}</span></small>`:Array.isArray(dd)&&dd.length===4?`<small>4d6 (regra antiga): <span class="rdc">${dd.map((v,j)=>`<i${j===dd.indexOf(Math.max(...dd))?' class="x"':''}>${v}</i>`).join('')}</span></small>`:''}${over?'<div class="rwarn">Acima de 9 antes do nível 5</div>':''}</div><button type="button" class="rbtn" data-rx="roll" data-a="${a}" aria-label="Rolar 2d6 para ${x.n}">Rolar</button>
    <div class="rat-c"><span><span class="l">Rolagem</span>${rStep('rol.'+a,rn(c.rol[a]),{dn:rn(c.rol[a])<=0,lb:'Rolagem de '+x.n})}</span><span><span class="l">Pontos</span>${rStep('pt.'+a,rn(c.pt[a]),{dn:rn(c.pt[a])<=0,up:L<=0&&!c.semlim,lb:'Pontos em '+x.n})}</span></div></div>`}).join(''));
+ return h}
+// ----- combate (Recursos, Defesa, Ataques e o resto, na mesma ordem das outras fichas) -----
+function rCom(c,R){let h='';
  // recursos
  if(R.ks.length){
   h+=rBox('Recursos',`<div class="rres">${RRES.map(([id,nm,ab])=>`<div><label><span>${nm}</span><b>máx ${R.max[id]}</b></label><div class="st clst"><button type="button" data-rx="res" data-r="${id}" data-cld="1" aria-label="Perder 1 de ${nm}">−</button><input type="number" inputmode="numeric" data-rres="${id}" value="${R.cur[id]}" aria-label="${nm} atual"><button type="button" data-rx="res" data-r="${id}" data-cld="-1" aria-label="Recuperar 1 de ${nm}">+</button></div><div class="rbar ${id}"><i style="width:${R.max[id]?Math.round(R.cur[id]/R.max[id]*100):0}%"></i></div><div class="mut">${esc(R.fm[id])}</div></div>`).join('')}</div>
@@ -11406,9 +11414,15 @@ function rGeral(c,R){const o=ROR(c.origem);let h=window.mesaRow?mesaRow(c):'';
   <div class="mut clmt fold">Os botões de cena, descanso e sessão recarregam o uso das habilidades marcadas “1×/cena”, “1×/descanso” e “1×/sessão”. As regras enviadas não dizem quanto cada descanso recupera, então os recursos você ajusta à mão (ou toca em “Recuperar tudo”).</div>
   <details class="rpgd"><summary>Ajustes de máximo</summary><div class="row">${RRES.map(([id,nm,ab])=>`<div><label>${ab}</label><input type="number" inputmode="numeric" data-rk="x.${id}" data-rn="i" value="${ri(c.x[id])}"></div>`).join('')}</div><div class="mut clmt">Soma (ou subtrai) do máximo calculado: use para bônus que o PDF não define.</div></details>`);
  }
+ if(!R.ks.length)h+=`<div class="mut clmt fold" style="margin:14px 4px 0">Escolha uma classe na aba Geral para calcular vida, sanidade, mana e esforço.</div>`;
  h+=rBox('Defesa',`<div class="cldf"><div><label>Defesa</label><div class="clbig">${R.df}</div><div class="mut clmt">${R.dfp.map(rDp).join(' · ')}</div></div><div><label>Base da Defesa</label>${rStep('df',ri(c.df),{lb:'Base da Defesa'})}<div class="mut clmt">O livro não traz a fórmula da Defesa: informe a base usada na sua mesa. Armaduras e escudos equipados somam sozinhos.</div></div></div>
  <div class="row"><div><label>Bônus extra de Defesa</label><input type="number" inputmode="numeric" data-rk="dfx" data-rn="i" value="${c.dfx||0}"></div></div>${(RUPD.turnos||[]).length?`<details class="rpgd"><summary>Ações do turno e reações</summary>${RUPD.turnos.map(([n,d])=>`<div class="mut clmt"><b>${esc(n)}:</b> ${esc(d)}</div>`).join('')}</details>`:''}`);
+ const ws=c.it.map((i,x)=>[i,x]).filter(([i])=>i.k==='arma').sort((p,q)=>(q[0].eq?1:0)-(p[0].eq?1:0));
+ h+=rBox('Ataques',(ws.length?ws.map(([i,x])=>`<div class="clit${i.eq?' eq':''}"><div class="clabh"><b>${esc(i.n)}</b>${i.eq?'<span class="cltg u">equipada</span>':''}</div><div class="mut">${[i.dd?'Dano '+esc(i.dd):'',i.cr?'Crítico '+esc(i.cr):'',i.al?'Alcance '+esc(i.al):''].filter(Boolean).join(' · ')||'Arma'}</div><div class="clatkb"><button type="button" class="rbtn rl" data-rx="ratk" data-i="${x}">Atacar (${rWSk(i)==='luta'?'Luta':'Pontaria'})</button>${i.dd?`<button type="button" class="rbtn rl" data-rx="rdmg" data-i="${x}">Só o dano</button>`:''}</div></div>`).join(''):'<div class="mut clmt">Nenhuma arma na ficha.</div>')+`<div class="mut clmt">Armas, escudos e armaduras são adicionados e equipados na aba Itens.</div><div class="row"><button type="button" class="btn" data-rx="tab" data-k="itn">Ir para Itens</button></div>`);
  h+=rBox('Condições',(c.cond.length?c.cond.map(n=>`<div class="clcn neg"><div><b>${esc(n)}</b><button type="button" data-rx="rm" data-t="cond" data-id="${esc(n)}" aria-label="Remover ${esc(n)}">✕</button></div>${(RUPD.condd||{})[n]?`<div class="mut clmt">${esc(RUPD.condd[n])}</div>`:''}</div>`).join(''):'<div class="mut clmt">Nenhuma condição ativa.</div>')+`<div class="row"><button type="button" class="btn" data-rx="pop" data-t="cond">+ Condição</button></div>`);
+ return h}
+// ----- notas -----
+function rNot(c,R){let h='';
  h+=(window.fcFotoBox?fcFotoBox(c):'')+rBox('Anotações',`<textarea data-rk="notas" rows="5" placeholder="Anotações, história, aliados…">${esc(c.notas)}</textarea>`);
  return h}
 // ----- perícias -----
@@ -11653,6 +11667,7 @@ function rClick(e){if(SYS!=='rup')return;const b=e.target&&e.target.closest?e.ta
  if(a==='open'){const id=d.id;trans(()=>{const f=db.find(x=>x.id===id);if(!f)return;rc=rupFix(f);RT='geral';RARM='';rRender()},1);return}
  if(a==='del'){if(RARM===d.id){bkSnap(true,'antes de apagar');db=db.filter(x=>x.id!==d.id);RARM='';save();rupHome()}else{RARM=d.id;rupHome();setTimeout(()=>{if(RARM===d.id&&!rc){RARM='';if(SYS==='rup'&&!rc)rupHome()}},3000)}return}
  if(!c)return;
+ if(a==='tab'&&window.pcWinOn&&pcWinOn()&&window.pcOpenPanel){pcOpenPanel(d.k);return}
  if(a==='tab'){if(d.k===RT)return;const ks=RTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(RT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{RT=nt;RARM='';rRender();window.scrollTo(0,0)},dir,TR_ABA);return}
  if(a==='mr'){c.mr=c.mr?0:1;save();rRender();toast(c.mr?'Marcado pela Ruptura: 1 ponto e −1 em Social':'Completamente humano: 3 pontos');return}
  if(a==='slim'){c.semlim=c.semlim?0:1;save();rRender();toast(c.semlim?'Sem limites ligado nesta ficha':'Limites das regras de volta');return}
@@ -11697,6 +11712,9 @@ document.addEventListener('input',e=>{const t=e.target,p=t.dataset&&t.dataset.rk
  const q=p.split('.');if(q.length===2)rc[q[0]][q[1]]=v;else rc[p]=v;save();if(p==='nome')$('#ttl').textContent=v||'Nova ficha'});
 document.addEventListener('change',e=>{const t=e.target,r=t.dataset&&t.dataset.rres;if(!r||!rc||SYS!=='rup')return;const R=rupCalc(rc),mx=R.max[r],v=Math.max(0,Math.min(mx,ri(t.value)));rc.d[r]=mx-v;save();rRender()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.rk===undefined||!rc||SYS!=='rup')return;if(t.dataset.rn)rRender()});
+window.rupPC={id:'rup',key:'fc_pcdock_rup',on:()=>typeof SYS!=='undefined'&&SYS==='rup'&&!!rc,tabs:()=>RTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
+ names:{geral:'Geral',per:'Perícias',com:'Combate',hab:'Habilidades',mag:'Rituais',itn:'Itens',not:'Notas'},
+ body:k=>rc?rBody(k,rc,rupCalc(rc)):''};
 window.rupView=(cp,keep)=>{rc=rupFix(cp);if(!keep)RT='geral';RARM='';rRender()};
 window.rupSum=c=>{c=rupFix(c);const R=rupCalc(c);return {sis:'rup',n:c.nome||'',jg:c.jogador||'',r:c.origem||'',k:rKn(c).join(' / '),nv:rupLv(c),pv:[R.cur.pv,R.max.pv,0],pm:[R.cur.pm,R.max.pm,0],df:R.df,san:[R.cur.san,R.max.san],pe:[R.cur.pe,R.max.pe],cd:(c.cond||[]).map(n=>[n,'-']),gx:(()=>{const t=k=>R.sk[k]?(R.sk[k].t>=0?'+':'−')+Math.abs(R.sk[k].t):'—';return [['Fort',t('fortitude')],['Ref',t('reflexos')],['Von',t('vontade')],['Perc',t('percepcao')],['Inic',t('iniciativa')]]})()}};
 window.rupHome=rupHome;window.rupBack=rupBack;window.rupSheetOpen=()=>!!rc;window.rupReset=()=>{rc=null};window.rupCur=()=>rc;
@@ -15740,7 +15758,7 @@ const T20A={id:'t20',key:'fc_pcdock2',on:()=>typeof SYS!=='undefined'&&SYS==='t2
  tabs:()=>{try{return tabsNow()}catch(e){return [['geral','Geral'],['per','Perícias'],['com','Combate'],['hab','Habilid.'],['mag','Magias'],['itens','Itens'],['not','Notas']]}},
  body:k=>{const t0=tab;try{tab=k;return k==='geral'?geral():k==='per'?pericias():k==='com'?combate():k==='hab'?hab():k==='mag'?magH():k==='cri'?criacao():k==='not'?notasH():equip()}finally{tab=t0}},
  after:app=>{try{prettyFt(app)}catch(e){}try{calc()}catch(e){}}};
-const AD=()=>{if(T20A.on())return T20A;for(const o of [window.opPC,window.gmPC])if(o&&o.on())return o;return null};
+const AD=()=>{if(T20A.on())return T20A;for(const o of [window.opPC,window.gmPC,window.rupPC])if(o&&o.on())return o;return null};
 const DEF=()=>{const a=AD();if(a&&a.def)return a.def();return {cols:[{w:1.6,it:[{k:'geral',h:1}]},{w:1,it:[{k:'per',h:1}]}]}};
 let S=null,SK='';
 const KEY_=()=>{const a=AD();return a?a.key:'fc_pcdock2'};

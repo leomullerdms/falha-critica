@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><script>window.FC_ONLY=["t20","op","fm","dnd","hb","com","perfil","tut","road","adm","gm"];window.FC_NO=["opr"]</script><script>(function(){try{
+<html lang="pt-BR"><head><script>window.FC_ONLY=["t20","op","fm","dnd","hb","com","perfil","chat","tut","road","adm","gm"];window.FC_NO=["opr"]</script><script>(function(){try{
 var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o.xk)return;
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
@@ -4165,7 +4165,7 @@ if(d.pan){gainPM(1,'Panache');sheet();return}
  if(d.del){if(t.dataset.arm){bkSnap(true,'antes de apagar');db=db.filter(c=>c.id!==d.del);save();home()}else{t.dataset.arm=1;t.textContent='Apagar?';t.style.background='var(--red)';t.style.color='#fff';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='✕';t.style.background='';t.style.color=''}},3000)}return}
  if(d.open){cur=fix(db.find(c=>c.id===d.open));tab='geral';sheet();return}
  if(t.id==='nw'){trans(()=>{cur=fix(novo());db.unshift(cur);save();tab='geral';sheet()},1)}
- if(t.id==='bk'){if(window.gmBack&&gmBack())return;if(SYS==='cl'){clBack()}else if(SYS==='rup'){rupBack()}else if(SYS==='op'){opBack()}else if(SYS==='fm'){fmBack()}else if(SYS==='opr'){oprBack()}else if(SYS==='dnd'){dndBack()}else if(SYS==='hb'){hbBack()}else if(SYS==='com'){comBack()}else if(SYS==='adm'){admBack()}else if(SYS==='road'){roadBack()}else if(SYS==='tut'){tutBack()}else if(SYS==='perfil'){perfilBack()}else if(cur){trans(()=>{cur=null;home()},-1)}else goHub()}
+ if(t.id==='bk'){if(window.gmBack&&gmBack())return;if(SYS==='cl'){clBack()}else if(SYS==='rup'){rupBack()}else if(SYS==='op'){opBack()}else if(SYS==='fm'){fmBack()}else if(SYS==='opr'){oprBack()}else if(SYS==='dnd'){dndBack()}else if(SYS==='hb'){hbBack()}else if(SYS==='com'){comBack()}else if(SYS==='adm'){admBack()}else if(SYS==='road'){roadBack()}else if(SYS==='tut'){tutBack()}else if(SYS==='perfil'){perfilBack()}else if(SYS==='chat'){chatBack()}else if(cur){trans(()=>{cur=null;home()},-1)}else goHub()}
  if(t.id==='bkp'){bkOpen()}
 });
 document.addEventListener('click',e=>{const c=e.target.closest('[data-open]');if(c&&!e.target.closest('button')){const oid=c.dataset.open;trans(()=>{cur=fix(db.find(x=>x.id===oid));tab='geral';sheet()},1)}});
@@ -7496,6 +7496,347 @@ const st=document.createElement('style');st.textContent=`
 document.head.append(st);
 })();
 // ===== COMUNIDADE (fim) =====
+// ===== CHAT (início) =====
+// Item "Chat" no menu de três barrinhas, com duas abas:
+//  Público: todo mundo do site conversa junto. chat_pub/{id} = {u, n (@nick), x (até 500), t}
+//           palavrões são censurados ao enviar e ao mostrar (vale também para mensagens antigas).
+//  Privado: conversa entre duas pessoas com criptografia de ponta a ponta (estilo WhatsApp).
+//           dm/{uidA_uidB} = {u:[uidA,uidB], t, lu}  ·  dm/{cid}/m/{id} = {f, t, sd, sx, sy, iv, c, k}
+//           Cada aparelho tem o próprio par de chaves ECDH P-256. A chave privada é criada no navegador,
+//           não pode ser exportada e fica só no IndexedDB do aparelho. O servidor guarda apenas as chaves
+//           públicas (chatkeys/{uid}/dev/{aparelho}) e o texto cifrado.
+//           Cada mensagem usa uma chave AES-256-GCM nova, embrulhada para cada aparelho das duas pessoas.
+// Os dois carregam as 30 mensagens mais recentes; rolar até o topo carrega mais 30.
+// Regras do Firestore: firestore-chat.rules (colar no Firebase).
+(()=>{
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAGE=30,MAXP=500,MAXD=2000;
+const DEMO=()=>window.FC_CHATDEMO||null;
+const C=()=>window.FCCOMM||null;
+const me=()=>{const d=DEMO();if(d)return d.user();try{return C()&&C().user()}catch(e){return null}};
+const online=()=>!!DEMO()||!!(C()&&C().on());
+async function api(){const d=DEMO();if(d)return d.api();const c=C();if(!c||!c.on())throw new Error('local');return c.api()}
+const isAdm=()=>{try{return !DEMO()&&!!(C()&&C().adm())}catch(e){return false}};
+// TAGs ao lado do nome (hoje: ♥ Apoiador, vinda de window.fcApoio, a lista em xsys/config.apo)
+const tagsOf=uid=>{const T=[];if(!uid)return T;try{const d=DEMO();if(d&&d.apo?d.apo(uid):(window.fcApoio&&fcApoio.is(uid)))T.push(['apo','♥ Apoiador','Apoia o Falha Crítica com doações'])}catch(e){}return T};
+const tagH=uid=>tagsOf(uid).map(([k,l,t])=>`<span class="fchtag fchtag-${k}" title="${E(t)}">${E(l)}</span>`).join('');
+const tagSig=()=>{try{const d=DEMO();return d?'d':window.fcApoio?fcApoio.list().join(','):''}catch(e){return ''}};
+const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return c==='local'?'O chat funciona no site do app, com internet.':/permission/i.test(c)?'O servidor ainda não liberou o chat. Se você é o dono do app, cole as regras novas no Firebase.':/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu para carregar agora. Tente de novo.'};
+
+// ---------- censura de palavrões (chat público) ----------
+// Compara cada palavra já sem acento, em minúsculas, com números trocados por letras (p0rr4 → porra)
+// e letras repetidas juntadas (porraaaa → pora). Só palavras inteiras: "computador" e "cuidado" passam.
+const BAD_W='porra pqp caralho caralhos krl krlh crl carai caraio cacete merda merdas mrd bosta bostas foda fodas foder fodase fodasse fodeu fodido fodida fudido fudida fuder fude fds vsf vtnc tnc tmnc puta putas puto putos putaria putinha pt fdp filhadaputa filhodaputa vadia vadias vagabunda vagabundas vagabundo viado viados viadinho veado bicha traveco buceta bucetas boceta xoxota xota xereca xana piroca pirocas pica picas pau rola cu cus cuzao cuzinho arrombado arrombada arrombados babaca babacas otario otaria otarios corno cornos chifrudo punheta punheteiro siririca bronha retardado retardada mongoloide desgracado desgracada escroto escrota piranha piranhas rapariga quenga prr porr fuck fucking fucker motherfucker shit bullshit bitch bitches asshole dick dicks cock cunt pussy whore slut bastard nigger nigga faggot fag retard'.split(' ');
+const BAD_R=['caralh','fodend','fudend','arrombad','putari','punhet','buceti','vagabund','filhadaput','filhodaput','fuck','motherf'];
+const LEET={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i'};
+// "pau", "rola" e "pica" têm sentido comum no RPG (rola o dado, pau de madeira): só censura em expressões claras
+const SOFT={pau:1,rola:1,pica:1,picas:1,pt:1,cus:1,veado:1,bicha:1};
+const nrm=w=>String(w).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[013457@$!]/g,c=>LEET[c]).replace(/[^a-z]/g,'');
+const squash=w=>w.replace(/(.)\1+/g,'$1');
+const BADS=new Set(BAD_W.filter(w=>!SOFT[w]).map(squash));
+const BADR=BAD_R.map(squash);
+const isBad=w=>{const n=nrm(w);if(n.length<2||/^\d+$/.test(w))return false;const s=squash(n);
+ if(BADS.has(s)||BADS.has(n))return true;if(s.endsWith('s')&&BADS.has(s.slice(0,-1)))return true;return BADR.some(r=>s.startsWith(r))};
+const SOFTX=[/\b(chupa|chupar|mama|mamar|toma|tomar|enfia|enfiar|vai)\s+(no|na|o|a|meu|minha|seu|sua)?\s*(pau|rola|pica|cu)\b/gi,/\bpau\s+no\s+(seu|teu)\s+cu\b/gi,/\b(seu|sua|teu|tua)\s+(veado|bicha)\b/gi];
+function censor(t){let s=String(t||'');
+ s=s.replace(/[\p{L}\p{N}@$!]+/gu,w=>isBad(w)?w.charAt(0)+'*'.repeat(Math.max(2,w.length-1)):w);
+ SOFTX.forEach(r=>{s=s.replace(r,m=>m.replace(/[\p{L}]+$/u,w=>w.charAt(0)+'*'.repeat(Math.max(2,w.length-1))))});
+ return s}
+window.fcCensor=censor;
+
+// ---------- criptografia de ponta a ponta (privado) ----------
+const SUB=(window.crypto&&crypto.subtle)||null;
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const ECP={name:'ECDH',namedCurve:'P-256'};
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('fc_chat',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function idbGet(k){const d=await idb();return new Promise((ok,no)=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function idbPut(k,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
+const KEY={};
+// chave deste aparelho para esta conta (criada uma vez; a privada nunca sai daqui)
+function myKey(uid){return KEY[uid]||(KEY[uid]=myKey0(uid).catch(e=>{delete KEY[uid];throw e}))}
+async function myKey0(uid){
+ let k=null;try{k=await idbGet('dev_'+uid)}catch(e){}
+ if(!k||!k.priv){const p=await SUB.generateKey(ECP,false,['deriveBits']);const j=await SUB.exportKey('jwk',p.publicKey);
+  k={id:Date.now().toString(36)+b64(rnd(6)).replace(/[^a-z0-9]/gi,'').slice(0,6),priv:p.privateKey,x:j.x,y:j.y,pub:0};await idbPut('dev_'+uid,k)}
+ return k}
+const PUBC={};const pubKey=async(x,y)=>{const k=x+'.'+y;return PUBC[k]||(PUBC[k]=SUB.importKey('jwk',{kty:'EC',crv:'P-256',x,y,ext:true},ECP,true,[]))};
+const WRAPC={};
+async function wrapKey(priv,privId,x,y){const ck=privId+'|'+x+'.'+y;if(WRAPC[ck])return WRAPC[ck];
+ const bits=await SUB.deriveBits({name:'ECDH',public:await pubKey(x,y)},priv,256);
+ const hk=await SUB.importKey('raw',bits,'HKDF',false,['deriveKey']);
+ return WRAPC[ck]=SUB.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:te.encode('falha-critica-chat-v1')},hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encMsg(text,cid,uid,mine,devs){
+ const mk=rnd(32),iv=rnd(12),ad=te.encode(cid+'|'+uid);
+ const ck=await SUB.importKey('raw',mk,'AES-GCM',false,['encrypt']);
+ const c=await SUB.encrypt({name:'AES-GCM',iv,additionalData:ad},ck,te.encode(text));
+ const k={};await Promise.all(devs.map(async d=>{const w=await wrapKey(mine.priv,mine.id,d.x,d.y);const i2=rnd(12);const e=await SUB.encrypt({name:'AES-GCM',iv:i2,additionalData:ad},w,mk);const o=new Uint8Array(12+e.byteLength);o.set(i2);o.set(new Uint8Array(e),12);k[d.id]=b64(o)}));
+ return {sd:mine.id,sx:mine.x,sy:mine.y,iv:b64(iv),c:b64(c),k}}
+async function decMsg(m,cid,mine){const w=m.k&&m.k[mine.id];if(!w)return null;
+ const ad=te.encode(cid+'|'+m.f),o=ub64(w);
+ const kw=await wrapKey(mine.priv,mine.id,m.sx,m.sy);
+ const mk=await SUB.decrypt({name:'AES-GCM',iv:o.slice(0,12),additionalData:ad},kw,o.slice(12));
+ const ck=await SUB.importKey('raw',mk,'AES-GCM',false,['decrypt']);
+ return td.decode(await SUB.decrypt({name:'AES-GCM',iv:ub64(m.iv),additionalData:ad},ck,ub64(m.c)))}
+// aparelhos (chaves públicas) de uma conta: os 8 mais recentes, vistos nos últimos 120 dias
+const DEVC={};
+async function devsOf(a,uid,force){const c=DEVC[uid];if(c&&!force&&Date.now()-c.t<120000)return c.L;
+ const L=(await a.chatKeys(uid)).filter(d=>d&&d.x&&d.y&&Date.now()-(d.t||0)<120*864e5).sort((p,q)=>(q.t||0)-(p.t||0)).slice(0,8);DEVC[uid]={t:Date.now(),L};return L}
+async function publishKey(a,uid){const k=await myKey(uid);if(k.pub&&Date.now()-k.pub<864e5)return k;
+ await a.chatKeyPut(uid,k.id,{x:k.x,y:k.y,t:Date.now()});k.pub=Date.now();try{await idbPut('dev_'+uid,k)}catch(e){}delete DEVC[uid];return k}
+const cidOf=(a,b)=>[a,b].sort().join('_');
+
+
+// ---------- demonstração (só quando o app está fora do site, sem servidor: arquivo aberto no aparelho) ----------
+// Tudo fica na memória desta aba. Duas pessoas de mentira conversam; a criptografia do privado é a de verdade.
+function mkDemo(){const ME={uid:'demo_eu',name:'Você',email:'',photo:''};let U=null;
+ const P={demo_eu:{nk:'voce_demo',cor:'#1f6f8b'},demo_ana:{nk:'ana_mestra',cor:'#6a2bb8'},demo_rafa:{nk:'rafa.t20',cor:'#2e7d4f'},demo_bia:{nk:'bia_op',cor:'#b8892f'}};
+ if(window.FCP)Object.entries(P).forEach(([k,v])=>FCP.set(k,v));
+ const PUB=[],DM={},DMM={},KEYS={},LS=new Set();let n=0;const id=()=>'d'+(++n).toString(36).padStart(6,'0');
+ const ping=()=>LS.forEach(f=>{try{f()}catch(e){}});
+ const FR=['Alguém joga Tormenta20 hoje à noite?','Eu! Sou mestre de uma mesa às sextas','Que porra de dado foi esse, tirei 1 três vezes','kkkkk faz parte','Alguém tem uma ficha de Ordem Paranormal pronta?','Tem várias na Comunidade','Esse caralho de goblin matou meu personagem','RIP','Rola o dado aí que eu quero ver','Vou rolar iniciativa','Quem aí já testou Feiticeiros & Maldições?','Eu, muito bom o sistema','Merda, esqueci de salvar a ficha','Ela fica salva na nuvem se você entrar com o Google','Boa noite, pessoal!'];
+ const W=['demo_ana','demo_rafa','demo_bia'];const t0=Date.now()-75*4*60000;
+ for(let i=0;i<75;i++){const u=W[i%3];PUB.push({id:id(),u,n:P[u].nk,x:(i+1)+'. '+FR[i%FR.length],t:t0+i*4*60000})}
+ const seed=(async()=>{for(const u of ['demo_ana']){const p=await SUB.generateKey(ECP,false,['deriveBits']);const j=await SUB.exportKey('jwk',p.publicKey);KEYS[u]={id:'dev_'+u,priv:p.privateKey,x:j.x,y:j.y}}
+  const mine=await myKey(ME.uid);const cid=cidOf(ME.uid,'demo_ana');DMM[cid]=[];const A=KEYS.demo_ana,devs=[{id:A.id,x:A.x,y:A.y},{id:mine.id,x:mine.x,y:mine.y}];
+  for(let i=0;i<45;i++){const f=i%2?ME.uid:'demo_ana',k=f===ME.uid?mine:A;const env=await encMsg((i+1)+'. '+(f===ME.uid?'Mensagem minha, cifrada no aparelho':'Oi! Esta mensagem foi cifrada de ponta a ponta'),cid,f,k,devs);DMM[cid].push(Object.assign({id:id(),f,t:Date.now()-(45-i)*7*60000},env))}
+  DM[cid]={id:cid,u:[ME.uid,'demo_ana'].sort(),t:Date.now()-7*60000,lu:'demo_ana'};ping()})();
+ const toTs=m=>Object.assign({},m,{ts:m.t});
+ const live=(get,n,cb)=>{const f=()=>cb(get().slice(-n).reverse().map(toTs));LS.add(f);setTimeout(f,250);return ()=>LS.delete(f)};
+ // a Ana responde no privado e alguém fala no público de vez em quando
+ setInterval(()=>{if(!onChat())return;const u=W[Math.floor(Math.random()*3)];PUB.push({id:id(),u,n:P[u].nk,x:FR[Math.floor(Math.random()*FR.length)],t:Date.now()});ping()},25000);
+ const A={
+  chatPubWatch:(n,cb)=>live(()=>PUB,n,cb),
+  chatPubOlder:async(ts,n)=>{await new Promise(r=>setTimeout(r,500));return PUB.filter(m=>m.t<ts).slice(-n).reverse().map(toTs)},
+  chatPubSend:async(uid,v)=>{PUB.push({id:id(),u:uid,n:v.n,x:v.x,t:Date.now()});ping()},
+  chatPubDel:async i=>{const k=PUB.findIndex(m=>m.id===i);if(k>=0)PUB.splice(k,1);ping()},
+  chatKeys:async uid=>{await seed;if(uid===ME.uid){const k=await myKey(uid);return [{id:k.id,x:k.x,y:k.y,t:Date.now()}]}const k=KEYS[uid];return k?[{id:k.id,x:k.x,y:k.y,t:Date.now()}]:[]},
+  chatKeyPut:async()=>{},
+  nickGet:async nk=>{const e=Object.entries(P).find(([,v])=>v.nk===nk);return e?{uid:e[0]}:null},
+  perfilGet:async uid=>P[uid]||null,
+  dmList:(uid,cb)=>{const f=()=>cb(Object.values(DM).map(c=>Object.assign({},c)));LS.add(f);setTimeout(f,250);return ()=>LS.delete(f)},
+  dmWatch:(cid,n,cb)=>live(()=>DMM[cid]||[],n,cb),
+  dmOlder:async(cid,ts,n)=>{await new Promise(r=>setTimeout(r,500));return (DMM[cid]||[]).filter(m=>m.t<ts).slice(-n).reverse().map(toTs)},
+  dmSend:async(cid,u,f,env,plain)=>{(DMM[cid]=DMM[cid]||[]).push(Object.assign({id:id(),f,t:Date.now()},env));DM[cid]={id:cid,u,t:Date.now(),lu:f};ping();
+   const peer=u.find(x=>x!==f),K=KEYS[peer];if(!K)return;
+   setTimeout(async()=>{const mine=await myKey(ME.uid);const e2=await encMsg('Recebi: “'+String(plain).slice(0,60)+'” 👍',cid,peer,K,[{id:K.id,x:K.x,y:K.y},{id:mine.id,x:mine.x,y:mine.y}]);DMM[cid].push(Object.assign({id:id(),f:peer,t:Date.now()},e2));DM[cid]={id:cid,u,t:Date.now(),lu:peer};ping()},1800)}};
+ return {user:()=>U,apo:uid=>uid==='demo_ana'||uid==='demo_bia',api:async()=>A,signIn:()=>{U=ME;if(window.FCP)FCP.set(ME.uid,P.demo_eu);render();start()}}}
+
+// ---------- estado ----------
+// ST.v: 'pub' (público) | 'dms' (lista do privado) | 'dm' (uma conversa)
+const ST={v:'pub',pub:null,dms:null,dm:null,draft:{},busy:false,last:0,sel:''};
+const UN={};const stop=k=>{if(UN[k]){try{UN[k]()}catch(e){}delete UN[k]}};
+const stopAll=()=>Object.keys(UN).forEach(stop);
+// uma lista de mensagens (público ou uma conversa): até 30 ao vivo + as antigas carregadas ao rolar
+const feed=()=>({M:new Map(),st:'load',err:'',more:true,olderBusy:false,first:true});
+const sorted=F=>[...F.M.values()].sort((a,b)=>(a.t||9e15)-(b.t||9e15)||(a.id<b.id?-1:1));
+const oldest=F=>{let o=null;F.M.forEach(m=>{if(m.ts&&(!o||m.t<o.t))o=m});return o};
+const RD=()=>{try{return JSON.parse(localStorage.getItem('fc_chat_rd')||'{}')}catch(e){return {}}};
+const setRd=(cid,t)=>{const r=RD();if((r[cid]||0)>=t)return;r[cid]=t;try{localStorage.setItem('fc_chat_rd',JSON.stringify(r))}catch(e){}};
+
+// ---------- telas ----------
+const app=()=>document.getElementById('app');
+window.chatHome=()=>{const u=me();ST._u=u?u.uid:'';render();start()};
+window.chatBack=()=>{if(ST.v==='dm'){stop('dm');ST.dm=null;ST.v='dms';trans(()=>{render();start()},-1);return}stopAll();if(typeof goHub==='function')goHub()};
+const onChat=()=>typeof SYS!=='undefined'&&SYS==='chat';
+function render(){if(!onChat())return;document.documentElement.classList.remove('cl','rup','op','hubm');
+ const T=document.getElementById('ttl');if(T){T.textContent=ST.v==='dm'&&ST.dm?(window.FCP?FCP.name(ST.dm.peer,'Conversa'):'Conversa'):'Chat';if(ST.v!=='dm'){const b=document.createElement('span');b.className='fcbeta';b.textContent='Beta';T.append(b)}}
+ const bk=document.getElementById('bk');if(bk)bk.hidden=false;const nav=document.getElementById('nav');if(nav)nav.hidden=true;
+ app().innerHTML=`<div class="fch${ST.v==='dm'?' fch-dm':''}" id="fch">${body()}</div>`;fit();requestAnimationFrame(fit);setTimeout(fit,350);
+ const L=document.getElementById('fchl');if(L){L.scrollTop=L.scrollHeight}}
+function tabsH(){return `<div class="fchtabs" role="tablist"><button type="button" role="tab" data-chu="tab" data-v="pub" aria-selected="${ST.v==='pub'}" class="${ST.v==='pub'?'on':''}">Público</button><button type="button" role="tab" data-chu="tab" data-v="dms" aria-selected="${ST.v!=='pub'}" class="${ST.v!=='pub'?'on':''}">Privado${unreadN()?`<i class="fchdot">${unreadN()}</i>`:''}</button></div>`}
+function body(){const u=me();
+ if(!online())return tabsH()+`<p class="mut hbem">${E(errTx(new Error('local')))}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-chu="demo">Ver uma demonstração</button></div>`;
+ if(!u)return tabsH()+`<div class="fchin"><b>Converse com quem usa o Falha Crítica</b><p class="mut">No <b>Público</b>, todo mundo do site conversa junto. No <b>Privado</b>, você conversa com uma pessoa, com criptografia de ponta a ponta.</p><div class="row"><button type="button" class="btn r" data-chu="login">Entrar com Google</button></div></div>`;
+ if(ST.v==='pub')return tabsH()+paneH(ST.pub,'pub');
+ if(ST.v==='dms')return tabsH()+dmsH();
+ return dmTopH()+paneH(ST.dm&&ST.dm.F,'dm')}
+const myNick=()=>{const u=me();if(!u)return '';const p=window.FCP&&FCP.get(u.uid);return p&&p.nk||''};
+function paneH(F,kind){
+ const list=!F||F.st==='load'?'<p class="mut fchem">Carregando…</p>':F.st==='err'?`<p class="mut fchem">${E(F.err)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-chu="retry">Tentar de novo</button></div>`:msgsH(F,kind);
+ const max=kind==='pub'?MAXP:MAXD,dk=kind==='pub'?'pub':ST.dm&&ST.dm.cid,v=ST.draft[dk]||'';
+ const need=kind==='pub'&&!myNick();
+ const comp=need?`<div class="fchneed"><span>Para escrever no chat público, escolha um nickname no seu perfil.</span><button type="button" class="btn r" data-chu="perfil">Escolher nickname</button></div>`
+  :kind==='dm'&&ST.dm&&ST.dm.nokey?`<div class="fchneed"><span>${E(FCP.name(ST.dm.peer,'Essa pessoa'))} ainda não abriu o chat neste site. Quando abrir, vocês já podem conversar.</span></div>`
+  :`<form class="fchc" data-chu="send"><textarea id="fcht" rows="1" maxlength="${max}" placeholder="${kind==='pub'?'Mensagem para todo mundo':'Mensagem'}" aria-label="Mensagem">${E(v)}</textarea><button type="submit" class="fchs" aria-label="Enviar"${ST.busy?' disabled':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="currentColor"/></svg></button><span class="fchn${v.length>max-50?' on':''}" id="fchn">${v.length}/${max}</span></form>`;
+ return `<div class="fchl" id="fchl" role="log" aria-live="polite">${list}</div><button type="button" class="fchnew" id="fchnew" data-chu="down" hidden>Novas mensagens ↓</button>${comp}`}
+const hm=t=>{try{return new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const dayK=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+const dayL=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);if(dayK(t)===dayK(n))return 'Hoje';if(dayK(t)===dayK(y))return 'Ontem';try{return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})}catch(e){return ''}};
+function msgsH(F,kind){const u=me(),L=sorted(F);let h='',pd='',pu='',pt=0;
+ h+=F.more?`<div class="fchtop">${F.olderBusy?'Carregando mensagens anteriores…':'Role para cima para ver as anteriores'}</div>`:`<div class="fchtop">${kind==='pub'?'Começo do chat público':'Começo da conversa'}${kind==='dm'?'<br><span>🔒 As mensagens são protegidas com criptografia de ponta a ponta. Só vocês dois conseguem ler.</span>':''}</div>`;
+ if(!L.length)h+=`<p class="mut fchem">${kind==='pub'?'Ninguém falou nada ainda. Diga oi!':'Mande a primeira mensagem.'}</p>`;
+ L.forEach(m=>{const t=m.t||Date.now(),dk=dayK(t);if(dk!==pd){h+=`<div class="fchday"><span>${E(dayL(t))}</span></div>`;pd=dk;pu=''}
+  const mine=u&&(kind==='pub'?m.u:m.f)===u.uid,who=kind==='pub'?m.u:m.f,grp=who===pu&&t-pt<5*60000;pu=who;pt=t;
+  const txt=kind==='pub'?censor(m.x):m.x==null?null:m.x;
+  const body=txt==null?`<i class="fchlock">${m.e==='old'?'🔒 Mensagem enviada antes deste aparelho entrar no chat':m.e==='dec'?'🔒 Não deu para abrir esta mensagem':'Abrindo…'}</i>`:E(txt);
+  const nm=kind==='pub'&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(m.u)}" style="color:${E((window.FCP&&FCP.get(m.u)||{}).cor||'var(--red)')}">@${E(m.n||'alguém')}${tagH(m.u)}</button>`:'';
+  const av=kind==='pub'&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav">${window.FCP?FCP.av(m.u,FCP.get(m.u)||{nk:m.n},30):''}</span>`):'';
+  const can=kind==='pub'&&(mine||isAdm());
+  h+=`<div class="fchm${mine?' me':''}${grp?' g':''}${m.p?' p':''}" data-id="${E(m.id)}">${av}<div class="fchb"${can?` data-chu="sel" data-id="${E(m.id)}" tabindex="0"`:''}>${nm}<span class="fchx">${body}</span><span class="fcht">${m.p?'enviando…':hm(t)}</span>${can&&ST.sel===m.id?`<span class="fchact"><button type="button" class="btn" data-chu="del" data-id="${E(m.id)}">Apagar</button></span>`:''}</div></div>`});
+ return h}
+function dmTopH(){const p=ST.dm&&ST.dm.peer;return `<div class="fchdh">${p&&window.FCP?FCP.av(p,FCP.get(p),34):''}<div><b>${E(p&&window.FCP?FCP.name(p,'Conversa'):'Conversa')}${tagH(p)}</b><small>🔒 Criptografia de ponta a ponta</small></div></div>`}
+const unreadN=()=>{const u=me();if(!u||!ST.dms||!ST.dms.L)return 0;const r=RD();return ST.dms.L.filter(c=>c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0)).length};
+function dmsH(){const D=ST.dms,u=me(),r=RD();
+ let h=`<form class="fchnew2" data-chu="newdm"><span aria-hidden="true">@</span><input id="fchnk" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="21" placeholder="nickname da pessoa" aria-label="Nickname da pessoa"><button type="submit" class="btn r">Conversar</button></form>`;
+ if(!myNick())h+=`<div class="fchneed"><span>Escolha um nickname no seu perfil para que as pessoas encontrem você.</span><button type="button" class="btn" data-chu="perfil">Escolher nickname</button></div>`;
+ if(!D||D.st==='load')return h+'<p class="mut fchem">Carregando…</p>';
+ if(D.st==='err')return h+`<p class="mut fchem">${E(D.err)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-chu="retry">Tentar de novo</button></div>`;
+ if(!D.L.length)return h+'<p class="mut fchem">Nenhuma conversa ainda. Digite o nickname de alguém acima para começar.</p><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>';
+ return h+'<div class="fchds">'+D.L.map(c=>{const p=c.u.find(x=>x!==u.uid)||u.uid,nw=c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0);
+  return `<button type="button" class="fchd${nw?' nw':''}" data-chu="open" data-u="${E(p)}">${window.FCP?FCP.av(p,FCP.get(p),44):''}<span class="fchdn"><b>${E(window.FCP?FCP.name(p,'alguém'):'alguém')}${tagH(p)}</b><small>${c.lu===u.uid?'Você: ':''}🔒 Mensagem protegida</small></span><span class="fchdt">${c.t?E(dayK(c.t)===dayK(Date.now())?hm(c.t):dayL(c.t)):''}${nw?'<i class="fchdot">•</i>':''}</span></button>`}).join('')+'</div><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>'}
+// altura do painel: preenche a tela abaixo do cabeçalho
+// (desconta barras fixas no pé da tela, como a navegação de baixo do visual novo)
+function fit(){const w=document.getElementById('fch');if(!w)return;const top=w.getBoundingClientRect().top+window.scrollY;const vh=window.visualViewport?visualViewport.height:innerHeight;
+ let bot=0;try{(document.elementsFromPoint(innerWidth/2,vh-2)||[]).forEach(el=>{if(w.contains(el))return;let x=el;while(x&&x!==document.body){const cs=getComputedStyle(x);if(cs.position==='fixed'||cs.position==='sticky'){bot=Math.max(bot,vh-x.getBoundingClientRect().top);break}x=x.parentElement}})}catch(e){}
+ const L=document.getElementById('fchl'),ab=L&&L.scrollHeight-L.scrollTop-L.clientHeight<80;
+ w.style.height=Math.max(300,vh-top-10-Math.min(bot,vh/3))+'px';if(L&&ab)L.scrollTop=L.scrollHeight}
+addEventListener('resize',()=>{if(onChat())fit()});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(onChat())fit()});
+
+// pinta só a lista, mantendo a posição de leitura
+function paintList(how){if(!onChat())return;const L=document.getElementById('fchl');if(!L){render();return}
+ const F=ST.v==='pub'?ST.pub:ST.dm&&ST.dm.F;if(!F)return;const kind=ST.v==='pub'?'pub':'dm';
+ const atBot=L.scrollHeight-L.scrollTop-L.clientHeight<80,h0=L.scrollHeight,t0=L.scrollTop;
+ L.innerHTML=F.st==='ok'?msgsH(F,kind):F.st==='err'?`<p class="mut fchem">${E(F.err)}</p>`:'<p class="mut fchem">Carregando…</p>';
+ if(how==='older')L.scrollTop=t0+(L.scrollHeight-h0);
+ else if(how==='bottom'||atBot||F.first){L.scrollTop=L.scrollHeight;F.first=false;const n=document.getElementById('fchnew');if(n)n.hidden=true}
+ else{L.scrollTop=t0;if(how==='new'){const n=document.getElementById('fchnew');if(n)n.hidden=false}}}
+function needOlder(){const L=document.getElementById('fchl');if(L&&L.scrollTop<60)older()}
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='fchl'){needOlder();const L=e.target;if(L.scrollHeight-L.scrollTop-L.clientHeight<80){const n=document.getElementById('fchnew');if(n)n.hidden=true}}},true);
+
+// ---------- dados ao vivo ----------
+async function start(){const u=me();if(!onChat()||!u||!online())return;
+ try{const a=await api();if(window.FCP&&!FCP.get(u.uid))FCP.load([u.uid]).then(ch=>{if(ch&&onChat())render()});
+  watchDms(a,u);publishKey(a,u.uid).catch(()=>{});
+  if(ST.v==='pub')watchPub(a);else if(ST.v==='dm'&&ST.dm)watchDm(a,u)}catch(e){}}
+function watchPub(a){if(UN.pub)return;const F=ST.pub=ST.pub||feed();
+ UN.pub=a.chatPubWatch(PAGE,L=>{const had=F.M.size,mu=(me()||{}).uid;let novo=false,meu=false;L.forEach(m=>{if(!F.M.has(m.id)&&had){novo=true;if(m.u===mu)meu=true}F.M.set(m.id,m)});
+  // apagadas: tudo o que estava na janela ao vivo e sumiu
+  if(F.win){F.win.forEach(id=>{if(!L.some(m=>m.id===id)&&F.lastOld!==id){const m=F.M.get(id);if(m&&m.t>=(L.length===PAGE?L[L.length-1].t:0))F.M.delete(id)}})}F.win=L.map(m=>m.id);
+  if(F.st!=='ok'){F.st='ok';F.more=L.length>=PAGE;if(window.FCP)FCP.load(L.map(m=>m.u)).then(ch=>{if(ch&&ST.v==='pub')paintList()})}
+  else if(window.FCP)FCP.load(L.map(m=>m.u)).then(ch=>{if(ch&&ST.v==='pub')paintList()});
+  if(ST.v==='pub'){const L2=document.getElementById('fchl');if(L2&&!L2.querySelector('.fchm')&&!L2.querySelector('.fchtop'))render();else paintList(novo?(meu?'bottom':'new'):'')}},
+  e=>{F.st='err';F.err=errTx(e);stop('pub');if(ST.v==='pub')render()})}
+function watchDms(a,u){if(UN.dms)return;ST.dms=ST.dms||{st:'load',L:[]};
+ UN.dms=a.dmList(u.uid,L=>{ST.dms.L=L.sort((x,y)=>(y.t||0)-(x.t||0));ST.dms.st='ok';
+  if(window.FCP)FCP.load(L.map(c=>c.u.find(x=>x!==u.uid)).filter(Boolean)).then(ch=>{if(ch&&onChat()&&ST.v==='dms')render()});
+  if(!onChat())return;if(ST.v==='dms')render();else{const t=document.querySelector('.fchtabs');if(t)t.outerHTML=tabsH()}},
+  e=>{ST.dms.st='err';ST.dms.err=errTx(e);stop('dms');if(onChat()&&ST.v==='dms')render()})}
+async function decAll(F,cid,uid,ids){let mine;try{mine=await myKey(uid)}catch(e){return}
+ await Promise.all(ids.map(async id=>{const m=F.M.get(id);if(!m||m.x!=null||m.e)return;
+  if(!m.k||!m.k[mine.id]){m.e='old';return}try{m.x=await decMsg(m,cid,mine)}catch(e){m.e='dec'}}))}
+function watchDm(a,u){if(UN.dm||!ST.dm)return;const D=ST.dm,F=D.F=D.F||feed(),cid=D.cid;
+ UN.dm=a.dmWatch(cid,PAGE,async L=>{const had=F.M.size;let novo=false,meu=false;const ids=[];
+  L.forEach(m=>{const o=F.M.get(m.id);if(o&&o.x!=null){o.t=m.t;o.ts=m.ts;o.p=m.p;return}if(!o&&had){novo=true;if(m.f===u.uid)meu=true}F.M.set(m.id,Object.assign(o||{},m));ids.push(m.id)});
+  await decAll(F,cid,u.uid,ids);if(ST.dm!==D)return;
+  if(F.st!=='ok'){F.st='ok';F.more=L.length>=PAGE}
+  const lt=L.reduce((x,m)=>Math.max(x,m.t||0),0);if(lt)setRd(cid,lt+1);
+  if(ST.v==='dm')paintList(novo?(meu?'bottom':'new'):'')},
+  e=>{F.st='err';F.err=errTx(e);stop('dm');if(ST.v==='dm')render()})}
+async function older(){const F=ST.v==='pub'?ST.pub:ST.dm&&ST.dm.F;if(!F||F.st!=='ok'||!F.more||F.olderBusy)return;const o=oldest(F);if(!o)return;
+ F.olderBusy=true;paintList('older');const D=ST.dm,u=me();
+ try{const a=await api();const L=ST.v==='pub'?await a.chatPubOlder(o.ts,PAGE):await a.dmOlder(D.cid,o.ts,PAGE);
+  L.forEach(m=>{if(!F.M.has(m.id))F.M.set(m.id,m)});F.more=L.length>=PAGE;
+  if(ST.v==='pub'){if(window.FCP)FCP.load(L.map(m=>m.u))}else await decAll(F,D.cid,u.uid,L.map(m=>m.id))}
+ catch(e){toast('Não deu para carregar as mensagens anteriores')}
+ F.olderBusy=false;paintList('older')}
+
+async function openDm(peer){const u=me();if(!u)return;stop('dm');const cid=cidOf(u.uid,peer);
+ ST.dm={peer,cid,F:null,nokey:false};ST.v='dm';ST.sel='';render();
+ try{const a=await api();const ds=await devsOf(a,peer,true);if(ST.dm&&ST.dm.cid===cid&&!ds.length){ST.dm.nokey=true}
+  if(window.FCP&&!FCP.get(peer))await FCP.load([peer]);watchDm(a,u);if(ST.v==='dm')render()}
+ catch(e){if(ST.dm){ST.dm.F=feed();ST.dm.F.st='err';ST.dm.F.err=errTx(e)}render()}}
+
+// ---------- enviar ----------
+async function send(){const u=me(),ta=document.getElementById('fcht');if(!u||!ta||ST.busy)return;
+ const kind=ST.v==='pub'?'pub':'dm';let tx=ta.value.replace(/\s+$/,'').replace(/^\s+/,'');if(!tx)return;
+ const max=kind==='pub'?MAXP:MAXD;if(tx.length>max){toast('A mensagem passa de '+max+' caracteres');return}
+ if(Date.now()-ST.last<2000){toast('Calma! Espere um instante entre as mensagens.');return}
+ ST.busy=true;
+ try{const a=await api();
+  if(kind==='pub'){const nk=myNick();if(!nk){toast('Escolha um nickname no perfil');ST.busy=false;return}
+   const x=censor(tx);ST.draft.pub='';ta.value='';ST.last=Date.now();upCount();await a.chatPubSend(u.uid,{n:nk,x})}
+  else{const D=ST.dm;if(!D)return;
+   const mine=await publishKey(a,u.uid);const [pd,md]=await Promise.all([devsOf(a,D.peer),devsOf(a,u.uid,true)]);
+   if(!pd.length){D.nokey=true;render();ST.busy=false;return}
+   const devs=[...pd,...md.filter(d=>d.id!==mine.id),{id:mine.id,x:mine.x,y:mine.y}];
+   const env=await encMsg(tx,D.cid,u.uid,mine,devs);ST.draft[D.cid]='';ta.value='';ST.last=Date.now();upCount();
+   await a.dmSend(D.cid,[u.uid,D.peer].sort(),u.uid,env,tx)}}
+ catch(e){const c=String(e&&(e.code||e.message)||'');toast(/permission/i.test(c)?'O servidor recusou a mensagem. Espere um pouco e tente de novo.':'Não deu para enviar. Verifique a internet.');ta.value=tx}
+ ST.busy=false;const ta2=document.getElementById('fcht');if(ta2)ta2.focus()}
+const upCount=()=>{const ta=document.getElementById('fcht'),n=document.getElementById('fchn');if(!ta||!n)return;const max=+ta.maxLength||MAXP;n.textContent=ta.value.length+'/'+max;n.classList.toggle('on',ta.value.length>max-50);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px'};
+
+// ---------- eventos ----------
+document.addEventListener('input',e=>{if(!onChat())return;if(e.target.id==='fcht'){const k=ST.v==='pub'?'pub':ST.dm&&ST.dm.cid;if(k)ST.draft[k]=e.target.value;upCount()}
+ if(e.target.id==='fchnk'){const v=String(e.target.value).replace(/^@/,'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9_.]/g,'');if(v!==e.target.value)e.target.value=v}});
+document.addEventListener('keydown',e=>{if(!onChat())return;if(e.target.id==='fcht'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)){e.preventDefault();send()}});
+document.addEventListener('submit',async e=>{if(!onChat())return;const f=e.target.closest('[data-chu]');if(!f)return;e.preventDefault();
+ if(f.dataset.chu==='send'){send();return}
+ if(f.dataset.chu==='newdm'){const u=me();const n=String((document.getElementById('fchnk')||{}).value||'').replace(/^@/,'').trim();if(!/^[a-z0-9_.]{3,20}$/.test(n)){toast('Digite o nickname da pessoa (3 a 20 caracteres)');return}
+  try{const a=await api();const o=await a.nickGet(n);if(!o||!o.uid){toast('Não achei ninguém com @'+n);return}if(u&&o.uid===u.uid){toast('Esse é você 🙂');return}openDm(o.uid)}catch(err){toast(errTx(err))}}});
+document.addEventListener('click',e=>{if(!onChat())return;const b=e.target&&e.target.closest?e.target.closest('[data-chu]'):null;
+ if(!b){if(ST.sel){ST.sel='';paintList()}return}const a=b.dataset.chu;
+ if(a==='demo'){if(!window.FC_CHATDEMO)window.FC_CHATDEMO=mkDemo();window.FC_CHATDEMO.signIn();toast('Demonstração: nada sai deste aparelho');return}
+ if(a==='login'){const d=DEMO();if(d){d.signIn()}else if(C())C().signIn();return}
+ if(a==='tab'){const v=b.dataset.v;if((v==='pub')===(ST.v==='pub'))return;stop('dm');ST.dm=null;ST.v=v;ST.sel='';render();start();return}
+ if(a==='retry'){if(ST.v==='pub'){ST.pub=null;stop('pub')}else if(ST.v==='dms'){ST.dms=null;stop('dms')}else if(ST.dm){const p=ST.dm.peer;stop('dm');openDm(p);return}render();start();return}
+ if(a==='perfil'){stopAll();if(typeof openSys==='function')openSys('perfil');return}
+ if(a==='open'){openDm(b.dataset.u);return}
+ if(a==='who'){const p=b.dataset.u,u=me();if(!p||(u&&p===u.uid))return;openDm(p);return}
+ if(a==='down'){paintList('bottom');return}
+ if(a==='sel'){if(e.target.closest('.fchact'))return;ST.sel=ST.sel===b.dataset.id?'':b.dataset.id;paintList();return}
+ if(a==='del'){const id=b.dataset.id;ST.sel='';(async()=>{try{const ap=await api();await ap.chatPubDel(id);if(ST.pub){ST.pub.M.delete(id)}paintList();toast('Mensagem apagada')}catch(err){toast('Não deu para apagar agora')}})();return}});
+// troca de conta enquanto está no chat; sair do chat desliga a escuta ao vivo
+setInterval(()=>{if(!onChat()){if(Object.keys(UN).length)stopAll();return}const sg=tagSig();if(ST._tg!==sg){const fst=ST._tg==null;ST._tg=sg;if(!fst){if(ST.v==='dms')render();else{paintList();const h=document.querySelector('.fchdh');if(h)h.outerHTML=dmTopH()}}}const u=me(),k=u?u.uid:'';if(ST._u!==k){ST._u=k;stopAll();ST.pub=null;ST.dms=null;ST.dm=null;if(ST.v==='dm')ST.v='dms';render();start()}},1500);
+
+const st=document.createElement('style');st.textContent=`
+.fch{display:flex;flex-direction:column;min-height:340px;margin:0 -6px}
+.fchtabs{display:flex;gap:6px;margin:2px 0 10px;flex:none}
+.fchtabs button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font:700 14.5px Inter,system-ui,sans-serif;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.fchtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fchdot{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font:800 11.5px Inter,system-ui,sans-serif}
+.fchl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 4px 8px;border:1.5px solid var(--line);border-radius:16px 16px 0 0;background:color-mix(in srgb,var(--card) 70%,var(--bg));-webkit-overflow-scrolling:touch}
+.fch-dm .fchl{border-radius:0}
+.fchem{text-align:center;margin:24px 10px}
+.fchtop{text-align:center;color:var(--mut);font-size:12.5px;margin:8px 10px 6px;line-height:1.4}.fchtop span{display:inline-block;margin-top:6px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,#e8b923 18%,var(--card));color:var(--ink)}
+.fchday{text-align:center;margin:10px 0 6px}.fchday span{display:inline-block;font:700 11.5px Inter,system-ui,sans-serif;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.fchm{display:flex;align-items:flex-end;gap:6px;margin:6px 4px 0}.fchm.g{margin-top:2px}.fchm.me{justify-content:flex-end}
+.fchav{flex:none;width:30px;min-height:1px}.fchav .fcpav{border-width:2px}
+.fchb{position:relative;max-width:min(78%,560px);background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:6px 10px 5px;box-shadow:0 1px 2px rgba(0,0,0,.07);overflow-wrap:anywhere}
+.fchm.g .fchb{border-radius:16px 16px 16px 4px}
+.fchm.me .fchb{background:var(--red);border-color:var(--red);color:#fff;border-radius:16px 16px 4px 16px}
+.fchm.p .fchb{opacity:.7}
+.fchb[data-chu]{cursor:pointer}
+.fchwho{display:block;background:none;border:0;padding:0;margin:0 0 1px;font:800 12.5px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+.fchx{white-space:pre-wrap;line-height:1.38;font-size:15px}
+.fcht{float:right;margin:6px 0 -2px 10px;font-size:11px;opacity:.68;font-family:Inter,system-ui,sans-serif}
+.fchlock{opacity:.8;font-size:13.5px}
+.fchact{display:block;clear:both;padding-top:6px;text-align:right}.fchact .btn{min-height:30px;padding:3px 12px;font-size:13px;color:var(--ink);background:var(--card)}
+.fchnew{position:relative;align-self:center;margin:-46px 0 10px;z-index:2;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:700 13px Inter,system-ui,sans-serif;padding:7px 14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.fchc{flex:none;display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;border:1.5px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:var(--card);padding:8px}
+.fchc textarea{flex:1;min-width:0;resize:none;max-height:140px;border:1.5px solid var(--line);border-radius:20px;padding:9px 14px;font:inherit;font-size:15.5px;line-height:1.35;background:var(--bg);color:var(--ink)}
+.fchs{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer}.fchs:disabled{opacity:.5}
+.fchn{flex-basis:100%;text-align:right;font:600 11.5px Inter,system-ui,sans-serif;color:var(--mut);margin:-4px 52px 0 0}.fchn.on{color:var(--red)}
+.fchneed{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px solid #e8c75a;background:#fff8e1;color:#5c4400;border-radius:0 0 16px 16px;padding:10px 12px;font-size:14px}.fchneed span{flex:1;min-width:180px}
+.fchds+.fchnote,.fchnote{text-align:center;font-size:12.5px;margin:14px 8px}
+.fchdh .fchneed,.fchds~.fchneed{border-radius:12px}
+.fchin{border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:16px}.fchin b{font:800 17px Inter,system-ui,sans-serif}.fchin p{line-height:1.45}
+.fchnew2{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:6px 6px 6px 12px;margin-bottom:10px}.fchnew2 span{font:800 18px Inter,system-ui,sans-serif;color:var(--mut)}.fchnew2 input{flex:1;min-width:0;border:0!important;background:none;font:600 16px Inter,system-ui,sans-serif;padding:8px 2px;color:var(--ink)}
+.fch>.fchneed{border-radius:12px;margin-bottom:10px}.fch .fchl+.fchnew+.fchneed{border-radius:0 0 16px 16px;margin:0}
+.fchds{overflow-y:auto;min-height:0;flex:1}
+.fchd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit}
+.fchd.nw{border-color:var(--red)}.fchdn{flex:1;min-width:0}.fchdn b{display:block;font:800 15.5px Inter,system-ui,sans-serif}.fchdn small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fchdt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--mut)}.fchdt .fchdot{min-width:12px;height:12px;padding:0;font-size:0}
+.fchdh{flex:none;display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--card);padding:8px 12px}.fchdh b{display:block;font:800 15.5px Inter,system-ui,sans-serif}.fchdh small{display:block;font-size:12px;color:var(--mut)}
+.fchtag{display:inline-block;vertical-align:1px;margin-left:6px;padding:1px 7px;border-radius:99px;font:800 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap}
+.fchtag-apo{background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.fchdh b,.fchdn b{display:flex;align-items:center;flex-wrap:wrap}
+@media(min-width:700px){.fch{margin:0}}`;
+document.head.append(st);
+})();
+// ===== CHAT (fim) =====
 // ===== ENVIAR PARA ALGUÉM (início) =====
 // Compartilha um homebrew (ou uma ficha guardada na Biblioteca) direto com outra pessoa, sem passar pela Comunidade.
 // Gera um código de 12 caracteres e um link (#receber=CODIGO). O pacote viaja pelos mesmos servidores da mesa online,
@@ -8335,6 +8676,7 @@ const SYSTEMS=[
  {id:'perfil',nome:'Perfil',sigla:'EU',menu:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="11" r="5.5"/><path d="M5.5 27c1.6-5.6 5.6-8.5 10.5-8.5s8.9 2.9 10.5 8.5"/></g></svg>',sub:'Seu nickname e o que você publicou',nc:1,conta:()=>0,abrir:()=>perfilHome()},
  {id:'hb',nome:'Biblioteca',sigla:'BIB',menu:1,beta:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="6" width="5" height="20" rx="1"/><rect x="11.5" y="9" width="5" height="17" rx="1"/><path d="M19.2 9.6 23.8 8.4 28 24.6 23.4 25.8z"/><path d="M5 11h5M11.5 13h5M3 27h26"/></g></svg>',sub:'Seus homebrews: poderes, rituais, itens e criaturas',cls:'hbs',un:['criação','criações'],conta:()=>window.fcHB?fcHB.count():0,abrir:()=>hbHome()},
  {id:'com',nome:'Comunidade',sigla:'COM',menu:1,beta:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="10" r="4.2"/><path d="M8.5 26c0-4.4 3.4-7.6 7.5-7.6s7.5 3.2 7.5 7.6"/><circle cx="7" cy="13" r="3"/><path d="M2.5 24c0-3 2-5.2 4.8-5.4"/><circle cx="25" cy="13" r="3"/><path d="M29.5 24c0-3-2-5.2-4.8-5.4"/></g></svg>',sub:'Fichas e homebrews de outros jogadores',cls:'cms',nc:1,conta:()=>0,abrir:()=>comHome()},
+ {id:'chat',nome:'Chat',sigla:'CHAT',menu:1,beta:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5A3.5 3.5 0 0 1 8.5 5h11A3.5 3.5 0 0 1 23 8.5v6a3.5 3.5 0 0 1-3.5 3.5H12l-5 4v-4.3A3.5 3.5 0 0 1 5 14.5z"/><path d="M26.5 12.5a3 3 0 0 1 .5 1.7v5.3a3.5 3.5 0 0 1-2 3.2V27l-4.5-3.5H15"/></g></svg>',sub:'Converse com todo mundo ou em privado',nc:1,conta:()=>0,abrir:()=>chatHome()},
  {id:'tut',nome:'Tutorial',sigla:'TUT',menu:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M13.5 12.2v7.6l6.5-3.8z" fill="currentColor"/></g></svg>',sub:'Vídeos ensinando a usar o app',nc:1,conta:()=>0,abrir:()=>tutHome()},
  {id:'road',nome:'Roadmap',sigla:'MAP',menu:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3z"/><path d="M12 5v19M20 8v19"/></g></svg>',sub:'O que vem por aí no app',nc:1,conta:()=>0,abrir:()=>roadHome()},
  {id:'adm',nome:'Administração',sigla:'ADM',menu:1,hid:()=>!(window.admUnlocked&&admUnlocked()),ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3.5 26 7.5v8c0 6.4-4.3 10.8-10 13-5.7-2.2-10-6.6-10-13v-8z"/><path d="m11.5 16 3.2 3.2 6-6.4"/></g></svg>',sub:'Visitas, contas e revisão da comunidade',nc:1,conta:()=>0,abrir:()=>admHome()},
@@ -8441,6 +8783,17 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   // perfil público e nickname único (nick/{apelido} -> uid)
   perfilGet:async uid=>{const d=await F.getDoc(F.doc(db_,'perfil',uid));return d.exists()?d.data():null},
   nickGet:async n=>{const d=await F.getDoc(F.doc(db_,'nick',n));return d.exists()?d.data():null},
+  // chat: público (chat_pub) e privado com criptografia de ponta a ponta (dm/{cid}/m); o servidor só vê texto cifrado
+  chatPubWatch:(n,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'chat_pub'),F.orderBy('t','desc'),F.limit(n)),s=>cb(s.docs.map(d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id,p:d.metadata.hasPendingWrites},v,{t:v.t&&v.t.toMillis?v.t.toMillis():Date.now(),ts:v.t})})),ecb),
+  chatPubOlder:async(ts,n)=>{const s=await F.getDocs(F.query(F.collection(db_,'chat_pub'),F.orderBy('t','desc'),F.startAfter(ts),F.limit(n)));return s.docs.map(d=>{const v=d.data();return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0,ts:v.t})})},
+  chatPubSend:async(uid,v)=>{const b=F.writeBatch(db_);b.set(F.doc(F.collection(db_,'chat_pub')),{u:uid,n:v.n,x:v.x,t:F.serverTimestamp()});b.set(F.doc(db_,'chat_rl',uid),{t:F.serverTimestamp()});await b.commit()},
+  chatPubDel:id=>F.deleteDoc(F.doc(db_,'chat_pub',id)),
+  chatKeys:async uid=>{const s=await F.getDocs(F.collection(db_,'chatkeys',uid,'dev'));return s.docs.map(d=>Object.assign({id:d.id},d.data()))},
+  chatKeyPut:(uid,dev,v)=>F.setDoc(F.doc(db_,'chatkeys',uid,'dev',dev),v),
+  dmList:(uid,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'dm'),F.where('u','array-contains',uid)),s=>cb(s.docs.map(d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0})})),ecb),
+  dmWatch:(cid,n,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'dm',cid,'m'),F.orderBy('t','desc'),F.limit(n)),s=>cb(s.docs.map(d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id,p:d.metadata.hasPendingWrites},v,{t:v.t&&v.t.toMillis?v.t.toMillis():Date.now(),ts:v.t})})),ecb),
+  dmOlder:async(cid,ts,n)=>{const s=await F.getDocs(F.query(F.collection(db_,'dm',cid,'m'),F.orderBy('t','desc'),F.startAfter(ts),F.limit(n)));return s.docs.map(d=>{const v=d.data();return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0,ts:v.t})})},
+  dmSend:async(cid,u,f,env)=>{const b=F.writeBatch(db_);b.set(F.doc(db_,'dm',cid),{u,t:F.serverTimestamp(),lu:f});b.set(F.doc(F.collection(db_,'dm',cid,'m')),Object.assign({f,t:F.serverTimestamp()},env));await b.commit()},
   perfilSave:async(uid,v,old)=>{const b=F.writeBatch(db_);if(v.nk&&v.nk!==old){b.set(F.doc(db_,'nick',v.nk),{uid,t:Date.now()});if(old)b.delete(F.doc(db_,'nick',old))}b.set(F.doc(db_,'perfil',uid),v);await b.commit()},
   // revisão do administrador e painel
   commSet:(id,v)=>F.setDoc(F.doc(db_,'comunidade',id),v,{merge:true}),

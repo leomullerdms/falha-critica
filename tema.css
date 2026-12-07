@@ -215,3 +215,7 @@ html.fxapp .rmc::before,html.fxapp .rmc::after{display:none!important}
 .fx-slide.road>i{filter:none;transform:none;background:radial-gradient(110% 90% at 85% 10%,rgba(251,191,36,.45),transparent 55%),radial-gradient(90% 80% at 10% 30%,rgba(217,119,6,.35),transparent 60%),linear-gradient(160deg,#33210a,#1c160f 55%,#0a101c)!important}
 .fx-slide.road .fx-pill{border-color:rgba(251,191,36,.45);background:rgba(245,158,11,.16);color:#fbbf24}
 .fx-slide.road .fx-cta{background:linear-gradient(135deg,#f59e0b,#d97706);color:#2a1702;box-shadow:0 10px 24px -10px rgba(245,158,11,.8)}
+/* atalho da Administração no topo da tela inicial */
+#fxadm{display:none}
+html.fcx.hubm #fxadm:not([hidden]){display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;margin:0 0 0 auto;padding:0;border:1px solid var(--fx-line2);border-radius:14px;background:var(--fx-card);color:#7cc4ff;cursor:pointer}
+html.fcx.hubm #fxadm svg{width:22px;height:22px}

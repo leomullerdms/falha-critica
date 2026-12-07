@@ -49,14 +49,13 @@ function abrirFicha(c){const os=G('openSys');if(!os)return;os(sysOf(c));let t=0;
  const tk=()=>{const el=[...D.querySelectorAll('#app .card[data-open],#app .card[data-id]')].find(e=>(e.dataset.open||e.dataset.id)===c.id);
   if(el){el.click();return}if(++t<30)setTimeout(tk,80)};setTimeout(tk,120)}
 
-function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id===id);return s&&s.img?s.img:''};
- const NV=G('NOVID');
+function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id===id);return s&&s.img?s.img:''};const has=id=>S.some(x=>x.id===id);const os=id=>{const o=G('openSys');if(o)o(id)};
+ // ordem dos destaques: Doações, Chat, Roadmap e o convite para criar a ficha
+ if(window.doaOpen)out.push({cls:'doa',pill:'♥ Apoie o site',t:'Apoie o Falha Crítica',p:'Doe por Pix. É só doação: não libera nada no site. Doando a partir de R$ 1, você ganha a TAG de apoiador no perfil.',b:'Quero apoiar',ic:IC.heart,bg:'',go:()=>window.doaOpen()});
+ if(has('chat'))out.push({cls:'chat',pill:'Novo · Chat',t:'Converse com a Comunidade',p:'Chat público para falar com todo mundo e conversas privadas protegidas com criptografia de ponta a ponta.',b:'Abrir o chat',ic:IC.chat,bg:'',go:()=>os('chat')});
+ if(has('road'))out.push({cls:'road',pill:'Roadmap',t:'O que vem por aí',p:'Veja o que já chegou e o que está nos planos: novos sistemas, ferramentas para o Mestre e mais.',b:'Ver o roadmap',ic:IC.map,bg:'',go:()=>os('road')});
  const sist=S.filter(x=>!x.menu&&x.img&&!x.lock);
- if(sist.length)out.push({pill:'🔥 Destaque',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. Fichas que fazem as contas sozinhas: vida, defesa, perícias e magias.',b:'Criar ficha agora',ic:IC.d20,bg:img('t20')||sist[0].img,go:()=>scrollSys()});
- if(window.doaOpen)out.unshift({cls:'doa',pill:'♥ Apoie o site',t:'Apoie o Falha Crítica',p:'Doe por Pix. É só doação: não libera nada no site. Doando a partir de R$ 1, você ganha a TAG de apoiador no perfil.',b:'Quero apoiar',ic:IC.heart,bg:'',go:()=>window.doaOpen()});
- if(S.some(x=>x.id==='gm'))out.push({am:1,pill:'Painel do narrador',t:'Central do Mestre',p:(S.find(x=>x.id==='gm').sub||'')+'. Acompanhe a mesa em tempo real com os seus jogadores.',b:'Abrir a Central',ic:IC.play,bg:img('dnd')||img('op'),go:()=>G('openSys')&&G('openSys')('gm')});
- if(NV&&NV[0])out.push({pill:'Novidades · v'+NV[0].v,t:'O que mudou',p:(NV[0].i||[]).join(' '),b:'Ver novidades',ic:IC.r,bg:img('fm')||img('op'),go:()=>{const n=D.querySelector('#app [data-novid]');if(n)n.click()}});
- if(S.some(x=>x.id==='tut'))out.push({pill:'Tutorial',t:'Aprenda em vídeos curtos',p:'Primeiros passos, rolagens, mesa online e muito mais.',b:'Assistir',ic:IC.play,bg:'tut/primeiros-passos.jpg',go:()=>G('openSys')&&G('openSys')('tut')});
+ if(sist.length)out.push({pill:'🔥 Fichas',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. Fichas que fazem as contas sozinhas: vida, defesa, perícias e magias.',b:'Criar ficha agora',ic:IC.d20,bg:img('t20')||sist[0].img,go:()=>scrollSys()});
  return out}
 function scrollSys(){const h=D.querySelector('#app .hml.fx-sys');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
 

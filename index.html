@@ -7433,6 +7433,10 @@ const me=()=>{const d=DEMO();if(d)return d.user();try{return C()&&C().user()}cat
 const online=()=>!!DEMO()||!!(C()&&C().on());
 async function api(){const d=DEMO();if(d)return d.api();const c=C();if(!c||!c.on())throw new Error('local');return c.api()}
 const isAdm=()=>{try{return !DEMO()&&!!(C()&&C().adm())}catch(e){return false}};
+// TAGs ao lado do nome (hoje: ♥ Apoiador, vinda de window.fcApoio, a lista em xsys/config.apo)
+const tagsOf=uid=>{const T=[];if(!uid)return T;try{const d=DEMO();if(d&&d.apo?d.apo(uid):(window.fcApoio&&fcApoio.is(uid)))T.push(['apo','♥ Apoiador','Apoia o Falha Crítica com doações'])}catch(e){}return T};
+const tagH=uid=>tagsOf(uid).map(([k,l,t])=>`<span class="fchtag fchtag-${k}" title="${E(t)}">${E(l)}</span>`).join('');
+const tagSig=()=>{try{const d=DEMO();return d?'d':window.fcApoio?fcApoio.list().join(','):''}catch(e){return ''}};
 const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return c==='local'?'O chat funciona no site do app, com internet.':/permission/i.test(c)?'O servidor ainda não liberou o chat. Se você é o dono do app, cole as regras novas no Firebase.':/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu para carregar agora. Tente de novo.'};
 
 // ---------- censura de palavrões (chat público) ----------
@@ -7534,7 +7538,7 @@ function mkDemo(){const ME={uid:'demo_eu',name:'Você',email:'',photo:''};let U=
   dmSend:async(cid,u,f,env,plain)=>{(DMM[cid]=DMM[cid]||[]).push(Object.assign({id:id(),f,t:Date.now()},env));DM[cid]={id:cid,u,t:Date.now(),lu:f};ping();
    const peer=u.find(x=>x!==f),K=KEYS[peer];if(!K)return;
    setTimeout(async()=>{const mine=await myKey(ME.uid);const e2=await encMsg('Recebi: “'+String(plain).slice(0,60)+'” 👍',cid,peer,K,[{id:K.id,x:K.x,y:K.y},{id:mine.id,x:mine.x,y:mine.y}]);DMM[cid].push(Object.assign({id:id(),f:peer,t:Date.now()},e2));DM[cid]={id:cid,u,t:Date.now(),lu:peer};ping()},1800)}};
- return {user:()=>U,api:async()=>A,signIn:()=>{U=ME;if(window.FCP)FCP.set(ME.uid,P.demo_eu);render();start()}}}
+ return {user:()=>U,apo:uid=>uid==='demo_ana'||uid==='demo_bia',api:async()=>A,signIn:()=>{U=ME;if(window.FCP)FCP.set(ME.uid,P.demo_eu);render();start()}}}
 
 // ---------- estado ----------
 // ST.v: 'pub' (público) | 'dms' (lista do privado) | 'dm' (uma conversa)
@@ -7584,12 +7588,12 @@ function msgsH(F,kind){const u=me(),L=sorted(F);let h='',pd='',pu='',pt=0;
   const mine=u&&(kind==='pub'?m.u:m.f)===u.uid,who=kind==='pub'?m.u:m.f,grp=who===pu&&t-pt<5*60000;pu=who;pt=t;
   const txt=kind==='pub'?censor(m.x):m.x==null?null:m.x;
   const body=txt==null?`<i class="fchlock">${m.e==='old'?'🔒 Mensagem enviada antes deste aparelho entrar no chat':m.e==='dec'?'🔒 Não deu para abrir esta mensagem':'Abrindo…'}</i>`:E(txt);
-  const nm=kind==='pub'&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(m.u)}" style="color:${E((window.FCP&&FCP.get(m.u)||{}).cor||'var(--red)')}">@${E(m.n||'alguém')}</button>`:'';
+  const nm=kind==='pub'&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(m.u)}" style="color:${E((window.FCP&&FCP.get(m.u)||{}).cor||'var(--red)')}">@${E(m.n||'alguém')}${tagH(m.u)}</button>`:'';
   const av=kind==='pub'&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav">${window.FCP?FCP.av(m.u,FCP.get(m.u)||{nk:m.n},30):''}</span>`):'';
   const can=kind==='pub'&&(mine||isAdm());
   h+=`<div class="fchm${mine?' me':''}${grp?' g':''}${m.p?' p':''}" data-id="${E(m.id)}">${av}<div class="fchb"${can?` data-chu="sel" data-id="${E(m.id)}" tabindex="0"`:''}>${nm}<span class="fchx">${body}</span><span class="fcht">${m.p?'enviando…':hm(t)}</span>${can&&ST.sel===m.id?`<span class="fchact"><button type="button" class="btn" data-chu="del" data-id="${E(m.id)}">Apagar</button></span>`:''}</div></div>`});
  return h}
-function dmTopH(){const p=ST.dm&&ST.dm.peer;return `<div class="fchdh">${p&&window.FCP?FCP.av(p,FCP.get(p),34):''}<div><b>${E(p&&window.FCP?FCP.name(p,'Conversa'):'Conversa')}</b><small>🔒 Criptografia de ponta a ponta</small></div></div>`}
+function dmTopH(){const p=ST.dm&&ST.dm.peer;return `<div class="fchdh">${p&&window.FCP?FCP.av(p,FCP.get(p),34):''}<div><b>${E(p&&window.FCP?FCP.name(p,'Conversa'):'Conversa')}${tagH(p)}</b><small>🔒 Criptografia de ponta a ponta</small></div></div>`}
 const unreadN=()=>{const u=me();if(!u||!ST.dms||!ST.dms.L)return 0;const r=RD();return ST.dms.L.filter(c=>c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0)).length};
 function dmsH(){const D=ST.dms,u=me(),r=RD();
  let h=`<form class="fchnew2" data-chu="newdm"><span aria-hidden="true">@</span><input id="fchnk" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="21" placeholder="nickname da pessoa" aria-label="Nickname da pessoa"><button type="submit" class="btn r">Conversar</button></form>`;
@@ -7598,7 +7602,7 @@ function dmsH(){const D=ST.dms,u=me(),r=RD();
  if(D.st==='err')return h+`<p class="mut fchem">${E(D.err)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-chu="retry">Tentar de novo</button></div>`;
  if(!D.L.length)return h+'<p class="mut fchem">Nenhuma conversa ainda. Digite o nickname de alguém acima para começar.</p><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>';
  return h+'<div class="fchds">'+D.L.map(c=>{const p=c.u.find(x=>x!==u.uid)||u.uid,nw=c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0);
-  return `<button type="button" class="fchd${nw?' nw':''}" data-chu="open" data-u="${E(p)}">${window.FCP?FCP.av(p,FCP.get(p),44):''}<span class="fchdn"><b>${E(window.FCP?FCP.name(p,'alguém'):'alguém')}</b><small>${c.lu===u.uid?'Você: ':''}🔒 Mensagem protegida</small></span><span class="fchdt">${c.t?E(dayK(c.t)===dayK(Date.now())?hm(c.t):dayL(c.t)):''}${nw?'<i class="fchdot">•</i>':''}</span></button>`}).join('')+'</div><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>'}
+  return `<button type="button" class="fchd${nw?' nw':''}" data-chu="open" data-u="${E(p)}">${window.FCP?FCP.av(p,FCP.get(p),44):''}<span class="fchdn"><b>${E(window.FCP?FCP.name(p,'alguém'):'alguém')}${tagH(p)}</b><small>${c.lu===u.uid?'Você: ':''}🔒 Mensagem protegida</small></span><span class="fchdt">${c.t?E(dayK(c.t)===dayK(Date.now())?hm(c.t):dayL(c.t)):''}${nw?'<i class="fchdot">•</i>':''}</span></button>`}).join('')+'</div><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>'}
 // altura do painel: preenche a tela abaixo do cabeçalho
 function fit(){const w=document.getElementById('fch');if(!w)return;const top=w.getBoundingClientRect().top+window.scrollY;const vh=window.visualViewport?visualViewport.height:innerHeight;w.style.height=Math.max(340,vh-top-10)+'px'}
 addEventListener('resize',()=>{if(onChat())fit()});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(onChat())fit()});
@@ -7697,7 +7701,7 @@ document.addEventListener('click',e=>{if(!onChat())return;const b=e.target&&e.ta
  if(a==='sel'){if(e.target.closest('.fchact'))return;ST.sel=ST.sel===b.dataset.id?'':b.dataset.id;paintList();return}
  if(a==='del'){const id=b.dataset.id;ST.sel='';(async()=>{try{const ap=await api();await ap.chatPubDel(id);if(ST.pub){ST.pub.M.delete(id)}paintList();toast('Mensagem apagada')}catch(err){toast('Não deu para apagar agora')}})();return}});
 // troca de conta enquanto está no chat; sair do chat desliga a escuta ao vivo
-setInterval(()=>{if(!onChat()){if(Object.keys(UN).length)stopAll();return}const u=me(),k=u?u.uid:'';if(ST._u!==k){ST._u=k;stopAll();ST.pub=null;ST.dms=null;ST.dm=null;if(ST.v==='dm')ST.v='dms';render();start()}},1500);
+setInterval(()=>{if(!onChat()){if(Object.keys(UN).length)stopAll();return}const sg=tagSig();if(ST._tg!==sg){const fst=ST._tg==null;ST._tg=sg;if(!fst){if(ST.v==='dms')render();else{paintList();const h=document.querySelector('.fchdh');if(h)h.outerHTML=dmTopH()}}}const u=me(),k=u?u.uid:'';if(ST._u!==k){ST._u=k;stopAll();ST.pub=null;ST.dms=null;ST.dm=null;if(ST.v==='dm')ST.v='dms';render();start()}},1500);
 
 const st=document.createElement('style');st.textContent=`
 .fch{display:flex;flex-direction:column;min-height:340px;margin:0 -6px}
@@ -7738,6 +7742,9 @@ const st=document.createElement('style');st.textContent=`
 .fchd.nw{border-color:var(--red)}.fchdn{flex:1;min-width:0}.fchdn b{display:block;font:800 15.5px Inter,system-ui,sans-serif}.fchdn small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fchdt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--mut)}.fchdt .fchdot{min-width:12px;height:12px;padding:0;font-size:0}
 .fchdh{flex:none;display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--card);padding:8px 12px}.fchdh b{display:block;font:800 15.5px Inter,system-ui,sans-serif}.fchdh small{display:block;font-size:12px;color:var(--mut)}
+.fchtag{display:inline-block;vertical-align:1px;margin-left:6px;padding:1px 7px;border-radius:99px;font:800 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap}
+.fchtag-apo{background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.fchdh b,.fchdn b{display:flex;align-items:center;flex-wrap:wrap}
 @media(min-width:700px){.fch{margin:0}}`;
 document.head.append(st);
 })();

@@ -7607,7 +7607,8 @@ function dmsH(){const D=ST.dms,u=me(),r=RD();
 // (desconta barras fixas no pé da tela, como a navegação de baixo do visual novo)
 function fit(){const w=document.getElementById('fch');if(!w)return;const top=w.getBoundingClientRect().top+window.scrollY;const vh=window.visualViewport?visualViewport.height:innerHeight;
  let bot=0;try{(document.elementsFromPoint(innerWidth/2,vh-2)||[]).forEach(el=>{if(w.contains(el))return;let x=el;while(x&&x!==document.body){const cs=getComputedStyle(x);if(cs.position==='fixed'||cs.position==='sticky'){bot=Math.max(bot,vh-x.getBoundingClientRect().top);break}x=x.parentElement}})}catch(e){}
- w.style.height=Math.max(300,vh-top-10-Math.min(bot,vh/3))+'px'}
+ const L=document.getElementById('fchl'),ab=L&&L.scrollHeight-L.scrollTop-L.clientHeight<80;
+ w.style.height=Math.max(300,vh-top-10-Math.min(bot,vh/3))+'px';if(L&&ab)L.scrollTop=L.scrollHeight}
 addEventListener('resize',()=>{if(onChat())fit()});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(onChat())fit()});
 
 // pinta só a lista, mantendo a posição de leitura

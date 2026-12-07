@@ -7604,7 +7604,10 @@ function dmsH(){const D=ST.dms,u=me(),r=RD();
  return h+'<div class="fchds">'+D.L.map(c=>{const p=c.u.find(x=>x!==u.uid)||u.uid,nw=c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0);
   return `<button type="button" class="fchd${nw?' nw':''}" data-chu="open" data-u="${E(p)}">${window.FCP?FCP.av(p,FCP.get(p),44):''}<span class="fchdn"><b>${E(window.FCP?FCP.name(p,'alguém'):'alguém')}${tagH(p)}</b><small>${c.lu===u.uid?'Você: ':''}🔒 Mensagem protegida</small></span><span class="fchdt">${c.t?E(dayK(c.t)===dayK(Date.now())?hm(c.t):dayL(c.t)):''}${nw?'<i class="fchdot">•</i>':''}</span></button>`}).join('')+'</div><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>'}
 // altura do painel: preenche a tela abaixo do cabeçalho
-function fit(){const w=document.getElementById('fch');if(!w)return;const top=w.getBoundingClientRect().top+window.scrollY;const vh=window.visualViewport?visualViewport.height:innerHeight;w.style.height=Math.max(340,vh-top-10)+'px'}
+// (desconta barras fixas no pé da tela, como a navegação de baixo do visual novo)
+function fit(){const w=document.getElementById('fch');if(!w)return;const top=w.getBoundingClientRect().top+window.scrollY;const vh=window.visualViewport?visualViewport.height:innerHeight;
+ let bot=0;try{(document.elementsFromPoint(innerWidth/2,vh-2)||[]).forEach(el=>{if(w.contains(el))return;let x=el;while(x&&x!==document.body){const cs=getComputedStyle(x);if(cs.position==='fixed'||cs.position==='sticky'){bot=Math.max(bot,vh-x.getBoundingClientRect().top);break}x=x.parentElement}})}catch(e){}
+ w.style.height=Math.max(300,vh-top-10-Math.min(bot,vh/3))+'px'}
 addEventListener('resize',()=>{if(onChat())fit()});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(onChat())fit()});
 
 // pinta só a lista, mantendo a posição de leitura

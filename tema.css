@@ -42,9 +42,10 @@ html.fcx.hubm .hml.fx-sys svg{color:var(--fx-am2)}
 
 /* ---------- destaque (carrossel) ---------- */
 .fx-hero{position:relative;margin:18px 0 4px;border-radius:22px;overflow:hidden;border:1px solid var(--fx-line2);background:var(--fx-card);box-shadow:0 24px 40px -26px rgba(0,0,0,.9)}
-.fx-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* só desliza para os lados, um destaque por vez; a página continua rolando na vertical */
+.fx-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fx-track::-webkit-scrollbar{display:none}
-.fx-slide{position:relative;flex:0 0 100%;scroll-snap-align:start;min-height:300px;padding:26px 22px 54px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;color:#fff;isolation:isolate}
+.fx-slide{position:relative;flex:0 0 100%;min-width:0;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always;min-height:300px;padding:26px 22px 54px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;color:#fff;isolation:isolate}
 .fx-slide>i{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;filter:saturate(.8) blur(5px);transform:scale(1.12)}
 .fx-slide::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,16,28,.35) 0%,rgba(10,16,28,.78) 52%,rgba(10,16,28,.97) 100%)}
 .fx-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.16);color:var(--fx-em2);font:800 11.5px var(--fx-sans);letter-spacing:.14em;text-transform:uppercase}
@@ -219,3 +220,44 @@ html.fxapp .rmc::before,html.fxapp .rmc::after{display:none!important}
 #fxadm{display:none}
 html.fcx.hubm #fxadm:not([hidden]){display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;margin:0 0 0 auto;padding:0;border:1px solid var(--fx-line2);border-radius:14px;background:var(--fx-card);color:#7cc4ff;cursor:pointer}
 html.fcx.hubm #fxadm svg{width:22px;height:22px}
+/* ===== barra de abas do Mestre (dentro da campanha) =====
+   celular: barra arredondada flutuando embaixo (a barra geral some dentro da campanha);
+   computador: coluna em pé no lado esquerdo. Cada aba é um símbolo; o nome fica para leitores de tela e no balão do PC. */
+html.fcx #nav.gmnav{position:fixed!important;z-index:35;display:flex!important;grid-template-columns:none!important;gap:2px;margin:0;padding:6px!important;
+ background:rgba(12,19,33,.94)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--fx-line2)!important;border-radius:24px;
+ box-shadow:0 18px 40px -16px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.04);overflow:visible;row-gap:0!important}
+html.fcx #nav.gmnav>button{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;padding:0!important;margin:0;border:0!important;border-radius:18px;
+ background:none!important;box-shadow:none!important;color:var(--fx-mut)!important;opacity:1!important;font-size:0;cursor:pointer;-webkit-tap-highlight-color:transparent;
+ transition:color .25s ease,background-color .25s ease}
+html.fcx #nav.gmnav>button .gmn-i{display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s ease}
+html.fcx #nav.gmnav>button svg{width:24px;height:24px;display:block}
+html.fcx #nav.gmnav>button .gmn-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+html.fcx #nav.gmnav>button:hover{color:var(--fx-ink)!important}
+html.fcx #nav.gmnav>button:focus-visible{outline:2px solid var(--fx-em2);outline-offset:-2px}
+html.fcx #nav.gmnav>button.on{color:var(--fx-em2)!important}
+html.fcx #nav.gmnav>button.on .gmn-i{filter:drop-shadow(0 0 8px rgba(52,211,153,.5))}
+/* marcador que desliza até a aba ativa */
+html.fcx #nav.gmnav>.gmn-ind{position:absolute;left:0;top:0;z-index:0;border-radius:18px;pointer-events:none;
+ background:linear-gradient(180deg,rgba(52,211,153,.2),rgba(16,185,129,.12));box-shadow:inset 0 0 0 1px rgba(52,211,153,.38),0 6px 18px -8px rgba(16,185,129,.7);
+ transition:transform .42s cubic-bezier(.2,.9,.25,1.1),width .42s cubic-bezier(.2,.9,.25,1.1),height .42s cubic-bezier(.2,.9,.25,1.1)}
+html.fcx #nav.gmnav>button.gmn-pop .gmn-i{animation:gmnPop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes gmnPop{0%{transform:scale(.82)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
+/* celular e tablet: embaixo */
+html.fcx:not(.pc) #nav.gmnav{left:10px;right:10px;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:62px;max-width:560px;margin:0 auto}
+html.fcx:not(.pc) #nav.gmnav>button{height:50px}
+html.fcx:not(.pc).fxgmn #app{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+/* computador: em pé, no lado esquerdo */
+html.fcx.pc #nav.gmnav{left:16px;top:50%!important;bottom:auto;transform:translateY(-50%);flex-direction:column;width:64px;max-height:calc(100vh - 120px);padding:8px 6px!important;gap:4px}
+html.fcx.pc #nav.gmnav>button{flex:0 0 auto;width:52px;height:52px;border-radius:16px}
+html.fcx.pc #nav.gmnav>button.on{background:linear-gradient(180deg,rgba(52,211,153,.2),rgba(16,185,129,.1))!important;box-shadow:inset 0 0 0 1px rgba(52,211,153,.38)!important}
+html.fcx.pc #nav.gmnav>button.on::before{content:"";position:absolute;left:-7px;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--fx-em2);box-shadow:0 0 10px rgba(52,211,153,.7);animation:gmnBar .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes gmnBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+html.fcx.pc #nav.gmnav>button:not(.on):hover{background:rgba(255,255,255,.05)!important}
+html.fcx.pc #nav.gmnav>.pcw-org{margin:6px 0 0;border-top:1px solid var(--fx-line)!important;border-radius:0 0 16px 16px;padding-top:4px!important;height:58px}
+/* balão com o nome da aba ao passar o mouse */
+html.fcx.pc #nav.gmnav>button::after{content:attr(data-tip);position:absolute;left:calc(100% + 14px);top:50%;transform:translate(-4px,-50%);padding:7px 11px;border-radius:10px;
+ background:var(--fx-card2);border:1px solid var(--fx-line2);color:var(--fx-ink);font:600 13px/1 var(--fx-sans);white-space:nowrap;letter-spacing:0;text-transform:none;
+ box-shadow:0 10px 24px -10px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}
+html.fcx.pc #nav.gmnav>button:hover::after,html.fcx.pc #nav.gmnav>button:focus-visible::after{opacity:1;transform:translate(0,-50%)}
+html.fcx.pc.fxgmn #app{margin-left:96px!important;max-width:none}
+@media (prefers-reduced-motion:reduce){html.fcx #nav.gmnav>.gmn-ind,html.fcx #nav.gmnav>button,html.fcx #nav.gmnav>button .gmn-i{transition:none}html.fcx #nav.gmnav>button.gmn-pop .gmn-i,html.fcx.pc #nav.gmnav>button.on::before{animation:none}}

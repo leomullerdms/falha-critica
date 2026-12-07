@@ -130,11 +130,23 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
 const APPS=['com','hb','chat','perfil','tut','road','adm'],COMG=['com','hb','chat'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
+// troca de aba da Comunidade sem a transição da tela inteira: só o conteúdo desliza
+let segFrom=null;
+function segGo(id,a,b){const s=SYS().find(x=>x.id===id);if(!s)return;segFrom=a;
+ try{Function('v','SYS=v;cur=null')(id);s.abrir()}catch(e){segFrom=null;G('openSys')&&G('openSys')(id);return}
+ window.scrollTo(0,0);tick();const ap=D.getElementById('app');if(!ap)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const dir=b>a?1:-1;[...ap.children].filter(el=>!el.classList.contains('fx-seg')).forEach(el=>{
+  el.animate([{transform:`translateX(${dir*36}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.includes(sys));if(!topApp())return;const ap=D.getElementById('app');if(!ap||!ap.firstElementChild)return;
  if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['hb','Biblioteca',IC.book],['chat','Chat',IC.chat]].filter(([id])=>SYS().some(x=>x.id===id));
   if(it.length>1){const sg=D.createElement('div');sg.className='fx-seg';sg.setAttribute('role','tablist');sg.setAttribute('aria-label','Comunidade');
-   sg.innerHTML=it.map(([id,l,i])=>`<button type="button" role="tab" aria-selected="${id===sys}" class="${id===sys?'on':''}" data-fxseg="${id}">${i}${l}</button>`).join('');
-   sg.addEventListener('click',e=>{const x=e.target.closest('[data-fxseg]');if(x&&x.dataset.fxseg!==G('SYS')&&G('openSys'))G('openSys')(x.dataset.fxseg)});
+   const ix=it.findIndex(([id])=>id===sys);sg.style.setProperty('--n',it.length);
+   sg.innerHTML=`<span class="fx-ind" aria-hidden="true"></span>`+it.map(([id,l,i])=>`<button type="button" role="tab" aria-selected="${id===sys}" class="${id===sys?'on':''}" data-fxseg="${id}">${i}${l}</button>`).join('');
+   // a barra verde começa na aba anterior e desliza até a nova
+   const ind=sg.querySelector('.fx-ind');const from=segFrom!=null?segFrom:ix;segFrom=null;
+   ind.style.setProperty('--i',from);if(from!==ix)requestAnimationFrame(()=>requestAnimationFrame(()=>ind.style.setProperty('--i',ix)));
+   sg.addEventListener('click',e=>{const x=e.target.closest('[data-fxseg]');if(x&&x.dataset.fxseg!==G('SYS'))segGo(x.dataset.fxseg,ix,it.findIndex(([id])=>id===x.dataset.fxseg))});
    ap.prepend(sg)}
   const t=D.getElementById('ttl');if(t&&sys!=='com'&&!t.textContent.trim().startsWith('Comunidade')){const bt=t.querySelector('.fcbeta');t.textContent='Comunidade';if(bt)t.appendChild(bt)}}
  if(sys==='perfil'&&!ap.querySelector(':scope>.fx-xl')){const S=SYS(),x=D.createElement('section');x.className='fx-xl';const adm=S.find(s=>s.id==='adm'&&!(s.hid&&s.hid()));

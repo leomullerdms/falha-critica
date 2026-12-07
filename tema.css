@@ -172,11 +172,14 @@ html.fxapp input:focus,html.fxapp textarea:focus,html.fxapp select:focus{border-
 html.fxapp input[type=search],html.fxapp .hbw input[type=text]{border:1px solid var(--fx-line2)!important;border-radius:14px!important;background:var(--fx-card)!important;padding:11px 14px!important}
 
 /* abas da Comunidade (Explorar · Minha biblioteca · Chat) */
-.fx-seg{display:flex;gap:4px;margin:16px 0 6px;padding:4px;border-radius:16px;border:1px solid var(--fx-line);background:var(--fx-bg2);overflow-x:auto;scrollbar-width:none}
+.fx-seg{position:relative;display:flex;gap:4px;margin:16px 0 6px;padding:4px;border-radius:16px;border:1px solid var(--fx-line);background:var(--fx-bg2);overflow-x:auto;scrollbar-width:none}
 .fx-seg::-webkit-scrollbar{display:none}
 .fx-seg button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 8px;border:0;border-radius:12px;background:none;color:var(--fx-mut);font:700 14.5px var(--fx-sans);cursor:pointer;white-space:nowrap}
 .fx-seg button svg{width:18px;height:18px}
-.fx-seg button.on{background:var(--fx-em);color:#03231a;box-shadow:0 8px 18px -10px rgba(16,185,129,.8)}
+.fx-seg button{position:relative;z-index:1;transition:color .25s}
+.fx-seg button.on{color:#03231a}
+.fx-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n));border-radius:12px;background:var(--fx-em);box-shadow:0 8px 18px -10px rgba(16,185,129,.8);transform:translateX(calc(var(--i,0) * (100% + 4px)));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.fx-ind{transition:none}}
 
 /* extras do Perfil e Roadmap no rodapé */
 .fx-xl{display:flex;flex-direction:column;gap:12px;margin:22px 0 10px}

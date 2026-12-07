@@ -178,3 +178,56 @@ function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObser
  new MutationObserver(()=>{if(H.getAttribute('data-theme')!=='dark')H.setAttribute('data-theme','dark')}).observe(H,{attributes:true,attributeFilter:['data-theme']})}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();
+// ===== barra de abas do Mestre (dentro da campanha) =====
+// As abas da campanha viram uma barra arredondada só com símbolos: no celular fica embaixo da tela
+// (no lugar da barra geral, que já some dentro da campanha) e no computador fica em pé, no lado esquerdo.
+// Só enfeita os botões que o app já desenha em #nav (data-gmt no celular, data-pcw nos painéis do PC):
+// os cliques, a sincronização e o servidor continuam exatamente como estão.
+(()=>{
+const D=document,H=D.documentElement;
+const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
+const S=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const GI={
+ jg:S('<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.5-3.6 3-5.6 6.2-5.6s5.7 2 6.2 5.6"/><path d="M15.6 4.9a3.3 3.3 0 0 1 0 6.3M17.6 14.6c2 .7 3.3 2.6 3.6 5.4"/>'),
+ tt:S('<path d="M3 6.2 8.6 4l6.8 2.4L21 4.2v13.6L15.4 20l-6.8-2.4L3 19.8z"/><path d="M8.6 4v13.6M15.4 6.4V20"/>'),
+ cb:S('<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5 14 2h3v3l-4.5 4.5"/><path d="m5 14 4 4M7 17l-3 3M3 19l2 2"/>'),
+ bs:S('<path d="M12 3c-4.4 0-8 3.2-8 7.6 0 2.4 1.1 4 2.6 5.2V19a2 2 0 0 0 2 2h6.8a2 2 0 0 0 2-2v-3.2c1.5-1.2 2.6-2.8 2.6-5.2C20 6.2 16.4 3 12 3z"/><circle cx="8.8" cy="11" r="1.7" fill="currentColor" stroke="none"/><circle cx="15.2" cy="11" r="1.7" fill="currentColor" stroke="none"/><path d="M10.5 21v-2.6M13.5 21v-2.6M11.2 14.6h1.6"/>'),
+ ba:S('<path d="M4 21V9l2-1.5V5h3v2h2V4h2v3h2V5h3v2.5L20 9v12z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>'),
+ qd:S('<rect x="3" y="3.5" width="18" height="12.5" rx="2"/><path d="M12 16v3.5M8 21l4-1.5 4 1.5"/><path d="m7.5 11.5 3-3 2.5 2 3.5-3.5"/>'),
+ rl:S('<path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1M7.6 14.4 12 21.5l4.4-7.1"/>',1.8),
+ nt:S('<path d="M14.5 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7.5z"/><path d="M14.5 3v4.5H19M8.5 12.5h7M8.5 16h5"/>'),
+ org:S('<rect x="3" y="3.5" width="7.5" height="17" rx="1.6"/><rect x="13.5" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="14" width="7.5" height="6.5" rx="1.6"/>')};
+const DEF=S('<circle cx="12" cy="12" r="8"/>');
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=null,lastOn='';
+const isGm=n=>!n.hidden&&(!!n.querySelector(':scope>button[data-gmt]')||(G('SYS')==='gm'&&!!n.querySelector(':scope>button[data-pcw]')));
+function paint(){const n=D.getElementById('nav');if(!n)return;const on=isGm(n);
+ n.classList.toggle('gmnav',on);H.classList.toggle('gmn',on);
+ if(!on){last=null;lastOn='';if(n.getAttribute('aria-label')==='Abas da campanha')n.removeAttribute('aria-label');return}
+ if(!n.getAttribute('aria-label'))n.setAttribute('aria-label','Abas da campanha');
+ n.querySelectorAll(':scope>button').forEach(b=>{if(b.querySelector('.gmn-i'))return;
+  const k=b.dataset.gmt||b.dataset.pcw||(b.hasAttribute('data-pcw-org')?'org':''),l=b.textContent.trim();
+  b.innerHTML=`<span class="gmn-i">${GI[k]||DEF}</span><span class="gmn-l">${l}</span>`;b.dataset.tip=l;
+  if(b.dataset.gmt)b.setAttribute('aria-current',b.classList.contains('on')?'page':'false');
+  if(b.hasAttribute('title')){b.dataset.tip=l+' · '+b.getAttribute('title').toLowerCase();b.setAttribute('aria-label',l+' ('+b.getAttribute('title').toLowerCase()+')');b.removeAttribute('title')}});
+ // no PC (vários painéis abertos) o painel recém-aberto ganha um destaque rápido
+ const onK=[...n.querySelectorAll(':scope>button[data-pcw].on')].map(b=>b.dataset.pcw);
+ if(lastOn&&!RM())onK.forEach(k=>{if(!lastOn.split(' ').includes(k)){const b=n.querySelector(`:scope>button[data-pcw="${k}"]`);if(b)b.classList.add('gmn-pop')}});
+ lastOn=onK.join(' ')||' ';
+ // marcador da aba ativa: nasce na aba anterior e desliza até a nova (celular, uma aba por vez)
+ const act=n.querySelector(':scope>button[data-gmt].on');
+ let ind=n.querySelector(':scope>.gmn-ind');
+ if(!act){if(ind)ind.remove();return}
+ if(!ind){ind=D.createElement('span');ind.className='gmn-ind';ind.setAttribute('aria-hidden','true');n.prepend(ind)}
+ const pos=b=>({x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight});
+ const set=p=>{ind.style.transform=`translate(${p.x}px,${p.y}px)`;ind.style.width=p.w+'px';ind.style.height=p.h+'px'};
+ const to=pos(act),k=act.dataset.gmt;
+ if(last&&last.k!==k&&!RM()){ind.style.transition='none';set(last.p);void ind.offsetWidth;ind.style.transition='';requestAnimationFrame(()=>set(to));act.classList.add('gmn-pop')}else set(to);
+ last={k,p:to};
+ // a aba ativa fica à vista se a barra precisar rolar
+ try{if(n.scrollWidth>n.clientWidth+2)act.scrollIntoView({block:'nearest',inline:'center',behavior:RM()?'auto':'smooth'})}catch(e){}}
+function start(){const n=D.getElementById('nav');if(!n)return;
+ new MutationObserver(paint).observe(n,{childList:true,attributes:true,attributeFilter:['hidden','class']});
+ window.addEventListener('resize',()=>{last=null;paint()});paint()}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();

@@ -117,6 +117,57 @@ dialog textarea{height:200px}
 .hb.slot>select[data-k$=".p"]{font:700 19px var(--text);padding:5px 2px}
 .hb.slot .hb.ft{border:0;background:none;padding:0;margin:6px 0 0}
 .hb.slot .fd{margin-top:8px}
+/* cartão resumido: só o nome + setinha à direita; o texto aparece ao tocar */
+.fxc:not(.open)>.fxb,.hb.slot.fxc:not(.open) .fxb{display:none}
+.hb.ft.fxc{border:1.5px solid var(--line);border-left:4px solid var(--red);border-radius:3px;padding:0 12px;background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.hb.ft.fxc>.fxh{margin:0 -12px;padding:11px 12px;min-height:48px;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.hb.ft.fxc>.fxh .fn{flex:1;min-width:0;font:700 19px/1.2 var(--text);font-variant:normal;letter-spacing:0}
+.hb.ft.fxc>.fxb{padding:0 0 12px}
+.hb.ft.fxc>.fxb>.fd:first-child{margin-top:0;padding-top:9px;border-top:1px dotted var(--line)}
+.hb.ft.fxc>:last-child:not(.fxh):not(.fxb){margin-bottom:12px}
+.hb.ft.fxc>.fxb+*,.hb.ft.fxc>.fxh+*:not(.fxb){margin-top:0}
+.hb.ft.fxc.open>.fxb:not(:last-child){padding-bottom:4px}
+.fxv{flex:none;font-style:normal;color:var(--red);font-size:16px;line-height:1;transition:transform .2s ease}
+.fxc.open>.fxh .fxv,.fxc.open>.fxs .fxv{transform:rotate(180deg)}
+.fxh:focus-visible,.fxs:focus-visible{outline:2px solid var(--red);outline-offset:-2px;border-radius:3px}
+.hb.slot.fxc{position:relative}
+.fxs{position:absolute;top:7px;right:8px;display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;cursor:pointer;font:700 12.5px var(--text);letter-spacing:.04em;color:var(--mut)}
+.fxh.fxo{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;min-height:30px}
+.fxh.fxo>.fxv{margin-left:auto;padding-left:6px}
+.fxh.fxo>.fxv+button{margin-left:4px}
+.clrm .fxh.fxo>.fxv{margin-right:2px}
+.fxc>.fxb>.cld:first-child,.fxc>.fxb>p:first-child,.fxc>.fxb>.mut:first-child{margin-top:7px;padding-top:7px;border-top:1px dotted var(--line)}
+.chc>.fxh .fn small{display:block;font:800 11.5px var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-bottom:2px}
+.chc>.fxb>.grp:first-child{margin-top:4px}
+.chc>.fxb>.hb{border-bottom:0}
+@media (prefers-reduced-motion:reduce){.fxv{transition:none}}
+/* Ordem: distribuição de atributos */
+.oatd{margin-top:12px;padding-top:10px;border-top:1px dotted var(--line)}
+.oatd.fxc{padding-top:0}
+.oatdh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 6px}
+.oatdh>b{font:700 16.5px var(--text)}
+.oatp{flex:none;font:800 14px var(--text);padding:4px 10px;border:1.5px solid var(--red);border-radius:3px;color:var(--red)}
+.oatp small{font-weight:600;font-size:12.5px;opacity:.85}
+.oatp.ok{background:var(--gbtn,var(--red));border-color:var(--gbd,var(--red));color:var(--gtx,#fff)}
+.oatp.neg{background:var(--bad,var(--red));border-color:var(--bad,var(--red));color:#fff}
+.oatr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dotted var(--line)}
+.oatr>span b{font:700 16px var(--text)}
+.oatr>span small{margin-left:7px;font:400 13px var(--display);color:var(--mut)}
+.oatr .clst button{min-width:40px;height:36px;font-size:19px}
+.oatr .clst input{width:42px;font-size:19px}
+.oatsl{margin-top:10px}
+/* Ordem (e Crônicas/RUP): textos de descrição e de ajuda um pouco maiores, no tamanho das fichas de Tormenta20 */
+html.op #app .clmt,html.op #app p.mut,html.op #app .ocab p,html.op #app .ocpw .mut{font-size:15.5px;line-height:1.42}
+html.op #app .rpg p{font-size:15px;line-height:1.42}
+html.op #app .rpg b,html.op #app .ocah b{font-size:16.5px}
+html.op #app .ocpwh b{font-size:16.5px}
+html.op #app .rpg .nv{font-size:13px}
+html.op #app .cltg{font-size:12.5px}
+html.op #app label{font-size:14px}
+html.cl #app .clmt,html.rup #app .clmt,html.cl #app p.mut,html.rup #app p.mut{font-size:15px;line-height:1.42}
+html.cl #app .cld,html.rup #app .cld{font-size:15.5px}
+html.cl #app .rpg p,html.rup #app .rpg p{font-size:15px;line-height:1.42}
+html.cl #app label,html.rup #app label{font-size:14px}
 
 .pgb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:700 19px var(--text);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:3px;padding:9px 10px;margin:2px 0 4px;cursor:pointer}
 .pgb i{font-style:normal;color:var(--red);font-size:16px}
@@ -2005,7 +2056,7 @@ const pgRes=()=>{const r=[],b=pgB(),o=pgO();const A=(n,t)=>{if(pgHas(n))r.push(t
  if(paL()&&hasPa('Virtude Paladinesca: Castidade'))r.push('Castidade: imune a efeitos de encantamento; +5 em Intuição para perceber blefes');return r};
 const trH=inb=>{const x=RX[cur.raca]||{};const res=typeof x.res==='function'?x.res():(x.res||[]);const L=[...(x.tr||[]),...res,...pgRes(),...arcRes(),...barRes(),...kvRes(),...drRes(),...guRes(),...laRes(),...luRes(),...paRes(),...eqRes()];if(!L.length)return '';const li=L.map(s=>`<div class="hb" style="padding:4px 0">• ${s}</div>`).join('');return inb?`<div class="dfsep">Traços e resistências</div>`+li:box('Traços e Resistências',li)};
 const mgR=()=>{const x=RX[cur.raca]||{};let L=(x.mg||[]).slice();if(x.mgch)L=L.concat((cur.ch[x.mgch.id]||[]).map(n=>[n,x.mgch.at]));if(x.mgtx&&cur.ex[x.mgtx])L.push([cur.ex[x.mgtx],'Carisma']);const ts=totemSpell();if(ts)L.push([ts,'Sabedoria']);if(!L.length)return '';return box('Magias raciais',L.map(([n,at])=>`<div class="hb"><b>${n}</b><div class="mut">Atributo-chave ${at} · <b>CD ${CDb()+atrT(KA[at])}</b> · custo −1 PM se aprender de novo</div></div>`).join(''))};
-const scH=()=>`<button class="btn" data-scene="1" style="margin-top:10px">Nova cena (encerra efeitos ativos)</button> <button class="btn" data-day="1" style="margin-top:10px">Novo dia (descanso completo)</button>`;
+const scH=()=>`<div class="fbtns scbt"><button class="btn" data-scene="1">Nova cena (encerra efeitos ativos)</button><button class="btn" data-day="1">Novo dia (descanso completo)</button></div>`;
 // Classes (serão preenchidas): nome:{pvi:PV no 1º nível (sem CON), pvn:PV por nível seguinte, pmn:PM por nível}
 const CLS={Arcanista:{pvi:8,pvn:2,pmn:6},'Bárbaro':{pvi:24,pvn:6,pmn:3},Bardo:{pvi:12,pvn:3,pmn:4},Bucaneiro:{pvi:16,pvn:4,pmn:3},'Caçador':{pvi:16,pvn:4,pmn:4},Cavaleiro:{pvi:20,pvn:5,pmn:3},'Clérigo':{pvi:16,pvn:4,pmn:5},Druida:{pvi:16,pvn:4,pmn:4},Guerreiro:{pvi:20,pvn:5,pmn:3},Inventor:{pvi:12,pvn:3,pmn:4},Ladino:{pvi:12,pvn:3,pmn:4},Lutador:{pvi:20,pvn:5,pmn:3},Nobre:{pvi:16,pvn:4,pmn:4},Paladino:{pvi:20,pvn:5,pmn:3}};
 const CLSg=n=>Object.entries(CLS).find(([k])=>nrm(k)===nrm(n))?.[1];
@@ -3933,11 +3984,13 @@ function prettyFt(root){
   const long=false;
   if(long){p.classList.add('clamp');if(openFt.has(name))p.classList.add('open');p.dataset.nm=name}
   return {fp,long}};
+ ftChc(root);
  root.querySelectorAll('.hb').forEach(h=>{
   if(h.dataset.ft)return;const f=h.firstElementChild;if(!f)return;
   if(f.tagName==='LABEL'&&h.querySelector(':scope>select[data-k$=".p"],:scope>button[data-pgo]')){h.dataset.ft=1;h.classList.add('slot');
    const sel=h.querySelector(':scope>select[data-k$=".p"],:scope>button[data-pgo]');const sv=sel.value||sel.dataset.v||'';if(!sv)h.classList.add('vazio');
-   const nm=sv;h.querySelectorAll(':scope>div.mut').forEach(d=>{d.className='fd';const r=split(d,nm+'#'+h.querySelector('label').textContent);if(r.fp)d.after(r.fp);if(r.long){const m=document.createElement('span');m.className='mais';m.textContent='ler mais';m.setAttribute('role','button');m.tabIndex=0;(r.fp||d).after(m)}});return}
+   const nm=sv;h.querySelectorAll(':scope>div.mut').forEach(d=>{d.className='fd';const r=split(d,nm+'#'+h.querySelector('label').textContent);if(r.fp)d.after(r.fp);if(r.long){const m=document.createElement('span');m.className='mais';m.textContent='ler mais';m.setAttribute('role','button');m.tabIndex=0;(r.fp||d).after(m)}});
+   if(sv){const k='slot#'+sv+'#'+h.querySelector('label').textContent;h.querySelectorAll(':scope>.hb.ft').forEach(c=>ftFold(c,null));if(ftFold(h,sel,k)){const t=document.createElement('button');t.type='button';t.className='fxs';t.setAttribute('aria-label','Ver descrição de '+sv);t.setAttribute('aria-expanded',h.classList.contains('open'));t.innerHTML='descrição <i class="fxv" aria-hidden="true">▾</i>';h.append(t)}}return}
   if(f.tagName!=='B'||!f.classList.contains('ct'))return;
   const nm0=f.textContent.trim();if(!/\.$/.test(nm0))return;
   h.dataset.ft=1;h.classList.add('ft');const name=nm0.replace(/\.$/,''),nested=!!h.parentElement.closest('.hb.slot');
@@ -3953,7 +4006,31 @@ function prettyFt(root){
    cur.append(n)});
   const d=h.querySelector(':scope>p.fd');
   if(d){const r=split(d,name);if(r.fp)d.after(r.fp);if(r.long){const m=document.createElement('span');m.className='mais';m.textContent='ler mais';m.setAttribute('role','button');m.tabIndex=0;(r.fp||d).after(m)}}
+  if(!nested){const fh=h.querySelector(':scope>.fh');if(ftFold(h,fh,'ft#'+name)){fh.classList.add('fxh');fh.setAttribute('role','button');fh.tabIndex=0;fh.setAttribute('aria-expanded',h.classList.contains('open'));fh.insertAdjacentHTML('beforeend','<i class="fxv" aria-hidden="true">▾</i>')}}
  })}
+// escolha já feita (.chc): vira card resumido com o rótulo, o que foi escolhido e a setinha
+function ftChc(root){
+ root.querySelectorAll('.chc').forEach(h=>{if(h.dataset.ft)return;h.dataset.ft=1;
+  // leva junto a descrição que vem logo depois da escolha (ex.: texto do Caminho, da Linhagem)
+  let nx=h.nextElementSibling;while(nx&&nx.tagName==='DIV'&&(nx.classList.contains('mut')||(nx.classList.contains('hb')&&!nx.querySelector('b.ct')&&!nx.querySelector('label:first-child+select,button[data-pgo]')))){const z=nx.nextElementSibling;h.append(nx);nx=z}
+  const fb=document.createElement('div');fb.className='fxb';while(h.firstChild)fb.append(h.firstChild);
+  const fh=document.createElement('div');fh.className='fh fxh';fh.setAttribute('role','button');fh.tabIndex=0;
+  fh.innerHTML='<span class="fn"><small></small><span></span></span><i class="fxv" aria-hidden="true">▾</i>';fh.querySelector('small').textContent=h.dataset.chl;fh.querySelector('.fn>span').textContent=h.dataset.chv;
+  h.append(fh,fb);h.classList.add('hb','ft','fxc');const k='ch#'+h.dataset.chk;h.dataset.fxk=k;if(openFt.has(k))h.classList.add('open');fh.setAttribute('aria-expanded',h.classList.contains('open'))});
+}
+// cartão resumido: só o nome + setinha; o texto vai para .fxb (aparece ao abrir). Botões, escolhas e caixas de marcar ficam sempre à vista.
+const FTCTL='button,select,input,textarea';
+function ftFold(h,after,key){const fb=document.createElement('div');fb.className='fxb';
+ [...h.children].forEach(n=>{if(n===after||n.classList.contains('fh')||(n.tagName==='LABEL'&&n===h.firstElementChild&&h.classList.contains('slot')))return;if(n.matches(FTCTL)||n.tagName==='LABEL'||n.classList.contains('rwarn')||n.querySelector(FTCTL))return;fb.append(n)});
+ if(!fb.childNodes.length)return false;
+ if(after)after.after(fb);else h.prepend(fb);
+ if(key){h.classList.add('fxc');h.dataset.fxk=key;if(openFt.has(key))h.classList.add('open')}
+ return true}
+const ftTog=h=>{const o=h.classList.toggle('open'),k=h.dataset.fxk;if(k){o?openFt.add(k):openFt.delete(k)}h.querySelectorAll(':scope>.fxh,:scope>.fxs').forEach(b=>b.setAttribute('aria-expanded',o))};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.fxh,.fxs');if(!t||e.target.closest('button:not(.fxs),a,input,select,textarea,label'))return;const h=t.closest('.fxc');if(h)ftTog(h)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ch]');if(b&&typeof openFt!=='undefined')openFt.delete('ch#'+String(b.dataset.ch).split(':')[0])},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fx="ecst"]');if(b&&typeof openFt!=='undefined')openFt.delete('ch#fm-ecst')},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('fxh')){e.preventDefault();const h=e.target.closest('.fxc');if(h)ftTog(h)}});
 document.addEventListener('click',e=>{const m=e.target.closest('.mais');if(!m)return;let d=m.previousElementSibling;if(d&&d.classList.contains('fp'))d=d.previousElementSibling;if(!d||!d.classList.contains('fd'))return;const o=d.classList.toggle('open');m.textContent=o?'ler menos':'ler mais';const k=d.dataset.nm;if(k){o?openFt.add(k):openFt.delete(k)}});
 function sheet(){if(cur.cls)syncLv();eqSync();pvSync();
  $('#ttl').textContent=cur.nome||'Nova ficha';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar às fichas');
@@ -4008,7 +4085,11 @@ const chAfter=(t,c,a)=>{if(t.closest&&t.closest('.chd'))CHKEEP={cid:cur.id,id:c.
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('chd')&&!d.open&&CHKEEP&&CHKEEP.id===d.dataset.chd)CHKEEP=null},true);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tab]'))CHKEEP=null},true);
 const chHtml0=c=>{if(c.vis&&!c.vis())return '';if(c.type==='hint')return `<p class="mut" style="margin:8px 0">${c.lb}</p>`;if(c.type==='pw'){cur.rp=cur.rp||[];if(!cur.rp[0])cur.rp[0]={p:'',x:'',y:''};return `<div class="grp">${c.lb}</div>${pwBtn('rp',0)}`}if(c.type==='txt'){if(c.legacy&&!(cur.ex||{})[c.id])return '';return `<div class="grp">${c.lb}</div>${I('ex.'+c.id,{ph:'Digite aqui'})}`}const sel=cur.ch[c.id]||[];const opts=c.type==='opt'?c.opts.map(o=>[o,o]):c.type==='atr'?ATR.filter(a=>c.from==='all'||(c.from==='nocon'?a!=='con':a!=='car')).map(a=>[a,a.toUpperCase()]):SK.filter(s=>!c.only||c.only.includes(s[0])).map(s=>[s[0],s[1]+(s[0]==='oficio1'?' 1':s[0]==='oficio2'?' 2':'')]);
- return `<div class="grp">${c.lb} (${sel.length}/${c.n})</div><div class="chips">${opts.map(([k,l])=>`<button class="chip ${sel.includes(k)?'on':''}" data-ch="${c.id}:${k}">${l}</button>`).join('')}</div>`+(c.ex?`<label>${c.ex}</label>${I('ex.'+c.id)}`:'')};
+ const hh=`<div class="grp">${c.lb} (${sel.length}/${c.n})</div><div class="chips">${opts.map(([k,l])=>`<button class="chip ${sel.includes(k)?'on':''}" data-ch="${c.id}:${k}">${l}</button>`).join('')}</div>`+(c.ex?`<label>${c.ex}</label>${I('ex.'+c.id)}`:'');
+ if(c.type==='sk'||sel.length<(+c.n||1))return hh;
+ // escolha feita: vira um card resumido (rótulo + o que foi escolhido + setinha); tocar reabre para ler e trocar
+ const vl=sel.map(k=>(opts.find(o=>o[0]===k)||[k,k])[1]).join(', '),lb=String(c.lb).replace(/\s*\([^)]*\)\s*$/,'');
+ return `<div class="chc" data-chk="${esc(c.id)}" data-chl="${esc(lb)}" data-chv="${esc(vl)}">${hh}</div>`};
 function hab(){CHQ=[];try{const h=hab0();return h+chDoneBox()}finally{CHQ=null}}
 function hab0(){const r=R();let h;
  if(!r.hab)h=box('Raça',`<p class="mut">${cur.raca?'Ainda não tenho os dados de “'+esc(cur.raca)+'”.':'Escolha a raça na aba Geral.'}</p>`);
@@ -11125,9 +11206,14 @@ function oGeral(c,R){const o=R.o,k=R.k;let h=window.mesaRow?mesaRow(c):'';
   <div class="ocsk oexp"><button type="button" data-ox="expo" data-v="1"><span>Exposição moderada</span><b>+${c.tri==='Monstruoso'?2:1}%</b></button><button type="button" data-ox="expo" data-v="2"><span>Exposição profunda</span><b>+${c.tri==='Monstruoso'?4:2}%</b></button><button type="button" data-ox="expo" data-v="5"><span>Exposição total</span><b>+${c.tri==='Monstruoso'?10:5}%</b></button></div>
   <div class="mut clmt fold">Moderada: manusear algo paranormal ou visitar um lugar onde a Membrana está danificada. Profunda: contato direto com criaturas de até VD 300. Total: presenciar uma Membrana arruinada ou criaturas acima de VD 300. Aprender um ritual soma o círculo dele ao NEX. Exposição branda (ler sobre o Outro Lado) não muda nada. O NEX para em 99%.</div>`);
  const L=R.ptTot-R.ptUsed;
- h+=oBox('Atributos',oHex(c,R)+`<div class="mut clmt oc">Toque num atributo para rolar o teste (um d20 por ponto, fica o maior; com 0, rola 2d20 e fica o pior).</div>
- ${slimSw(c.semlim,'data-ox="slim"')}${c.semlim?'':`<div class="mut clmt">Pontos: <b style="color:${L<0?'var(--bad,var(--red))':'inherit'}">${L<0?'faltam '+(-L):'restam '+L}</b> de ${R.ptTot} <span class="fold">(4 iniciais${R.ups?', +'+R.ups+(R.niv?' por nível':' por NEX'):''}; reduzir um atributo a 0 dá +1). Começa no máximo 3; aumentos por NEX vão até 5.</span></div>`}
- <div class="oats">${AK.map(a=>{const ini=ATINI(c)&&!c.semlim,z=AK.some(x=>x!==a&&c.at[x]===0);return `<div><span>${AT[a].ab}</span>${oStep('at.'+a,c.at[a],{dn:c.at[a]<=0||(ini&&c.at[a]===1&&z),up:c.semlim?c.at[a]>=99:(c.at[a]>=(ini?3:5)||(ini&&L<=0)),lb:AT[a].n})}</div>`}).join('')}</div>`);
+ const ptOk=!c.semlim&&L===0,ptTx=c.semlim?'Sem limites':L<0?'Faltam '+(-L):'Restam '+L;
+ // distribuição: uma linha por atributo (nome · − valor +), pontos em destaque, regras recolhidas; com tudo distribuído vira card resumido
+ const dist=`<div class="oatdh"><b>Distribuir pontos</b><span class="oatp${L<0&&!c.semlim?' neg':ptOk?' ok':''}">${ptTx}${c.semlim?'':` <small>de ${R.ptTot}</small>`}</span></div>
+ <div class="oatl">${AK.map(a=>{const ini=ATINI(c)&&!c.semlim,z=AK.some(x=>x!==a&&c.at[x]===0);return `<div class="oatr"><span><b>${AT[a].n}</b><small>${AT[a].ab}</small></span>${oStep('at.'+a,c.at[a],{dn:c.at[a]<=0||(ini&&c.at[a]===1&&z),up:c.semlim?c.at[a]>=99:(c.at[a]>=(ini?3:5)||(ini&&L<=0)),lb:AT[a].n})}</div>`}).join('')}</div>
+ ${c.semlim?'':`<div class="mut clmt fold">4 pontos iniciais${R.ups?', +'+R.ups+(R.niv?' por nível':' por NEX'):''}; reduzir um atributo a 0 dá +1 ponto. Cada atributo começa no máximo 3; aumentos por NEX vão até 5.</div>`}
+ <div class="oatsl">${slimSw(c.semlim,'data-ox="slim"')}</div>`;
+ h+=oBox('Atributos',oHex(c,R)+`<div class="mut clmt oc">Toque num atributo para rolar o teste. <span class="fold">Rola um d20 por ponto e fica o maior; com 0, rola 2d20 e fica o pior.</span></div>`+
+  (ptOk?`<div class="chc oatd" data-chk="op-at" data-chl="Pontos de atributo" data-chv="Todos distribuídos (${R.ptTot} de ${R.ptTot})">${dist}</div>`:`<div class="oatd">${dist}</div>`));
  if(k)h+=`<div class="mut clmt oc" style="margin:10px 4px 0">Vida, esforço, sanidade, Defesa, condições, ataques e rituais ficam na aba <b>Combate</b>.</div>`;
  h+=(window.fcFotoBox?fcFotoBox(c):'');
  h+=oBox('Descrição',`<div class="row"><div><label>Idade</label><input data-ok="ds.id" value="${esc(c.ds.id||'')}"></div><div><label>Gênero</label><input data-ok="ds.ge" value="${esc(c.ds.ge||'')}"></div></div>
@@ -11777,7 +11863,7 @@ function fJogo(c,R){const L=R.L,E=R.E;let h='';
   h+=`<div class="fmcr"><span><b>Empolgação</b><small>${d?'Dado de empolgação '+d:'Nível 1: ainda sem dado'} · sobe 1 nível quando você acerta um ataque ou manobra no turno</small></span>${fStep('emp',e,{dn:e<=1,up:e>=5,lb:'Nível de empolgação'})}</div>${d?`<button type="button" class="btn r" data-fx="dice" data-d="${d}" data-n="Dado de empolgação" style="margin:4px 0 6px">Rolar ${d}</button>`:''}`}
  if(L.ec){const lim=1+(L.ec>=6?1:0)+(L.ec>=12?1:0),pp=R.pp-c.d.pp;
   h+=`<div class="fmcr"><span><b>Pontos de preparo</b><small>Nível de Especialista em Combate + SAB = ${R.pp}</small></span>${fStep('pp',pp,{dn:pp<=0,up:pp>=R.pp,lb:'Pontos de preparo'})}</div>
-  <label style="margin-top:8px">Estilos de combate (${c.ecst.length} de ${lim})</label><div class="chips">${ECST.map(n=>`<button type="button" class="chip${c.ecst.includes(n)?' on':''}" data-fx="ecst" data-n="${esc(n)}"${!c.ecst.includes(n)&&c.ecst.length>=lim?' disabled':''}>${esc(n.replace('Estilo ',''))}</button>`).join('')}</div>`}
+  ${c.ecst.length>=lim?`<div class="chc" data-chk="fm-ecst" data-chl="Estilos de combate" data-chv="${esc(c.ecst.map(n=>n.replace('Estilo ','')).join(', '))}">`:''}<label style="margin-top:8px">Estilos de combate (${c.ecst.length} de ${lim})</label><div class="chips">${ECST.map(n=>`<button type="button" class="chip${c.ecst.includes(n)?' on':''}" data-fx="ecst" data-n="${esc(n)}"${!c.ecst.includes(n)&&c.ecst.length>=lim?' disabled':''}>${esc(n.replace('Estilo ',''))}</button>`).join('')}</div>${c.ecst.length>=lim?'</div>':''}`}
  if(L.sup){const u=R.scu-c.d.sc;h+=`<div class="fmcr"><span><b>Cura do Suporte em Combate</b><small>2d6 + ${sg(Math.max(R.m.pre,R.m.sab))} · ${R.scu} por descanso</small></span>${fStep('sc',u,{dn:u<=0,up:u>=R.scu,lb:'Curas restantes'})}</div><button type="button" class="btn r" data-fx="heal" style="margin:4px 0 6px">Rolar cura</button>`}
  const sits=FSIT.filter(([,,f])=>f(c));
  if(sits.length)h+=`<label style="margin-top:8px">Situações</label>`+sits.map(([k,lb])=>fChk('sit.'+k,c.sit[k],lb)).join('');
@@ -14285,8 +14371,16 @@ const NOTE=[/^Nível do personagem = soma/,/^Valor 1=1 pt/,/^★ treinada/,/^Lim
 const kOf=e=>(e.textContent||'').trim().slice(0,48);
 const fold=e=>{if(e.classList.contains('fold'))return;e.classList.add('fold');e.dataset.fx='1'};
 function scan(){pend=0;
- document.querySelectorAll('.fd,.cld').forEach(e=>{if(e.closest('.pgr,button,label'))return;if((e.textContent||'').trim().length>80)fold(e)});
- document.querySelectorAll('.hb').forEach(e=>{if(e.children.length||e.classList.contains('fold')||e.closest('.fd,button,label,.pgr'))return;if((e.textContent||'').trim().length>120){const w=document.createElement('div');w.className='fold';w.dataset.fx='1';w.style.setProperty('--fl','2');w.textContent=e.textContent.trim();e.textContent='';e.append(w)}});
+ try{if(typeof ftChc==='function')ftChc(document)}catch(e){}
+ // cartões de poder/habilidade dos outros sistemas (CL, RUP, OP): só o nome + ▾; o texto aparece ao tocar
+ document.querySelectorAll('.clab,.ocab,.ocpw').forEach(e=>{if(e.dataset.fxd||e.closest('.pgw,[role=dialog],dialog'))return;e.dataset.fxd=1;
+  const hd=e.querySelector(':scope>.clabh,:scope>.ocah,:scope>.ocpwh');if(!hd||e.querySelector(':scope>details'))return;
+  const nm=(hd.querySelector('b')||hd).textContent.trim();
+  if(typeof ftFold!=='function'||!ftFold(e,hd,'cx#'+nm))return;
+  hd.classList.add('fxh','fxo');hd.setAttribute('role','button');hd.tabIndex=0;hd.setAttribute('aria-expanded',e.classList.contains('open'));
+  const v=document.createElement('i');v.className='fxv';v.setAttribute('aria-hidden','true');v.textContent='▾';const bt=hd.querySelector(':scope>button');bt?bt.before(v):hd.append(v)});
+ document.querySelectorAll('.fd,.cld').forEach(e=>{if(e.closest('.pgr,button,label,.fxb'))return;if((e.textContent||'').trim().length>80)fold(e)});
+ document.querySelectorAll('.hb').forEach(e=>{if(e.children.length||e.classList.contains('fold')||e.closest('.fd,button,label,.pgr,.fxb'))return;if((e.textContent||'').trim().length>120){const w=document.createElement('div');w.className='fold';w.dataset.fx='1';w.style.setProperty('--fl','2');w.textContent=e.textContent.trim();e.textContent='';e.append(w)}});
  document.querySelectorAll('.mut').forEach(e=>{if(e.classList.contains('fold')||e.closest('.fd,button,label'))return;const t=(e.textContent||'').trim();if(t.length>40&&NOTE.some(r=>r.test(t)))fold(e)});
  document.querySelectorAll('.fold').forEach(e=>{
   if(!e.hasAttribute('role')){e.setAttribute('role','button');e.tabIndex=0}

@@ -174,6 +174,9 @@ const st=D.createElement('style');st.textContent=`
 .doa-ls li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;border:1px solid var(--line)}
 .doa-ls .btn{width:auto;min-height:36px;padding:0 12px}
 .doa-pf{margin:18px 0 8px}
+.fx-slide.doa>i{filter:none;transform:none;background:radial-gradient(120% 90% at 85% 10%,rgba(251,113,133,.55),transparent 55%),radial-gradient(90% 80% at 10% 30%,rgba(225,29,72,.45),transparent 60%),linear-gradient(160deg,#3b0d1f,#1a0f24 55%,#0a101c)!important}
+.fx-slide.doa .fx-pill{border-color:rgba(251,113,133,.5);background:rgba(225,29,72,.18);color:#fda4af}
+.fx-slide.doa .fx-cta{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 10px 24px -10px rgba(225,29,72,.8)}
 .fx-li.doa-li>i{background:rgba(225,29,72,.15);color:#fb7185}
 .doa-pf .fx-li{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .doa-pf .fx-li>i{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center}.doa-pf .fx-li>i svg{width:24px;height:24px}

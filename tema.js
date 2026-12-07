@@ -20,6 +20,7 @@ const IC={
  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 19.5 6v6c0 4.8-3.2 8.1-7.5 9.7C7.7 20.1 4.5 16.8 4.5 12V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></svg>',
  l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-9.2-9.4C1.7 7.8 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.5 3.3 4.4 6.6-1.7 5-9.2 9.4-9.2 9.4z"/></svg>',
  r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>'};
 
 // ---------- fichas abertas recentemente (só neste aparelho) ----------
@@ -52,6 +53,7 @@ function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id
  const NV=G('NOVID');
  const sist=S.filter(x=>!x.menu&&x.img&&!x.lock);
  if(sist.length)out.push({pill:'🔥 Destaque',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. Fichas que fazem as contas sozinhas: vida, defesa, perícias e magias.',b:'Criar ficha agora',ic:IC.d20,bg:img('t20')||sist[0].img,go:()=>scrollSys()});
+ if(window.doaOpen)out.unshift({cls:'doa',pill:'♥ Apoie o site',t:'Apoie o Falha Crítica',p:'Doe qualquer valor por Pix. É só doação: não libera nada no site, só dá a TAG de apoiador no perfil.',b:'Quero apoiar',ic:IC.heart,bg:'',go:()=>window.doaOpen()});
  if(S.some(x=>x.id==='gm'))out.push({am:1,pill:'Painel do narrador',t:'Central do Mestre',p:(S.find(x=>x.id==='gm').sub||'')+'. Acompanhe a mesa em tempo real com os seus jogadores.',b:'Abrir a Central',ic:IC.play,bg:img('dnd')||img('op'),go:()=>G('openSys')&&G('openSys')('gm')});
  if(NV&&NV[0])out.push({pill:'Novidades · v'+NV[0].v,t:'O que mudou',p:(NV[0].i||[]).join(' '),b:'Ver novidades',ic:IC.r,bg:img('fm')||img('op'),go:()=>{const n=D.querySelector('#app [data-novid]');if(n)n.click()}});
  if(S.some(x=>x.id==='tut'))out.push({pill:'Tutorial',t:'Aprenda em vídeos curtos',p:'Primeiros passos, rolagens, mesa online e muito mais.',b:'Assistir',ic:IC.play,bg:'tut/primeiros-passos.jpg',go:()=>G('openSys')&&G('openSys')('tut')});
@@ -60,7 +62,7 @@ function scrollSys(){const h=D.querySelector('#app .hml.fx-sys');if(h)h.scrollIn
 
 let heroTimer=null;
 function hero(){const sl=heroSlides();if(!sl.length)return null;const w=D.createElement('section');w.className='fx-hero';w.setAttribute('aria-label','Destaques');
- w.innerHTML=`<div class="fx-track">${sl.map((s,i)=>`<article class="fx-slide${s.am?' am':''}" aria-roledescription="slide" aria-label="${i+1} de ${sl.length}"><i style="background-image:url('${E(s.bg)}')"></i><span class="fx-pill">${E(s.pill)}</span><h2>${E(s.t)}</h2><p>${E(s.p)}</p><button type="button" class="fx-cta" data-fxgo="${i}">${s.ic}${E(s.b)}</button></article>`).join('')}</div>${sl.length>1?`<button type="button" class="fx-arr l" aria-label="Anterior">${IC.l}</button><button type="button" class="fx-arr r" aria-label="Próximo">${IC.r}</button><div class="fx-dots">${sl.map((_,i)=>`<b${i?'':' class="on"'}></b>`).join('')}</div>`:''}`;
+ w.innerHTML=`<div class="fx-track">${sl.map((s,i)=>`<article class="fx-slide${s.am?' am':''}${s.cls?' '+s.cls:''}" aria-roledescription="slide" aria-label="${i+1} de ${sl.length}"><i style="background-image:url('${E(s.bg)}')"></i><span class="fx-pill">${E(s.pill)}</span><h2>${E(s.t)}</h2><p>${E(s.p)}</p><button type="button" class="fx-cta" data-fxgo="${i}">${s.ic}${E(s.b)}</button></article>`).join('')}</div>${sl.length>1?`<button type="button" class="fx-arr l" aria-label="Anterior">${IC.l}</button><button type="button" class="fx-arr r" aria-label="Próximo">${IC.r}</button><div class="fx-dots">${sl.map((_,i)=>`<b${i?'':' class="on"'}></b>`).join('')}</div>`:''}`;
  const tr=w.querySelector('.fx-track'),dots=[...w.querySelectorAll('.fx-dots b')];
  const at=()=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
  const go=i=>{const n=sl.length;i=(i+n)%n;tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'})};

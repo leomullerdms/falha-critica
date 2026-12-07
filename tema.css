@@ -131,8 +131,9 @@ html.fcx #fcdr .fcdi{border-radius:16px;border:1px solid var(--fx-line);backgrou
 #fxbar button.on{color:var(--fx-em2)}
 #fxbar button.on svg{filter:drop-shadow(0 0 8px rgba(52,211,153,.45))}
 html.fcx.fxb body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
-html.pc #fxbar{display:none!important}
-html.pc.fcx.fxb body{padding-bottom:28px!important}
+html.pc #fxbar{left:50%;right:auto;bottom:16px;width:min(600px,92vw);transform:translateX(-50%);border:1px solid var(--fx-line2);border-radius:22px;padding:8px 6px;box-shadow:0 20px 40px -18px rgba(0,0,0,.8)}
+html.pc #fxbar[hidden]{display:none}
+html.pc.fcx.fxb body{padding-bottom:110px!important}
 
 /* ---------- computador ---------- */
 html.pc.fcx .hubg>.fx-hero .fx-slide{min-height:340px;padding:40px 44px 60px}
@@ -145,3 +146,59 @@ html.pc.fcx.hubm .hubg>.card.sys.gm{grid-column:1/-1}
 html.fcx.fxb{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 html.fcx.hubm .card:not(.cover) .ct{font-family:var(--fx-sans)!important;font-variant:normal!important;font-weight:800!important;letter-spacing:-.005em!important}
 html.fcx #fcdr .fcdh b{font:700 19px var(--fx-serif);letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- telas do app: Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap (html.fxapp) ---------- */
+html.fxapp:root:root{--red:var(--fx-em);--redd:var(--fx-em2);--hdr:#0f1828;--gtx:#04281c;--gbtn:var(--fx-em)}
+html.fxapp body{font-family:var(--fx-sans)}
+html.fxapp .top{background:rgba(12,19,33,.9)!important;background-image:none!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);clip-path:none!important;margin-bottom:0!important;border-bottom:1px solid var(--fx-line);padding:14px 16px!important;position:sticky;top:0;z-index:20;box-shadow:none}
+html.fxapp .top::before,html.fxapp .top::after{display:none!important}
+html.fxapp .top h1{font:700 20px/1.1 var(--fx-serif)!important;font-variant:normal!important;letter-spacing:.06em!important;text-transform:uppercase;text-shadow:none!important;color:#fff;display:flex;align-items:center;gap:10px}
+html.fxapp .top #bk{width:44px;height:44px;min-width:44px;margin:0 6px 0 0;border:1px solid var(--fx-line2);border-radius:14px;background:var(--fx-card);color:var(--fx-ink);font-size:26px;text-shadow:none}
+html.fxapp .fcbeta{font:800 11px var(--fx-sans)!important;letter-spacing:.04em;text-transform:none;border-radius:99px!important;padding:3px 9px!important;background:rgba(16,185,129,.16)!important;color:var(--fx-em2)!important;border:1px solid rgba(52,211,153,.4)}
+html.fxapp main{padding-left:16px;padding-right:16px}
+/* molduras viram cards arredondados */
+html.fxapp .box,html.fxapp .card,html.fxapp .ac,html.fxapp .at{filter:none!important}
+html.fxapp .box::before,html.fxapp .card::before,html.fxapp .ac::before,html.fxapp .at::before{clip-path:none!important;border-radius:20px;background:var(--fx-line)!important}
+html.fxapp .box::after,html.fxapp .card::after,html.fxapp .ac::after,html.fxapp .at::after{clip-path:none!important;inset:1px!important;border-radius:19px;background:linear-gradient(180deg,var(--fx-card2),var(--fx-card))!important}
+html.fxapp .box{padding:20px 18px 18px;margin:18px 0 14px}
+html.fxapp .box>.lb{position:static;display:block;background:none!important;color:var(--fx-ink)!important;clip-path:none!important;padding:0!important;margin:0 0 8px;font:800 18px var(--fx-sans)!important;font-variant:normal!important;letter-spacing:-.01em!important;text-transform:none}
+html.fxapp .ct,html.fxapp .pgh,html.fxapp .grp,html.fxapp h2,html.fxapp h3{font-family:var(--fx-sans)!important;font-variant:normal!important;letter-spacing:-.005em!important}
+html.fxapp .grp{color:var(--fx-ink)!important;border-bottom-color:var(--fx-line)!important}
+html.fxapp .btn{border-radius:14px!important;border:1px solid var(--fx-line2)!important;background:var(--fx-card2)!important;color:var(--fx-ink)!important;box-shadow:none!important;font:700 15px var(--fx-sans)!important;font-variant:normal!important;letter-spacing:0!important;min-height:46px;height:auto;padding:10px 16px}
+html.fxapp .btn.r,html.fxapp .btn.p,html.fxapp .btn.pri{background:var(--fx-em)!important;border-color:transparent!important;color:#03231a!important;box-shadow:0 10px 22px -12px rgba(16,185,129,.8)!important}
+html.fxapp .chip{border-radius:99px!important;border:1px solid var(--fx-line2)!important;background:var(--fx-card)!important;color:var(--fx-ink)!important;box-shadow:none!important;font:600 14px var(--fx-sans)!important}
+html.fxapp .chip.on{background:var(--fx-em)!important;border-color:transparent!important;color:#03231a!important}
+html.fxapp input:focus,html.fxapp textarea:focus,html.fxapp select:focus{border-bottom-color:var(--fx-em)!important}
+html.fxapp input[type=search],html.fxapp .hbw input[type=text]{border:1px solid var(--fx-line2)!important;border-radius:14px!important;background:var(--fx-card)!important;padding:11px 14px!important}
+
+/* abas da Comunidade (Explorar · Minha biblioteca · Chat) */
+.fx-seg{display:flex;gap:4px;margin:16px 0 6px;padding:4px;border-radius:16px;border:1px solid var(--fx-line);background:var(--fx-bg2);overflow-x:auto;scrollbar-width:none}
+.fx-seg::-webkit-scrollbar{display:none}
+.fx-seg button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--fx-mut);font:700 14.5px var(--fx-sans);cursor:pointer;white-space:nowrap}
+.fx-seg button svg{width:18px;height:18px}
+.fx-seg button.on{background:var(--fx-em);color:#03231a;box-shadow:0 8px 18px -10px rgba(16,185,129,.8)}
+
+/* extras do Perfil e Roadmap no rodapé */
+.fx-xl{display:flex;flex-direction:column;gap:12px;margin:22px 0 10px}
+.fx-xl>b{font:800 18px var(--fx-sans);color:var(--fx-ink);margin:0 2px}
+.fx-li{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 16px;border-radius:18px;border:1px solid var(--fx-line);background:linear-gradient(180deg,var(--fx-card2),var(--fx-card));color:var(--fx-ink);font:inherit;cursor:pointer}
+.fx-li>i{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center}
+.fx-li>i svg{width:24px;height:24px}
+.fx-li>span{flex:1;min-width:0}
+.fx-li b{display:block;font:800 16px var(--fx-sans)}
+.fx-li small{display:block;margin-top:2px;font:400 13.5px/1.35 var(--fx-sans);color:var(--fx-mut)}
+.fx-li>em{font-style:normal;color:var(--fx-mut);font-size:22px}
+.fx-li.tut>i{background:rgba(16,185,129,.15);color:var(--fx-em2)}
+.fx-li.road>i{background:rgba(245,158,11,.15);color:var(--fx-am2)}
+.fx-li.adm>i{background:rgba(56,189,248,.15);color:#7dd3fc}
+.fx-code{align-self:flex-start;background:none;border:0;padding:6px 2px;color:var(--fx-mut);font:600 14px var(--fx-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* sem o menu de três barrinhas */
+html.fcx #fcmn{display:none!important}
+
+html.fcx.hubm .hubg>.fx-li.road{margin:20px 0 8px}
+html.fxapp .hbintro>b,html.fxapp .rmhd>b{font:800 19px var(--fx-sans)!important;font-variant:normal!important;letter-spacing:-.01em!important;color:var(--fx-ink)!important}
+html.fxapp .hbintro{border-radius:20px!important;border-color:var(--fx-line)!important;background:linear-gradient(180deg,var(--fx-card2),var(--fx-card))!important}
+html.fxapp .card.tutc{border:1px solid var(--fx-line)!important;border-radius:20px!important;overflow:hidden}
+html.fxapp .rmc{border-radius:20px!important;border-color:var(--fx-line2)!important;background:linear-gradient(180deg,var(--fx-card2),var(--fx-card))!important;box-shadow:none!important}
+html.fxapp .rmc::before,html.fxapp .rmc::after{display:none!important}

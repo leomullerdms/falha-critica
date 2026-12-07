@@ -117,6 +117,27 @@ dialog textarea{height:200px}
 .hb.slot>select[data-k$=".p"]{font:700 19px var(--text);padding:5px 2px}
 .hb.slot .hb.ft{border:0;background:none;padding:0;margin:6px 0 0}
 .hb.slot .fd{margin-top:8px}
+/* cartão resumido: só o nome + setinha à direita; o texto aparece ao tocar */
+.fxc:not(.open)>.fxb,.hb.slot.fxc:not(.open) .fxb{display:none}
+.hb.ft.fxc{border:1.5px solid var(--line);border-left:4px solid var(--red);border-radius:3px;padding:0 12px;background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.hb.ft.fxc>.fxh{margin:0 -12px;padding:11px 12px;min-height:48px;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.hb.ft.fxc>.fxh .fn{flex:1;min-width:0;font:700 19px/1.2 var(--text);font-variant:normal;letter-spacing:0}
+.hb.ft.fxc>.fxb{padding:0 0 12px}
+.hb.ft.fxc>.fxb>.fd:first-child{margin-top:0;padding-top:9px;border-top:1px dotted var(--line)}
+.hb.ft.fxc>:last-child:not(.fxh):not(.fxb){margin-bottom:12px}
+.hb.ft.fxc>.fxb+*,.hb.ft.fxc>.fxh+*:not(.fxb){margin-top:0}
+.hb.ft.fxc.open>.fxb:not(:last-child){padding-bottom:4px}
+.fxv{flex:none;font-style:normal;color:var(--red);font-size:16px;line-height:1;transition:transform .2s ease}
+.fxc.open>.fxh .fxv,.fxc.open>.fxs .fxv{transform:rotate(180deg)}
+.fxh:focus-visible,.fxs:focus-visible{outline:2px solid var(--red);outline-offset:-2px;border-radius:3px}
+.hb.slot.fxc{position:relative}
+.fxs{position:absolute;top:7px;right:8px;display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;cursor:pointer;font:700 12.5px var(--text);letter-spacing:.04em;color:var(--mut)}
+.fxh.fxo{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;min-height:30px}
+.fxh.fxo>.fxv{margin-left:auto;padding-left:6px}
+.fxh.fxo>.fxv+button{margin-left:4px}
+.clrm .fxh.fxo>.fxv{margin-right:2px}
+.fxc>.fxb>.cld:first-child,.fxc>.fxb>p:first-child,.fxc>.fxb>.mut:first-child{margin-top:7px;padding-top:7px;border-top:1px dotted var(--line)}
+@media (prefers-reduced-motion:reduce){.fxv{transition:none}}
 
 .pgb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:700 19px var(--text);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:3px;padding:9px 10px;margin:2px 0 4px;cursor:pointer}
 .pgb i{font-style:normal;color:var(--red);font-size:16px}
@@ -3937,7 +3958,8 @@ function prettyFt(root){
   if(h.dataset.ft)return;const f=h.firstElementChild;if(!f)return;
   if(f.tagName==='LABEL'&&h.querySelector(':scope>select[data-k$=".p"],:scope>button[data-pgo]')){h.dataset.ft=1;h.classList.add('slot');
    const sel=h.querySelector(':scope>select[data-k$=".p"],:scope>button[data-pgo]');const sv=sel.value||sel.dataset.v||'';if(!sv)h.classList.add('vazio');
-   const nm=sv;h.querySelectorAll(':scope>div.mut').forEach(d=>{d.className='fd';const r=split(d,nm+'#'+h.querySelector('label').textContent);if(r.fp)d.after(r.fp);if(r.long){const m=document.createElement('span');m.className='mais';m.textContent='ler mais';m.setAttribute('role','button');m.tabIndex=0;(r.fp||d).after(m)}});return}
+   const nm=sv;h.querySelectorAll(':scope>div.mut').forEach(d=>{d.className='fd';const r=split(d,nm+'#'+h.querySelector('label').textContent);if(r.fp)d.after(r.fp);if(r.long){const m=document.createElement('span');m.className='mais';m.textContent='ler mais';m.setAttribute('role','button');m.tabIndex=0;(r.fp||d).after(m)}});
+   if(sv){const k='slot#'+sv+'#'+h.querySelector('label').textContent;h.querySelectorAll(':scope>.hb.ft').forEach(c=>ftFold(c,null));if(ftFold(h,sel,k)){const t=document.createElement('button');t.type='button';t.className='fxs';t.setAttribute('aria-label','Ver descrição de '+sv);t.setAttribute('aria-expanded',h.classList.contains('open'));t.innerHTML='descrição <i class="fxv" aria-hidden="true">▾</i>';h.append(t)}}return}
   if(f.tagName!=='B'||!f.classList.contains('ct'))return;
   const nm0=f.textContent.trim();if(!/\.$/.test(nm0))return;
   h.dataset.ft=1;h.classList.add('ft');const name=nm0.replace(/\.$/,''),nested=!!h.parentElement.closest('.hb.slot');
@@ -3953,7 +3975,19 @@ function prettyFt(root){
    cur.append(n)});
   const d=h.querySelector(':scope>p.fd');
   if(d){const r=split(d,name);if(r.fp)d.after(r.fp);if(r.long){const m=document.createElement('span');m.className='mais';m.textContent='ler mais';m.setAttribute('role','button');m.tabIndex=0;(r.fp||d).after(m)}}
+  if(!nested){const fh=h.querySelector(':scope>.fh');if(ftFold(h,fh,'ft#'+name)){fh.classList.add('fxh');fh.setAttribute('role','button');fh.tabIndex=0;fh.setAttribute('aria-expanded',h.classList.contains('open'));fh.insertAdjacentHTML('beforeend','<i class="fxv" aria-hidden="true">▾</i>')}}
  })}
+// cartão resumido: só o nome + setinha; o texto vai para .fxb (aparece ao abrir). Botões, escolhas e caixas de marcar ficam sempre à vista.
+const FTCTL='button,select,input,textarea';
+function ftFold(h,after,key){const fb=document.createElement('div');fb.className='fxb';
+ [...h.children].forEach(n=>{if(n===after||n.classList.contains('fh')||(n.tagName==='LABEL'&&n===h.firstElementChild&&h.classList.contains('slot')))return;if(n.matches(FTCTL)||n.tagName==='LABEL'||n.classList.contains('rwarn')||n.querySelector(FTCTL))return;fb.append(n)});
+ if(!fb.childNodes.length)return false;
+ if(after)after.after(fb);else h.prepend(fb);
+ if(key){h.classList.add('fxc');h.dataset.fxk=key;if(openFt.has(key))h.classList.add('open')}
+ return true}
+const ftTog=h=>{const o=h.classList.toggle('open'),k=h.dataset.fxk;if(k){o?openFt.add(k):openFt.delete(k)}h.querySelectorAll(':scope>.fxh,:scope>.fxs').forEach(b=>b.setAttribute('aria-expanded',o))};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.fxh,.fxs');if(!t||e.target.closest('button:not(.fxs),a,input,select,textarea,label'))return;const h=t.closest('.fxc');if(h)ftTog(h)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('fxh')){e.preventDefault();const h=e.target.closest('.fxc');if(h)ftTog(h)}});
 document.addEventListener('click',e=>{const m=e.target.closest('.mais');if(!m)return;let d=m.previousElementSibling;if(d&&d.classList.contains('fp'))d=d.previousElementSibling;if(!d||!d.classList.contains('fd'))return;const o=d.classList.toggle('open');m.textContent=o?'ler menos':'ler mais';const k=d.dataset.nm;if(k){o?openFt.add(k):openFt.delete(k)}});
 function sheet(){if(cur.cls)syncLv();eqSync();pvSync();
  $('#ttl').textContent=cur.nome||'Nova ficha';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar às fichas');
@@ -14219,7 +14253,14 @@ const NOTE=[/^Nível do personagem = soma/,/^Valor 1=1 pt/,/^★ treinada/,/^Lim
 const kOf=e=>(e.textContent||'').trim().slice(0,48);
 const fold=e=>{if(e.classList.contains('fold'))return;e.classList.add('fold');e.dataset.fx='1'};
 function scan(){pend=0;
- document.querySelectorAll('.fd,.cld').forEach(e=>{if(e.closest('.pgr,button,label'))return;if((e.textContent||'').trim().length>80)fold(e)});
+ // cartões de poder/habilidade dos outros sistemas (CL, RUP, OP): só o nome + ▾; o texto aparece ao tocar
+ document.querySelectorAll('.clab,.ocab,.ocpw').forEach(e=>{if(e.dataset.fxd||e.closest('.pgw,[role=dialog],dialog'))return;e.dataset.fxd=1;
+  const hd=e.querySelector(':scope>.clabh,:scope>.ocah,:scope>.ocpwh');if(!hd||e.querySelector(':scope>details'))return;
+  const nm=(hd.querySelector('b')||hd).textContent.trim();
+  if(typeof ftFold!=='function'||!ftFold(e,hd,'cx#'+nm))return;
+  hd.classList.add('fxh','fxo');hd.setAttribute('role','button');hd.tabIndex=0;hd.setAttribute('aria-expanded',e.classList.contains('open'));
+  const v=document.createElement('i');v.className='fxv';v.setAttribute('aria-hidden','true');v.textContent='▾';const bt=hd.querySelector(':scope>button');bt?bt.before(v):hd.append(v)});
+ document.querySelectorAll('.fd,.cld').forEach(e=>{if(e.closest('.pgr,button,label,.fxb'))return;if((e.textContent||'').trim().length>80)fold(e)});
  document.querySelectorAll('.hb').forEach(e=>{if(e.children.length||e.classList.contains('fold')||e.closest('.fd,button,label,.pgr'))return;if((e.textContent||'').trim().length>120){const w=document.createElement('div');w.className='fold';w.dataset.fx='1';w.style.setProperty('--fl','2');w.textContent=e.textContent.trim();e.textContent='';e.append(w)}});
  document.querySelectorAll('.mut').forEach(e=>{if(e.classList.contains('fold')||e.closest('.fd,button,label'))return;const t=(e.textContent||'').trim();if(t.length>40&&NOTE.some(r=>r.test(t)))fold(e)});
  document.querySelectorAll('.fold').forEach(e=>{

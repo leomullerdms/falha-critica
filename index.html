@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='e0c62f44ec60',U='fcx.bin?t='+TOK;
+var TOK='a89b9a1d35ab',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -8300,6 +8300,10 @@ const ON=()=>{try{return /(\.github\.io|\.web\.app|\.firebaseapp\.com|(^|\.)falh
 let S=(()=>{try{return JSON.parse(localStorage.getItem(K)||'null')||{}}catch(e){return {}}})();
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 S.last=S.last||{};S.mt=S.mt||{};S.q=S.q||[];S.dq=S.dq||[];
+let unsubM=null;
+const devc=()=>{try{return localStorage.getItem('fc_dev')||''}catch(e){return ''}};
+// campanhas do mestre vindas de outro aparelho da mesma conta (se o módulo do mestre ainda não carregou, guarda para ele)
+const gmIn=d=>{try{if(window.gmMergeRemote)window.gmMergeRemote(d);else window.FC_GMR=d}catch(e){}};
 let U=null,ST='off',LP=null,unsub=null,lastRaw=null,first=true,busy=false,flushT=null,err='',deferred={};
 const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
 const now=()=>Date.now();
@@ -8325,6 +8329,7 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   watch:(uid,cb,ecb)=>F.onSnapshot(col(uid),{includeMetadataChanges:false},snap=>cb(snap.docChanges().map(ch=>({id:ch.doc.id,type:ch.type,v:ch.doc.data(),mine:ch.doc.metadata.hasPendingWrites}))),ecb),
   put:(uid,id,v)=>F.setDoc(F.doc(db_,'users',uid,'fichas',id),v),
   putMeta:(uid,k,v)=>F.setDoc(F.doc(db_,'users',uid,'meta',k),v),
+  watchMeta:(uid,k,cb,ecb)=>F.onSnapshot(F.doc(db_,'users',uid,'meta',k),d=>cb(d.exists()?d.data():null,d.metadata.hasPendingWrites),ecb),
   getMeta:async(uid,k)=>{const d=await F.getDoc(F.doc(db_,'users',uid,'meta',k));return d.exists()?d.data():null},
   putUser:(uid,v)=>F.setDoc(F.doc(db_,'users',uid),v,{merge:true}),
   wipe:async uid=>{for(const sub of ['fichas','meta']){const s=await F.getDocs(F.collection(db_,'users',uid,sub));let b=F.writeBatch(db_),n=0;for(const d of s.docs){b.delete(d.ref);if(++n>=400){await b.commit();b=F.writeBatch(db_);n=0}}if(n)await b.commit()}await F.deleteDoc(F.doc(db_,'users',uid))},
@@ -8409,13 +8414,13 @@ async function flush(){if(!U||busy||first)return;if(!S.q.length&&!S.dq.length&&!
 // campanhas do mestre e vínculos de mesa: um documento cada, sem as fichas completas dos jogadores
 const metaRaw=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const gmSlim=r=>{try{const o=JSON.parse(r);(o.camps||[]).forEach(c=>{Object.values(c.pl||{}).forEach(p=>{if(p&&p.s)delete p.s})});return JSON.stringify(o)}catch(e){return r}};
-async function pushMeta(api,uid){for(const k of ['fc_gm','fc_links','fc_hb']){const r=metaRaw(k);if(metaEmpty(k,r))continue;const h=hsh(r);if(S['m_'+k]===h)continue;const d=k==='fc_gm'?gmSlim(r):r;if(d.length>950000){S['m_'+k]=h;continue}await api.putMeta(uid,k,{d,t:now()});S['m_'+k]=h;sv()}}
+async function pushMeta(api,uid){for(const k of ['fc_gm','fc_links','fc_hb']){const r=metaRaw(k);if(metaEmpty(k,r))continue;const h=hsh(r);if(S['m_'+k]===h)continue;const d=k==='fc_gm'?gmSlim(r):r;if(d.length>950000){S['m_'+k]=h;continue}await api.putMeta(uid,k,k==='fc_gm'?{d,t:now(),dv:devc()}:{d,t:now()});S['m_'+k]=h;sv()}}
 const metaDirty=()=>['fc_gm','fc_links','fc_hb'].some(k=>{const r=metaRaw(k);return !metaEmpty(k,r)&&S['m_'+k]!==hsh(r)});
 const metaEmpty=(k,r)=>{if(!r)return true;try{const o=JSON.parse(r);return k==='fc_gm'?!(o&&o.camps&&o.camps.length):!(o&&Object.keys(o).length)}catch(e){return true}};
 async function pullMeta(api,uid){let changed=false;for(const k of ['fc_gm','fc_links','fc_hb']){try{const m=await api.getMeta(uid,k);if(!m||!m.d||metaEmpty(k,m.d))continue;const loc=metaRaw(k);
   if(metaEmpty(k,loc)&&loc!==m.d){localStorage.setItem(k,m.d);S['m_'+k]=hsh(m.d);changed=true}
    else if(k==='fc_hb'&&loc!==m.d&&window.hbMergeRemote){try{window.hbMergeRemote(m.d)}catch(e){}}
-    else if(k==='fc_gm'&&loc!==m.d&&window.gmMergeRemote){try{window.gmMergeRemote(m.d)}catch(e){}}}catch(e){}}sv();return changed}
+    else if(k==='fc_gm'&&loc!==m.d){gmIn(m.d)}}catch(e){}}sv();return changed}
 function applyRemote(list){let touched=false,hubDirty=false;
  list.forEach(({id,v,mine})=>{if(mine||!v)return;const t=+v.t||0,lt=S.mt[id]||0;
   if(t<=lt&&S.last[id]!==undefined)return;
@@ -8437,6 +8442,9 @@ async function start(u){U=u;err='';first=true;set('sync');const api=await fb();
   if(xOn()&&m&&m.c){localStorage.setItem('fc_xsys_u',u.uid);let o={};try{o=JSON.parse(localStorage.getItem('fc_xsys'))||{}}catch(e){}if(!o.xk&&!sessionStorage.getItem('fc_xk_try')){sessionStorage.setItem('fc_xk_try','1');await xApply(m.c,true);return}}}}catch(e){}
  try{if(xOn()){const m=await api.getMeta(u.uid,'xsys');const code=(m&&m.c)||XMAIN;const why=await xBlocked(api,code);if(why){xDrop(why);return}xRegister(api,code)}}catch(e){}
  if(unsub)try{unsub()}catch(e){}
+ if(unsubM)try{unsubM()}catch(e){}unsubM=null;
+ // aba do mestre ao vivo: o que outro aparelho da conta salvar entra aqui em segundos
+ if(api.watchMeta)try{unsubM=api.watchMeta(u.uid,'fc_gm',(m,pend)=>{if(pend||!m||!m.d||(m.dv&&m.dv===devc()))return;gmIn(m.d)},()=>{})}catch(e){}
  let got=false;
  unsub=api.watch(u.uid,changes=>{
   if(!got){got=true;const remote=new Set(changes.map(c=>c.id));applyRemote(changes);
@@ -8450,7 +8458,7 @@ async function start(u){U=u;err='';first=true;set('sync');const api=await fb();
    return}
   applyRemote(changes)},e=>{set('err')});
  paint();hubRefresh()}
-function stop(){U=null;if(xOn()&&XOUT){XOUT=false;try{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u')}catch(e){}RLOAD(300)}if(unsub)try{unsub()}catch(e){}unsub=null;first=true;set('off');hubRefresh()}
+function stop(){U=null;if(unsubM)try{unsubM()}catch(e){}unsubM=null;if(xOn()&&XOUT){XOUT=false;try{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u')}catch(e){}RLOAD(300)}if(unsub)try{unsub()}catch(e){}unsub=null;first=true;set('off');hubRefresh()}
 // ---------- código de ativação (sistemas extras) ----------
 const xHas=()=>!!document.getElementById('fcxe');
 const xOn=()=>{try{return !!localStorage.getItem('fc_xsys')}catch(e){return false}};
@@ -12899,18 +12907,64 @@ const isHost=c=>!!c&&c.host===DEV;
 // campanhas criadas antes desta versão não têm servidor definido: o aparelho que as guarda é o servidor
 GM.camps.forEach(c=>{if(c.host===undefined){c.host=c.pend?'':DEV;c.hts=c.host?(c.cr||Date.now()):0}});
 GM.camps.forEach(campFix);
+// cada campanha guarda quando foi alterada (mt), para a sincronização entre aparelhos da conta saber qual versão é a mais nova.
+// não contam: fichas e presença dos jogadores (chegam pela sala em todo aparelho) e quem é o servidor (tem data própria, hts)
+const chs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
+const PLV=['s','sm','t','seen','jn'];
+const ckey=c=>{try{const o=Object.assign({},c);['host','hts','hn','ha','mt'].forEach(k=>delete o[k]);const pl={};Object.keys(c.pl||{}).forEach(k=>{const p=Object.assign({},c.pl[k]);PLV.forEach(f=>delete p[f]);pl[k]=p});o.pl=pl;return chs(JSON.stringify(o))}catch(e){return ''}};
+const CK={};GM.camps.forEach(c=>{CK[c.id]=ckey(c)});
+const mtBump=()=>{const t=Date.now();GM.camps.forEach(c=>{const k=ckey(c);if(CK[c.id]!==k){if(CK[c.id]!==undefined||!c.mt)c.mt=t;CK[c.id]=k}})};
 let gmT=0;
 let gmFull=0;
-const gmSaveNow=()=>{clearTimeout(gmT);try{localStorage.setItem(K_GM,JSON.stringify(GM));return true}catch(e){
+const gmSaveNow=()=>{clearTimeout(gmT);mtBump();try{localStorage.setItem(K_GM,JSON.stringify(GM));return true}catch(e){
  // sem espaço no aparelho: salva sem as cópias das fichas dos jogadores (elas voltam quando eles conectarem)
  try{const slim=JSON.parse(JSON.stringify(GM));(slim.camps||[]).forEach(c=>Object.values(c.pl||{}).forEach(p=>{if(p&&p.s)delete p.s}));localStorage.setItem(K_GM,JSON.stringify(slim));return true}catch(e2){}
  if(Date.now()-gmFull>60000){gmFull=Date.now();toast('Sem espaço neste aparelho para salvar a campanha. Apague fichas ou arquivos antigos.')}return false}};
 // notas escritas em outro aparelho (vindas da nuvem) entram junto com as deste, sem apagar nada
-window.gmMergeRemote=raw=>{let o;try{o=JSON.parse(raw)}catch(e){return}let ch=false;
- (o.camps||[]).forEach(rc=>{const c=GM.camps.find(x=>x.id===rc.id);if(!c||!Array.isArray(rc.notas))return;const del=new Set([...(c.ndel||[]),...(rc.ndel||[])]);
-  rc.notas.forEach(rn=>{if(!rn||!rn.id||del.has(rn.id))return;const ln=c.notas.find(x=>x.id===rn.id);if(!ln){c.notas.push(rn);ch=true}else if((+rn.d||0)>(+ln.d||0)){Object.assign(ln,rn);ch=true}});
-  if(rc.ndel&&rc.ndel.length){const n0=c.notas.length;c.notas=c.notas.filter(x=>!del.has(x.id));c.ndel=[...del].slice(-300);if(c.notas.length!==n0)ch=true}});
- if(ch){gmSaveNow();try{if(GMS.camp&&GMS.tab==='nt'&&!GMS.view)campRender()}catch(e){}}};
+// aba do mestre sincronizada entre os aparelhos da conta: cada campanha fica com a versão mais nova (mt),
+// anotações dos dois lados se somam, campanhas apagadas somem (GM.gone) e o servidor fica com o aparelho que assumiu por último (hts)
+const ntMerge=(c,rc)=>{let ch=false;if(!Array.isArray(c.notas))c.notas=[];const del=new Set([...(c.ndel||[]),...(rc.ndel||[])]);
+ (Array.isArray(rc.notas)?rc.notas:[]).forEach(rn=>{if(!rn||!rn.id||del.has(rn.id))return;const ln=c.notas.find(x=>x.id===rn.id);if(!ln){c.notas.push(JSON.parse(JSON.stringify(rn)));ch=true}else if((+rn.d||0)>(+ln.d||0)){Object.assign(ln,JSON.parse(JSON.stringify(rn)));ch=true}});
+ if(del.size){const n0=c.notas.length;c.notas=c.notas.filter(x=>!del.has(x.id));const nd=[...del].slice(-300);if(JSON.stringify(nd)!==JSON.stringify(c.ndel||[])){c.ndel=nd;ch=true}if(c.notas.length!==n0)ch=true}return ch};
+const plKeep=(c,old)=>{Object.keys(c.pl||{}).forEach(pid=>{const lp=old&&old[pid];if(lp&&c.pl[pid])PLV.forEach(f=>{if(lp[f]!==undefined)c.pl[pid][f]=lp[f]})})};
+const hostMerge=(c,rc)=>{if(!rc.host||(+rc.hts||0)<=(+c.hts||0))return 0;const was=isHost(c);c.host=rc.host;c.hts=+rc.hts||0;c.hn=rc.hn||'';c.ha=0;return was&&!isHost(c)?2:1};
+const cpy=o=>JSON.parse(JSON.stringify(o));
+let mrT=0;
+const gmRemoteRender=()=>{clearTimeout(mrT);mrT=setTimeout(()=>{try{
+ if(SYS!=='gm'||!GMS.sys)return;
+ const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)||document.querySelector('.gmw')){gmRemoteRender();return}
+ if(!GMS.camp){gmHome();return}
+ if(!camp()){toast('Esta campanha foi apagada em outro aparelho');gmHome();return}
+ if(GMS.view||['tt','qd','rl'].includes(GMS.tab))return;
+ const y=window.scrollY;campRender();window.scrollTo(0,y)}catch(e){}},700)};
+window.gmMergeRemote=raw=>{let o;try{o=JSON.parse(raw)}catch(e){return}if(!o||!Array.isArray(o.camps))return;
+ mtBump();let ch=false;const lost=[];const gone=GM.gone||(GM.gone={});
+ Object.keys(o.gone||{}).forEach(id=>{const t=+o.gone[id]||0;if(t>(+gone[id]||0)){gone[id]=t;ch=true}});
+ const drop=(c,t)=>{gone[c.id]=Math.max(+gone[c.id]||0,t||Date.now());GM.camps=GM.camps.filter(x=>x!==c);delete CK[c.id];if(GMS.camp===c.id)GMS.camp=null;ch=true};
+ // apagadas em outro aparelho (e não mexidas aqui depois disso)
+ GM.camps.slice().forEach(c=>{const t=+gone[c.id]||0;if(t&&t>=(+c.mt||0))drop(c,t)});
+ o.camps.forEach(rc0=>{if(!rc0||!rc0.id||!rc0.code)return;if(gone[rc0.id]&&(+gone[rc0.id]||0)>=(+rc0.mt||0))return;
+  let c=GM.camps.find(x=>x.id===rc0.id);
+  if(!c){
+   const rc=cpy(rc0);rc.pl=rc.pl||{};rc.notas=Array.isArray(rc.notas)?rc.notas:[];rc.ban=rc.ban||[];
+   // a mesma campanha aberta pelo código nos dois aparelhos: fica uma só
+   const dup=GM.camps.find(x=>FC.norm(x.code)===FC.norm(rc.code));
+   if(dup){const rw=dup.pend&&!rc.pend?true:rc.pend&&!dup.pend?false:(+rc.mt||0)!==(+dup.mt||0)?(+rc.mt||0)>(+dup.mt||0):rc.id<dup.id;
+    if(!rw){gone[rc.id]=Math.max(+gone[rc.id]||0,Date.now());ntMerge(dup,rc);hostMerge(dup,rc);ch=true;return}
+    ntMerge(rc,dup);plKeep(rc,dup.pl);if((+dup.hts||0)>(+rc.hts||0)){rc.host=dup.host;rc.hts=dup.hts;rc.hn=dup.hn||'';rc.ha=dup.ha||0}
+    const wasOpen=GMS.camp===dup.id;drop(dup);if(wasOpen)GMS.camp=rc.id}
+   campFix(rc);GM.camps.push(rc);CK[rc.id]=ckey(rc);ch=true;return}
+  if(ntMerge(c,rc0))ch=true;
+  if((+rc0.mt||0)>(+c.mt||0)){const rc=cpy(rc0),keep={notas:c.notas,ndel:c.ndel,host:c.host,hts:c.hts,hn:c.hn,ha:c.ha,pl:c.pl};
+   Object.keys(c).forEach(k=>{if(!(k in rc))delete c[k]});Object.assign(c,rc,keep,{pl:rc.pl||{}});plKeep(c,keep.pl);campFix(c);ch=true}
+  const h=hostMerge(c,rc0);if(h)ch=true;if(h===2)lost.push(c);
+  CK[c.id]=ckey(c)});
+ if(!ch)return;
+ const gk=Object.keys(gone);if(gk.length>300)gk.sort((a,b)=>gone[a]-gone[b]).slice(0,gk.length-300).forEach(k=>delete gone[k]);
+ gmSaveNow();roomSync();
+ if(lost.length){const c=lost.find(x=>x.id===GMS.camp)||lost[0];if(GMS.camp===c.id)wakeOff();toast('O servidor da campanha “'+c.nome+'” passou para '+(c.hn?'o aparelho '+c.hn:'outro aparelho'))}
+ gmRemoteRender()};
+if(window.FC_GMR){const r=window.FC_GMR;window.FC_GMR=null;setTimeout(()=>window.gmMergeRemote(r),0)}
 const gmSave=()=>{clearTimeout(gmT);gmT=setTimeout(gmSaveNow,400)};
 addEventListener('pagehide',()=>gmSaveNow());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')gmSaveNow()});
 const lkSave=()=>{try{localStorage.setItem(K_LK,JSON.stringify(LK))}catch(e){}};
@@ -13160,12 +13214,16 @@ function joinCamp(){popOpen('gjw','Abrir campanha com código',`<p class="mut">U
   setTimeout(()=>claim(0),9000)})}
 function delCamp(id){const c=GM.camps.find(x=>x.id===id);if(!c)return;
  popOpen('gdw','Apagar campanha',`<div class="bkc"><b>Apagar “${esc(c.nome)}”?</b><div class="mut">As anotações, o combate e as fichas guardadas dos jogadores somem deste aparelho. As fichas dos jogadores não são afetadas.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Apagar campanha</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
-  if(a!=='ok')return;GM.camps=GM.camps.filter(x=>x.id!==id);gmSaveNow();popClose('gdw');roomSync();gmHome()})}
+  if(a!=='ok')return;GM.camps=GM.camps.filter(x=>x.id!==id);(GM.gone||(GM.gone={}))[id]=Date.now();gmSaveNow();popClose('gdw');roomSync();gmHome()})}
 // ---------- mestre: dentro da campanha ----------
 const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Bestiário'],['ba','Base'],['qd','Quadro'],['rl','Rolagens'],['nt','Notas']];
 const baseOn=c=>!!(c&&(c.sy||'t20')==='t20'&&c.base&&c.base.on&&Array.isArray(c.base.cm)&&window.baseTab&&(c.compl||[]).includes('ha')&&((c.regras||{}).ha||[]).includes('base'));
 const ctabs=c=>CTABS.filter(([k])=>(k!=='bs'||(c&&(c.sy==='t20'||c.sy==='op'||c.sy==='dnd')&&!!window.besTab))&&(k!=='ba'||baseOn(c)));
-function campOpen(id){gedStop();trans(()=>{GMS.camp=id;GMS.view=null;GMS.tab='jg';{const cc=GM.camps.find(x=>x.id===id);if(cc&&cc.sy)GMS.sys=cc.sy}ROset(false);SYS='gm';themeHub();roomSync();campRender();window.scrollTo(0,0)},1)}
+// o servidor passa sozinho para o aparelho em que o mestre abre ou mexe na campanha por último
+function hostTake(c){if(!c||c.pend||isHost(c))return false;const was=c.host;c.host=DEV;c.hts=Math.max(Date.now(),(+c.hts||0)+1);c.hn='';c.ha=0;gmSaveNow();roomSync();gmPub(c);if(was)toast('Este aparelho agora é o servidor da campanha');return true}
+const hostTouch=()=>{const c=GMS.camp&&camp();if(c&&!c.pend&&!isHost(c)&&hostTake(c))setTimeout(()=>{if(GMS.camp===c.id&&!GMS.view&&GMS.tab==='jg'){const y=window.scrollY;campRender();window.scrollTo(0,y)}},400)};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,hostTouch,true));
+function campOpen(id){gedStop();trans(()=>{GMS.camp=id;GMS.view=null;GMS.tab='jg';{const cc=GM.camps.find(x=>x.id===id);if(cc&&cc.sy)GMS.sys=cc.sy}ROset(false);SYS='gm';themeHub();roomSync();hostTake(GM.camps.find(x=>x.id===id));campRender();window.scrollTo(0,0)},1)}
 const tabOn=k=>(window.pcWinOn&&pcWinOn()&&window.pcHas)?pcHas(k):GMS.tab===k;
 const cpBox=c=>c.sy==='t20'&&window.campComplOn&&campComplOn()?`<div class="gmsv cpbx"><b>Complementos</b><div class="mut">${esc(campComplTxt(c))}</div><div class="bkbt"><button type="button" data-gm="compl">Escolher complementos e regras</button></div></div>`:'';
 function campRender(){const c=camp();if(!c){gmHome();return}SYS='gm';GMS.sys=c.sy||GMS.sys;themeHub();if(isHost(c)&&!GMS.view)wakeOn();else wakeOff();
@@ -13184,9 +13242,9 @@ function stRefresh(){const c=camp(),el=document.getElementById('gmst');if(!c||!e
 function hostBox(c){
  if(c.pend)return `<div class="gmsv"><b>Servidor da campanha</b><div class="mut">Procurando quem é o servidor…</div></div>`;
  if(isHost(c))return `<div class="gmsv host"><b>Este aparelho é o servidor</b><div class="mut">Ele recebe as fichas e fica visível como “mestre online” para os jogadores. Mantenha o app aberto durante a sessão; a tela fica acesa enquanto a campanha estiver aberta.</div></div>`;
- return `<div class="gmsv"><b>O servidor é outro aparelho${c.hn?' ('+esc(c.hn)+')':''}</b><div class="mut">Aqui você só acompanha: remover jogadores e mostrar a ordem do combate ficam com o servidor.</div><div class="bkbt"><button type="button" data-gm="host">Tornar este aparelho o servidor</button></div></div>`}
+ return `<div class="gmsv"><b>O servidor é outro aparelho${c.hn?' ('+esc(c.hn)+')':''}</b><div class="mut">Aqui você só acompanha: remover jogadores e mostrar a ordem do combate ficam com o servidor. Ao mexer na campanha neste aparelho, ele vira o servidor sozinho.</div><div class="bkbt"><button type="button" data-gm="host">Tornar este aparelho o servidor</button></div></div>`}
 function hostAsk(){const c=camp();if(!c||isHost(c))return;
- popOpen('ghw','Trocar o servidor',`<div class="bkc"><b>Tornar este aparelho o servidor de “${esc(c.nome)}”?</b><div class="mut">O aparelho atual${c.hn?' ('+esc(c.hn)+')':''} deixa de ser o servidor assim que este se conectar. Anotações e combate ficam guardados no aparelho antigo; para levá-los, use o backup.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Tornar este o servidor</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
+ popOpen('ghw','Trocar o servidor',`<div class="bkc"><b>Tornar este aparelho o servidor de “${esc(c.nome)}”?</b><div class="mut">O aparelho atual${c.hn?' ('+esc(c.hn)+')':''} deixa de ser o servidor assim que este se conectar. ${window.FCCLOUD&&FCCLOUD.state().U?'Com a sua conta conectada, anotações e combate vêm junto sozinhos.':'Anotações e combate ficam guardados no aparelho antigo; para levá-los, use o backup (ou entre na sua conta nos dois aparelhos).'}</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Tornar este o servidor</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
   if(a!=='ok')return;c.host=DEV;c.hts=Date.now();c.hn='';c.ha=0;gmSaveNow();roomSync();gmPub(c);popClose('ghw');campRender();toast('Este aparelho agora é o servidor da campanha')})}
 // tela acesa enquanto o servidor está com a campanha aberta
 let WL=null;

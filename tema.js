@@ -1,0 +1,127 @@
+// ===== Falha Crítica · tema "Noite Esmeralda" =====
+// Monta a tela inicial nova (destaques, fichas recentes, cards dos sistemas) e a barra inferior.
+// Só usa o que o app já tem (db, SYSTEMS, openSys, NOVID...), sem mudar dados nem regras.
+(()=>{
+const D=document,H=D.documentElement;
+H.classList.add('fcx');H.setAttribute('data-theme','dark');
+try{const m=D.querySelector('meta[name="theme-color"]');if(m)m.content='#0a101c'}catch(e){}
+const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={
+ d20:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1M7.6 14.4 12 21.5l4.4-7.1"/></svg>',
+ stack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 4.6-9 4.6-9-4.6z"/><path d="m3 12 9 4.6 9-4.6M3 16.4 12 21l9-4.6"/></svg>',
+ crown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 8 8 12l4-7 4 7 4.5-4-1.8 10.5H5.3z"/><path d="M5.5 21h13"/></svg>',
+ menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20c.8-3.6 3.3-5.6 6.2-5.6s5.4 2 6.2 5.6"/><path d="M15.5 4.8a3.4 3.4 0 0 1 0 6.4M18 14.6c1.8.7 3 2.4 3.4 5"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+ l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
+ r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>'};
+
+// ---------- fichas abertas recentemente (só neste aparelho) ----------
+const RK='fc_recentes';
+const rec=()=>{try{return JSON.parse(localStorage.getItem(RK)||'{}')||{}}catch(e){return {}}};
+const mark=id=>{if(!id)return;const r=rec();r[id]=Date.now();const ks=Object.keys(r).sort((a,b)=>r[b]-r[a]).slice(0,40);const o={};ks.forEach(k=>o[k]=r[k]);try{localStorage.setItem(RK,JSON.stringify(o))}catch(e){}};
+// toque num card de ficha em qualquer lista de sistema (o botão de apagar não conta)
+D.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||t.closest('button:not(.card)'))return;const c=t.closest('#app .card[data-open],#app .card[data-id]');if(c)mark(c.dataset.open||c.dataset.id)},true);
+let lastCur=null;
+setInterval(()=>{const c=G('cur');const id=c&&c.id;if(id&&id!==lastCur){lastCur=id;mark(id)}else if(!id)lastCur=null},1200);
+
+const SYS=()=>G('SYSTEMS')||[];
+const sysOf=c=>c&&c.sis?c.sis:'t20';
+const sysName=id=>{const s=SYS().find(x=>x.id===id);return s?s.nome:({t20:'Tormenta20',dnd:'D&D 5e',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',cl:'Clarissima Luceat',rup:'A Ruptura',opr:'OP RPG'}[id]||id)};
+const str=v=>typeof v==='string'?v.trim():'';
+const level=c=>{const n=c.nivel!=null?c.nivel:c.nv;return (typeof n==='number'||(typeof n==='string'&&/^\d+$/.test(n)))&&+n>0?'Nível '+n:''};
+const subOf=c=>[sysName(sysOf(c)),[str(c.classe),level(c)].filter(Boolean).join(' ')].filter(Boolean).join(' • ');
+const visible=c=>{const id=sysOf(c);return SYS().some(s=>s.id===id&&!s.menu&&!s.lock)};
+function recentes(all){const db=(G('db')||[]).filter(c=>c&&c.id&&visible(c));const r=rec();
+ const idx=new Map(db.map((c,i)=>[c.id,i]));
+ const L=db.slice().sort((a,b)=>((r[b.id]||0)-(r[a.id]||0))||(idx.get(a.id)-idx.get(b.id)));
+ return {L:all?L:L.slice(0,3),n:db.length}}
+
+// abre uma ficha a partir da tela inicial: entra no sistema e toca no card dela
+function abrirFicha(c){const os=G('openSys');if(!os)return;os(sysOf(c));let t=0;
+ const tk=()=>{const el=[...D.querySelectorAll('#app .card[data-open],#app .card[data-id]')].find(e=>(e.dataset.open||e.dataset.id)===c.id);
+  if(el){el.click();return}if(++t<30)setTimeout(tk,80)};setTimeout(tk,120)}
+
+function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id===id);return s&&s.img?s.img:''};
+ const NV=G('NOVID');
+ const sist=S.filter(x=>!x.menu&&x.img&&!x.lock);
+ if(sist.length)out.push({pill:'🔥 Destaque',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. Fichas que fazem as contas sozinhas: vida, defesa, perícias e magias.',b:'Criar ficha agora',ic:IC.d20,bg:img('t20')||sist[0].img,go:()=>scrollSys()});
+ if(S.some(x=>x.id==='gm'))out.push({am:1,pill:'Painel do narrador',t:'Central do Mestre',p:(S.find(x=>x.id==='gm').sub||'')+'. Acompanhe a mesa em tempo real com os seus jogadores.',b:'Abrir a Central',ic:IC.play,bg:img('dnd')||img('op'),go:()=>G('openSys')&&G('openSys')('gm')});
+ if(NV&&NV[0])out.push({pill:'Novidades · v'+NV[0].v,t:'O que mudou',p:(NV[0].i||[]).join(' '),b:'Ver novidades',ic:IC.r,bg:img('fm')||img('op'),go:()=>{const n=D.querySelector('#app [data-novid]');if(n)n.click()}});
+ if(S.some(x=>x.id==='tut'))out.push({pill:'Tutorial',t:'Aprenda em vídeos curtos',p:'Primeiros passos, rolagens, mesa online e muito mais.',b:'Assistir',ic:IC.play,bg:'tut/primeiros-passos.jpg',go:()=>G('openSys')&&G('openSys')('tut')});
+ return out}
+function scrollSys(){const h=D.querySelector('#app .hml.fx-sys');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
+
+let heroTimer=null;
+function hero(){const sl=heroSlides();if(!sl.length)return null;const w=D.createElement('section');w.className='fx-hero';w.setAttribute('aria-label','Destaques');
+ w.innerHTML=`<div class="fx-track">${sl.map((s,i)=>`<article class="fx-slide${s.am?' am':''}" aria-roledescription="slide" aria-label="${i+1} de ${sl.length}"><i style="background-image:url('${E(s.bg)}')"></i><span class="fx-pill">${E(s.pill)}</span><h2>${E(s.t)}</h2><p>${E(s.p)}</p><button type="button" class="fx-cta" data-fxgo="${i}">${s.ic}${E(s.b)}</button></article>`).join('')}</div>${sl.length>1?`<button type="button" class="fx-arr l" aria-label="Anterior">${IC.l}</button><button type="button" class="fx-arr r" aria-label="Próximo">${IC.r}</button><div class="fx-dots">${sl.map((_,i)=>`<b${i?'':' class="on"'}></b>`).join('')}</div>`:''}`;
+ const tr=w.querySelector('.fx-track'),dots=[...w.querySelectorAll('.fx-dots b')];
+ const at=()=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
+ const go=i=>{const n=sl.length;i=(i+n)%n;tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'})};
+ tr.addEventListener('scroll',()=>{const i=at();dots.forEach((d,k)=>d.classList.toggle('on',k===i))},{passive:true});
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-fxgo]');if(b){sl[+b.dataset.fxgo].go();return}
+  if(e.target.closest('.fx-arr.l'))go(at()-1);else if(e.target.closest('.fx-arr.r'))go(at()+1)});
+ clearInterval(heroTimer);
+ if(sl.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let hold=0;
+  ['pointerdown','touchstart','focusin'].forEach(ev=>w.addEventListener(ev,()=>{hold=Date.now()},{passive:true}));
+  heroTimer=setInterval(()=>{if(!w.isConnected){clearInterval(heroTimer);return}if(Date.now()-hold<9000||D.hidden)return;go(at()+1)},6500)}
+ return w}
+
+function recentBox(all){const {L,n}=recentes(all);const w=D.createElement('section');w.className='fx-recent';
+ w.innerHTML=`<div class="fx-sh"><b>${IC.users}Fichas recentes</b>${n>3?`<button type="button" data-fxall>${all?'Mostrar menos':`Ver todas (${n})`}</button>`:''}</div>`+
+ (L.length?`<div class="fx-rc">${L.map(c=>{const s=sysOf(c),nm=str(c.nome)||'Sem nome';return `<button type="button" class="fx-fc" data-fxf="${E(c.id)}"><span class="fx-av ${E(s)}" aria-hidden="true">${E(nm.charAt(0).toUpperCase())}</span><span><b>${E(nm)}</b><small>${E(subOf(c))}</small></span><span class="fx-go" aria-hidden="true">Abrir ›</span></button>`}).join('')}</div>`
+ :`<div class="fx-empty"><b>Nenhuma ficha ainda</b>Escolha um sistema abaixo e toque em “Nova ficha”.</div>`);
+ w.addEventListener('click',e=>{const a=e.target.closest('[data-fxall]');if(a){w.replaceWith(recentBox(!all));return}
+  const f=e.target.closest('[data-fxf]');if(f){const c=(G('db')||[]).find(x=>x.id===f.dataset.fxf);if(c)abrirFicha(c)}});
+ return w}
+
+function enhanceHub(g){if(g.dataset.fx)return;g.dataset.fx='1';
+ const ml=g.querySelector(':scope>.hml');
+ const S=SYS();
+ // cards dos sistemas: imagem em cima, nome, descrição e contagem embaixo
+ g.querySelectorAll(':scope>.card.sys.cover').forEach(el=>{const id=el.dataset.sys||el.dataset.lock;const s=S.find(x=>x.id===id);if(!s||el.querySelector('.fx-sb'))return;
+  let n=0;try{n=s.conta()}catch(e){}const U=s.un||['ficha','fichas'];
+  const b=D.createElement('span');b.className='fx-sb';
+  b.innerHTML=`<b>${E(s.nome)}</b><small>${E(s.sub||'')}</small><span>${s.lock?'<i>Bloqueado por enquanto</i>':`<i>${n?n+' '+(n>1?U[1]:U[0]):'Nenhuma '+U[0]+' ainda'}</i><i>Entrar ${IC.r.replace('<svg','<svg width="16" height="16"')}</i>`}</span>`;
+  el.appendChild(b)});
+ if(ml){ml.classList.add('fx-sys');const b=ml.querySelector('b');if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',IC.stack);
+  const sp=ml.querySelector('span');if(sp)sp.remove();
+  const h=hero(),r=recentBox(false);const hint=D.createElement('p');hint.className='fx-hint';hint.textContent='Escolha um sistema para criar ou abrir as suas fichas.';
+  ml.before(...[h,r].filter(Boolean));ml.after(hint)}}
+
+function enhanceTitle(){const t=D.getElementById('ttl');if(!t)return;
+ const want=H.classList.contains('hubm')&&G('SYS')==null&&D.querySelector('#app .hubg');
+ const tg=t.querySelector('.fx-tg');
+ if(want&&!tg){const tx=t.textContent;t.innerHTML=`<span><span class="fx-nm">${E(tx)}</span><span class="fx-tg">Fichas de RPG</span></span>`}
+ else if(!want&&tg){const nm=t.querySelector('.fx-nm');t.textContent=nm?nm.textContent:t.textContent}}
+
+// ---------- barra inferior ----------
+let bar=null;
+function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Atalhos');bar.hidden=true;
+ bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['m','Mestre',IC.crown],['n','Menu',IC.menu]].map(([k,l,i])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span></button>`).join('');
+ D.body.appendChild(bar);
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
+  const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
+  if(k==='f')toHub(()=>{const r=D.querySelector('#app .fx-recent');if(r&&window.scrollY>40)r.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
+  else if(k==='s')toHub(scrollSys);
+  else if(k==='m'){if(G('SYS')!=='gm'&&G('openSys'))G('openSys')('gm')}
+  else if(k==='n')toHub(()=>{const m=D.getElementById('fcmn');if(m&&!m.hidden)m.click()})});
+ return bar}
+function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav');
+ const onHub=sys==null&&!!D.querySelector('#app .hubg');
+ // na lista de campanhas do Mestre (sem abas abertas) a barra também aparece
+ const onGm=sys==='gm'&&H.classList.contains('hubm')&&(!nav||nav.hidden)&&!D.querySelector('#app .gmt,#app [data-gmtab]');
+ const show=onHub||onGm;b.hidden=!show;H.classList.toggle('fxb',show);
+ b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',(x.dataset.fxb==='m'&&onGm)||(x.dataset.fxb==='f'&&onHub)))}
+
+function tick(){const g=D.querySelector('#app .hubg');if(g)enhanceHub(g);enhanceTitle();updBar()}
+let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;tick()})};
+function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true});
+ new MutationObserver(sched).observe(H,{attributes:true,attributeFilter:['class']});
+ const nv=D.getElementById('nav');if(nv)new MutationObserver(sched).observe(nv,{attributes:true,attributeFilter:['hidden']});
+ const tt=D.getElementById('ttl');if(tt)new MutationObserver(()=>{if(!tt.querySelector('.fx-tg'))sched()}).observe(tt,{childList:true});
+ // garante o tema escuro mesmo se algo trocar o atributo
+ new MutationObserver(()=>{if(H.getAttribute('data-theme')!=='dark')H.setAttribute('data-theme','dark')}).observe(H,{attributes:true,attributeFilter:['data-theme']})}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();

@@ -7560,7 +7560,7 @@ const onChat=()=>typeof SYS!=='undefined'&&SYS==='chat';
 function render(){if(!onChat())return;document.documentElement.classList.remove('cl','rup','op','hubm');
  const T=document.getElementById('ttl');if(T){T.textContent=ST.v==='dm'&&ST.dm?(window.FCP?FCP.name(ST.dm.peer,'Conversa'):'Conversa'):'Chat';if(ST.v!=='dm'){const b=document.createElement('span');b.className='fcbeta';b.textContent='Beta';T.append(b)}}
  const bk=document.getElementById('bk');if(bk)bk.hidden=false;const nav=document.getElementById('nav');if(nav)nav.hidden=true;
- app().innerHTML=`<div class="fch${ST.v==='dm'?' fch-dm':''}" id="fch">${body()}</div>`;fit();
+ app().innerHTML=`<div class="fch${ST.v==='dm'?' fch-dm':''}" id="fch">${body()}</div>`;fit();requestAnimationFrame(fit);setTimeout(fit,350);
  const L=document.getElementById('fchl');if(L){L.scrollTop=L.scrollHeight}}
 function tabsH(){return `<div class="fchtabs" role="tablist"><button type="button" role="tab" data-chu="tab" data-v="pub" aria-selected="${ST.v==='pub'}" class="${ST.v==='pub'?'on':''}">Público</button><button type="button" role="tab" data-chu="tab" data-v="dms" aria-selected="${ST.v!=='pub'}" class="${ST.v!=='pub'?'on':''}">Privado${unreadN()?`<i class="fchdot">${unreadN()}</i>`:''}</button></div>`}
 function body(){const u=me();

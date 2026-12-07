@@ -199,11 +199,17 @@ const GI={
  org:S('<rect x="3" y="3.5" width="7.5" height="17" rx="1.6"/><rect x="13.5" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="14" width="7.5" height="6.5" rx="1.6"/>')};
 const DEF=S('<circle cx="12" cy="12" r="8"/>');
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-let last=null,lastOn='';
+let last=null,lastOn='',ro=null;
+// mede a aba pela posição real na tela (sem arredondar), relativa à barra: o destaque fica sempre centrado
+const pos=b=>{const n=b.parentNode,R=n.getBoundingClientRect(),r=b.getBoundingClientRect();return {x:r.left-R.left-n.clientLeft+n.scrollLeft,y:r.top-R.top-n.clientTop+n.scrollTop,w:r.width,h:r.height}};
+// se a barra ou as abas mudarem de tamanho (girar a tela, fonte carregando), o destaque se reposiciona sem animar
+function sync(){const n=D.getElementById('nav');if(!n||!n.classList.contains('gmnav'))return;const a=n.querySelector(':scope>button[data-gmt].on'),i=n.querySelector(':scope>.gmn-ind');if(!a||!i)return;
+ const p=pos(a);if(last&&Math.abs(last.p.x-p.x)<.5&&Math.abs(last.p.w-p.w)<.5&&Math.abs(last.p.y-p.y)<.5&&Math.abs(last.p.h-p.h)<.5)return;
+ i.style.transition='none';i.style.transform=`translate(${p.x}px,${p.y}px)`;i.style.width=p.w+'px';i.style.height=p.h+'px';void i.offsetWidth;i.style.transition='';if(last)last.p=p}
 const isGm=n=>!n.hidden&&(!!n.querySelector(':scope>button[data-gmt]')||(G('SYS')==='gm'&&!!n.querySelector(':scope>button[data-pcw]')));
 function paint(){const n=D.getElementById('nav');if(!n)return;const on=isGm(n);
  n.classList.toggle('gmnav',on);H.classList.toggle('gmn',on);
- if(!on){last=null;lastOn='';if(n.getAttribute('aria-label')==='Abas da campanha')n.removeAttribute('aria-label');return}
+ if(!on){last=null;lastOn='';if(ro)ro.disconnect();if(n.getAttribute('aria-label')==='Abas da campanha')n.removeAttribute('aria-label');return}
  if(!n.getAttribute('aria-label'))n.setAttribute('aria-label','Abas da campanha');
  n.querySelectorAll(':scope>button').forEach(b=>{if(b.querySelector('.gmn-i'))return;
   const k=b.dataset.gmt||b.dataset.pcw||(b.hasAttribute('data-pcw-org')?'org':''),l=b.textContent.trim();
@@ -219,11 +225,12 @@ function paint(){const n=D.getElementById('nav');if(!n)return;const on=isGm(n);
  let ind=n.querySelector(':scope>.gmn-ind');
  if(!act){if(ind)ind.remove();return}
  if(!ind){ind=D.createElement('span');ind.className='gmn-ind';ind.setAttribute('aria-hidden','true');n.prepend(ind)}
- const pos=b=>({x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight});
  const set=p=>{ind.style.transform=`translate(${p.x}px,${p.y}px)`;ind.style.width=p.w+'px';ind.style.height=p.h+'px'};
  const to=pos(act),k=act.dataset.gmt;
- if(last&&last.k!==k&&!RM()){ind.style.transition='none';set(last.p);void ind.offsetWidth;ind.style.transition='';requestAnimationFrame(()=>set(to));act.classList.add('gmn-pop')}else set(to);
+ if(last&&last.k!==k&&!RM()){ind.style.transition='none';set(last.p);void ind.offsetWidth;ind.style.transition='';requestAnimationFrame(()=>set(pos(act)));act.classList.add('gmn-pop')}else set(to);
  last={k,p:to};
+ if(!ro&&window.ResizeObserver){ro=new ResizeObserver(sync);}
+ if(ro){ro.disconnect();ro.observe(n);n.querySelectorAll(':scope>button').forEach(b=>ro.observe(b))}
  // a aba ativa fica à vista se a barra precisar rolar
  try{if(n.scrollWidth>n.clientWidth+2)act.scrollIntoView({block:'nearest',inline:'center',behavior:RM()?'auto':'smooth'})}catch(e){}}
 function start(){const n=D.getElementById('nav');if(!n)return;

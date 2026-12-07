@@ -61,7 +61,8 @@ function render(){if(G('SYS')!=='doa')return;H.classList.remove('cl','rup','op',
   <p>O Falha Crítica é gratuito e feito nas horas vagas. Se ele ajuda a sua mesa e você quiser dar uma força, qualquer valor ajuda a manter o site no ar e a trazer novidades.</p></div></section>
  <section class="doa-av" role="note" aria-labelledby="doa-avt"><b id="doa-avt">${IC.info}Antes de doar, leia</b>
   <p>Esta é uma <strong>doação voluntária</strong>, não uma compra. Doar <strong>não libera</strong> sistemas, fichas, recursos ou qualquer vantagem no site: tudo continua igual para todo mundo, doando ou não.</p>
-  <p>O único agradecimento é a <span class="fcpb fcpb-apo">♥ Apoiador</span> no seu perfil da Comunidade. Doe só se quiser e só o que couber no seu bolso.</p></section>
+  <p>O único agradecimento é a <span class="fcpb fcpb-apo">♥ Apoiador</span> no seu perfil da Comunidade. Doe só se quiser e só o que couber no seu bolso.</p>
+  <p class="doa-min"><strong>A TAG de apoiador só vale para doações a partir de R$ 1,00 (um real).</strong></p></section>
  ${ap?`<div class="doa-ok">${IC.ok}<span><b>Você já é apoiador.</b> Obrigado de verdade! A TAG já aparece no seu perfil.</span></div>`:''}
  <section class="doa-card"><h3>Pix com QR code</h3>
   <div class="doa-qr"><img src="${IMG}" alt="QR code do Pix do Itaú para doação a ${E(NOME)}" width="1217" height="1217" decoding="async" onerror="this.parentNode.classList.add('fb');this.remove()"><div class="doa-qrfb" role="img" aria-label="QR code do Pix para doação a ${E(NOME)}">${QR}</div></div>
@@ -81,16 +82,16 @@ function tagH(){const c=C(),u=me();
  if(!u)return `<p class="mut doa-hint">A TAG fica no seu perfil, então primeiro entre na sua conta e escolha um nickname.</p><button type="button" class="btn" data-doa="login">Entrar com Google</button>`;
  const P=window.FCP&&FCP.get(u.uid),nk=P&&P.nk||'';
  if(!nk)return `<p class="mut doa-hint">Para receber a TAG você precisa de um nickname no seu perfil.</p><button type="button" class="btn" data-doa="perfil">Criar meu nickname</button>`;
- return `<p class="mut doa-hint">Conte o nome que aparece no seu Pix para a doação ser encontrada. A TAG vai para <b>@${E(nk)}</b> e é colocada à mão, então pode levar alguns dias.</p>
+ return `<p class="mut doa-hint">A TAG é só para quem doou <b>no mínimo R$ 1,00</b>. Conte o nome que aparece no seu Pix para a doação ser encontrada. A TAG vai para <b>@${E(nk)}</b> e é colocada à mão, então pode levar alguns dias.</p>
  <label class="doa-l" for="doa-pn">Nome no Pix</label><input id="doa-pn" class="doa-in" maxlength="80" autocomplete="name" placeholder="Como aparece no comprovante">
- <label class="doa-l" for="doa-dt">Dia e valor (opcional)</label><input id="doa-dt" class="doa-in" maxlength="60" placeholder="Ex.: 07/12, R$ 10">
+ <label class="doa-l" for="doa-dt">Dia e valor da doação</label><input id="doa-dt" class="doa-in" maxlength="60" placeholder="Ex.: 07/12, R$ 10,00">
  <button type="button" class="btn doa-send" data-doa="send" ${ST.busy?'disabled':''}>${ST.busy?'Enviando…':'Pedir a TAG de apoiador'}</button>`}
 
 // ---------- painel do dono ----------
 function paintAdm(){const box=D.getElementById('doa-adm');if(!box)return;if(!isAdm()){box.innerHTML='';return}
  const L=APO.slice();if(window.FCP&&FCP.load)FCP.load(L).then(ch=>{if(ch&&G('SYS')==='doa')paintAdm()});
  box.innerHTML=`<section class="doa-card doa-admc"><h3>Apoiadores <small>só você vê</small></h3>
- <p class="mut doa-hint">Os pedidos chegam em <b>Conta › Sugestões recebidas</b>. Confira a doação no banco e dê a TAG pelo nickname.</p>
+ <p class="mut doa-hint">Os pedidos chegam em <b>Conta › Sugestões recebidas</b>. Confira no banco se a doação foi de pelo menos R$ 1,00 e dê a TAG pelo nickname.</p>
  <div class="doa-row"><input id="doa-ank" class="doa-in" maxlength="21" placeholder="@nickname" autocapitalize="off" autocomplete="off" spellcheck="false"><button type="button" class="btn" data-doa="add" ${ST.adm.st==='busy'?'disabled':''}>Dar TAG</button></div>
  ${ST.adm.err?`<p class="doa-err">${E(ST.adm.err)}</p>`:''}
  ${L.length?`<ul class="doa-ls">${L.map(uid=>`<li><span>${E(window.FCP?FCP.name(uid,'conta '+uid.slice(0,6)):uid)}</span><button type="button" class="btn" data-doa="rm" data-uid="${E(uid)}">Tirar</button></li>`).join('')}</ul>`:'<p class="mut doa-hint">Ninguém com a TAG ainda.</p>'}
@@ -109,6 +110,7 @@ D.addEventListener('click',async e=>{const b=e.target&&e.target.closest?e.target
  if(a==='perfil'){const o=G('openSys');if(o)o('perfil');return}
  if(a==='send'){const pn=(D.getElementById('doa-pn')||{}).value||'',dt=(D.getElementById('doa-dt')||{}).value||'';
   if(pn.trim().length<3){say('Escreva o nome que aparece no Pix');return}
+  if(dt.trim().length<3){say('Escreva o dia e o valor da doação');return}
   const u=me(),P=u&&window.FCP&&FCP.get(u.uid),nk=P&&P.nk||'';
   ST.busy=true;D.getElementById('doa-tag').innerHTML='<h3>Já doei: quero a TAG</h3>'+tagH();
   try{if(!window.fcSugAdd)throw new Error('sem');await window.fcSugAdd({t:'Apoio',s:'TAG de apoiador',m:'Pedido de TAG de apoiador\n@'+nk+'\nNome no Pix: '+pn.trim()+(dt.trim()?'\nDia/valor: '+dt.trim():''),c:'@'+nk,v:G('APP_V')||'',a:navigator.userAgent});ST.sent=true}
@@ -159,6 +161,7 @@ const st=D.createElement('style');st.textContent=`
 .doa-qr{width:min(330px,84vw);margin:4px auto 12px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
 .doa-qr img{display:block;width:122%;height:auto;margin:-9% -11% -7%}
 .doa-qrfb{display:none;padding:10px;aspect-ratio:1}.doa-qr.fb .doa-qrfb{display:block}.doa-qrfb svg{display:block;width:100%;height:100%}
+.doa-min{padding:9px 12px;border-radius:10px;background:color-mix(in srgb,#f59e0b 20%,var(--card));border:1px dashed #f59e0b;color:var(--ink)}
 .doa-hint{font-size:14px;color:var(--mut)}
 .doa-code{display:block;width:100%;box-sizing:border-box;margin:12px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);font:500 12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;resize:none}
 .doa .btn{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}

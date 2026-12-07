@@ -53,7 +53,7 @@ function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id
  const NV=G('NOVID');
  const sist=S.filter(x=>!x.menu&&x.img&&!x.lock);
  if(sist.length)out.push({pill:'🔥 Destaque',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. Fichas que fazem as contas sozinhas: vida, defesa, perícias e magias.',b:'Criar ficha agora',ic:IC.d20,bg:img('t20')||sist[0].img,go:()=>scrollSys()});
- if(window.doaOpen)out.unshift({cls:'doa',pill:'♥ Apoie o site',t:'Apoie o Falha Crítica',p:'Doe qualquer valor por Pix. É só doação: não libera nada no site, só dá a TAG de apoiador no perfil.',b:'Quero apoiar',ic:IC.heart,bg:'',go:()=>window.doaOpen()});
+ if(window.doaOpen)out.unshift({cls:'doa',pill:'♥ Apoie o site',t:'Apoie o Falha Crítica',p:'Doe por Pix. É só doação: não libera nada no site. Doando a partir de R$ 1, você ganha a TAG de apoiador no perfil.',b:'Quero apoiar',ic:IC.heart,bg:'',go:()=>window.doaOpen()});
  if(S.some(x=>x.id==='gm'))out.push({am:1,pill:'Painel do narrador',t:'Central do Mestre',p:(S.find(x=>x.id==='gm').sub||'')+'. Acompanhe a mesa em tempo real com os seus jogadores.',b:'Abrir a Central',ic:IC.play,bg:img('dnd')||img('op'),go:()=>G('openSys')&&G('openSys')('gm')});
  if(NV&&NV[0])out.push({pill:'Novidades · v'+NV[0].v,t:'O que mudou',p:(NV[0].i||[]).join(' '),b:'Ver novidades',ic:IC.r,bg:img('fm')||img('op'),go:()=>{const n=D.querySelector('#app [data-novid]');if(n)n.click()}});
  if(S.some(x=>x.id==='tut'))out.push({pill:'Tutorial',t:'Aprenda em vídeos curtos',p:'Primeiros passos, rolagens, mesa online e muito mais.',b:'Assistir',ic:IC.play,bg:'tut/primeiros-passos.jpg',go:()=>G('openSys')&&G('openSys')('tut')});

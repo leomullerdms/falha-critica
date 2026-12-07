@@ -207,3 +207,11 @@ html.fxapp .hbintro{border-radius:20px!important;border-color:var(--fx-line)!imp
 html.fxapp .card.tutc{border:1px solid var(--fx-line)!important;border-radius:20px!important;overflow:hidden}
 html.fxapp .rmc{border-radius:20px!important;border-color:var(--fx-line2)!important;background:linear-gradient(180deg,var(--fx-card2),var(--fx-card))!important;box-shadow:none!important}
 html.fxapp .rmc::before,html.fxapp .rmc::after{display:none!important}
+
+/* destaques sem foto: Chat (azul) e Roadmap (âmbar) */
+.fx-slide.chat>i{filter:none;transform:none;background:radial-gradient(110% 90% at 85% 10%,rgba(56,189,248,.5),transparent 55%),radial-gradient(90% 80% at 10% 30%,rgba(16,185,129,.35),transparent 60%),linear-gradient(160deg,#0b2740,#0c1a2e 55%,#0a101c)!important}
+.fx-slide.chat .fx-pill{border-color:rgba(125,211,252,.5);background:rgba(56,189,248,.16);color:#7dd3fc}
+.fx-slide.chat .fx-cta{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#04202f;box-shadow:0 10px 24px -10px rgba(56,189,248,.8)}
+.fx-slide.road>i{filter:none;transform:none;background:radial-gradient(110% 90% at 85% 10%,rgba(251,191,36,.45),transparent 55%),radial-gradient(90% 80% at 10% 30%,rgba(217,119,6,.35),transparent 60%),linear-gradient(160deg,#33210a,#1c160f 55%,#0a101c)!important}
+.fx-slide.road .fx-pill{border-color:rgba(251,191,36,.45);background:rgba(245,158,11,.16);color:#fbbf24}
+.fx-slide.road .fx-cta{background:linear-gradient(135deg,#f59e0b,#d97706);color:#2a1702;box-shadow:0 10px 24px -10px rgba(245,158,11,.8)}

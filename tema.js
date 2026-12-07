@@ -20,6 +20,7 @@ const IC={
  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 19.5 6v6c0 4.8-3.2 8.1-7.5 9.7C7.7 20.1 4.5 16.8 4.5 12V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></svg>',
  l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-9.2-9.4C1.7 7.8 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.5 3.3 4.4 6.6-1.7 5-9.2 9.4-9.2 9.4z"/></svg>',
  r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>'};
 
 // ---------- fichas abertas recentemente (só neste aparelho) ----------
@@ -48,19 +49,19 @@ function abrirFicha(c){const os=G('openSys');if(!os)return;os(sysOf(c));let t=0;
  const tk=()=>{const el=[...D.querySelectorAll('#app .card[data-open],#app .card[data-id]')].find(e=>(e.dataset.open||e.dataset.id)===c.id);
   if(el){el.click();return}if(++t<30)setTimeout(tk,80)};setTimeout(tk,120)}
 
-function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id===id);return s&&s.img?s.img:''};
- const NV=G('NOVID');
+function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id===id);return s&&s.img?s.img:''};const has=id=>S.some(x=>x.id===id);const os=id=>{const o=G('openSys');if(o)o(id)};
+ // ordem dos destaques: Doações, Chat, Roadmap e o convite para criar a ficha
+ if(window.doaOpen)out.push({cls:'doa',pill:'♥ Apoie o site',t:'Apoie o Falha Crítica',p:'Doe por Pix. É só doação: não libera nada no site. Doando a partir de R$ 1, você ganha a TAG de apoiador no perfil.',b:'Quero apoiar',ic:IC.heart,bg:'',go:()=>window.doaOpen()});
+ if(has('chat'))out.push({cls:'chat',pill:'Novo · Chat',t:'Converse com a Comunidade',p:'Chat público para falar com todo mundo e conversas privadas protegidas com criptografia de ponta a ponta.',b:'Abrir o chat',ic:IC.chat,bg:'',go:()=>os('chat')});
+ if(has('road'))out.push({cls:'road',pill:'Roadmap',t:'O que vem por aí',p:'Veja o que já chegou e o que está nos planos: novos sistemas, ferramentas para o Mestre e mais.',b:'Ver o roadmap',ic:IC.map,bg:'',go:()=>os('road')});
  const sist=S.filter(x=>!x.menu&&x.img&&!x.lock);
- if(sist.length)out.push({pill:'🔥 Destaque',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. Fichas que fazem as contas sozinhas: vida, defesa, perícias e magias.',b:'Criar ficha agora',ic:IC.d20,bg:img('t20')||sist[0].img,go:()=>scrollSys()});
- if(S.some(x=>x.id==='gm'))out.push({am:1,pill:'Painel do narrador',t:'Central do Mestre',p:(S.find(x=>x.id==='gm').sub||'')+'. Acompanhe a mesa em tempo real com os seus jogadores.',b:'Abrir a Central',ic:IC.play,bg:img('dnd')||img('op'),go:()=>G('openSys')&&G('openSys')('gm')});
- if(NV&&NV[0])out.push({pill:'Novidades · v'+NV[0].v,t:'O que mudou',p:(NV[0].i||[]).join(' '),b:'Ver novidades',ic:IC.r,bg:img('fm')||img('op'),go:()=>{const n=D.querySelector('#app [data-novid]');if(n)n.click()}});
- if(S.some(x=>x.id==='tut'))out.push({pill:'Tutorial',t:'Aprenda em vídeos curtos',p:'Primeiros passos, rolagens, mesa online e muito mais.',b:'Assistir',ic:IC.play,bg:'tut/primeiros-passos.jpg',go:()=>G('openSys')&&G('openSys')('tut')});
+ if(sist.length)out.push({pill:'🔥 Fichas',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. A ficha faz as contas sozinha.',b:'Criar ficha agora',ic:IC.d20,bg:img('t20')||sist[0].img,go:()=>scrollSys()});
  return out}
 function scrollSys(){const h=D.querySelector('#app .hml.fx-sys');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
 
 let heroTimer=null;
 function hero(){const sl=heroSlides();if(!sl.length)return null;const w=D.createElement('section');w.className='fx-hero';w.setAttribute('aria-label','Destaques');
- w.innerHTML=`<div class="fx-track">${sl.map((s,i)=>`<article class="fx-slide${s.am?' am':''}" aria-roledescription="slide" aria-label="${i+1} de ${sl.length}"><i style="background-image:url('${E(s.bg)}')"></i><span class="fx-pill">${E(s.pill)}</span><h2>${E(s.t)}</h2><p>${E(s.p)}</p><button type="button" class="fx-cta" data-fxgo="${i}">${s.ic}${E(s.b)}</button></article>`).join('')}</div>${sl.length>1?`<button type="button" class="fx-arr l" aria-label="Anterior">${IC.l}</button><button type="button" class="fx-arr r" aria-label="Próximo">${IC.r}</button><div class="fx-dots">${sl.map((_,i)=>`<b${i?'':' class="on"'}></b>`).join('')}</div>`:''}`;
+ w.innerHTML=`<div class="fx-track">${sl.map((s,i)=>`<article class="fx-slide${s.am?' am':''}${s.cls?' '+s.cls:''}" aria-roledescription="slide" aria-label="${i+1} de ${sl.length}"><i style="background-image:url('${E(s.bg)}')"></i><span class="fx-pill">${E(s.pill)}</span><h2>${E(s.t)}</h2><p>${E(s.p)}</p><button type="button" class="fx-cta" data-fxgo="${i}">${s.ic}${E(s.b)}</button></article>`).join('')}</div>${sl.length>1?`<button type="button" class="fx-arr l" aria-label="Anterior">${IC.l}</button><button type="button" class="fx-arr r" aria-label="Próximo">${IC.r}</button><div class="fx-dots">${sl.map((_,i)=>`<b${i?'':' class="on"'}></b>`).join('')}</div>`:''}`;
  const tr=w.querySelector('.fx-track'),dots=[...w.querySelectorAll('.fx-dots b')];
  const at=()=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
  const go=i=>{const n=sl.length;i=(i+n)%n;tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'})};
@@ -121,13 +122,13 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
  const onHub=sys==null&&!!D.querySelector('#app .hubg');
  // na lista de campanhas do Mestre (sem abas abertas) a barra também aparece
  const onGm=sys==='gm'&&H.classList.contains('hubm')&&(!nav||nav.hidden)&&!D.querySelector('#app .gmt,#app [data-gmtab]');
- const top=topApp();const onCom=top&&COMG.includes(sys),onPf=top&&['perfil','tut'].includes(sys);
+ const top=topApp();const onCom=top&&COMG.includes(sys),onPf=top&&['perfil','tut','doa'].includes(sys);
  const show=onHub||onGm||onCom||onPf||(top&&sys==='road');b.hidden=!show;H.classList.toggle('fxb',show);
  const cur={f:onHub,m:onGm,c:onCom,p:onPf};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap) ----------
-const APPS=['com','hb','chat','perfil','tut','road','adm'],COMG=['com','hb','chat'];
+const APPS=['com','hb','chat','perfil','tut','road','adm','doa'],COMG=['com','hb','chat'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 // troca de aba da Comunidade sem a transição da tela inteira: só o conteúdo desliza

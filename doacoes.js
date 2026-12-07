@@ -4,6 +4,9 @@
 // (o mesmo documento que só o dono escreve e todos leem). Na própria tela de Doações o dono vê o painel
 // "Apoiadores" para dar ou tirar a TAG pelo @nickname. Quem doou pede a TAG pelo formulário da tela,
 // que chega em "Sugestões recebidas".
+// TAG "Criador": só do dono do site. O uid do dono fica em xsys/config.own, gravado sozinho quando o dono
+// entra com a conta dele (as regras do Firebase só deixam o dono, com e-mail verificado, escrever ali).
+// Ninguém mais consegue gravar esse campo, então a TAG não dá para forjar.
 (()=>{
 const D=document,H=D.documentElement;
 const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
@@ -24,6 +27,10 @@ const IC={
 const LK='fc_apoio';
 let APO=(()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')||[]}catch(e){return []}})();
 const isApo=uid=>!!uid&&APO.includes(uid);
+const OK='fc_own',DONO='leonardomullerdomingos16@gmail.com';
+let OWN=(()=>{try{return localStorage.getItem(OK)||''}catch(e){return ''}})();
+const isOwn=uid=>!!uid&&uid===OWN;
+const TAG_OWN=['own','★ Criador','Criador do Falha Crítica'];
 const C=()=>window.FCCOMM||null;
 const me=()=>{try{return C()&&C().user()}catch(e){return null}};
 const isAdm=()=>{try{return !!(C()&&C().adm())}catch(e){return false}};
@@ -31,8 +38,12 @@ async function api(){const c=C();if(!c||!c.on())throw new Error('local');return 
 let got=0;
 async function loadApo(force){if(got&&!force&&Date.now()-got<10*60e3)return APO;
  try{const a=await api();if(!a.xcfg)return APO;const c=await a.xcfg();APO=Array.isArray(c&&c.apo)?c.apo.filter(x=>typeof x==='string'):[];got=Date.now();
-  try{localStorage.setItem(LK,JSON.stringify(APO))}catch(e){}}catch(e){}return APO}
-window.fcApoio={is:isApo,list:()=>APO.slice(),load:loadApo};
+  OWN=c&&typeof c.own==='string'?c.own:'';
+  // o dono entrou: grava o uid dele em xsys/config.own (só o dono tem permissão; para os outros nem tenta)
+  const u=me();if(u&&u.uid&&String(u.email||'').toLowerCase()===DONO&&OWN!==u.uid&&a.xsetCfg){try{await a.xsetCfg({own:u.uid});OWN=u.uid}catch(e){}}
+  try{localStorage.setItem(LK,JSON.stringify(APO));localStorage.setItem(OK,OWN)}catch(e){}}catch(e){}return APO}
+// amOwner: a conta logada neste aparelho é a do dono (usado só na demonstração do chat)
+window.fcApoio={is:isApo,own:isOwn,amOwner:()=>{const u=me();return !!(u&&isOwn(u.uid))},list:()=>APO.slice(),ownId:()=>OWN,load:loadApo};
 
 // ---------- TAG no perfil (badges do FCP) ----------
 let pubUid=null;
@@ -40,7 +51,9 @@ function patchFCP(){const F=window.FCP;if(!F||F._apo)return !!F;F._apo=1;
  const b0=F.badges,p0=F.pubH;
  F.badges=function(p,posts){const B=b0.apply(this,arguments)||[];
   const uid=pubUid!=null?pubUid:(me()&&me().uid);
-  if(isApo(uid)&&!B.some(x=>x[0]==='apo'))B.unshift(['apo','♥ Apoiador','Apoia o Falha Crítica com doações']);return B};
+  if(isApo(uid)&&!B.some(x=>x[0]==='apo'))B.unshift(['apo','♥ Apoiador','Apoia o Falha Crítica com doações']);
+  // dono: TAG Criador em primeiro (e sem repetir o selo "Criador" da Comunidade)
+  if(isOwn(uid)&&!B.some(x=>x[0]==='own')){const i=B.findIndex(x=>x[0]==='cri');if(i>=0)B.splice(i,1);B.unshift(TAG_OWN)}return B};
  F.pubH=function(uid){pubUid=uid||'';try{return p0.apply(this,arguments)}finally{pubUid=null}};
  return true}
 
@@ -144,6 +157,7 @@ D.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.close
 
 // ---------- estilos ----------
 const st=D.createElement('style');st.textContent=`
+.fcpb.fcpb-own,.fchtag.fchtag-own{background:linear-gradient(135deg,#fde68a,#f59e0b 45%,#b45309);color:#2a1600;border-color:transparent;text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:0 0 0 1px rgba(180,83,9,.35),0 1px 6px rgba(245,158,11,.35)}
 .fcpb.fcpb-apo{background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff;border-color:transparent;text-shadow:0 1px 1px rgba(0,0,0,.18)}
 .doa{display:flex;flex-direction:column;gap:14px;padding-bottom:28px}
 .doa h2{margin:0;font:800 21px/1.2 var(--fx-sans,Inter,system-ui,sans-serif)}

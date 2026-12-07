@@ -141,6 +141,21 @@ dialog textarea{height:200px}
 .chc>.fxb>.grp:first-child{margin-top:4px}
 .chc>.fxb>.hb{border-bottom:0}
 @media (prefers-reduced-motion:reduce){.fxv{transition:none}}
+/* Ordem: distribuição de atributos */
+.oatd{margin-top:12px;padding-top:10px;border-top:1px dotted var(--line)}
+.oatd.fxc{padding-top:0}
+.oatdh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 6px}
+.oatdh>b{font:700 16.5px var(--text)}
+.oatp{flex:none;font:800 14px var(--text);padding:4px 10px;border:1.5px solid var(--red);border-radius:3px;color:var(--red)}
+.oatp small{font-weight:600;font-size:12.5px;opacity:.85}
+.oatp.ok{background:var(--gbtn,var(--red));border-color:var(--gbd,var(--red));color:var(--gtx,#fff)}
+.oatp.neg{background:var(--bad,var(--red));border-color:var(--bad,var(--red));color:#fff}
+.oatr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dotted var(--line)}
+.oatr>span b{font:700 16px var(--text)}
+.oatr>span small{margin-left:7px;font:400 13px var(--display);color:var(--mut)}
+.oatr .clst button{min-width:40px;height:36px;font-size:19px}
+.oatr .clst input{width:42px;font-size:19px}
+.oatsl{margin-top:10px}
 /* Ordem (e Crônicas/RUP): textos de descrição e de ajuda um pouco maiores, no tamanho das fichas de Tormenta20 */
 html.op #app .clmt,html.op #app p.mut,html.op #app .ocab p,html.op #app .ocpw .mut{font-size:15.5px;line-height:1.42}
 html.op #app .rpg p{font-size:15px;line-height:1.42}
@@ -11177,9 +11192,14 @@ function oGeral(c,R){const o=R.o,k=R.k;let h=window.mesaRow?mesaRow(c):'';
   <div class="ocsk oexp"><button type="button" data-ox="expo" data-v="1"><span>Exposição moderada</span><b>+${c.tri==='Monstruoso'?2:1}%</b></button><button type="button" data-ox="expo" data-v="2"><span>Exposição profunda</span><b>+${c.tri==='Monstruoso'?4:2}%</b></button><button type="button" data-ox="expo" data-v="5"><span>Exposição total</span><b>+${c.tri==='Monstruoso'?10:5}%</b></button></div>
   <div class="mut clmt fold">Moderada: manusear algo paranormal ou visitar um lugar onde a Membrana está danificada. Profunda: contato direto com criaturas de até VD 300. Total: presenciar uma Membrana arruinada ou criaturas acima de VD 300. Aprender um ritual soma o círculo dele ao NEX. Exposição branda (ler sobre o Outro Lado) não muda nada. O NEX para em 99%.</div>`);
  const L=R.ptTot-R.ptUsed;
- h+=oBox('Atributos',oHex(c,R)+`<div class="mut clmt oc">Toque num atributo para rolar o teste (um d20 por ponto, fica o maior; com 0, rola 2d20 e fica o pior).</div>
- ${slimSw(c.semlim,'data-ox="slim"')}${c.semlim?'':`<div class="mut clmt">Pontos: <b style="color:${L<0?'var(--bad,var(--red))':'inherit'}">${L<0?'faltam '+(-L):'restam '+L}</b> de ${R.ptTot} <span class="fold">(4 iniciais${R.ups?', +'+R.ups+(R.niv?' por nível':' por NEX'):''}; reduzir um atributo a 0 dá +1). Começa no máximo 3; aumentos por NEX vão até 5.</span></div>`}
- <div class="oats">${AK.map(a=>{const ini=ATINI(c)&&!c.semlim,z=AK.some(x=>x!==a&&c.at[x]===0);return `<div><span>${AT[a].ab}</span>${oStep('at.'+a,c.at[a],{dn:c.at[a]<=0||(ini&&c.at[a]===1&&z),up:c.semlim?c.at[a]>=99:(c.at[a]>=(ini?3:5)||(ini&&L<=0)),lb:AT[a].n})}</div>`}).join('')}</div>`);
+ const ptOk=!c.semlim&&L===0,ptTx=c.semlim?'Sem limites':L<0?'Faltam '+(-L):'Restam '+L;
+ // distribuição: uma linha por atributo (nome · − valor +), pontos em destaque, regras recolhidas; com tudo distribuído vira card resumido
+ const dist=`<div class="oatdh"><b>Distribuir pontos</b><span class="oatp${L<0&&!c.semlim?' neg':ptOk?' ok':''}">${ptTx}${c.semlim?'':` <small>de ${R.ptTot}</small>`}</span></div>
+ <div class="oatl">${AK.map(a=>{const ini=ATINI(c)&&!c.semlim,z=AK.some(x=>x!==a&&c.at[x]===0);return `<div class="oatr"><span><b>${AT[a].n}</b><small>${AT[a].ab}</small></span>${oStep('at.'+a,c.at[a],{dn:c.at[a]<=0||(ini&&c.at[a]===1&&z),up:c.semlim?c.at[a]>=99:(c.at[a]>=(ini?3:5)||(ini&&L<=0)),lb:AT[a].n})}</div>`}).join('')}</div>
+ ${c.semlim?'':`<div class="mut clmt fold">4 pontos iniciais${R.ups?', +'+R.ups+(R.niv?' por nível':' por NEX'):''}; reduzir um atributo a 0 dá +1 ponto. Cada atributo começa no máximo 3; aumentos por NEX vão até 5.</div>`}
+ <div class="oatsl">${slimSw(c.semlim,'data-ox="slim"')}</div>`;
+ h+=oBox('Atributos',oHex(c,R)+`<div class="mut clmt oc">Toque num atributo para rolar o teste. <span class="fold">Rola um d20 por ponto e fica o maior; com 0, rola 2d20 e fica o pior.</span></div>`+
+  (ptOk?`<div class="chc oatd" data-chk="op-at" data-chl="Pontos de atributo" data-chv="Todos distribuídos (${R.ptTot} de ${R.ptTot})">${dist}</div>`:`<div class="oatd">${dist}</div>`));
  if(k)h+=`<div class="mut clmt oc" style="margin:10px 4px 0">Vida, esforço, sanidade, Defesa, condições, ataques e rituais ficam na aba <b>Combate</b>.</div>`;
  h+=(window.fcFotoBox?fcFotoBox(c):'');
  h+=oBox('Descrição',`<div class="row"><div><label>Idade</label><input data-ok="ds.id" value="${esc(c.ds.id||'')}"></div><div><label>Gênero</label><input data-ok="ds.ge" value="${esc(c.ds.ge||'')}"></div></div>

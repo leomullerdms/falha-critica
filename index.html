@@ -7520,11 +7520,17 @@ document.head.append(st);
 //  Público: todo mundo do site conversa junto. chat_pub/{id} = {u, n (@nick), x (até 500), t}
 //           palavrões são censurados ao enviar e ao mostrar (vale também para mensagens antigas).
 //  Privado: conversa entre duas pessoas com criptografia de ponta a ponta (estilo WhatsApp).
-//           dm/{uidA_uidB} = {u:[uidA,uidB], t, lu}  ·  dm/{cid}/m/{id} = {f, t, sd, sx, sy, iv, c, k}
+//           dm/{uidA_uidB} = {u:[uidA,uidB], t, lu, st, by, bk}  ·  dm/{cid}/m/{id} = {f, t, sd, sx, sy, iv, c, k}
 //           Cada aparelho tem o próprio par de chaves ECDH P-256. A chave privada é criada no navegador,
 //           não pode ser exportada e fica só no IndexedDB do aparelho. O servidor guarda apenas as chaves
 //           públicas (chatkeys/{uid}/dev/{aparelho}) e o texto cifrado.
 //           Cada mensagem usa uma chave AES-256-GCM nova, embrulhada para cada aparelho das duas pessoas.
+// Pedido de conversa: a primeira mensagem para alguém chega como pedido (st:'pend', by = quem pediu).
+//   Quem pediu só manda essa mensagem até a outra pessoa aceitar (st:'ok'). Ela também pode recusar
+//   (st:'rec', quem pediu não consegue mandar mais nada) ou bloquear (st:'blk', bk = quem bloqueou).
+//   Conversas antigas, sem st, valem como aceitas.
+// Tocar no nome de alguém abre o perfil. Lá dá para dar um apelido para a pessoa: fica só na sua conta
+//   (localStorage fc_chat_ap, que sobe para users/{uid}/meta/fc_chat_ap junto com os outros dados da conta).
 // Os dois carregam as 30 mensagens mais recentes; rolar até o topo carrega mais 30.
 // Regras do Firestore: firestore-chat.rules (colar no Firebase).
 (()=>{
@@ -7536,6 +7542,15 @@ const me=()=>{const d=DEMO();if(d)return d.user();try{return C()&&C().user()}cat
 const online=()=>!!DEMO()||!!(C()&&C().on());
 async function api(){const d=DEMO();if(d)return d.api();const c=C();if(!c||!c.on())throw new Error('local');return c.api()}
 const isAdm=()=>{try{return !DEMO()&&!!(C()&&C().adm())}catch(e){return false}};
+// apelidos que você deu (só você vê)
+const APK='fc_chat_ap';
+const apAll=()=>{try{return JSON.parse(localStorage.getItem(APK)||'{}')||{}}catch(e){return {}}};
+const apGet=uid=>{const a=apAll()[uid];return typeof a==='string'?a:''};
+const apSet=(uid,v)=>{const a=apAll();v=String(v||'').replace(/\s+/g,' ').trim().slice(0,30);if(v)a[uid]=v;else delete a[uid];try{localStorage.setItem(APK,JSON.stringify(a))}catch(e){}};
+const nickOf=(uid,fb)=>window.FCP?FCP.name(uid,fb):(fb||'alguém');
+// nome para mostrar: o apelido (com o @nick menor ao lado) ou só o @nick
+const nameH=(uid,fb)=>{const ap=apGet(uid),nk=nickOf(uid,fb);return ap?`${E(ap)} <small class="fchnk">${E(nk)}</small>`:E(nk)};
+const nameT=(uid,fb)=>apGet(uid)||nickOf(uid,fb);
 // TAGs ao lado do nome: ★ Criador (só o dono; uid em xsys/config.own) e ♥ Apoiador (lista em xsys/config.apo), via window.fcApoio
 const tagsOf=uid=>{const T=[];if(!uid)return T;try{const d=DEMO();if(d?d.own&&d.own(uid):(window.fcApoio&&fcApoio.own&&fcApoio.own(uid)))T.push(['own','★ Criador','Criador do Falha Crítica'])}catch(e){}try{const d=DEMO();if(d&&d.apo?d.apo(uid):(window.fcApoio&&fcApoio.is(uid)))T.push(['apo','♥ Apoiador','Apoia o Falha Crítica com doações'])}catch(e){}return T};
 const tagH=uid=>tagsOf(uid).map(([k,l,t])=>`<span class="fchtag fchtag-${k}" title="${E(t)}">${E(l)}</span>`).join('');
@@ -7611,17 +7626,21 @@ const cidOf=(a,b)=>[a,b].sort().join('_');
 // ---------- demonstração (só quando o app está fora do site, sem servidor: arquivo aberto no aparelho) ----------
 // Tudo fica na memória desta aba. Duas pessoas de mentira conversam; a criptografia do privado é a de verdade.
 function mkDemo(){const ME={uid:'demo_eu',name:'Você',email:'',photo:''};let U=null;
- const P={demo_eu:{nk:'voce_demo',cor:'#1f6f8b'},demo_ana:{nk:'ana_mestra',cor:'#6a2bb8'},demo_rafa:{nk:'rafa.t20',cor:'#2e7d4f'},demo_bia:{nk:'bia_op',cor:'#b8892f'}};
+ const P={demo_eu:{nk:'voce_demo',cor:'#1f6f8b'},demo_ana:{nk:'ana_mestra',cor:'#6a2bb8',bio:'Mestra de Tormenta20 nas sextas. Sempre procurando jogadores!',pp:'mes',fav:['t20','op'],c:Date.now()-400*864e5},demo_rafa:{nk:'rafa.t20',cor:'#2e7d4f',bio:'Jogo de tudo um pouco.',pp:'jog',fav:['t20'],c:Date.now()-90*864e5},demo_bia:{nk:'bia_op',cor:'#b8892f',bio:'Agente da Ordem desde 2021.',pp:'ambos',fav:['op','fm'],c:Date.now()-200*864e5}};
  if(window.FCP)Object.entries(P).forEach(([k,v])=>FCP.set(k,v));
  const PUB=[],DM={},DMM={},KEYS={},LS=new Set();let n=0;const id=()=>'d'+(++n).toString(36).padStart(6,'0');
  const ping=()=>LS.forEach(f=>{try{f()}catch(e){}});
  const FR=['Alguém joga Tormenta20 hoje à noite?','Eu! Sou mestre de uma mesa às sextas','Que porra de dado foi esse, tirei 1 três vezes','kkkkk faz parte','Alguém tem uma ficha de Ordem Paranormal pronta?','Tem várias na Comunidade','Esse caralho de goblin matou meu personagem','RIP','Rola o dado aí que eu quero ver','Vou rolar iniciativa','Quem aí já testou Feiticeiros & Maldições?','Eu, muito bom o sistema','Merda, esqueci de salvar a ficha','Ela fica salva na nuvem se você entrar com o Google','Boa noite, pessoal!'];
  const W=['demo_ana','demo_rafa','demo_bia'];const t0=Date.now()-75*4*60000;
  for(let i=0;i<75;i++){const u=W[i%3];PUB.push({id:id(),u,n:P[u].nk,x:(i+1)+'. '+FR[i%FR.length],t:t0+i*4*60000})}
- const seed=(async()=>{for(const u of ['demo_ana']){const p=await SUB.generateKey(ECP,false,['deriveBits']);const j=await SUB.exportKey('jwk',p.publicKey);KEYS[u]={id:'dev_'+u,priv:p.privateKey,x:j.x,y:j.y}}
+ const seed=(async()=>{for(const u of ['demo_ana','demo_rafa','demo_bia']){const p=await SUB.generateKey(ECP,false,['deriveBits']);const j=await SUB.exportKey('jwk',p.publicKey);KEYS[u]={id:'dev_'+u,priv:p.privateKey,x:j.x,y:j.y}}
   const mine=await myKey(ME.uid);const cid=cidOf(ME.uid,'demo_ana');DMM[cid]=[];const A=KEYS.demo_ana,devs=[{id:A.id,x:A.x,y:A.y},{id:mine.id,x:mine.x,y:mine.y}];
   for(let i=0;i<45;i++){const f=i%2?ME.uid:'demo_ana',k=f===ME.uid?mine:A;const env=await encMsg((i+1)+'. '+(f===ME.uid?'Mensagem minha, cifrada no aparelho':'Oi! Esta mensagem foi cifrada de ponta a ponta'),cid,f,k,devs);DMM[cid].push(Object.assign({id:id(),f,t:Date.now()-(45-i)*7*60000},env))}
-  DM[cid]={id:cid,u:[ME.uid,'demo_ana'].sort(),t:Date.now()-7*60000,lu:'demo_ana'};ping()})();
+  DM[cid]={id:cid,u:[ME.uid,'demo_ana'].sort(),t:Date.now()-7*60000,lu:'demo_ana',st:'ok',by:'demo_ana'};
+  // pedido de conversa do @rafa.t20, esperando você aceitar
+  const c2=cidOf(ME.uid,'demo_rafa'),R=KEYS.demo_rafa;const e2=await encMsg('Oi! Vi sua ficha de Tormenta20 na Comunidade. Quer entrar na minha mesa de sexta?',c2,'demo_rafa',R,[{id:R.id,x:R.x,y:R.y},{id:mine.id,x:mine.x,y:mine.y}]);
+  DMM[c2]=[Object.assign({id:id(),f:'demo_rafa',t:Date.now()-3*60000},e2)];DM[c2]={id:c2,u:[ME.uid,'demo_rafa'].sort(),t:Date.now()-3*60000,lu:'demo_rafa',st:'pend',by:'demo_rafa'};ping()})();
+ const reply=async(cid,peer,u,txt)=>{const K=KEYS[peer];if(!K)return;const mine=await myKey(ME.uid);const e3=await encMsg(txt,cid,peer,K,[{id:K.id,x:K.x,y:K.y},{id:mine.id,x:mine.x,y:mine.y}]);(DMM[cid]=DMM[cid]||[]).push(Object.assign({id:id(),f:peer,t:Date.now()},e3));DM[cid]=Object.assign({},DM[cid],{t:Date.now(),lu:peer});ping()};
  const toTs=m=>Object.assign({},m,{ts:m.t});
  const live=(get,n,cb)=>{const f=()=>cb(get().slice(-n).reverse().map(toTs));LS.add(f);setTimeout(f,250);return ()=>LS.delete(f)};
  // a Ana responde no privado e alguém fala no público de vez em quando
@@ -7635,12 +7654,16 @@ function mkDemo(){const ME={uid:'demo_eu',name:'Você',email:'',photo:''};let U=
   chatKeyPut:async()=>{},
   nickGet:async nk=>{const e=Object.entries(P).find(([,v])=>v.nk===nk);return e?{uid:e[0]}:null},
   perfilGet:async uid=>P[uid]||null,
+  commMine:async()=>[],
   dmList:(uid,cb)=>{const f=()=>cb(Object.values(DM).map(c=>Object.assign({},c)));LS.add(f);setTimeout(f,250);return ()=>LS.delete(f)},
   dmWatch:(cid,n,cb)=>live(()=>DMM[cid]||[],n,cb),
   dmOlder:async(cid,ts,n)=>{await new Promise(r=>setTimeout(r,500));return (DMM[cid]||[]).filter(m=>m.t<ts).slice(-n).reverse().map(toTs)},
-  dmSend:async(cid,u,f,env,plain)=>{(DMM[cid]=DMM[cid]||[]).push(Object.assign({id:id(),f,t:Date.now()},env));DM[cid]={id:cid,u,t:Date.now(),lu:f};ping();
-   const peer=u.find(x=>x!==f),K=KEYS[peer];if(!K)return;
-   setTimeout(async()=>{const mine=await myKey(ME.uid);const e2=await encMsg('Recebi: “'+String(plain).slice(0,60)+'” 👍',cid,peer,K,[{id:K.id,x:K.x,y:K.y},{id:mine.id,x:mine.x,y:mine.y}]);DMM[cid].push(Object.assign({id:id(),f:peer,t:Date.now()},e2));DM[cid]={id:cid,u,t:Date.now(),lu:peer};ping()},1800)}};
+  dmSend:async(cid,u,f,env,plain,nw)=>{(DMM[cid]=DMM[cid]||[]).push(Object.assign({id:id(),f,t:Date.now()},env));DM[cid]=Object.assign(nw?{st:'pend',by:f}:{},DM[cid]||{},{id:cid,u,t:Date.now(),lu:f});ping();
+   const peer=u.find(x=>x!==f);
+   // a @bia_op aceita o pedido depois de um tempo (para ver os dois lados)
+   if(nw){setTimeout(()=>{if(!DM[cid]||DM[cid].st!=='pend')return;DM[cid]=Object.assign({},DM[cid],{st:'ok'});ping();setTimeout(()=>reply(cid,peer,u,'Aceitei! Agora a gente pode conversar 😄'),1200)},peer==='demo_bia'?15000:1e9);return}
+   if((DM[cid].st||'ok')==='ok')setTimeout(()=>reply(cid,peer,u,'Recebi: “'+String(plain).slice(0,60)+'” 👍'),1800)},
+  dmSet:async(cid,v)=>{const o=Object.assign({},DM[cid],v);if(v.bk===null)delete o.bk;DM[cid]=o;ping()}};
  return {user:()=>U,apo:uid=>uid==='demo_ana'||uid==='demo_bia',own:uid=>uid===ME.uid&&!!(window.fcApoio&&fcApoio.amOwner&&fcApoio.amOwner()),api:async()=>A,signIn:()=>{U=ME;if(window.FCP)FCP.set(ME.uid,P.demo_eu);render();start()}}}
 
 // ---------- estado ----------
@@ -7658,10 +7681,11 @@ const setRd=(cid,t)=>{const r=RD();if((r[cid]||0)>=t)return;r[cid]=t;try{localSt
 // ---------- telas ----------
 const app=()=>document.getElementById('app');
 window.chatHome=()=>{const u=me();ST._u=u?u.uid:'';render();start()};
-window.chatBack=()=>{if(ST.v==='dm'){stop('dm');ST.dm=null;ST.v='dms';trans(()=>{render();start()},-1);return}stopAll();if(typeof goHub==='function')goHub()};
+window.chatBack=()=>{if(ST.v==='prof'){const f=ST.prof&&ST.prof.from||'pub';ST.prof=null;ST.v=f==='dm'&&!ST.dm?'dms':f;trans(()=>{render();start()},-1);return}
+ if(ST.v==='dm'){stop('dm');ST.dm=null;ST.v='dms';trans(()=>{render();start()},-1);return}stopAll();if(typeof goHub==='function')goHub()};
 const onChat=()=>typeof SYS!=='undefined'&&SYS==='chat';
 function render(){if(!onChat())return;document.documentElement.classList.remove('cl','rup','op','hubm');
- const T=document.getElementById('ttl');if(T){T.textContent=ST.v==='dm'&&ST.dm?(window.FCP?FCP.name(ST.dm.peer,'Conversa'):'Conversa'):'Chat';if(ST.v!=='dm'){const b=document.createElement('span');b.className='fcbeta';b.textContent='Beta';T.append(b)}}
+ const T=document.getElementById('ttl');if(T){T.textContent=ST.v==='dm'&&ST.dm?nameT(ST.dm.peer,'Conversa'):ST.v==='prof'?'Perfil':'Chat';if(ST.v!=='dm'&&ST.v!=='prof'){const b=document.createElement('span');b.className='fcbeta';b.textContent='Beta';T.append(b)}}
  const bk=document.getElementById('bk');if(bk)bk.hidden=false;const nav=document.getElementById('nav');if(nav)nav.hidden=true;
  app().innerHTML=`<div class="fch${ST.v==='dm'?' fch-dm':''}" id="fch">${body()}</div>`;fit();requestAnimationFrame(fit);setTimeout(fit,350);
  const L=document.getElementById('fchl');if(L){L.scrollTop=L.scrollHeight}}
@@ -7671,41 +7695,86 @@ function body(){const u=me();
  if(!u)return tabsH()+`<div class="fchin"><b>Converse com quem usa o Falha Crítica</b><p class="mut">No <b>Público</b>, todo mundo do site conversa junto. No <b>Privado</b>, você conversa com uma pessoa, com criptografia de ponta a ponta.</p><div class="row"><button type="button" class="btn r" data-chu="login">Entrar com Google</button></div></div>`;
  if(ST.v==='pub')return tabsH()+paneH(ST.pub,'pub');
  if(ST.v==='dms')return tabsH()+dmsH();
+ if(ST.v==='prof')return profH();
  return dmTopH()+paneH(ST.dm&&ST.dm.F,'dm')}
+// situação da conversa privada para quem está vendo:
+//  new (ainda não existe) · ok · wait (eu pedi, falta aceitar) · req (pedido recebido) · irec (eu recusei)
+//  iblk (eu bloqueei) · blkd (a outra pessoa bloqueou)
+const convOf=cid=>ST.dms&&ST.dms.L&&ST.dms.L.find(c=>c.id===cid)||null;
+function dmState(c,uid){if(!c)return 'new';const s=c.st||'ok';if(s==='ok')return 'ok';
+ if(s==='blk')return c.bk===uid?'iblk':(c.by===uid?'wait':'blkd');
+ if(c.by===uid)return 'wait';return s==='pend'?'req':'irec'}
+const curStateFor=cid=>{const u=me();return u?dmState(convOf(cid),u.uid):'new'};
+const curState=()=>{const u=me();return ST.dm&&u?dmState(convOf(ST.dm.cid),u.uid):'new'};
+function dmBarH(){const D=ST.dm,s=curState(),nm=E(nameT(D.peer,'Essa pessoa'));
+ if(s==='wait')return `<div class="fchneed fchwait"><span>⏳ <b>Pedido enviado.</b> Você poderá mandar mais mensagens quando ${nm} aceitar a conversa.</span></div>`;
+ if(s==='req')return `<div class="fchreq"><p><b>${nm} quer conversar com você.</b> Você vê só a primeira mensagem. Se aceitar, vocês podem conversar normalmente; se recusar ou bloquear, ${nm} não consegue mandar mais nada.</p><div class="fchreqb"><button type="button" class="btn r" data-chu="acc">Aceitar</button><button type="button" class="btn" data-chu="rec">Recusar</button><button type="button" class="btn fchbad" data-chu="blk">Bloquear</button></div></div>`;
+ if(s==='irec')return `<div class="fchreq"><p>Você recusou o pedido de ${nm}. Ninguém consegue mandar mensagens nesta conversa.</p><div class="fchreqb"><button type="button" class="btn r" data-chu="acc">Aceitar mesmo assim</button><button type="button" class="btn fchbad" data-chu="blk">Bloquear</button></div></div>`;
+ if(s==='iblk')return `<div class="fchreq"><p>🚫 Você bloqueou ${nm}. Ninguém consegue mandar mensagens nesta conversa.</p><div class="fchreqb"><button type="button" class="btn" data-chu="unblk">Desbloquear</button></div></div>`;
+ if(s==='blkd')return `<div class="fchneed"><span>Não dá para mandar mensagens nesta conversa.</span></div>`;
+ return ''}
+// ---------- perfil de quem você tocou no chat ----------
+function profH(){const P=ST.prof,u=me();if(!P)return '';const p=window.FCP&&FCP.get(P.uid)||{},mine=u&&P.uid===u.uid,ap=apGet(P.uid);
+ const card=window.FCP&&FCP.pubH?FCP.pubH(P.uid,p,P.posts||[],{fb:P.fb}):`<div class="fchin"><b>${E(nickOf(P.uid,P.fb))}</b></div>`;
+ const tg=tagsOf(P.uid).filter(([k])=>!card.includes('fcpb-'+k));
+ const tags=tg.length?`<div class="fchptags">${tg.map(([k,l,t])=>`<span class="fchtag fchtag-${k}" title="${E(t)}">${E(l)}</span>`).join('')}</div>`:'';
+ const apx=mine?'':`<section class="fchap"><label for="fchapi"><b>Apelido</b> <small>só você vê</small></label>
+  <p class="mut">Dê um nome para reconhecer ${E(nickOf(P.uid,P.fb))} no chat. A pessoa não fica sabendo, e ninguém mais vê.</p>
+  <div class="fchapr"><input id="fchapi" maxlength="30" autocomplete="off" placeholder="Ex.: Pedro da mesa de sexta" value="${E(ap)}"><button type="button" class="btn r" data-chu="apsave">Salvar</button></div>
+  ${ap?`<button type="button" class="fchaprm" data-chu="aprm">Remover apelido</button>`:''}</section>`;
+ const acts=mine?`<div class="fchpa"><button type="button" class="btn" data-chu="perfil">Editar meu perfil</button></div>`:`<div class="fchpa"><button type="button" class="btn r" data-chu="pdm">Conversar no privado</button></div>`;
+ return `<div class="fchprof">${ap?`<div class="fchapb">Você chama de <b>${E(ap)}</b></div>`:''}${card}${tags}${apx}${acts}${P.st==='load'?'<p class="mut fchem">Carregando…</p>':''}</div>`}
+async function openProf(uid,fb){if(!uid)return;const from=ST.v==='prof'&&ST.prof?ST.prof.from:ST.v;ST.prof={uid,fb,from,st:'load',posts:[]};ST.v='prof';ST.sel='';trans(()=>{render();window.scrollTo(0,0)},1);
+ try{const a=await api();if(window.FCP)await FCP.load([uid]);let posts=[];try{if(a.commMine)posts=await a.commMine(uid)}catch(e){}
+  if(ST.prof&&ST.prof.uid===uid){ST.prof.posts=posts;ST.prof.st='ok';if(ST.v==='prof')render()}}catch(e){if(ST.prof){ST.prof.st='ok';render()}}}
+window.chatApRefresh=()=>{if(onChat()){if(ST.v==='pub'||ST.v==='dm'){paintList();const h=document.querySelector('.fchdh');if(h&&ST.dm)h.outerHTML=dmTopH()}else render()}};
 const myNick=()=>{const u=me();if(!u)return '';const p=window.FCP&&FCP.get(u.uid);return p&&p.nk||''};
 function paneH(F,kind){
  const list=!F||F.st==='load'?'<p class="mut fchem">Carregando…</p>':F.st==='err'?`<p class="mut fchem">${E(F.err)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-chu="retry">Tentar de novo</button></div>`:msgsH(F,kind);
  const max=kind==='pub'?MAXP:MAXD,dk=kind==='pub'?'pub':ST.dm&&ST.dm.cid,v=ST.draft[dk]||'';
  const need=kind==='pub'&&!myNick();
  const comp=need?`<div class="fchneed"><span>Para escrever no chat público, escolha um nickname no seu perfil.</span><button type="button" class="btn r" data-chu="perfil">Escolher nickname</button></div>`
+  :kind==='dm'&&ST.dm&&dmBarH()?dmBarH()
   :kind==='dm'&&ST.dm&&ST.dm.nokey?`<div class="fchneed"><span>${E(FCP.name(ST.dm.peer,'Essa pessoa'))} ainda não abriu o chat neste site. Quando abrir, vocês já podem conversar.</span></div>`
-  :`<form class="fchc" data-chu="send"><textarea id="fcht" rows="1" maxlength="${max}" placeholder="${kind==='pub'?'Mensagem para todo mundo':'Mensagem'}" aria-label="Mensagem">${E(v)}</textarea><button type="submit" class="fchs" aria-label="Enviar"${ST.busy?' disabled':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="currentColor"/></svg></button><span class="fchn${v.length>max-50?' on':''}" id="fchn">${v.length}/${max}</span></form>`;
- return `<div class="fchl" id="fchl" role="log" aria-live="polite">${list}</div><button type="button" class="fchnew" id="fchnew" data-chu="down" hidden>Novas mensagens ↓</button>${comp}`}
+  :`<form class="fchc" data-chu="send"><textarea id="fcht" rows="1" maxlength="${max}" placeholder="${kind==='pub'?'Mensagem para todo mundo':curState()==='new'?'Mensagem do pedido de conversa':'Mensagem'}" aria-label="Mensagem">${E(v)}</textarea><button type="submit" class="fchs" aria-label="Enviar"${ST.busy?' disabled':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="currentColor"/></svg></button><span class="fchn${v.length>max-50?' on':''}" id="fchn">${v.length}/${max}</span></form>`;
+ const hint=kind==='dm'&&ST.dm&&!ST.dm.nokey&&curState()==='new'?`<div class="fchhint">Sua primeira mensagem vai como <b>pedido de conversa</b>. ${E(FCP.name(ST.dm.peer,'A pessoa'))} precisa aceitar para vocês continuarem.</div>`:'';
+ return `<div class="fchl" id="fchl" role="log" aria-live="polite">${list}</div><button type="button" class="fchnew" id="fchnew" data-chu="down" hidden>Novas mensagens ↓</button>${hint}${comp}`}
 const hm=t=>{try{return new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const dayK=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 const dayL=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);if(dayK(t)===dayK(n))return 'Hoje';if(dayK(t)===dayK(y))return 'Ontem';try{return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})}catch(e){return ''}};
-function msgsH(F,kind){const u=me(),L=sorted(F);let h='',pd='',pu='',pt=0;
+// mensagens novas entram com animação: guarda quando cada uma apareceu (F.anT) e quais já estavam na tela (F.shown).
+// A primeira carga e as antigas carregadas ao rolar para cima não animam.
+const ANIM=360;
+function msgsH(F,kind){const u=me(),L=sorted(F);let h='',pd='',pu='',pt=0;const first=!F.shown;F.shown=F.shown||new Set();F.anT=F.anT||{};const tn=Date.now();
  h+=F.more?`<div class="fchtop">${F.olderBusy?'Carregando mensagens anteriores…':'Role para cima para ver as anteriores'}</div>`:`<div class="fchtop">${kind==='pub'?'Começo do chat público':'Começo da conversa'}${kind==='dm'?'<br><span>🔒 As mensagens são protegidas com criptografia de ponta a ponta. Só vocês dois conseguem ler.</span>':''}</div>`;
- if(!L.length)h+=`<p class="mut fchem">${kind==='pub'?'Ninguém falou nada ainda. Diga oi!':'Mande a primeira mensagem.'}</p>`;
+ if(!L.length)h+=`<p class="mut fchem">${kind==='pub'?'Ninguém falou nada ainda. Diga oi!':'Mande uma mensagem para pedir para conversar.'}</p>`;
  L.forEach(m=>{const t=m.t||Date.now(),dk=dayK(t);if(dk!==pd){h+=`<div class="fchday"><span>${E(dayL(t))}</span></div>`;pd=dk;pu=''}
   const mine=u&&(kind==='pub'?m.u:m.f)===u.uid,who=kind==='pub'?m.u:m.f,grp=who===pu&&t-pt<5*60000;pu=who;pt=t;
   const txt=kind==='pub'?censor(m.x):m.x==null?null:m.x;
   const body=txt==null?`<i class="fchlock">${m.e==='old'?'🔒 Mensagem enviada antes deste aparelho entrar no chat':m.e==='dec'?'🔒 Não deu para abrir esta mensagem':'Abrindo…'}</i>`:E(txt);
-  const nm=kind==='pub'&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(m.u)}" style="color:${E((window.FCP&&FCP.get(m.u)||{}).cor||'var(--red)')}">@${E(m.n||'alguém')}${tagH(m.u)}</button>`:'';
-  const av=kind==='pub'&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav">${window.FCP?FCP.av(m.u,FCP.get(m.u)||{nk:m.n},30):''}</span>`):'';
+  const nm=kind==='pub'&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(m.u)}" style="color:${E((window.FCP&&FCP.get(m.u)||{}).cor||'var(--red)')}">${apGet(m.u)?`${E(apGet(m.u))} <small class="fchnk">@${E(m.n||'alguém')}</small>`:'@'+E(m.n||'alguém')}${tagH(m.u)}</button>`:'';
+  const av=kind==='pub'&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav" data-chu="who" data-u="${E(m.u)}" role="button" aria-label="Ver perfil">${window.FCP?FCP.av(m.u,FCP.get(m.u)||{nk:m.n},30):''}</span>`):'';
   const can=kind==='pub'&&(mine||isAdm());
-  h+=`<div class="fchm${mine?' me':''}${grp?' g':''}${m.p?' p':''}" data-id="${E(m.id)}">${av}<div class="fchb"${can?` data-chu="sel" data-id="${E(m.id)}" tabindex="0"`:''}>${nm}<span class="fchx">${body}</span><span class="fcht">${m.p?'enviando…':hm(t)}</span>${can&&ST.sel===m.id?`<span class="fchact"><button type="button" class="btn" data-chu="del" data-id="${E(m.id)}">Apagar</button></span>`:''}</div></div>`});
+  if(!first&&!F.shown.has(m.id)&&!F.anT[m.id])F.anT[m.id]=tn;F.shown.add(m.id);
+  const el=F.anT[m.id]?tn-F.anT[m.id]:ANIM;if(el>=ANIM&&F.anT[m.id])delete F.anT[m.id];
+  h+=`<div class="fchm${mine?' me':''}${grp?' g':''}${m.p?' p':''}${el<ANIM?' fchan':''}" data-id="${E(m.id)}"${el<ANIM&&el>0?` style="--and:-${el}ms"`:''}>${av}<div class="fchb"${can?` data-chu="sel" data-id="${E(m.id)}" tabindex="0"`:''}>${nm}<span class="fchx">${body}</span><span class="fcht">${m.p?'enviando…':hm(t)}</span>${can&&ST.sel===m.id?`<span class="fchact"><button type="button" class="btn" data-chu="del" data-id="${E(m.id)}">Apagar</button></span>`:''}</div></div>`});
  return h}
-function dmTopH(){const p=ST.dm&&ST.dm.peer;return `<div class="fchdh">${p&&window.FCP?FCP.av(p,FCP.get(p),34):''}<div><b>${E(p&&window.FCP?FCP.name(p,'Conversa'):'Conversa')}${tagH(p)}</b><small>🔒 Criptografia de ponta a ponta</small></div></div>`}
-const unreadN=()=>{const u=me();if(!u||!ST.dms||!ST.dms.L)return 0;const r=RD();return ST.dms.L.filter(c=>c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0)).length};
+function dmTopH(){const p=ST.dm&&ST.dm.peer;return `<div class="fchdh"><button type="button" class="fchdhp" data-chu="who" data-u="${E(p||'')}" aria-label="Ver perfil">${p&&window.FCP?FCP.av(p,FCP.get(p),34):''}<div><b>${p?nameH(p,'Conversa'):'Conversa'}${tagH(p)}</b><small>🔒 Ponta a ponta · toque para ver o perfil</small></div></button>${curState()==='ok'&&convOf(ST.dm.cid)?'<button type="button" class="btn fchhb" data-chu="blk" aria-label="Bloquear esta pessoa">Bloquear</button>':''}</div>`}
+const unreadN=()=>{const u=me();if(!u||!ST.dms||!ST.dms.L)return 0;const r=RD();return ST.dms.L.filter(c=>{const s=dmState(c,u.uid);return s==='req'||(s==='ok'&&c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0))}).length};
 function dmsH(){const D=ST.dms,u=me(),r=RD();
  let h=`<form class="fchnew2" data-chu="newdm"><span aria-hidden="true">@</span><input id="fchnk" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="21" placeholder="nickname da pessoa" aria-label="Nickname da pessoa"><button type="submit" class="btn r">Conversar</button></form>`;
  if(!myNick())h+=`<div class="fchneed"><span>Escolha um nickname no seu perfil para que as pessoas encontrem você.</span><button type="button" class="btn" data-chu="perfil">Escolher nickname</button></div>`;
  if(!D||D.st==='load')return h+'<p class="mut fchem">Carregando…</p>';
  if(D.st==='err')return h+`<p class="mut fchem">${E(D.err)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-chu="retry">Tentar de novo</button></div>`;
  if(!D.L.length)return h+'<p class="mut fchem">Nenhuma conversa ainda. Digite o nickname de alguém acima para começar.</p><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>';
- return h+'<div class="fchds">'+D.L.map(c=>{const p=c.u.find(x=>x!==u.uid)||u.uid,nw=c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0);
-  return `<button type="button" class="fchd${nw?' nw':''}" data-chu="open" data-u="${E(p)}">${window.FCP?FCP.av(p,FCP.get(p),44):''}<span class="fchdn"><b>${E(window.FCP?FCP.name(p,'alguém'):'alguém')}${tagH(p)}</b><small>${c.lu===u.uid?'Você: ':''}🔒 Mensagem protegida</small></span><span class="fchdt">${c.t?E(dayK(c.t)===dayK(Date.now())?hm(c.t):dayL(c.t)):''}${nw?'<i class="fchdot">•</i>':''}</span></button>`}).join('')+'</div><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>'}
+ const peerOf=c=>c.u.find(x=>x!==u.uid)||u.uid,when=c=>c.t?E(dayK(c.t)===dayK(Date.now())?hm(c.t):dayL(c.t)):'';
+ const RQ=D.L.filter(c=>dmState(c,u.uid)==='req'),CV=D.L.filter(c=>!['req','irec'].includes(dmState(c,u.uid)));
+ const rq=RQ.length?`<div class="fchsec">Pedidos de conversa <i class="fchdot">${RQ.length}</i></div>`+RQ.map(c=>{const p=peerOf(c);
+  return `<button type="button" class="fchd fchrq" data-chu="open" data-u="${E(p)}">${window.FCP?FCP.av(p,FCP.get(p),44):''}<span class="fchdn"><b>${nameH(p,'alguém')}${tagH(p)}</b><small>Quer conversar com você · toque para ver</small></span><span class="fchdt">${when(c)}<i class="fchdot">•</i></span></button>`}).join('')+(CV.length?'<div class="fchsec">Conversas</div>':''):'';
+ if(!CV.length&&!RQ.length)return h+'<p class="mut fchem">Nenhuma conversa ainda. Digite o nickname de alguém acima para começar.</p><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>';
+ return h+'<div class="fchds">'+rq+CV.map(c=>{const p=peerOf(c),s=dmState(c,u.uid),nw=s==='ok'&&c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0);
+  const sub=s==='wait'?'⏳ Aguardando aceitar o seu pedido':s==='iblk'?'🚫 Bloqueado':(c.lu===u.uid?'Você: ':'')+'🔒 Mensagem protegida';
+  return `<button type="button" class="fchd${nw?' nw':''}" data-chu="open" data-u="${E(p)}">${window.FCP?FCP.av(p,FCP.get(p),44):''}<span class="fchdn"><b>${nameH(p,'alguém')}${tagH(p)}</b><small>${sub}</small></span><span class="fchdt">${when(c)}${nw?'<i class="fchdot">•</i>':''}</span></button>`}).join('')+'</div><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>'}
 // altura do painel: preenche a tela abaixo do cabeçalho
 // (desconta barras fixas no pé da tela, como a navegação de baixo do visual novo)
 function fit(){const w=document.getElementById('fch');if(!w)return;const top=w.getBoundingClientRect().top+window.scrollY;const vh=window.visualViewport?visualViewport.height:innerHeight;
@@ -7741,7 +7810,7 @@ function watchPub(a){if(UN.pub)return;const F=ST.pub=ST.pub||feed();
 function watchDms(a,u){if(UN.dms)return;ST.dms=ST.dms||{st:'load',L:[]};
  UN.dms=a.dmList(u.uid,L=>{ST.dms.L=L.sort((x,y)=>(y.t||0)-(x.t||0));ST.dms.st='ok';
   if(window.FCP)FCP.load(L.map(c=>c.u.find(x=>x!==u.uid)).filter(Boolean)).then(ch=>{if(ch&&onChat()&&ST.v==='dms')render()});
-  if(!onChat())return;if(ST.v==='dms')render();else{const t=document.querySelector('.fchtabs');if(t)t.outerHTML=tabsH()}},
+  if(!onChat())return;if(ST.v==='dms')render();else if(ST.v==='dm'&&ST.dm){const s=curState();if(ST.dm.s!==s){const had=ST.dm.s!=null;ST.dm.s=s;if(had)render()}}else{const t=document.querySelector('.fchtabs');if(t)t.outerHTML=tabsH()}},
   e=>{ST.dms.st='err';ST.dms.err=errTx(e);stop('dms');if(onChat()&&ST.v==='dms')render()})}
 async function decAll(F,cid,uid,ids){let mine;try{mine=await myKey(uid)}catch(e){return}
  await Promise.all(ids.map(async id=>{const m=F.M.get(id);if(!m||m.x!=null||m.e)return;
@@ -7757,13 +7826,13 @@ function watchDm(a,u){if(UN.dm||!ST.dm)return;const D=ST.dm,F=D.F=D.F||feed(),ci
 async function older(){const F=ST.v==='pub'?ST.pub:ST.dm&&ST.dm.F;if(!F||F.st!=='ok'||!F.more||F.olderBusy)return;const o=oldest(F);if(!o)return;
  F.olderBusy=true;paintList('older');const D=ST.dm,u=me();
  try{const a=await api();const L=ST.v==='pub'?await a.chatPubOlder(o.ts,PAGE):await a.dmOlder(D.cid,o.ts,PAGE);
-  L.forEach(m=>{if(!F.M.has(m.id))F.M.set(m.id,m)});F.more=L.length>=PAGE;
+  L.forEach(m=>{if(!F.M.has(m.id))F.M.set(m.id,m);if(F.shown)F.shown.add(m.id)});F.more=L.length>=PAGE;
   if(ST.v==='pub'){if(window.FCP)FCP.load(L.map(m=>m.u))}else await decAll(F,D.cid,u.uid,L.map(m=>m.id))}
  catch(e){toast('Não deu para carregar as mensagens anteriores')}
  F.olderBusy=false;paintList('older')}
 
 async function openDm(peer){const u=me();if(!u)return;stop('dm');const cid=cidOf(u.uid,peer);
- ST.dm={peer,cid,F:null,nokey:false};ST.v='dm';ST.sel='';render();
+ ST.dm={peer,cid,F:null,nokey:false,s:curStateFor(cid)};ST.v='dm';ST.sel='';render();
  try{const a=await api();const ds=await devsOf(a,peer,true);if(ST.dm&&ST.dm.cid===cid&&!ds.length){ST.dm.nokey=true}
   if(window.FCP&&!FCP.get(peer))await FCP.load([peer]);watchDm(a,u);if(ST.v==='dm')render()}
  catch(e){if(ST.dm){ST.dm.F=feed();ST.dm.F.st='err';ST.dm.F.err=errTx(e)}render()}}
@@ -7777,12 +7846,14 @@ async function send(){const u=me(),ta=document.getElementById('fcht');if(!u||!ta
  try{const a=await api();
   if(kind==='pub'){const nk=myNick();if(!nk){toast('Escolha um nickname no perfil');ST.busy=false;return}
    const x=censor(tx);ST.draft.pub='';ta.value='';ST.last=Date.now();upCount();await a.chatPubSend(u.uid,{n:nk,x})}
-  else{const D=ST.dm;if(!D)return;
+  else{const D=ST.dm;if(!D)return;const s=curState();
+   if(ST.dms&&ST.dms.st!=='ok'){toast('Carregando as conversas, tente de novo em um instante');ST.busy=false;return}
+   if(s!=='ok'&&s!=='new'){render();ST.busy=false;return}
    const mine=await publishKey(a,u.uid);const [pd,md]=await Promise.all([devsOf(a,D.peer),devsOf(a,u.uid,true)]);
    if(!pd.length){D.nokey=true;render();ST.busy=false;return}
    const devs=[...pd,...md.filter(d=>d.id!==mine.id),{id:mine.id,x:mine.x,y:mine.y}];
    const env=await encMsg(tx,D.cid,u.uid,mine,devs);ST.draft[D.cid]='';ta.value='';ST.last=Date.now();upCount();
-   await a.dmSend(D.cid,[u.uid,D.peer].sort(),u.uid,env,tx)}}
+   await a.dmSend(D.cid,[u.uid,D.peer].sort(),u.uid,env,tx,s==='new');if(s==='new'){D.s='wait';toast('Pedido de conversa enviado')}}}
  catch(e){const c=String(e&&(e.code||e.message)||'');toast(/permission/i.test(c)?'O servidor recusou a mensagem. Espere um pouco e tente de novo.':'Não deu para enviar. Verifique a internet.');ta.value=tx}
  ST.busy=false;const ta2=document.getElementById('fcht');if(ta2)ta2.focus()}
 const upCount=()=>{const ta=document.getElementById('fcht'),n=document.getElementById('fchn');if(!ta||!n)return;const max=+ta.maxLength||MAXP;n.textContent=ta.value.length+'/'+max;n.classList.toggle('on',ta.value.length>max-50);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px'};
@@ -7790,7 +7861,7 @@ const upCount=()=>{const ta=document.getElementById('fcht'),n=document.getElemen
 // ---------- eventos ----------
 document.addEventListener('input',e=>{if(!onChat())return;if(e.target.id==='fcht'){const k=ST.v==='pub'?'pub':ST.dm&&ST.dm.cid;if(k)ST.draft[k]=e.target.value;upCount()}
  if(e.target.id==='fchnk'){const v=String(e.target.value).replace(/^@/,'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9_.]/g,'');if(v!==e.target.value)e.target.value=v}});
-document.addEventListener('keydown',e=>{if(!onChat())return;if(e.target.id==='fcht'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)){e.preventDefault();send()}});
+document.addEventListener('keydown',e=>{if(!onChat())return;if(e.target.id==='fchapi'&&e.key==='Enter'){e.preventDefault();const b=document.querySelector('[data-chu=apsave]');if(b)b.click();return}if(e.target.id==='fcht'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)){e.preventDefault();send()}});
 document.addEventListener('submit',async e=>{if(!onChat())return;const f=e.target.closest('[data-chu]');if(!f)return;e.preventDefault();
  if(f.dataset.chu==='send'){send();return}
  if(f.dataset.chu==='newdm'){const u=me();const n=String((document.getElementById('fchnk')||{}).value||'').replace(/^@/,'').trim();if(!/^[a-z0-9_.]{3,20}$/.test(n)){toast('Digite o nickname da pessoa (3 a 20 caracteres)');return}
@@ -7803,12 +7874,19 @@ document.addEventListener('click',e=>{if(!onChat())return;const b=e.target&&e.ta
  if(a==='retry'){if(ST.v==='pub'){ST.pub=null;stop('pub')}else if(ST.v==='dms'){ST.dms=null;stop('dms')}else if(ST.dm){const p=ST.dm.peer;stop('dm');openDm(p);return}render();start();return}
  if(a==='perfil'){stopAll();if(typeof openSys==='function')openSys('perfil');return}
  if(a==='open'){openDm(b.dataset.u);return}
- if(a==='who'){const p=b.dataset.u,u=me();if(!p||(u&&p===u.uid))return;openDm(p);return}
+ if(['acc','rec','blk','unblk'].includes(a)&&ST.dm){const D=ST.dm,u=me();if(!u)return;
+  const v=a==='acc'?{st:'ok'}:a==='rec'?{st:'rec'}:a==='blk'?{st:'blk',bk:u.uid}:{st:'ok',bk:null};
+  const msg={acc:'Conversa aceita',rec:'Pedido recusado',blk:'Pessoa bloqueada',unblk:'Pessoa desbloqueada'}[a];
+  (async()=>{try{const ap=await api();await ap.dmSet(D.cid,v);toast(msg);if(a==='rec'){stop('dm');ST.dm=null;ST.v='dms';render()}}catch(err){toast('Não deu certo agora. Tente de novo.')}})();return}
+ if(a==='who'){const p=b.dataset.u;if(!p)return;const m=ST.pub&&[...ST.pub.M.values()].find(x=>x.u===p);openProf(p,m&&m.n?'@'+m.n:'');return}
+ if(a==='pdm'&&ST.prof){const p=ST.prof.uid;ST.prof=null;openDm(p);return}
+ if(a==='apsave'&&ST.prof){const i=document.getElementById('fchapi');apSet(ST.prof.uid,i?i.value:'');toast(apGet(ST.prof.uid)?'Apelido salvo. Só você vê.':'Apelido removido');render();return}
+ if(a==='aprm'&&ST.prof){apSet(ST.prof.uid,'');toast('Apelido removido');render();return}
  if(a==='down'){paintList('bottom');return}
  if(a==='sel'){if(e.target.closest('.fchact'))return;ST.sel=ST.sel===b.dataset.id?'':b.dataset.id;paintList();return}
  if(a==='del'){const id=b.dataset.id;ST.sel='';(async()=>{try{const ap=await api();await ap.chatPubDel(id);if(ST.pub){ST.pub.M.delete(id)}paintList();toast('Mensagem apagada')}catch(err){toast('Não deu para apagar agora')}})();return}});
 // troca de conta enquanto está no chat; sair do chat desliga a escuta ao vivo
-setInterval(()=>{if(!onChat()){if(Object.keys(UN).length)stopAll();return}const sg=tagSig();if(ST._tg!==sg){const fst=ST._tg==null;ST._tg=sg;if(!fst){if(ST.v==='dms')render();else{paintList();const h=document.querySelector('.fchdh');if(h)h.outerHTML=dmTopH()}}}const u=me(),k=u?u.uid:'';if(ST._u!==k){ST._u=k;stopAll();ST.pub=null;ST.dms=null;ST.dm=null;if(ST.v==='dm')ST.v='dms';render();start()}},1500);
+setInterval(()=>{if(!onChat()){if(Object.keys(UN).length)stopAll();return}const sg=tagSig();if(ST._tg!==sg){const fst=ST._tg==null;ST._tg=sg;if(!fst){if(ST.v==='dms')render();else{paintList();const h=document.querySelector('.fchdh');if(h)h.outerHTML=dmTopH()}}}const u=me(),k=u?u.uid:'';if(ST._u!==k){ST._u=k;stopAll();ST.pub=null;ST.dms=null;ST.dm=null;ST.prof=null;if(ST.v==='dm'||ST.v==='prof')ST.v='dms';render();start()}},1500);
 
 const st=document.createElement('style');st.textContent=`
 .fch{display:flex;flex-direction:column;min-height:340px;margin:0 -6px}
@@ -7853,6 +7931,35 @@ const st=document.createElement('style');st.textContent=`
 .fchtag-own{background:linear-gradient(135deg,#fde68a,#f59e0b 45%,#b45309);color:#2a1600;text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:0 0 0 1px rgba(180,83,9,.35)}
 .fchtag-apo{background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.18)}
 .fchdh b,.fchdn b{display:flex;align-items:center;flex-wrap:wrap}
+.fchsec{display:flex;align-items:center;gap:6px;font:800 12.5px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:4px 2px 8px}
+.fchd.fchrq{border-color:#e8b923;background:color-mix(in srgb,#e8b923 10%,var(--card))}
+.fchreq{flex:none;border:1.5px solid #e8b923;border-top:0;border-radius:0 0 16px 16px;background:color-mix(in srgb,#e8b923 12%,var(--card));color:var(--ink);padding:12px}
+.fchreq p{margin:0 0 10px;line-height:1.42;font-size:14.5px}.fchreqb{display:flex;gap:8px;flex-wrap:wrap}.fchreqb .btn{flex:1;min-width:92px}
+.fchbad{color:#c62828!important;border-color:color-mix(in srgb,#c62828 45%,var(--line))!important}
+.fchneed.fchwait{border-color:#e8b923;background:color-mix(in srgb,#e8b923 12%,var(--card));color:var(--ink)}
+.fchhint{flex:none;border:1.5px solid var(--line);border-top:0;background:var(--card);color:var(--mut);font-size:13px;line-height:1.4;padding:8px 12px 0}
+.fchhint+.fchc{border-top:0}
+.fchdh .fchhb{margin-left:auto;min-height:32px;padding:4px 12px;font-size:13px}
+
+.fchnk{font-weight:600;font-size:.82em;opacity:.72;margin-left:2px}
+.fchav[data-chu]{cursor:pointer}
+.fchdhp{display:flex;align-items:center;gap:10px;min-width:0;flex:1;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fchprof{overflow-y:auto;min-height:0;flex:1;padding-bottom:16px}
+.fchptags{display:flex;gap:6px;margin:-4px 2px 12px}.fchptags .fchtag{margin:0;font-size:12px;padding:3px 10px}
+.fchapb{border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px;margin-bottom:10px;font-size:14px}
+.fchap{border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:12px 14px;margin-bottom:12px}
+.fchap label{display:block;font:700 15px Inter,system-ui,sans-serif}.fchap label small{font-weight:600;font-size:12px;color:var(--mut);margin-left:4px}
+.fchap p{margin:4px 0 10px;font-size:13.5px;line-height:1.4}
+.fchapr{display:flex;gap:8px}.fchapr input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15.5px;background:var(--bg);color:var(--ink)}
+.fchaprm{margin-top:10px;background:none;border:0;padding:4px 0;color:#c62828;font:700 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.fchpa{display:flex;gap:8px}.fchpa .btn{flex:1}
+
+.fchm.fchan .fchb{animation:fchpop .36s cubic-bezier(.2,.85,.25,1.25) both;animation-delay:var(--and,0ms);transform-origin:0% 100%}
+.fchm.me.fchan .fchb{transform-origin:100% 100%}
+.fchm.fchan .fchav{animation:fchfade .3s ease-out both;animation-delay:var(--and,0ms)}
+@keyframes fchpop{0%{opacity:0;transform:translateY(14px) scale(.86)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes fchfade{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fchm.fchan .fchb,.fchm.fchan .fchav{animation:none}}
 @media(min-width:700px){.fch{margin:0}}`;
 document.head.append(st);
 })();
@@ -8812,8 +8919,9 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   chatKeyPut:(uid,dev,v)=>F.setDoc(F.doc(db_,'chatkeys',uid,'dev',dev),v),
   dmList:(uid,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'dm'),F.where('u','array-contains',uid)),s=>cb(s.docs.map(d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0})})),ecb),
   dmWatch:(cid,n,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'dm',cid,'m'),F.orderBy('t','desc'),F.limit(n)),s=>cb(s.docs.map(d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id,p:d.metadata.hasPendingWrites},v,{t:v.t&&v.t.toMillis?v.t.toMillis():Date.now(),ts:v.t})})),ecb),
+  dmSet:(cid,v)=>F.updateDoc(F.doc(db_,'dm',cid),v.bk===null?Object.assign({},v,{bk:F.deleteField()}):v),
   dmOlder:async(cid,ts,n)=>{const s=await F.getDocs(F.query(F.collection(db_,'dm',cid,'m'),F.orderBy('t','desc'),F.startAfter(ts),F.limit(n)));return s.docs.map(d=>{const v=d.data();return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0,ts:v.t})})},
-  dmSend:async(cid,u,f,env)=>{const b=F.writeBatch(db_);b.set(F.doc(db_,'dm',cid),{u,t:F.serverTimestamp(),lu:f});b.set(F.doc(F.collection(db_,'dm',cid,'m')),Object.assign({f,t:F.serverTimestamp()},env));await b.commit()},
+  dmSend:async(cid,u,f,env,plain,nw)=>{const b=F.writeBatch(db_);if(nw)b.set(F.doc(db_,'dm',cid),{u,t:F.serverTimestamp(),lu:f,st:'pend',by:f});else b.set(F.doc(db_,'dm',cid),{u,t:F.serverTimestamp(),lu:f},{merge:true});b.set(F.doc(F.collection(db_,'dm',cid,'m')),Object.assign({f,t:F.serverTimestamp()},env));await b.commit()},
   perfilSave:async(uid,v,old)=>{const b=F.writeBatch(db_);if(v.nk&&v.nk!==old){b.set(F.doc(db_,'nick',v.nk),{uid,t:Date.now()});if(old)b.delete(F.doc(db_,'nick',old))}b.set(F.doc(db_,'perfil',uid),v);await b.commit()},
   // revisão do administrador e painel
   commSet:(id,v)=>F.setDoc(F.doc(db_,'comunidade',id),v,{merge:true}),
@@ -8872,10 +8980,12 @@ async function flush(){if(!U||busy||first)return;if(!S.q.length&&!S.dq.length&&!
 // campanhas do mestre e vínculos de mesa: um documento cada, sem as fichas completas dos jogadores
 const metaRaw=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const gmSlim=r=>{try{const o=JSON.parse(r);(o.camps||[]).forEach(c=>{Object.values(c.pl||{}).forEach(p=>{if(p&&p.s)delete p.s})});return JSON.stringify(o)}catch(e){return r}};
-async function pushMeta(api,uid){for(const k of ['fc_gm','fc_links','fc_hb']){const r=metaRaw(k);if(metaEmpty(k,r))continue;const h=hsh(r);if(S['m_'+k]===h)continue;const d=k==='fc_gm'?gmSlim(r):r;if(d.length>950000){S['m_'+k]=h;continue}await api.putMeta(uid,k,k==='fc_gm'?{d,t:now(),dv:devc()}:{d,t:now()});S['m_'+k]=h;sv()}}
-const metaDirty=()=>['fc_gm','fc_links','fc_hb'].some(k=>{const r=metaRaw(k);return !metaEmpty(k,r)&&S['m_'+k]!==hsh(r)});
+async function pushMeta(api,uid){for(const k of ['fc_gm','fc_links','fc_hb','fc_chat_ap']){const r=metaRaw(k);if(metaEmpty(k,r))continue;const h=hsh(r);if(S['m_'+k]===h)continue;const d=k==='fc_gm'?gmSlim(r):r;if(d.length>950000){S['m_'+k]=h;continue}await api.putMeta(uid,k,k==='fc_gm'?{d,t:now(),dv:devc()}:{d,t:now()});S['m_'+k]=h;sv()}}
+const metaDirty=()=>['fc_gm','fc_links','fc_hb','fc_chat_ap'].some(k=>{const r=metaRaw(k);return !metaEmpty(k,r)&&S['m_'+k]!==hsh(r)});
 const metaEmpty=(k,r)=>{if(!r)return true;try{const o=JSON.parse(r);return k==='fc_gm'?!(o&&o.camps&&o.camps.length):!(o&&Object.keys(o).length)}catch(e){return true}};
-async function pullMeta(api,uid){let changed=false;for(const k of ['fc_gm','fc_links','fc_hb']){try{const m=await api.getMeta(uid,k);if(!m||!m.d||metaEmpty(k,m.d))continue;const loc=metaRaw(k);
+async function pullMeta(api,uid){let changed=false;for(const k of ['fc_gm','fc_links','fc_hb','fc_chat_ap']){try{const m=await api.getMeta(uid,k);if(!m||!m.d||metaEmpty(k,m.d))continue;const loc=metaRaw(k);
+  // apelidos do chat: junta os dois lados (o deste aparelho vence), sem recarregar a página
+  if(k==='fc_chat_ap'){if(loc!==m.d){try{const o=Object.assign(JSON.parse(m.d)||{},loc?JSON.parse(loc):{});localStorage.setItem(k,JSON.stringify(o));if(window.chatApRefresh)chatApRefresh()}catch(e){}}continue}
   if(metaEmpty(k,loc)&&loc!==m.d){localStorage.setItem(k,m.d);S['m_'+k]=hsh(m.d);changed=true}
    else if(k==='fc_hb'&&loc!==m.d&&window.hbMergeRemote){try{window.hbMergeRemote(m.d)}catch(e){}}
     else if(k==='fc_gm'&&loc!==m.d){gmIn(m.d)}}catch(e){}}sv();return changed}

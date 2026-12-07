@@ -244,7 +244,7 @@ html.fcx #nav.gmnav>button.gmn-pop .gmn-i{animation:gmnPop .45s cubic-bezier(.2,
 /* celular e tablet: embaixo */
 html.fcx:not(.pc) #nav.gmnav{left:10px;right:10px;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:62px;max-width:560px;margin:0 auto}
 html.fcx:not(.pc) #nav.gmnav>button{height:50px}
-html.fcx:not(.pc).gmn #app{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+html.fcx:not(.pc).fxgmn #app{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 /* computador: em pé, no lado esquerdo */
 html.fcx.pc #nav.gmnav{left:16px;top:50%!important;bottom:auto;transform:translateY(-50%);flex-direction:column;width:64px;max-height:calc(100vh - 120px);padding:8px 6px!important;gap:4px}
 html.fcx.pc #nav.gmnav>button{flex:0 0 auto;width:52px;height:52px;border-radius:16px}
@@ -258,5 +258,5 @@ html.fcx.pc #nav.gmnav>button::after{content:attr(data-tip);position:absolute;le
  background:var(--fx-card2);border:1px solid var(--fx-line2);color:var(--fx-ink);font:600 13px/1 var(--fx-sans);white-space:nowrap;letter-spacing:0;text-transform:none;
  box-shadow:0 10px 24px -10px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}
 html.fcx.pc #nav.gmnav>button:hover::after,html.fcx.pc #nav.gmnav>button:focus-visible::after{opacity:1;transform:translate(0,-50%)}
-html.fcx.pc.gmn #app{margin-left:96px!important;max-width:none}
+html.fcx.pc.fxgmn #app{margin-left:96px!important;max-width:none}
 @media (prefers-reduced-motion:reduce){html.fcx #nav.gmnav>.gmn-ind,html.fcx #nav.gmnav>button,html.fcx #nav.gmnav>button .gmn-i{transition:none}html.fcx #nav.gmnav>button.gmn-pop .gmn-i,html.fcx.pc #nav.gmnav>button.on::before{animation:none}}

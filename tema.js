@@ -208,7 +208,7 @@ function sync(){const n=D.getElementById('nav');if(!n||!n.classList.contains('gm
  i.style.transition='none';i.style.transform=`translate(${p.x}px,${p.y}px)`;i.style.width=p.w+'px';i.style.height=p.h+'px';void i.offsetWidth;i.style.transition='';if(last)last.p=p}
 const isGm=n=>!n.hidden&&(!!n.querySelector(':scope>button[data-gmt]')||(G('SYS')==='gm'&&!!n.querySelector(':scope>button[data-pcw]')));
 function paint(){const n=D.getElementById('nav');if(!n)return;const on=isGm(n);
- n.classList.toggle('gmnav',on);H.classList.toggle('gmn',on);
+ n.classList.toggle('gmnav',on);H.classList.toggle('fxgmn',on);
  if(!on){last=null;lastOn='';if(ro)ro.disconnect();if(n.getAttribute('aria-label')==='Abas da campanha')n.removeAttribute('aria-label');return}
  if(!n.getAttribute('aria-label'))n.setAttribute('aria-label','Abas da campanha');
  n.querySelectorAll(':scope>button').forEach(b=>{if(b.querySelector('.gmn-i'))return;

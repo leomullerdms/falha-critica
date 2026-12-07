@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='e5bd962f3663',U='fcx.bin?t='+TOK;
+var TOK='3db5ab92b794',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -13789,15 +13789,16 @@ const cbPl=(c,x)=>x.pid?c.pl[x.pid]:null;
 const cbData=(c,x)=>{const p=cbPl(c,x);if(p){const m=smOf(p);return {n:m.n||x.n,pv:m.pv[0],max:m.pv[1],pc:true,sis:m.sis,cd:(m.cd||[]).map(y=>y[0])}}return {n:x.n,pv:x.pv,max:x.max,pc:false,sis:c.sy,cd:[]}};
 const HPL=(c,d)=>d.pc?slOf(d.sis).pv:sysOf(c).pv;
 const iniVal=v=>v===''||v==null||!isFinite(+v)?null:Math.floor(+v);
-function tabCb(c){const b=cbFix(c.cb);ordSort(c);const n=b.ord.length;
+function tabCb(c){if(cppOn(c))return cppTab(c);const b=cbFix(c.cb);ordSort(c);const n=b.ord.length;const pp=cppFix(c);
  let h=`<div class="gmcb"><div class="gmcb-r">Rodada <b>${b.rd}</b></div><div class="gmcb-b"><button type="button" class="btn r" data-gm="next"${n?'':' disabled'}>Próximo turno</button>${n>1&&b.vid&&cbEff(c).findIndex(x=>x.id===b.vid)<n-1?'<button type="button" class="btn" data-gm="cbdelay">Adiar vez</button>':''}<button type="button" class="btn" data-gm="cbadd">+ Adicionar</button></div></div>`;
+ if(pp){const ne=pp.ord.length,np=Object.keys(c.pl||{}).filter(id=>cppPl(c,id).on).length;h+=`<div class="cpp-card"><div><b>Combate preparado</b><small>${ne} ${ne===1?'inimigo':'inimigos'}${np?' · '+np+(np===1?' jogador':' jogadores'):''}. Os jogadores ainda não veem.</small></div><button type="button" class="btn r" data-cpp="open">Abrir</button></div>`}
  if(window.falhaBox)h+=falhaBox(c);
- if(!n)h+=`<div class="empty"><div class="big">Sem combate</div><p>Toque em “Adicionar” para incluir jogadores e criaturas. Depois digite o que cada um tirou na iniciativa: a ordem se arruma sozinha, do maior para o menor.</p></div>`;
+ if(!n)h+=`<div class="empty"><div class="big">Sem combate</div><p>Toque em “Adicionar” para incluir jogadores e criaturas. Depois digite o que cada um tirou na iniciativa: a ordem se arruma sozinha, do maior para o menor.</p>${pp?'':'<div class="cpp-cta"><button type="button" class="btn r" data-cpp="open">Preparar combate</button></div><p class="mut">Ou prepare antes: escolha os inimigos, role as iniciativas e veja a ordem, e só então inicie.</p>'}</div>`;
  else{
   if(!b.share)h+=`<div class="gmoff" role="status"><b>Os jogadores não estão vendo este combate</b><div class="mut">Está desligado. Ligue para mostrar a ordem e o turno na tela deles. Você escolhe o que aparece em “Jogadores veem”.</div><button type="button" class="btn r" data-gm="cbshare">Mostrar aos jogadores</button></div>`;
   const pe=cbPend(c).length;
   if(pe)h+=`<div class="gmoff gmpe" role="status"><b>${pe===1?'1 teste pendente':pe+' testes pendentes'}</b><div class="mut">Falta saber se passaram no teste para acabar com o efeito.</div><button type="button" class="btn r" data-gm="cbfx">Responder</button></div>`;
-  h+=`<div class="gmcb2"><button type="button" class="btn" data-gm="cbini">Iniciativas</button><button type="button" class="btn" data-gm="cbvis">Jogadores veem: ${b.share?'sim':'não'}</button></div><div class="gmcbh"><span>Inic.</span><span>Combatente</span></div>`;
+  h+=`<div class="gmcb2"><button type="button" class="btn" data-gm="cbini">Iniciativas</button>${pp?'':'<button type="button" class="btn" data-cpp="open">Preparar o próximo</button>'}<button type="button" class="btn" data-gm="cbvis">Jogadores veem: ${b.share?'sim':'não'}</button></div><div class="gmcbh"><span>Inic.</span><span>Combatente</span></div>`;
   h+=cbEff(c).map(x=>{const i=b.ord.indexOf(x),dl=cbDl(c,x),d=cbData(c,x),vez=x.id===b.vid,dead=!d.pc&&d.max>0&&d.pv<=0,L=HPL(c,d);
    const cds=[...(d.cd||[]),...(x.cd||[])].filter((q,k,a)=>a.indexOf(q)===k).map(q=>`<span class="gmcd">${esc(q)}${fxShort((x.fx||{})[q])}</span>`).join('');
    return `<div class="gmr${vez?' vez':''}${dead?' dead':''}${x.hid?' hid':''}" data-gm="cbrow" data-i="${i}" role="button" tabindex="0"><input class="gmini" type="number" inputmode="numeric" enterkeyhint="done" placeholder="—" value="${x.ini==null?'':x.ini}" data-gmi="${i}" aria-label="Iniciativa de ${esc(d.n)}"><div class="gmr-m"><div class="ct">${esc(d.n)}${d.pc?' <span class="gmb-sis">jogador</span>':''}${x.hid?' <span class="gmb-sis">oculto</span>':''}${dl?' <span class="gmb-sis gmb-dl">adiou</span>':''}</div>${d.max>0||d.pc?`<div class="vb pv"><i style="width:${pct(d.pv,d.max)}%"></i><span>${L} ${d.pv}/${d.max}</span></div>`:''}${cds?`<div class="gmcds">${cds}</div>`:''}${x.nt?`<div class="mut">${esc(x.nt)}</div>`:''}</div>${vez?'<span class="gmvez">vez</span>':''}</div>`}).join('');
@@ -13926,6 +13927,114 @@ ${!d.pc&&y.bs?(/^hb:/.test(y.bs)&&window.fcHB&&!(window.besHas&&besHas(y.bs))?fc
 function cbEnd(){const c=camp();if(!c)return;
  popOpen('gew','Encerrar combate',`<div class="bkc"><b>Encerrar o combate?</b><div class="mut">A lista de combatentes é limpa e a rodada volta ao 1. As opções do que os jogadores veem continuam.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Encerrar combate</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
   if(a!=='ok')return;const b=cbFix(c.cb);b.rd=1;b.vid='';b.ord=[];b.dl=[];gmSave();gmPubSoon(c);popClose('gew');campRender()})}
+// ---------- preparar combate ----------
+// O mestre monta o próximo encontro antes de começar: inimigos (do bestiário ou digitados, com quantidade e números
+// "Goblin 1, 2"), iniciativa de cada um (rola com o bônus ou digita) e a dos jogadores, que vem sozinha da última
+// rolagem de "Iniciativa" feita na ficha ligada à campanha (ou o mestre digita). Fica guardado em c.prep, que sincroniza
+// entre os aparelhos do mestre mas nunca vai para os jogadores (gmPub só manda o combate). "Iniciar combate" leva tudo
+// para o combate de verdade, já em ordem e com a vez do primeiro.
+const CPV={};// campanha -> tela de preparo aberta (só neste aparelho)
+const cppNew=()=>({cr:Date.now(),ord:[],pl:{}});
+const cppFix=c=>{const p=c.prep;if(!p||typeof p!=='object')return null;if(!Array.isArray(p.ord))p.ord=[];if(!p.pl||typeof p.pl!=='object'||Array.isArray(p.pl))p.pl={};if(!p.cr)p.cr=Date.now();return p};
+const cppOn=c=>!!(c&&CPV[c.id]&&cppFix(c));
+const cppD20=()=>1+Math.floor(Math.random()*20);
+const cppNm=s=>String(s||'').trim().toLowerCase();
+// última rolagem de Iniciativa do jogador (de até 30 min antes de começar a preparar)
+const cppRoll=(c,pid)=>{if(!window.fcRollIni)return null;const n=smOf(c.pl[pid]||{}).n;if(!n)return null;return fcRollIni(FC.norm(c.code),n,(cppFix(c).cr||0)-1800000)};
+const cppPl=(c,pid)=>{const p=cppFix(c),o=p.pl[pid]||{},r=cppRoll(c,pid);const on=o.on!==false;
+ if(o.m)return {on,ini:o.ini==null?null:o.ini,src:'gm',r};if(r)return {on,ini:r.tot,src:'roll',r};return {on,ini:null,src:'',r:null}};
+const cppAgo=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?'há '+m+' min':'há '+Math.round(m/60)+' h'};
+// lista final, na ordem do turno (maior iniciativa primeiro; sem iniciativa vai para o fim)
+const cppList=c=>{const p=cppFix(c),L=[];
+ Object.keys(c.pl||{}).forEach(pid=>{const q=cppPl(c,pid);if(q.on)L.push({k:'p',pid,n:smOf(c.pl[pid]).n||'Sem nome',ini:q.ini})});
+ p.ord.forEach(x=>L.push({k:'e',id:x.id,n:x.n,ini:x.ini}));
+ return L.map((x,i)=>Object.assign(x,{i})).sort((a,b)=>((b.ini==null?-1e9:b.ini)-(a.ini==null?-1e9:a.ini))||(a.i-b.i))};
+const cppOrdH=c=>{const L=cppList(c);if(!L.length)return '<p class="mut">Adicione inimigos ou marque jogadores para ver a ordem.</p>';
+ return `<ol class="cpp-o">${L.map(x=>`<li class="${x.k==='p'?'pc':''}${x.ini==null?' sem':''}"><b>${x.ini==null?'—':x.ini}</b><span>${esc(x.n)}</span>${x.k==='p'?'<em>jogador</em>':''}</li>`).join('')}</ol>${L.some(x=>x.ini==null)?'<p class="mut cpp-hint">Quem está sem iniciativa entra no fim da ordem; dá para digitar depois, no combate.</p>':''}`};
+function cppTab(c){const p=cppFix(c),sx=sysOf(c),pids=Object.keys(c.pl||{});
+ const en=p.ord.map(x=>`<div class="cpp-e" data-cpid="${esc(x.id)}"><div class="cpp-en"><input class="gmi" value="${esc(x.n)}" data-cpf="n" aria-label="Nome"><div class="cpp-eb"><button type="button" class="cpp-ib" data-cpp="dup" data-id="${esc(x.id)}" title="Duplicar" aria-label="Duplicar ${esc(x.n)}">⧉</button><button type="button" class="cpp-ib" data-cpp="del" data-id="${esc(x.id)}" title="Remover" aria-label="Remover ${esc(x.n)}">✕</button></div></div>
+<div class="cpp-g"><label>${esc(sx.pv)}<input class="gmi" type="number" inputmode="numeric" value="${x.max||''}" placeholder="0" data-cpf="pv"></label><label>Bônus inic.<input class="gmi" type="number" inputmode="numeric" value="${x.ib==null?'':x.ib}" placeholder="${cppCan(x)?'+0':'bestiário'}" data-cpf="ib"></label><label>Iniciativa<span class="cpp-iw"><input class="gmi cpp-ini" type="number" inputmode="numeric" value="${x.ini==null?'':x.ini}" placeholder="—" data-cpf="ini">${cppCan(x)?`<button type="button" class="cpp-ib cpp-d" data-cpp="roll" data-id="${esc(x.id)}" title="Rolar d20${x.ib!=null?' '+(x.ib<0?'':'+')+x.ib:''}" aria-label="Rolar iniciativa de ${esc(x.n)}">🎲</button>`:''}</span></label></div></div>`).join('');
+ const pl=pids.map(pid=>{const q=cppPl(c,pid),n=smOf(c.pl[pid]).n||'Sem nome';
+  const st=q.src==='roll'?`Tirou ${q.r.tot} na ficha · ${cppAgo(q.r.w)}`:q.src==='gm'?(q.r?`Você digitou · na ficha tirou ${q.r.tot}`:'Você digitou'):'Ainda não rolou Iniciativa na ficha';
+  return `<div class="cpp-p${q.on?'':' off'}"><label class="cpp-pc"><input type="checkbox" ${q.on?'checked':''} data-cpj="on" data-pid="${esc(pid)}"><span><b>${esc(n)}</b><small class="${q.src==='roll'?'ok':''}">${esc(st)}</small></span></label><input class="gmi cpp-ini" type="number" inputmode="numeric" value="${q.ini==null?'':q.ini}" placeholder="—" data-cpj="ini" data-pid="${esc(pid)}" aria-label="Iniciativa de ${esc(n)}"${q.on?'':' disabled'}>${q.src==='gm'&&q.r?`<button type="button" class="cpp-ib" data-cpp="useroll" data-pid="${esc(pid)}" title="Usar o que tirou na ficha">↺</button>`:''}</div>`}).join('');
+ const bes=(c.sy==='t20'||c.sy==='op'||c.sy==='dnd')&&window.besTab;
+ return `<div class="cpp"><div class="cpp-h"><div><b>Preparar combate</b><small>Monte o encontro com calma. Os jogadores só veem quando você iniciar.</small></div><button type="button" class="btn" data-cpp="close">Fechar</button></div>
+<section class="box cpp-s"><div class="cpp-st"><b>Inimigos</b><span>${p.ord.length||''}</span></div>${en||'<p class="mut">Nenhum inimigo ainda.</p>'}
+<div class="cpp-add"><div class="mgh">Adicionar inimigo</div>${bes?`<div class="bkbt" style="margin-top:0"><button type="button" class="go" data-cpp="bes">Escolher no bestiário</button></div><div class="mut gmhint">Ou digite um:</div>`:''}
+<div class="cpp-g"><label class="cpp-wide">Nome<input id="cpan" class="gmi" placeholder="Ex.: Goblin" autocomplete="off"></label><label>${esc(sx.pv)}<input id="cpap" class="gmi" type="number" inputmode="numeric" placeholder="0"></label><label>Bônus inic.<input id="cpab" class="gmi" type="number" inputmode="numeric" placeholder="+0"></label><label>Quantidade<input id="cpaq" class="gmi" type="number" inputmode="numeric" value="1" min="1" max="20"></label></div>
+<label class="cpp-ck"><input type="checkbox" id="cpar" checked> Rolar a iniciativa já (d20 + bônus)</label><div class="bkbt"><button type="button" class="go" data-cpp="add">+ Adicionar</button></div></div>
+${p.ord.length?`<div class="bkbt"><button type="button" data-cpp="rollall">🎲 Rolar iniciativa de todos os inimigos</button></div>`:''}</section>
+<section class="box cpp-s"><div class="cpp-st"><b>Jogadores</b><span>${pids.length||''}</span></div>${pl||'<p class="mut">Nenhum jogador na campanha ainda. Eles entram pela “Mesa online” da ficha.</p>'}${pids.length?'<p class="mut cpp-hint">A iniciativa aparece sozinha quando o jogador rola “Iniciativa” na ficha ligada à campanha. Se ele tirou no dado físico, digite aqui.</p>':''}</section>
+<section class="box cpp-s"><div class="cpp-st"><b>Ordem do turno</b></div><div id="cppord">${cppOrdH(c)}</div></section>
+<div class="cpp-go"><button type="button" class="btn r" data-cpp="go">Iniciar combate</button><button type="button" class="btn" data-cpp="clear">Descartar preparo</button></div></div>`}
+const cppTop=()=>setTimeout(()=>{const w=document.querySelector('.pcw[data-pk="cb"] .pcwb');if(w)w.scrollTop=0},40);
+const cppRefresh=(c,full)=>{if(!c||GMS.camp!==c.id||!tabOn('cb')||GMS.view)return;if(full){const y=window.scrollY;campRender();window.scrollTo(0,y);return}const o=document.getElementById('cppord');if(o)o.innerHTML=cppOrdH(c)};
+const cppOpen=c=>{if(!c)return;if(!cppFix(c)){c.prep=cppNew();gmSave()}CPV[c.id]=1;if(window.pcWinOn&&pcWinOn()&&window.pcOpenPanel){pcOpenPanel('cb');campRender()}else{GMS.tab='cb';campRender()}window.scrollTo(0,0);cppTop()};
+const cppEnemy=(p,base,o,q)=>{const b=base.replace(/\s+\d+$/,''),ex=p.ord.filter(x=>String(x.n).replace(/\s+\d+$/,'')===b).length;
+ for(let i=0;i<q;i++)p.ord.push(Object.assign({id:uid(),nt:'',hid:false,cd:[]},o,{n:q>1||ex?b+' '+(ex+i+1):base}));
+ // se havia um só "Goblin" sem número e chegaram mais, ele vira "Goblin 1"
+ if(ex===1&&q>=1){const f=p.ord.find(x=>x.n===b);if(f)f.n=b+' 1'}};
+// criatura do bestiário sem bônus guardado (Ordem Paranormal rola uma parada de dados): mantém o que o bestiário rolou
+const cppCan=x=>!(x.bs&&x.ib==null);
+const cppRollX=x=>{if(!cppCan(x))return;x.ini=cppD20()+(+x.ib||0)};
+function cppStart(c,join){const p=cppFix(c),b=cbFix(c.cb),L=cppList(c);if(!L.length){toast('Adicione inimigos ou jogadores primeiro');return}
+ if(!join){b.ord=[];b.dl=[];b.rd=1;b.vid=''}
+ L.forEach(x=>{if(x.k==='p'){const ex=b.ord.find(y=>y.pid===x.pid);if(ex){if(x.ini!=null){ex.ini=x.ini;delete ex.ia}return}b.ord.push({id:uid(),pid:x.pid,n:x.n,ini:x.ini,nt:'',hid:false,cd:[]})}
+  else{const e=p.ord.find(y=>y.id===x.id);if(!e)return;const o=JSON.parse(JSON.stringify(e));o.id=uid();o.pv=o.max||o.pv||0;o.max=o.max||o.pv||0;
+   if(join){const bn=String(o.n).replace(/\s+\d+$/,'');let k=1;while(b.ord.some(y=>!y.pid&&y.n===o.n))o.n=bn+' '+(++k)}b.ord.push(o)}});
+ cbFix(b);ordSort(c);if(!b.vid){const E=cbEff(c);if(E.length)b.vid=E[0].id}
+ c.prep=null;delete CPV[c.id];c.ha=0;gmSaveNow();gmPub(c);
+ if(window.pcWinOn&&pcWinOn()&&window.pcOpenPanel)pcOpenPanel('cb');else GMS.tab='cb';campRender();window.scrollTo(0,0);cppTop();toast('Combate iniciado')}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-cpp]');if(!t||SYS!=='gm')return;const c=camp();if(!c)return;const a=t.dataset.cpp;
+ if(a==='open'){cppOpen(c);return}
+ const p=cppFix(c);if(!p){cppRefresh(c,1);return}
+ if(a==='close'){delete CPV[c.id];cppRefresh(c,1);return}
+ if(a==='clear'){popOpen('cpw','Descartar preparo',`<div class="bkc"><b>Descartar o combate preparado?</b><div class="mut">Os inimigos e as iniciativas preparados são apagados. O combate atual não muda.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Descartar</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,q=>{if(q!=='ok')return;c.prep=null;delete CPV[c.id];gmSaveNow();popClose('cpw');cppRefresh(c,1)});return}
+ if(a==='bes'){CPV[c.id]=1;if(window.pcWinOn&&pcWinOn()&&window.pcOpenPanel){pcOpenPanel('bs');return}GMS.tab='bs';campRender();window.scrollTo(0,0);toast('Escolha os inimigos: eles vão para o combate preparado');return}
+ if(a==='add'){const v=id=>(document.getElementById(id)||{}).value||'';const n=v('cpan').trim();if(!n){toast('Dê um nome para o inimigo');return}
+  const pv=Math.max(0,Math.floor(+v('cpap')||0)),ib=v('cpab')===''?null:Math.floor(+v('cpab')||0),q=Math.max(1,Math.min(20,Math.floor(+v('cpaq')||1))),r=(document.getElementById('cpar')||{}).checked;
+  const n0=p.ord.length;cppEnemy(p,n,{pv,max:pv,ib,ini:null},q);if(r)p.ord.slice(n0).forEach(cppRollX);gmSave();cppRefresh(c,1);toast(q>1?q+' inimigos preparados':'Inimigo preparado');return}
+ if(a==='rollall'){p.ord.forEach(cppRollX);gmSave();cppRefresh(c,1);toast('Iniciativas dos inimigos roladas');return}
+ const id=t.dataset.id,x=id&&p.ord.find(y=>y.id===id);
+ if(a==='roll'&&x){cppRollX(x);gmSave();cppRefresh(c,1);return}
+ if(a==='del'&&x){p.ord=p.ord.filter(y=>y!==x);gmSave();cppRefresh(c,1);return}
+ if(a==='dup'&&x){const o=JSON.parse(JSON.stringify(x));delete o.id;const n0=p.ord.length;cppEnemy(p,String(x.n).replace(/\s+\d+$/,''),Object.assign(o,{ini:null}),1);if(x.ib!=null||x.ini!=null)cppRollX(p.ord[n0]);gmSave();cppRefresh(c,1);return}
+ if(a==='useroll'){const pid=t.dataset.pid;if(p.pl[pid]){delete p.pl[pid].m;delete p.pl[pid].ini}gmSave();cppRefresh(c,1);return}
+ if(a==='go'){const b=cbFix(c.cb);if(b.ord.length){popOpen('cpw','Iniciar combate',`<div class="bkc"><b>Já existe um combate em andamento</b><div class="mut">Você pode trocar pelo combate preparado (a rodada volta ao 1) ou juntar os preparados ao combate atual.</div><div class="bkbt"><button type="button" class="go" data-gmp="new">Trocar pelo preparado</button><button type="button" data-gmp="join">Juntar ao atual</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,q=>{if(q!=='new'&&q!=='join')return;popClose('cpw');cppStart(c,q==='join')});return}cppStart(c,false)}});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||SYS!=='gm')return;const c=camp(),p=c&&cppFix(c);if(!p)return;
+ if(t.dataset.cpf){const r=t.closest('[data-cpid]'),x=r&&p.ord.find(y=>y.id===r.dataset.cpid);if(!x)return;const f=t.dataset.cpf;
+  if(f==='n')x.n=t.value.slice(0,60);else if(f==='pv'){x.max=Math.max(0,Math.floor(+t.value||0));x.pv=x.max}else if(f==='ib')x.ib=t.value===''?null:Math.floor(+t.value||0);else if(f==='ini')x.ini=iniVal(t.value);
+  gmSave();cppRefresh(c);return}
+ if(t.dataset.cpj){const pid=t.dataset.pid,o=p.pl[pid]||(p.pl[pid]={});
+  if(t.dataset.cpj==='on'){o.on=!!t.checked;gmSave();cppRefresh(c,1);return}
+  o.m=1;o.ini=iniVal(t.value);gmSave();cppRefresh(c)}});
+// ao sair do campo da iniciativa do jogador, atualiza o texto de onde ela veio
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.cpj!=='ini'||SYS!=='gm')return;const c=camp();if(c&&cppFix(c))cppRefresh(c,1)});
+// rolagem nova de um jogador: atualiza a tela de preparo aberta (sem atrapalhar quem está digitando)
+let cppRxT=0;window.cbPrepRx=k=>{clearTimeout(cppRxT);cppRxT=setTimeout(()=>{const c=camp();if(!c||FC.norm(c.code)!==k||!cppOn(c))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('.cpp')){cppRefresh(c);return}cppRefresh(c,1)},250)};
+// o bestiário coloca no combate preparado enquanto a tela de preparo estiver aberta
+window.cbPrepFor=c=>cppOn(c)?cppFix(c):null;
+(()=>{const st=document.createElement('style');st.textContent=`
+.cpp{display:flex;flex-direction:column;gap:12px;margin:12px 0 18px}
+.cpp-h{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}.cpp-h b{font-size:18px;display:block}.cpp-h small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.cpp-s{margin:0!important}.cpp-st{display:flex;align-items:center;gap:8px;margin-bottom:10px}.cpp-st b{font-size:15px}.cpp-st span{color:var(--mut);font-weight:700;font-size:13px}
+.cpp-e{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+.cpp-en{display:flex;gap:6px;align-items:center}.cpp-en .gmi{flex:1;min-width:0;font-weight:700;margin:0}
+.cpp-eb{display:flex;gap:4px}.cpp-ib{min-width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px;display:inline-grid;place-items:center;padding:0}
+.cpp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.cpp-g label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:600;margin:0}.cpp-g .gmi{margin:0;width:100%;min-width:0}
+.cpp-g .cpp-wide{grid-column:1/-1}.cpp-iw{display:flex;gap:4px}.cpp-iw .gmi{flex:1}
+.cpp-add{border-top:1px dashed var(--line);margin-top:6px;padding-top:4px}.cpp-ck{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0 0;color:var(--ink)}
+.cpp-p{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.cpp-p:last-of-type{border-bottom:0}.cpp-p.off{opacity:.55}
+.cpp-pc{flex:1;display:flex;align-items:center;gap:10px;min-width:0;margin:0;cursor:pointer}.cpp-pc input{width:20px;height:20px;flex:none;accent-color:var(--fx-em,#10b981)}.cpp-pc span{min-width:0}.cpp-pc b{display:block;font-size:14px}.cpp-pc small{display:block;font-size:12px;color:var(--mut)}.cpp-pc small.ok{color:var(--fx-em2,#34d399)}
+.cpp-p .cpp-ini{width:72px;flex:none;margin:0;text-align:center}
+.cpp-hint{font-size:12px;margin:8px 0 0}
+.cpp-o{list-style:none;margin:0;padding:0;counter-reset:o}.cpp-o li{counter-increment:o;display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line)}.cpp-o li:last-child{border-bottom:0}
+.cpp-o li::before{content:counter(o)"º";width:26px;color:var(--mut);font-size:12px;font-weight:700}.cpp-o li b{min-width:30px;text-align:center;font-size:16px}.cpp-o li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpp-o li em{font-style:normal;font-size:11px;font-weight:700;color:var(--fx-em2,#34d399);border:1px solid currentColor;border-radius:999px;padding:1px 7px}.cpp-o li.sem{opacity:.6}
+.cpp-go{display:flex;flex-wrap:wrap;gap:8px}.cpp-go .btn.r{flex:1 1 220px;min-height:50px;font-size:16px}
+.cpp-card{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid rgba(52,211,153,.4);background:rgba(16,185,129,.08);border-radius:14px;padding:12px 14px;margin:12px 0}.cpp-card b{display:block}.cpp-card small{color:var(--mut);font-size:13px}
+.cpp-cta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+html.pc .cpp-g{grid-template-columns:repeat(4,minmax(0,1fr))}html.pc .cpp-g .cpp-wide{grid-column:auto}`;document.head.appendChild(st)})();
 // ---------- mestre: anotações ----------
 let NQ='';
 const ntList=c=>{const q=NQ.trim().toLowerCase(),L=c.notas.filter(n=>!q||((n.t||'')+' '+(n.x||'')).toLowerCase().includes(q)).sort((a,b)=>b.d-a.d);
@@ -14244,7 +14353,7 @@ if(orig)window.fcRoll=o=>{orig(o);let id='';try{id=Date.now().toString(36)+Math.
  refresh(L.k)}catch(e){}};
 // chegada de rolagem de outra pessoa
 let chipT=0;
-window.fcRollRx=(k,id,o)=>{if(!o||MINE.has(id))return;const r=Object.assign(clean(o),{i:id,n:String(o.n||'Alguém').slice(0,60),w:+o.w||Date.now()});if(!add(k,r))return;
+window.fcRollRx=(k,id,o)=>{if(!o||MINE.has(id))return;const r=Object.assign(clean(o),{i:id,n:String(o.n||'Alguém').slice(0,60),w:+o.w||Date.now()});if(!add(k,r))return;try{window.cbPrepRx&&cbPrepRx(k)}catch(e){}
  if(Date.now()-r.w<120000){let ch=document.getElementById('fcrchip');if(!ch){ch=document.createElement('button');ch.type='button';ch.id='fcrchip';document.body.append(ch);ch.addEventListener('click',()=>{ch.remove();window.fcRollHist(ch.dataset.k)})}
   ch.dataset.k=k;ch.className=r.tone==='crit'?'crit':r.tone==='fail'?'fail':'';ch.innerHTML=`<span aria-hidden="true">🎲</span> <b>${esc(r.n)}</b> · ${esc(r.t)}: <b>${r.tot}</b>${r.tone==='crit'?' ✨':''}`;
   clearTimeout(chipT);chipT=setTimeout(()=>{const c=document.getElementById('fcrchip');if(c)c.remove()},5000)}
@@ -14253,6 +14362,7 @@ const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));if(s<45)return
 const row=r=>{const ds=r.d.map((x,i)=>`<span class="frd${(r.pick!=null&&r.pick!==i)||r.drop===i?' off':''}${x.f===20&&x.v===20&&(r.pick==null||r.pick===i)?' c20':''}${x.f===20&&x.v===1&&(r.pick==null||r.pick===i)?' c1':''}" title="d${x.f}">${x.v}</span>`).join('');
  return `<div class="frr${r.tone?' '+r.tone:''}"><div class="frh"><b>${esc(r.n)}</b><span>${ago(r.w)}</span></div><div class="frb"><span class="frt">${esc(r.t)}</span><span class="frds">${ds}${r.b?`<i>${r.b>0?'+':'−'}${Math.abs(r.b)}</i>`:''}</span><big>${r.tot}</big></div>${r.dmg?`<div class="frb frdm"><span class="frt">${esc(r.dmg.t||'Dano')}${r.dmg.crit?' <b class="frc">crítico</b>':''}</span><span class="frds">${r.dmg.d.slice(0,12).map(x=>`<span class="frd${r.dmg.crit&&x.v===x.f?' c20':''}" title="d${x.f}">${x.v}</span>`).join('')}${r.dmg.d.length>12?'<i>…</i>':''}${r.dmg.b?`<i>${r.dmg.b>0?'+':'−'}${Math.abs(r.dmg.b)}</i>`:''}</span><big>${r.dmg.tot}</big></div>`:''}${r.note?`<div class="frn">${esc(r.note)}</div>`:''}</div>`};
 const listH=k=>{const L=H[k]||[];return L.length?L.map(row).join(''):'<p class="mut">Nenhuma rolagem ainda. As rolagens das fichas ligadas a esta campanha aparecem aqui.</p>'};
+window.fcRollIni=(k,n,since)=>{const nm=String(n||'').trim().toLowerCase();const r=(H[k]||[]).find(x=>/iniciativa/i.test(x.t||'')&&String(x.n||'').trim().toLowerCase()===nm&&(x.w||0)>=(since||0));return r?{tot:r.tot,w:r.w}:null};
 window.fcRollTab=k=>`<section class="box"><span class="lb ct">Rolagens da mesa</span><div class="frl" data-frk="${k}">${listH(k)}</div>${(H[k]||[]).length?`<button type="button" class="btn" data-frclr="${k}" style="margin-top:8px">Limpar histórico deste aparelho</button>`:''}</section>`;
 window.fcRollHist=k=>{if(!k)return;const o=document.getElementById('frw');if(o)o.remove();const m=document.createElement('div');m.className='gmw';m.id='frw';
  m.innerHTML=`<div class="pgw" role="dialog" aria-modal="true" aria-label="Rolagens da mesa"><div class="pgh"><b>Rolagens da mesa</b><button type="button" data-frx aria-label="Fechar">✕</button></div><div class="gmb"><div class="frl" data-frk="${k}">${listH(k)}</div></div></div>`;
@@ -14364,14 +14474,14 @@ const listH=c=>{const L=filt(c),N=60+ST.more;if(!L.length)return `<div class="em
 const tabH=c=>{load();const books=Object.keys(BKN).filter(s=>livroOn(c,s)).map(s=>BKN[s]);
  return `<div class="bsbar"><input id="bsq" class="gmi" type="search" placeholder="Buscar por nome, tipo ou grupo" value="${E(ST.q)}" autocomplete="off" enterkeyhint="search"><div class="gmchs bsf">${ND_F.map(([k,l])=>`<button type="button" class="gmch${ST.nd===k?' on':''}" data-gm="bsnd" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${!ST.tp?' on':''}" data-gm="bstp" data-k="">Todos os tipos</button>${TIPOS.map(t=>`<button type="button" class="gmch${ST.tp===t?' on':''}" data-gm="bstp" data-k="${t}">${t}</button>`).join('')}<button type="button" class="gmch${ST.pa?' on':''}" data-gm="bspa">Parceiros</button></div><div class="mut bsbk">Livros: ${E(books.join(', '))}. Para incluir outros, ligue o complemento na aba Jogadores.</div></div><div id="bsl">${listH(c)}</div>`};
 // ---------- adicionar ao combate ----------
-const addCb=(c,r,q,ri)=>{const G=window.GMX;const b=G.cbFix(c.cb);const base=r.n,ex=b.ord.filter(x=>!x.pid&&String(x.n).replace(/\s+\d+$/,'')===base).length;const pv=r.pv||0;
- for(let i=0;i<q;i++)b.ord.push({id:G.uid(),ini:ri?rollIni(r):null,nt:'',hid:false,cd:[],n:q>1||ex?base+' '+(ex+i+1):base,pv,max:pv,bs:r.id,de:r.de});
+const addCb=(c,r,q,ri)=>{const G=window.GMX;const P=window.cbPrepFor&&cbPrepFor(c),b=P||G.cbFix(c.cb);const base=r.n,ex=b.ord.filter(x=>!x.pid&&String(x.n).replace(/\s+\d+$/,'')===base).length;const pv=r.pv||0;
+ for(let i=0;i<q;i++)b.ord.push({id:G.uid(),ini:ri?rollIni(r):null,nt:'',hid:false,cd:[],n:q>1||ex?base+' '+(ex+i+1):base,pv,max:pv,bs:r.id,de:r.de,ib:P?(+r.ini||0):undefined});
  c.ha=0;G.gmSave();G.gmPubSoon(c)};
 const view=(c,id)=>{const r=BIX[id]||load()&&BIX[id];if(!r)return;const G=window.GMX;let q=1,ri=true;
  const body=()=>ficha(r)+`<div class="bsadd"><div class="mgh">Adicionar ao combate</div><div class="g2"><div><label for="bsqn">Quantidade</label><input id="bsqn" class="gmi" type="number" inputmode="numeric" min="1" max="20" value="${q}"></div><label class="dva bsri"><input type="checkbox" id="bsri" ${ri?'checked':''}> Rolar iniciativa (d20 ${r.ini>=0?'+':'−'} ${Math.abs(r.ini||0)})</label></div><div class="bkbt"><button type="button" class="go" data-gmp="add">Adicionar ao combate</button></div></div>`;
  G.popOpen('bsw',r.n,body(),(a)=>{
   if(a.startsWith('ba:')){const o=document.getElementById('bsout');if(o)o.insertAdjacentHTML('afterbegin',rollAtk(r,+a.slice(3)));return}
-  if(a==='add'){q=Math.max(1,Math.min(20,Math.floor(+document.getElementById('bsqn').value||1)));ri=document.getElementById('bsri').checked;addCb(c,r,q,ri);G.popClose('bsw');toast(q>1?q+' criaturas no combate':'Adicionada ao combate');if(G.tab()==='cb')G.campRender()}},
+  if(a==='add'){q=Math.max(1,Math.min(20,Math.floor(+document.getElementById('bsqn').value||1)));ri=document.getElementById('bsri').checked;addCb(c,r,q,ri);G.popClose('bsw');if(window.cbPrepFor&&cbPrepFor(c)){toast(q>1?q+' no combate preparado':'No combate preparado');G.goTab('cb');return}toast(q>1?q+' criaturas no combate':'Adicionada ao combate');if(G.tab()==='cb')G.campRender()}},
   t=>{if(t.id==='bsri')ri=t.checked})};
 // ---------- dentro do combate (janela do combatente) ----------
 window.besMini=(bs)=>{load();const r=BIX[bs];if(!r)return '';return `<details class="bsmini"><summary><b>Ficha: ${E(r.n)}</b> <span class="mut">ND ${E(r.nd||'?')} · Defesa ${r.de??'—'}</span></summary>${ficha(r,{pfx:'bca',out:'bcout'})}</details>`};
@@ -14444,7 +14554,7 @@ const listH=c=>{const L=filt(c),M=60+ST.more;if(!L.length)return `<div class="em
 const tabH=c=>{load();const bk=books(c);
  return `<div class="bsbar"><input id="bsq" class="gmi" type="search" placeholder="Buscar por nome ou elemento" value="${E(ST.q)}" autocomplete="off" enterkeyhint="search"><div class="gmchs bsf">${VD_F.map(([k,l])=>`<button type="button" class="gmch${ST.vd===k?' on':''}" data-gm="bsnd" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${!ST.tp?' on':''}" data-gm="bstp" data-k="">Todas</button>${TP_F.map(([k,l])=>`<button type="button" class="gmch${ST.tp===k?' on':''}" data-gm="bstp" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${bk.includes('sah')?' on':''}" data-gm="bsbk" data-k="sah">Sobrevivendo ao Horror</button></div><div class="mut bsbk">VD é o valor de desafio. Toque numa ameaça para ver a ficha, rolar ataques e testes e colocá-la no combate.</div></div><div id="bsl">${listH(c)}</div>`};
 // ---------- combate ----------
-const addCb=(c,r,q,ri)=>{const G=window.GMX;const b=G.cbFix(c.cb);const base=r.n,ex=b.ord.filter(x=>!x.pid&&String(x.n).replace(/\s+\d+$/,'')===base).length;const pv=r.pv||0;
+const addCb=(c,r,q,ri)=>{const G=window.GMX;const P=window.cbPrepFor&&cbPrepFor(c),b=P||G.cbFix(c.cb);const base=r.n,ex=b.ord.filter(x=>!x.pid&&String(x.n).replace(/\s+\d+$/,'')===base).length;const pv=r.pv||0;
  for(let i=0;i<q;i++)b.ord.push({id:G.uid(),ini:ri?rollIni(r):null,nt:'',hid:false,cd:[],n:q>1||ex?base+' '+(ex+i+1):base,pv,max:pv,bs:r.id,de:r.de});
  c.ha=0;G.gmSave();G.gmPubSoon(c)};
 const act=(r,a,outId)=>{const o=document.getElementById(outId);if(!o)return;let h='';
@@ -14454,7 +14564,7 @@ const view=(c,id)=>{const r=BIX[id]||load()&&BIX[id];if(!r)return;const G=window
  const body=()=>ficha(r)+`<div class="bsadd"><div class="mgh">Adicionar ao combate</div><div class="g2"><div><label for="bsqn">Quantidade</label><input id="bsqn" class="gmi" type="number" inputmode="numeric" min="1" max="20" value="${q}"></div><label class="dva bsri"><input type="checkbox" id="bsri" ${ri?'checked':''}> Rolar iniciativa (${E(dTxt(r.ini))})</label></div><div class="bkbt"><button type="button" class="go" data-gmp="add">Adicionar ao combate</button></div></div>`;
  G.popOpen('bsw',r.n,body(),(a)=>{
   if(a.startsWith('ba')){act(r,a,'bsout');return}
-  if(a==='add'){q=Math.max(1,Math.min(20,Math.floor(+document.getElementById('bsqn').value||1)));ri=document.getElementById('bsri').checked;addCb(c,r,q,ri);G.popClose('bsw');toast(q>1?q+' ameaças no combate':'Adicionada ao combate');if(G.tab()==='cb')G.campRender()}},
+  if(a==='add'){q=Math.max(1,Math.min(20,Math.floor(+document.getElementById('bsqn').value||1)));ri=document.getElementById('bsri').checked;addCb(c,r,q,ri);G.popClose('bsw');if(window.cbPrepFor&&cbPrepFor(c)){toast(q>1?q+' no combate preparado':'No combate preparado');G.goTab('cb');return}toast(q>1?q+' ameaças no combate':'Adicionada ao combate');if(G.tab()==='cb')G.campRender()}},
   t=>{if(t.id==='bsri')ri=t.checked})};
 // ---------- envolve o bestiário do Tormenta20 ----------
 const T={tab:window.besTab,bind:window.besBind,click:window.besClick,mini:window.besMini,atk:window.besAtk,has:window.besHas};
@@ -14518,8 +14628,8 @@ const listH=()=>{const L=filt(),M=60+ST.more;if(!L.length)return `<div class="em
  return `<div class="mut bscnt">${L.length} monstro${L.length>1?'s':''}</div>`+L.slice(0,M).map(r=>`<div class="gmr bsrow" data-gm="bsv" data-k="${E(r.id)}" role="button" tabindex="0"><span class="bsnd2">${E(r.nd)}</span><div class="gmr-m"><div class="ct">${E(r.n)}</div><div class="mut">${E(tipo(r))} · CA ${r.ca} · PV ${r.pv}</div></div></div>`).join('')+(L.length>M?`<div class="row" style="margin:10px 2px"><button type="button" class="btn" data-gm="bsmore">Mostrar mais (${L.length-M})</button></div>`:'')};
 const tabH=c=>{if(!need())return `<div class="yload"><div class="yspin" aria-hidden="true"></div><p>Abrindo o bestiário…</p></div>`;
  return `<div class="bsbar"><input id="bsq" class="gmi" type="search" placeholder="Buscar por nome ou tipo" value="${E(ST.q)}" autocomplete="off" enterkeyhint="search"><div class="gmchs bsf">${ND_F.map(([k,l])=>`<button type="button" class="gmch${ST.nd===k?' on':''}" data-gm="bsnd" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${!ST.tp?' on':''}" data-gm="bstp" data-k="">Todos</button>${TIPOS.map(t=>`<button type="button" class="gmch${ST.tp===t?' on':''}" data-gm="bstp" data-k="${t}">${t}</button>`).join('')}</div><div class="mut bsbk">ND é o nível de desafio. Toque num monstro para ver a ficha, rolar ataques e resistências e colocá-lo no combate. Monstros do SRD 5.1.</div></div><div id="bsl">${listH()}</div>`};
-const addCb=(c,r,q,ri)=>{const G=window.GMX;const b=G.cbFix(c.cb);const base=r.n,ex=b.ord.filter(x=>!x.pid&&String(x.n).replace(/\s+\d+$/,'')===base).length;const pv=r.pv||0;
- for(let i=0;i<q;i++)b.ord.push({id:G.uid(),ini:ri?rollIni(r):null,nt:'',hid:false,cd:[],n:q>1||ex?base+' '+(ex+i+1):base,pv,max:pv,bs:r.id,de:r.ca});
+const addCb=(c,r,q,ri)=>{const G=window.GMX;const P=window.cbPrepFor&&cbPrepFor(c),b=P||G.cbFix(c.cb);const base=r.n,ex=b.ord.filter(x=>!x.pid&&String(x.n).replace(/\s+\d+$/,'')===base).length;const pv=r.pv||0;
+ for(let i=0;i<q;i++)b.ord.push({id:G.uid(),ini:ri?rollIni(r):null,nt:'',hid:false,cd:[],n:q>1||ex?base+' '+(ex+i+1):base,pv,max:pv,bs:r.id,de:r.ca,ib:P?md(r.atr[1]):undefined});
  c.ha=0;G.gmSave();G.gmPubSoon(c)};
 const act=(r,a,outId)=>{const o=document.getElementById(outId);if(!o)return;let h='';
  if(/s:\d+$/.test(a))h=rollSv(r,+a.split(':')[1]);else h=rollAtk(r,+a.split(':')[1]);
@@ -14528,7 +14638,7 @@ const view=(c,id)=>{data();const r=BIX&&BIX[id];if(!r)return;const G=window.GMX;
  const body=()=>ficha(r)+`<div class="bsadd"><div class="mgh">Adicionar ao combate</div><div class="g2"><div><label for="bsqn">Quantidade</label><input id="bsqn" class="gmi" type="number" inputmode="numeric" min="1" max="20" value="${q}"></div><label class="dva bsri"><input type="checkbox" id="bsri" ${ri?'checked':''}> Rolar iniciativa (${sg(md(r.atr[1]))})</label></div><div class="bkbt"><button type="button" class="go" data-gmp="add">Adicionar ao combate</button></div></div>`;
  G.popOpen('bsw',r.n,body(),(a)=>{
   if(a.startsWith('ba')){act(r,a,'bsout');return}
-  if(a==='add'){q=Math.max(1,Math.min(20,Math.floor(+document.getElementById('bsqn').value||1)));ri=document.getElementById('bsri').checked;addCb(c,r,q,ri);G.popClose('bsw');toast(q>1?q+' monstros no combate':'Adicionado ao combate');if(G.tab()==='cb')G.campRender()}},
+  if(a==='add'){q=Math.max(1,Math.min(20,Math.floor(+document.getElementById('bsqn').value||1)));ri=document.getElementById('bsri').checked;addCb(c,r,q,ri);G.popClose('bsw');if(window.cbPrepFor&&cbPrepFor(c)){toast(q>1?q+' no combate preparado':'No combate preparado');G.goTab('cb');return}toast(q>1?q+' monstros no combate':'Adicionado ao combate');if(G.tab()==='cb')G.campRender()}},
   t=>{if(t.id==='bsri')ri=t.checked})};
 const T={tab:window.besTab,bind:window.besBind,click:window.besClick,mini:window.besMini,atk:window.besAtk,has:window.besHas};
 window.besTab=c=>c&&c.sy==='dnd'?tabH(c):T.tab?T.tab(c):'';

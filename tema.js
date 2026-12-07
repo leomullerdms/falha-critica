@@ -121,13 +121,13 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
  const onHub=sys==null&&!!D.querySelector('#app .hubg');
  // na lista de campanhas do Mestre (sem abas abertas) a barra também aparece
  const onGm=sys==='gm'&&H.classList.contains('hubm')&&(!nav||nav.hidden)&&!D.querySelector('#app .gmt,#app [data-gmtab]');
- const top=topApp();const onCom=top&&COMG.includes(sys),onPf=top&&['perfil','tut'].includes(sys);
+ const top=topApp();const onCom=top&&COMG.includes(sys),onPf=top&&['perfil','tut','doa'].includes(sys);
  const show=onHub||onGm||onCom||onPf||(top&&sys==='road');b.hidden=!show;H.classList.toggle('fxb',show);
  const cur={f:onHub,m:onGm,c:onCom,p:onPf};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap) ----------
-const APPS=['com','hb','chat','perfil','tut','road','adm'],COMG=['com','hb','chat'];
+const APPS=['com','hb','chat','perfil','tut','road','adm','doa'],COMG=['com','hb','chat'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 // troca de aba da Comunidade sem a transição da tela inteira: só o conteúdo desliza

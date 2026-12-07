@@ -11311,14 +11311,14 @@ function rupCalc(c){const r={},org=ROR(c.origem);
  ks.forEach(({k,d})=>k.hab.concat(k.sh).forEach(nm=>{const a=d.ab.find(x=>x.n===nm);if(a&&a.pvn){mx.pv+=a.pvn*r.nv;fm.pv.push(r.nv+'×'+a.pvn+' ('+a.n+')')}}));
  r.max={};r.fm={};r.cur={};
  RRES.forEach(([id])=>{const x=ri(c.x[id])+(window.fcHB?fcHB.v(c,'rup','rec',id):0);r.max[id]=Math.max(0,mx[id]+x);r.fm[id]=fm[id].join(' + ')+(x?' '+rsg(x):'');r.cur[id]=Math.max(0,Math.min(r.max[id],r.max[id]-rn(c.d[id])))});
- // defesa (o PDF não traz a fórmula: base informada pelo jogador + equipamentos + habilidades)
- r.dfp=[['base',ri(c.df)]];
+ // defesa: 10 + Velocidade + terceiros (armaduras, escudos, habilidades e bônus extra). A base antiga digitada (c.df) fica guardada, mas não entra mais na conta.
+ r.dfp=[['base',10],['Velocidade',r.tot.vel||0]];
  c.it.filter(i=>i.eq&&(i.k==='arm'||i.k==='esc')&&ri(i.df)).forEach(i=>r.dfp.push([i.n,ri(i.df)]));
  ks.forEach(({k,d})=>k.hab.concat(k.sh).forEach(nm=>{const a=d.ab.find(x=>x.n===nm);if(a&&a.df)r.dfp.push([a.n,a.df])}));
  ks.forEach(({k,d})=>k.cp.forEach(e=>{const a=e.ref&&RCP(e.ref);if(a&&a.df)r.dfp.push([a.n,a.df])}));
  if(ks.some(({k,d})=>d.id==='comb'&&k.nv>=3)&&!c.it.some(i=>i.eq&&i.k==='arm'))r.dfp.push(['Intocável (sem armadura)',2]);
  if(window.fcHB){fcHB.memo(c,r.cur.pv,r.max.pv);fcHB.parts(c,'rup','def').forEach(p=>r.dfp.push(p))}
- if(ri(c.dfx))r.dfp.push(['extra',ri(c.dfx)]);
+ if(ri(c.dfx))r.dfp.push(['terceiros',ri(c.dfx)]);
  r.df=r.dfp.reduce((s,x)=>s+x[1],0);
  // perícias treinadas e bônus
  r.tr={};const T=(s,w)=>{(r.tr[s]=r.tr[s]||[]).push(w)};
@@ -11415,8 +11415,8 @@ function rCom(c,R){let h='';
   <details class="rpgd"><summary>Ajustes de máximo</summary><div class="row">${RRES.map(([id,nm,ab])=>`<div><label>${ab}</label><input type="number" inputmode="numeric" data-rk="x.${id}" data-rn="i" value="${ri(c.x[id])}"></div>`).join('')}</div><div class="mut clmt">Soma (ou subtrai) do máximo calculado: use para bônus que o PDF não define.</div></details>`);
  }
  if(!R.ks.length)h+=`<div class="mut clmt fold" style="margin:14px 4px 0">Escolha uma classe na aba Geral para calcular vida, sanidade, mana e esforço.</div>`;
- h+=rBox('Defesa',`<div class="cldf"><div><label>Defesa</label><div class="clbig">${R.df}</div><div class="mut clmt">${R.dfp.map(rDp).join(' · ')}</div></div><div><label>Base da Defesa</label>${rStep('df',ri(c.df),{lb:'Base da Defesa'})}<div class="mut clmt">O livro não traz a fórmula da Defesa: informe a base usada na sua mesa. Armaduras e escudos equipados somam sozinhos.</div></div></div>
- <div class="row"><div><label>Bônus extra de Defesa</label><input type="number" inputmode="numeric" data-rk="dfx" data-rn="i" value="${c.dfx||0}"></div></div>${(RUPD.turnos||[]).length?`<details class="rpgd"><summary>Ações do turno e reações</summary>${RUPD.turnos.map(([n,d])=>`<div class="mut clmt"><b>${esc(n)}:</b> ${esc(d)}</div>`).join('')}</details>`:''}`);
+ h+=rBox('Defesa',`<div class="cldf"><div><label>Defesa</label><div class="clbig">${R.df}</div><div class="mut clmt">${R.dfp.map(rDp).join(' · ')}</div></div><div><label>Como é calculada</label><div class="mut clmt"><b>10 + Velocidade + terceiros.</b> Armaduras e escudos equipados e habilidades que dão Defesa somam sozinhos. Outros bônus vão no campo abaixo.</div></div></div>
+ <div class="row"><div><label>Bônus de terceiros</label><input type="number" inputmode="numeric" data-rk="dfx" data-rn="i" value="${c.dfx||0}"></div></div>${(RUPD.turnos||[]).length?`<details class="rpgd"><summary>Ações do turno e reações</summary>${RUPD.turnos.map(([n,d])=>`<div class="mut clmt"><b>${esc(n)}:</b> ${esc(d)}</div>`).join('')}</details>`:''}`);
  const ws=c.it.map((i,x)=>[i,x]).filter(([i])=>i.k==='arma').sort((p,q)=>(q[0].eq?1:0)-(p[0].eq?1:0));
  h+=rBox('Ataques',(ws.length?ws.map(([i,x])=>`<div class="clit${i.eq?' eq':''}"><div class="clabh"><b>${esc(i.n)}</b>${i.eq?'<span class="cltg u">equipada</span>':''}</div><div class="mut">${[i.dd?'Dano '+esc(i.dd):'',i.cr?'Crítico '+esc(i.cr):'',i.al?'Alcance '+esc(i.al):''].filter(Boolean).join(' · ')||'Arma'}</div><div class="clatkb"><button type="button" class="rbtn rl" data-rx="ratk" data-i="${x}">Atacar (${rWSk(i)==='luta'?'Luta':'Pontaria'})</button>${i.dd?`<button type="button" class="rbtn rl" data-rx="rdmg" data-i="${x}">Só o dano</button>`:''}</div></div>`).join(''):'<div class="mut clmt">Nenhuma arma na ficha.</div>')+`<div class="mut clmt">Armas, escudos e armaduras são adicionados e equipados na aba Itens.</div><div class="row"><button type="button" class="btn" data-rx="tab" data-k="itn">Ir para Itens</button></div>`);
  h+=rBox('Condições',(c.cond.length?c.cond.map(n=>`<div class="clcn neg"><div><b>${esc(n)}</b><button type="button" data-rx="rm" data-t="cond" data-id="${esc(n)}" aria-label="Remover ${esc(n)}">✕</button></div>${(RUPD.condd||{})[n]?`<div class="mut clmt">${esc(RUPD.condd[n])}</div>`:''}</div>`).join(''):'<div class="mut clmt">Nenhuma condição ativa.</div>')+`<div class="row"><button type="button" class="btn" data-rx="pop" data-t="cond">+ Condição</button></div>`);

@@ -6248,15 +6248,14 @@ const SALAS={
   const pv=G(g,.82,2.0,-1.1);for(const s of[-1,1])B(pv,.02,.9,.02,COR.couro,s*.35,-.9,0);const lg=mesh(new THREE.CylinderGeometry(.15,.15,.9,8),COR.madeira,pv);lg.rotation.z=Math.PI/2;lg.position.y=-1.0;
   ANIM.push(t=>{pv.rotation.x=Math.sin(t*2.2)*.6});
   [[-1.15,.5,.4],[-.7,.5,.65],[-.25,.5,.9],[.25,.45,.55]].forEach(([x,z,h])=>C(g,.17,h,COR.pedra,x,0,z,7))},
- // quarto coletivo fixo: 5 beliches (10 camas) encostados no fundo, baús aos pés e lampiões
+ // quarto coletivo fixo: só 5 beliches (10 camas) encostados no fundo e os lampiões da parede
  fixo_quarto(g,r){const W=r.w,n=5,bw=.82,gap=Math.min(.22,(W-.5-n*bw)/(n-1)),x0=-W/2+.3+bw/2,cores=[COR.tecido,COR.azul,COR.verde,COR.roxo,COR.laranja,COR.rosa,COR.latao,COR.vermelho,COR.verdeEsc,COR.madeiraClara];
   for(let i=0;i<n;i++){const x=x0+i*(bw+gap),z=-.98;
    for(const sx of[-1,1])for(const sz of[-1,1])B(g,.07,1.82,.07,COR.madeiraEsc,x+sx*(bw/2-.035),0,z+sz*.9);
    [.28,1.2].forEach((y,j)=>{B(g,bw,.1,1.86,COR.madeira,x,y,z);B(g,bw-.06,.12,1.76,COR.branco,x,y+.1,z);B(g,bw-.04,.14,1.1,cores[(i*2+j)%cores.length],x,y+.11,z+.33);B(g,.48,.1,.28,COR.branco,x,y+.22,z-.66)});
    B(g,bw,.06,.04,COR.madeiraEsc,x,1.62,z+.92);
-   const esq=G(g,x+bw/2-.12,0,z+.95);for(const sx of[-.09,.09])B(esq,.03,1.3,.03,COR.madeiraEsc,sx,0,0);for(let y=.3;y<1.3;y+=.3)B(esq,.2,.03,.03,COR.madeiraEsc,0,y,0);
-   B(g,.6,.36,.36,COR.madeiraClara,x,0,.22);B(g,.62,.05,.38,COR.madeiraEsc,x,.3,.22);B(g,.08,.08,.02,COR.latao,x,.2,.41)}
-  B(g,W-.6,.02,.9,COR.vermelho,0,0,1.25);for(const x of[-W/2+.35,W/2-.35]){B(g,.16,.3,.16,MT.luz,x,1.75,-1.88);B(g,.2,.05,.2,COR.ferro,x,2.05,-1.88)}},
+   const esq=G(g,x+bw/2-.12,0,z+.95);for(const sx of[-.09,.09])B(esq,.03,1.3,.03,COR.madeiraEsc,sx,0,0);for(let y=.3;y<1.3;y+=.3)B(esq,.2,.03,.03,COR.madeiraEsc,0,y,0);}
+  for(const x of[-W/2+.35,W/2-.35]){B(g,.16,.3,.16,MT.luz,x,1.75,-1.88);B(g,.2,.05,.2,COR.ferro,x,2.05,-1.88)}},
  cm_suite(g,r){P.cama(g,0,-1.0,1.6,COR.vermelho);for(const x of[-1.12,1.12]){B(g,.4,.5,.38,COR.madeiraEsc,x,0,-1.7);B(g,.12,.16,.12,MT.luz,x,.5,-1.7)}
   B(g,2,.02,1.1,COR.azul,0,0,.25)},
  cm_tablado(g,r){B(g,2.8,.45,1.3,COR.madeira,0,0,-1.25);for(let x=-1.2;x<1.3;x+=.4)B(g,.02,.005,1.3,COR.madeiraEsc,x,.45,-1.25);
@@ -6470,7 +6469,7 @@ function montarCasa(b){BB=b;
  for(let v=1;v<=vaz;v++)lista.push({id:'vazio_'+v,uid:'vazio_'+v,nome:'Espaço livre',desc:'Cabe mais um cômodo aqui.',vazio:true,mb:[]});
  // quarto coletivo fixo: sempre existe, ocupa a largura de dois cômodos e não sai dos dados salvos (nada a migrar)
  const FX=window.BASE_FIXO||{id:'fixo_quarto',n:'Quarto coletivo',camas:10,b:''};
- lista.unshift({id:'fixo_quarto',uid:FX.id,nome:FX.n+' ('+FX.camas+' camas)',desc:'Cômodo fixo do carro-casa: 5 beliches, 10 camas, baús e lampiões. Não pode ser alterado nem demolido.',fixo:true,un:2,mb:[]});
+ lista.unshift({id:'fixo_quarto',uid:FX.id,nome:FX.n+' ('+FX.camas+' camas)',desc:'Cômodo fixo do carro-casa: 5 beliches, 10 camas. Não pode ser alterado nem demolido.',fixo:true,un:2,mb:[]});
  const peso=c=>c.fixo?-1:c.vazio?3:c.pos==='baixo'?0:c.pos==='alto'?2:1;
  lista=lista.map((c,i)=>({c,i})).sort((a,c)=>peso(a.c)-peso(c.c)||a.i-c.i).map(o=>o.c);
  // andares por largura: cada cômodo ocupa 1 vaga de largura (o quarto coletivo ocupa 2); até 4 vagas por andar

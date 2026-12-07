@@ -161,7 +161,14 @@ function updPhoto(){if(!bar)return;let ph='';try{const u=window.FCCOMM&&FCCOMM.u
  if(ph){const im=D.createElement('img');im.className='fx-ph';im.alt='';im.referrerPolicy='no-referrer';im.src=ph;im.onerror=()=>{im.replaceWith(mkIc());lastPh=''};old.replaceWith(im)}else old.replaceWith(mkIc())}
 const mkIc=()=>{const t=D.createElement('span');t.innerHTML=IC.user;return t.firstChild};
 setInterval(updPhoto,2000);
-function tick(){const g=D.querySelector('#app .hubg');if(g)enhanceHub(g);enhanceTitle();enhanceApp();updBar();updPhoto()}
+// atalho da Administração no topo da tela inicial (onde ficava o menu de três barrinhas), só neste aparelho com o código
+function updAdm(){const t=D.querySelector('.top');if(!t)return;let b=D.getElementById('fxadm');
+ const on=H.classList.contains('hubm')&&!!(G('admUnlocked')&&G('admUnlocked')())&&SYS().some(s=>s.id==='adm');
+ if(!on){if(b)b.hidden=true;return}
+ if(!b){b=D.createElement('button');b.type='button';b.id='fxadm';b.setAttribute('aria-label','Administração');b.title='Administração';b.innerHTML=IC.shield;
+  b.addEventListener('click',()=>{if(G('openSys'))G('openSys')('adm')});t.appendChild(b)}
+ b.hidden=false}
+function tick(){const g=D.querySelector('#app .hubg');if(g)enhanceHub(g);enhanceTitle();enhanceApp();updBar();updPhoto();updAdm()}
 let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;tick()})};
 function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true});
  new MutationObserver(sched).observe(H,{attributes:true,attributeFilter:['class']});

@@ -61,7 +61,7 @@ function scrollSys(){const h=D.querySelector('#app .hml.fx-sys');if(h)h.scrollIn
 
 let heroTimer=null;
 function hero(){const sl=heroSlides();if(!sl.length)return null;const w=D.createElement('section');w.className='fx-hero';w.setAttribute('aria-label','Destaques');
- w.innerHTML=`<div class="fx-track">${sl.map((s,i)=>`<article class="fx-slide${s.am?' am':''}${s.cls?' '+s.cls:''}" aria-roledescription="slide" aria-label="${i+1} de ${sl.length}"><i style="background-image:url('${E(s.bg)}')"></i><span class="fx-pill">${E(s.pill)}</span><h2>${E(s.t)}</h2><p>${E(s.p)}</p><button type="button" class="fx-cta" data-fxgo="${i}">${s.ic}${E(s.b)}</button></article>`).join('')}</div>${sl.length>1?`<button type="button" class="fx-arr l" aria-label="Anterior">${IC.l}</button><button type="button" class="fx-arr r" aria-label="Próximo">${IC.r}</button><div class="fx-dots">${sl.map((_,i)=>`<b${i?'':' class="on"'}></b>`).join('')}</div>`:''}`;
+ w.innerHTML=`<div class="fx-track noswipe">${sl.map((s,i)=>`<article class="fx-slide${s.am?' am':''}${s.cls?' '+s.cls:''}" aria-roledescription="slide" aria-label="${i+1} de ${sl.length}"><i style="background-image:url('${E(s.bg)}')"></i><span class="fx-pill">${E(s.pill)}</span><h2>${E(s.t)}</h2><p>${E(s.p)}</p><button type="button" class="fx-cta" data-fxgo="${i}">${s.ic}${E(s.b)}</button></article>`).join('')}</div>${sl.length>1?`<button type="button" class="fx-arr l" aria-label="Anterior">${IC.l}</button><button type="button" class="fx-arr r" aria-label="Próximo">${IC.r}</button><div class="fx-dots">${sl.map((_,i)=>`<b${i?'':' class="on"'}></b>`).join('')}</div>`:''}`;
  const tr=w.querySelector('.fx-track'),dots=[...w.querySelectorAll('.fx-dots b')];
  const at=()=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
  const go=i=>{const n=sl.length;i=(i+n)%n;tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'})};
@@ -70,8 +70,12 @@ function hero(){const sl=heroSlides();if(!sl.length)return null;const w=D.create
   if(e.target.closest('.fx-arr.l'))go(at()-1);else if(e.target.closest('.fx-arr.r'))go(at()+1)});
  clearInterval(heroTimer);
  if(sl.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let hold=0;
-  ['pointerdown','touchstart','focusin'].forEach(ev=>w.addEventListener(ev,()=>{hold=Date.now()},{passive:true}));
-  heroTimer=setInterval(()=>{if(!w.isConnected){clearInterval(heroTimer);return}if(Date.now()-hold<9000||D.hidden)return;go(at()+1)},6500)}
+  // enquanto o dedo está no banner (e 9 s depois) a troca automática espera; ela também não troca no meio de um deslize
+  let touching=false;const h=()=>{hold=Date.now()};
+  ['pointerdown','touchstart','focusin','wheel'].forEach(ev=>w.addEventListener(ev,()=>{touching=ev==='touchstart'||touching;h()},{passive:true}));
+  ['touchend','touchcancel'].forEach(ev=>w.addEventListener(ev,()=>{touching=false;h()},{passive:true}));
+  heroTimer=setInterval(()=>{if(!w.isConnected){clearInterval(heroTimer);return}if(touching||Date.now()-hold<9000||D.hidden)return;
+   const cw=Math.max(1,tr.clientWidth),off=tr.scrollLeft%cw;if(off>2&&cw-off>2)return;go(at()+1)},6500)}
  return w}
 
 function recentBox(all){const {L,n}=recentes(all);const w=D.createElement('section');w.className='fx-recent';

@@ -42,9 +42,10 @@ html.fcx.hubm .hml.fx-sys svg{color:var(--fx-am2)}
 
 /* ---------- destaque (carrossel) ---------- */
 .fx-hero{position:relative;margin:18px 0 4px;border-radius:22px;overflow:hidden;border:1px solid var(--fx-line2);background:var(--fx-card);box-shadow:0 24px 40px -26px rgba(0,0,0,.9)}
-.fx-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* só desliza para os lados, um destaque por vez; a página continua rolando na vertical */
+.fx-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fx-track::-webkit-scrollbar{display:none}
-.fx-slide{position:relative;flex:0 0 100%;scroll-snap-align:start;min-height:300px;padding:26px 22px 54px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;color:#fff;isolation:isolate}
+.fx-slide{position:relative;flex:0 0 100%;min-width:0;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always;min-height:300px;padding:26px 22px 54px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;color:#fff;isolation:isolate}
 .fx-slide>i{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;filter:saturate(.8) blur(5px);transform:scale(1.12)}
 .fx-slide::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,16,28,.35) 0%,rgba(10,16,28,.78) 52%,rgba(10,16,28,.97) 100%)}
 .fx-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.16);color:var(--fx-em2);font:800 11.5px var(--fx-sans);letter-spacing:.14em;text-transform:uppercase}

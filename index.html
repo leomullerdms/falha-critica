@@ -9490,7 +9490,7 @@ function wxDraw(){const el=document.getElementById('ttwx'),m=curMap();if(!el||!m
  const sect=(r0,r1,a0,a1)=>{const [x0,y0]=pt(r1,a0),[x1,y1]=pt(r1,a1),[x2,y2]=pt(r0,a1),[x3,y3]=pt(r0,a0),lg=a1-a0>Math.PI?1:0;return `M${x0} ${y0}A${r1} ${r1} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${lg} 0 ${x3} ${y3}Z`};
  const n=WX.length,gap=.025;let h='';
  WX.forEach(([k,l],i)=>{const a0=i/n*6.2832+gap,a1=(i+1)/n*6.2832-gap,am=(a0+a1)/2,[ix,iy]=pt((R0+R1)/2,am),on=wx.w===k;
-  h+=`<g class="wxs${on?' on':''}" data-w="${k}" role="button" tabindex="0" aria-label="${l}" aria-pressed="${on}"><path d="${sect(R0,R1,a0,a1)}"/><g transform="translate(${ix-12} ${iy-17})"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${WX_ICO[k]}</svg></g><text x="${ix}" y="${iy+20}" text-anchor="middle">${l}</text></g>`});
+  h+=`<g class="wxs${on?' on':''}" data-w="${k}" role="button" tabindex="0" aria-label="${l}" aria-pressed="${on}"><path d="${sect(R0,R1,a0,a1)}"/><g transform="translate(${ix-12} ${iy-17})"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${on?'#fff':'#c7ccd6'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${WX_ICO[k]}</svg></g><text x="${ix}" y="${iy+20}" text-anchor="middle">${l}</text></g>`});
  const ha=(wx.h-12)/24*6.2832,[kx,ky]=pt((H0+H1)/2,ha);
  const night=dayL(wx.h)<.5;
  el.innerHTML=`<div class="wxbox"><svg viewBox="0 0 320 320" width="320" height="320" class="wxsvg">${h}

@@ -176,7 +176,7 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
  const hasS=id=>SYS().some(x=>x.id===id);
  bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],['m','Mestre',IC.crown],['p','Perfil',IC.user]].filter(Boolean).map(([k,l,i])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span></button>`).join('');
  D.body.appendChild(bar);
- bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
   const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
   if(k==='f')toHub(()=>{const r=D.querySelector('#app .fx-recent');if(r&&window.scrollY>40)r.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
   else if(k==='s')toHub(scrollSys);
@@ -186,12 +186,16 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
   else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}
   else if(k==='p'){if(G('SYS')!=='perfil'&&G('openSys'))G('openSys')('perfil')}});
  return bar}
+let barTap=-1e9,barRe=0;
 function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav');
  const onHub=sys==null&&!!D.querySelector('#app .hubg');
  // na lista de campanhas do Mestre (sem abas abertas) a barra também aparece
  const onGm=sys==='gm'&&H.classList.contains('hubm')&&(!nav||nav.hidden)&&!D.querySelector('#app .gmt,#app [data-gmtab]');
  const top=topApp();const onCom=top&&COMG.includes(sys),onMe=top&&sys==='mesa',onCh=top&&sys==='chat',onPf=top&&['perfil','tut','doa'].includes(sys);
- const show=onHub||onGm||onCom||onMe||onCh||onPf||(top&&sys==='road');b.hidden=!show;H.classList.toggle('fxb',show);
+ const show=onHub||onGm||onCom||onMe||onCh||onPf||(top&&sys==='road');
+ // trocando de aba pela barra, a tela passa por um instante "no meio" (título ainda carregando): a barra não desce e sobe nesse meio-tempo
+ if(!show&&!b.hidden&&(H.classList.contains('trn')||performance.now()-barTap<900)){clearTimeout(barRe);barRe=setTimeout(updBar,120);return}
+ b.hidden=!show;H.classList.toggle('fxb',show);
  const cur={f:onHub,m:onGm,c:onCom,me:onMe,ch:onCh,p:onPf};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
@@ -334,7 +338,7 @@ function pill(){const b=D.getElementById('fxbar');if(!b)return;
  const on=b.querySelector('[data-fxb].on');if(b.hidden||!on){ind.style.opacity='0';lastK=null;return}
  const pc=H.classList.contains('pc');let x,y,w,h;
  if(pc){x=on.offsetLeft;y=on.offsetTop;w=on.offsetWidth;h=on.offsetHeight}
- else{const ic=on.querySelector('svg,.fx-ph'),B=b.getBoundingClientRect(),ir=ic?ic.getBoundingClientRect():null;w=Math.min(on.offsetWidth+10,54);h=30;x=on.offsetLeft+(on.offsetWidth-w)/2;y=ir&&ir.height?ir.top-B.top-b.clientTop+ir.height/2-h/2:on.offsetTop+4}
+ else{const ic=on.querySelector('svg,.fx-ph'),B=b.getBoundingClientRect(),ir=ic?ic.getBoundingClientRect():null;w=Math.min(on.offsetWidth+10,56);h=32;x=Math.max(2,Math.min(on.offsetLeft+(on.offsetWidth-w)/2,b.clientWidth-w-2));y=ir&&ir.height?ir.top-B.top-b.clientTop+ir.height/2-h/2:on.offsetTop+4}
  if(!isFinite(x)||!isFinite(y))return;
  const k=on.dataset.fxb,tf=`translate(${x}px,${y}px)`;
  const same=ind.dataset.tf===tf&&ind.style.width===w+'px'&&ind.style.height===h+'px';

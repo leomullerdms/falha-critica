@@ -54,7 +54,7 @@ function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id
  if(window.doaOpen)out.push({cls:'doa',pill:'♥ Apoie o site',t:'Apoie o Falha Crítica',p:'Doe por Pix. É só doação: não libera nada no site. Doando a partir de R$ 1, você ganha a TAG de apoiador no perfil.',b:'Quero apoiar',ic:IC.heart,bg:'',go:()=>window.doaOpen()});
  if(has('chat'))out.push({cls:'chat',pill:'Novo · Chat',t:'Converse com a Comunidade',p:'Chat público para falar com todo mundo e conversas privadas protegidas com criptografia de ponta a ponta.',b:'Abrir o chat',ic:IC.chat,bg:'',go:()=>os('chat')});
  if(has('road'))out.push({cls:'road',pill:'Roadmap',t:'O que vem por aí',p:'Veja o que já chegou e o que está nos planos: novos sistemas, ferramentas para o Mestre e mais.',b:'Ver o roadmap',ic:IC.map,bg:'',go:()=>os('road')});
- const sist=S.filter(x=>!x.menu&&x.img&&!x.lock);
+ const sist=S.filter(x=>!x.menu&&x.img&&!x.lock&&!svHidden(x.id));
  if(sist.length)out.push({pill:'🔥 Fichas',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. A ficha faz as contas sozinha.',b:'Criar ficha agora',ic:IC.d20,bg:img('t20')||sist[0].img,go:()=>scrollSys()});
  return out}
 function scrollSys(){const h=D.querySelector('#app .hml.fx-sys');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -86,6 +86,63 @@ function recentBox(all){const {L,n}=recentes(all);const w=D.createElement('secti
   const f=e.target.closest('[data-fxf]');if(f){const c=(G('db')||[]).find(x=>x.id===f.dataset.fxf);if(c)abrirFicha(c)}});
  return w}
 
+// ---------- organizar sistemas (lápis ao lado de "Escolha o sistema") ----------
+// Cada pessoa escolhe quais sistemas aparecem na tela inicial e em que ordem.
+// Fica salvo neste aparelho (fc_sysv) e, com login, em users/{uid}/meta/fc_sysv para os outros aparelhos.
+// Esconder um sistema não apaga nenhuma ficha: elas continuam em "Fichas recentes" e voltam ao reexibir.
+const VK='fc_sysv';
+const IC_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
+const IC_UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>';
+const IC_DN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const svGet=()=>{try{const o=JSON.parse(localStorage.getItem(VK)||'null');if(o&&typeof o==='object')return {h:Array.isArray(o.h)?o.h:[],o:Array.isArray(o.o)?o.o:[],t:+o.t||0}}catch(e){}return {h:[],o:[],t:0}};
+const svUser=()=>{try{const C=window.FCCOMM;const u=C&&C.user&&C.user();return u&&u.uid?u:null}catch(e){return null}};
+function svPush(p){const u=svUser();if(!u)return;try{Promise.resolve(window.FCCOMM.api()).then(a=>a&&a.putMeta&&a.putMeta(u.uid,VK,{d:JSON.stringify(p),t:p.t})).catch(()=>{})}catch(e){}}
+function svSave(p){p.t=Date.now();try{localStorage.setItem(VK,JSON.stringify(p))}catch(e){}svPush(p)}
+// ao entrar numa conta: traz a escolha salva nela (se for mais nova) ou envia a deste aparelho
+let svPulled=null;
+function svPull(){const u=svUser();if(!u||svPulled===u.uid)return;svPulled=u.uid;
+ try{Promise.resolve(window.FCCOMM.api()).then(a=>a&&a.getMeta?a.getMeta(u.uid,VK):null).then(m=>{const loc=svGet();
+  let r=null;try{r=m&&m.d?JSON.parse(m.d):null}catch(e){}
+  if(r&&(+m.t||0)>loc.t){try{localStorage.setItem(VK,JSON.stringify({h:r.h||[],o:r.o||[],t:+m.t||Date.now()}))}catch(e){}const g=D.querySelector('#app .hubg');if(g)svApply(g)}
+  else if(loc.t&&(!m||(+m.t||0)<loc.t))svPush(loc)}).catch(()=>{svPulled=null})}catch(e){svPulled=null}}
+// sistemas que aparecem como card na tela inicial, já na ordem escolhida
+function svList(){const S=SYS().filter(x=>!x.menu),p=svGet();const pos=id=>{const i=p.o.indexOf(id);return i<0?1e3+S.findIndex(x=>x.id===id):i};
+ return S.slice().sort((a,b)=>pos(a.id)-pos(b.id)).map(s=>({s,on:!p.h.includes(s.id)}))}
+const svHidden=id=>svGet().h.includes(id);
+function svApply(g){const L=svList(),cards=[...g.querySelectorAll(':scope>.card.sys')];const byId=id=>cards.find(c=>(c.dataset.sys||c.dataset.lock)===id);
+ const hint=g.querySelector(':scope>.fx-hint');
+ // aviso de sistemas escondidos logo abaixo da frase, com atalho para reexibir
+ const n=L.filter(x=>!x.on).length;let nt=g.querySelector(':scope>.fx-hidn');
+ if(n&&hint){if(!nt){nt=D.createElement('div');nt.className='fx-hidn';hint.after(nt)}
+  nt.innerHTML=`<span>${n===L.length?'Todos os sistemas estão escondidos.':n+(n>1?' sistemas escondidos.':' sistema escondido.')} As fichas continuam salvas.</span><button type="button" data-fxsv>Mostrar</button>`}
+ else if(nt){nt.remove();nt=null}
+ let anchor=nt||hint||g.querySelector(':scope>.hml'),vis=0;
+ L.forEach(({s,on})=>{const c=byId(s.id);if(!c)return;c.classList.toggle('fx-off',!on);if(anchor){anchor.after(c);anchor=c}if(on&&(s.img||s.lock))vis++});
+ // no PC: a largura dos cards segue quantos estão à mostra (3 ou 2 por linha), como no app
+ if(vis)g.style.setProperty('--sp',vis%3===0||vis===5?4:6);
+ const pen=g.querySelector(':scope>.hml [data-fxsv]');if(pen)pen.classList.toggle('on',n>0)}
+function svOpen(){let m=D.getElementById('fxsv');if(m)m.remove();m=D.createElement('div');m.id='fxsv';
+ const row=({s,on},i,a)=>{let n=0;try{n=s.conta()}catch(e){}const U=s.un||['ficha','fichas'];
+  const th=s.img?`<i class="fx-svth" style="background-image:url('${E(s.img)}')"></i>`:`<i class="fx-svth ic">${s.ic||E(s.sigla||'')}</i>`;
+  return `<li class="${on?'':'off'}" data-id="${E(s.id)}">${th}<span><b>${E(s.nome)}</b><small>${s.lock?'Bloqueado por enquanto':n?n+' '+(n>1?U[1]:U[0]):'Nenhuma '+U[0]}</small></span>
+  <button type="button" class="fx-svmv" data-mv="-1" aria-label="Subir ${E(s.nome)}"${i?'':' disabled'}>${IC_UP}</button><button type="button" class="fx-svmv" data-mv="1" aria-label="Descer ${E(s.nome)}"${i<a.length-1?'':' disabled'}>${IC_DN}</button>
+  <button type="button" class="fx-svsw" role="switch" aria-checked="${on}" aria-label="Mostrar ${E(s.nome)}"><i></i></button></li>`};
+ const paint=()=>{const L=svList();m.querySelector('ul').innerHTML=L.map(row).join('');const g=D.querySelector('#app .hubg');if(g)svApply(g)};
+ m.innerHTML=`<div class="fx-svp" role="dialog" aria-modal="true" aria-labelledby="fxsvt"><div class="fx-svh"><b id="fxsvt">${IC_PEN}Organizar sistemas</b><button type="button" data-x aria-label="Fechar">✕</button></div>
+ <p>Escolha quais sistemas aparecem na tela inicial e em que ordem. Esconder um sistema não apaga as fichas dele.</p><ul></ul>
+ <div class="fx-svf"><button type="button" data-all>Mostrar todos</button><button type="button" data-x class="ok">Pronto</button></div></div>`;
+ D.body.append(m);D.body.style.overflow='hidden';paint();requestAnimationFrame(()=>m.classList.add('on'));
+ const close=()=>{m.classList.remove('on');D.body.style.overflow='';D.removeEventListener('keydown',esc);setTimeout(()=>m.remove(),200)};
+ const esc=e=>{if(e.key==='Escape')close()};D.addEventListener('keydown',esc);
+ m.addEventListener('click',e=>{const t=e.target;if(t===m||t.closest('[data-x]')){close();return}
+  if(t.closest('[data-all]')){const p=svGet();p.h=[];svSave(p);paint();return}
+  const li=t.closest('li[data-id]');if(!li)return;const id=li.dataset.id;
+  if(t.closest('.fx-svsw')){const p=svGet();p.h=p.h.includes(id)?p.h.filter(x=>x!==id):p.h.concat(id);svSave(p);paint();const b=m.querySelector(`li[data-id="${id}"] .fx-svsw`);if(b)b.focus();return}
+  const mv=t.closest('[data-mv]');if(mv&&!mv.disabled){const ids=svList().map(x=>x.s.id),i=ids.indexOf(id),j=i+(+mv.dataset.mv);if(j<0||j>=ids.length)return;
+   [ids[i],ids[j]]=[ids[j],ids[i]];const p=svGet();p.o=ids;svSave(p);paint();const b=m.querySelector(`li[data-id="${id}"] [data-mv="${mv.dataset.mv}"]`);(b&&!b.disabled?b:m.querySelector(`li[data-id="${id}"] .fx-svsw`)).focus()}});
+ const f=m.querySelector('.fx-svsw');if(f)f.focus()}
+D.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#app [data-fxsv]');if(b)svOpen()});
+
 function enhanceHub(g){if(g.dataset.fx)return;g.dataset.fx='1';
  const ml=g.querySelector(':scope>.hml');
  const S=SYS();
@@ -98,7 +155,9 @@ function enhanceHub(g){if(g.dataset.fx)return;g.dataset.fx='1';
  if(ml){ml.classList.add('fx-sys');const b=ml.querySelector('b');if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',IC.stack);
   const sp=ml.querySelector('span');if(sp)sp.remove();
   const h=hero(),r=recentBox(false);const hint=D.createElement('p');hint.className='fx-hint';hint.textContent='Escolha um sistema para criar ou abrir as suas fichas.';
-  ml.before(...[h,r].filter(Boolean));ml.after(hint)}
+  ml.before(...[h,r].filter(Boolean));ml.after(hint);
+  ml.insertAdjacentHTML('beforeend',`<button type="button" class="fx-pen" data-fxsv aria-label="Organizar sistemas" title="Organizar sistemas">${IC_PEN}</button>`)}
+ svApply(g);
  const rd=S.find(x=>x.id==='road');if(rd&&!g.querySelector('.fx-li.road')){const a=D.createElement('button');a.type='button';a.className='fx-li road';a.dataset.fxo='road';
   a.innerHTML=`<i aria-hidden="true">${IC.map}</i><span><b>${E(rd.nome)}</b><small>${E(rd.sub)}</small></span><em aria-hidden="true">›</em>`;a.addEventListener('click',()=>G('openSys')&&G('openSys')('road'));
   const lic=g.querySelector(':scope>.lic-h');if(lic)lic.before(a);else g.appendChild(a)}}
@@ -172,7 +231,7 @@ function updAdm(){const t=D.querySelector('.top');if(!t)return;let b=D.getElemen
  if(!b){b=D.createElement('button');b.type='button';b.id='fxadm';b.setAttribute('aria-label','Administração');b.title='Administração';b.innerHTML=IC.shield;
   b.addEventListener('click',()=>{if(G('openSys'))G('openSys')('adm')});t.appendChild(b)}
  b.hidden=false}
-function tick(){const g=D.querySelector('#app .hubg');if(g)enhanceHub(g);enhanceTitle();enhanceApp();updBar();updPhoto();updAdm()}
+function tick(){const g=D.querySelector('#app .hubg');if(g){enhanceHub(g);svPull()}enhanceTitle();enhanceApp();updBar();updPhoto();updAdm()}
 let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;tick()})};
 function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true});
  new MutationObserver(sched).observe(H,{attributes:true,attributeFilter:['class']});

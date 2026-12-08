@@ -55,7 +55,7 @@ function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id
  if(has('chat'))out.push({cls:'chat',pill:'Novo · Chat',t:'Converse com a Comunidade',p:'Chat público para falar com todo mundo e conversas privadas protegidas com criptografia de ponta a ponta.',b:'Abrir o chat',ic:IC.chat,bg:'',go:()=>os('chat')});
  if(has('road'))out.push({cls:'road',pill:'Roadmap',t:'O que vem por aí',p:'Veja o que já chegou e o que está nos planos: novos sistemas, ferramentas para o Mestre e mais.',b:'Ver o roadmap',ic:IC.map,bg:'',go:()=>os('road')});
  const sist=S.filter(x=>!x.menu&&x.img&&!x.lock&&!svHidden(x.id));
- if(sist.length)out.push({pill:'🔥 Fichas',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. A ficha faz as contas sozinha.',b:'Criar ficha agora',ic:IC.d20,bg:img('t20')||sist[0].img,go:()=>scrollSys()});
+ if(sist.length)out.push({cls:'fic',pill:'🔥 Fichas',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. A ficha faz as contas sozinha.',b:'Criar ficha agora',ic:IC.d20,bg:'',go:()=>scrollSys()});
  return out}
 function scrollSys(){const h=D.querySelector('#app .hml.fx-sys');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
 

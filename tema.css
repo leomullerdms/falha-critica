@@ -134,9 +134,16 @@ html.fcx #fcdr .fcdi{border-radius:16px;border:1px solid var(--fx-line);backgrou
 #fxbar .fx-ph{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid transparent;margin:-1px 0}
 #fxbar button.on .fx-ph{border-color:var(--fx-em2);box-shadow:0 0 10px rgba(52,211,153,.45)}
 html.fcx.fxb body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
-html.pc #fxbar{left:50%;right:auto;bottom:16px;width:min(600px,92vw);transform:translateX(-50%);border:1px solid var(--fx-line2);border-radius:22px;padding:8px 6px;box-shadow:0 20px 40px -18px rgba(0,0,0,.8)}
+/* computador: menu na lateral esquerda, centralizado na altura, um item embaixo do outro */
+html.pc #fxbar{left:16px;right:auto;top:50%;bottom:auto;width:84px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:none;transform:translateY(-50%);flex-direction:column;justify-content:flex-start;gap:4px;border:1px solid var(--fx-line2);border-radius:22px;padding:8px 6px;box-shadow:0 20px 40px -18px rgba(0,0,0,.8);box-sizing:border-box}
+html.pc #fxbar::-webkit-scrollbar{display:none}
 html.pc #fxbar[hidden]{display:none}
-html.pc.fcx.fxb body{padding-bottom:110px!important}
+html.pc #fxbar button{flex:0 0 auto;max-width:none;width:100%;gap:6px;padding:10px 0 9px;border-radius:16px;font-size:12px;transition:background .2s,color .2s}
+html.pc #fxbar button:not(.on):hover{background:rgba(255,255,255,.05);color:var(--fx-ink)}
+html.pc #fxbar button.on{background:linear-gradient(180deg,rgba(52,211,153,.18),rgba(16,185,129,.08));box-shadow:inset 0 0 0 1px rgba(52,211,153,.35)}
+html.pc #fxbar button:focus-visible{outline:2px solid var(--fx-em2);outline-offset:-2px}
+html.pc.fcx.fxb body{padding-bottom:0!important;padding-left:116px!important}
+html.pc.fcx.fxb{scroll-padding-bottom:0}
 
 /* ---------- computador ---------- */
 html.pc.fcx .hubg>.fx-hero .fx-slide{min-height:340px;padding:40px 44px 60px}

@@ -325,3 +325,8 @@ html body .fx-hero .fx-slide.mesa>i{filter:none!important;transform:none!importa
 .fx-hero .fx-slide:is(.doa,.mesa,.chat,.road,.fic)::after{background:linear-gradient(180deg,rgba(10,16,28,.05) 0%,rgba(10,16,28,.5) 50%,rgba(10,16,28,.94) 100%),linear-gradient(90deg,rgba(10,16,28,.6),rgba(10,16,28,0) 62%)}
 @media (max-width:699px){.fx-hero .fx-slide:is(.doa,.mesa,.chat,.road,.fic)::after{background:linear-gradient(180deg,rgba(10,16,28,.1) 0%,rgba(10,16,28,.6) 42%,rgba(10,16,28,.95) 100%),linear-gradient(90deg,rgba(10,16,28,.72),rgba(10,16,28,.25))}}
 /* ===== fundos ilustrados (fim) ===== */
+/* barra com Mesas e Chat (7 itens): no celular os botões dividem o espaço pelo tamanho do nome */
+html:not(.pc) #fxbar{padding-left:2px;padding-right:2px}
+html:not(.pc) #fxbar button{flex:1 1 auto;min-width:0;max-width:96px;font-size:11px;gap:4px;letter-spacing:-.1px}
+html:not(.pc) #fxbar button svg{width:24px;height:24px}
+html:not(.pc) #fxbar .fx-ph{width:26px;height:26px}

@@ -173,7 +173,8 @@ function enhanceTitle(){const t=D.getElementById('ttl');if(!t)return;
 // ---------- barra inferior ----------
 let bar=null;
 function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Atalhos');bar.hidden=true;
- bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],['m','Mestre',IC.crown],['p','Perfil',IC.user]].map(([k,l,i])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span></button>`).join('');
+ const hasS=id=>SYS().some(x=>x.id===id);
+ bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],['m','Mestre',IC.crown],['p','Perfil',IC.user]].filter(Boolean).map(([k,l,i])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span></button>`).join('');
  D.body.appendChild(bar);
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
   const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
@@ -181,19 +182,21 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
   else if(k==='s')toHub(scrollSys);
   else if(k==='m'){if(G('SYS')!=='gm'&&G('openSys'))G('openSys')('gm')}
   else if(k==='c'){const g=SYS().find(x=>x.id==='com')?'com':SYS().find(x=>x.id==='hb')?'hb':null;if(g&&!COMG.includes(G('SYS'))&&G('openSys'))G('openSys')(g)}
+  else if(k==='me'){if(G('SYS')!=='mesa'&&G('openSys'))G('openSys')('mesa')}
+  else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}
   else if(k==='p'){if(G('SYS')!=='perfil'&&G('openSys'))G('openSys')('perfil')}});
  return bar}
 function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav');
  const onHub=sys==null&&!!D.querySelector('#app .hubg');
  // na lista de campanhas do Mestre (sem abas abertas) a barra também aparece
  const onGm=sys==='gm'&&H.classList.contains('hubm')&&(!nav||nav.hidden)&&!D.querySelector('#app .gmt,#app [data-gmtab]');
- const top=topApp();const onCom=top&&COMG.includes(sys),onPf=top&&['perfil','tut','doa'].includes(sys);
- const show=onHub||onGm||onCom||onPf||(top&&sys==='road');b.hidden=!show;H.classList.toggle('fxb',show);
- const cur={f:onHub,m:onGm,c:onCom,p:onPf};
+ const top=topApp();const onCom=top&&COMG.includes(sys),onMe=top&&sys==='mesa',onCh=top&&sys==='chat',onPf=top&&['perfil','tut','doa'].includes(sys);
+ const show=onHub||onGm||onCom||onMe||onCh||onPf||(top&&sys==='road');b.hidden=!show;H.classList.toggle('fxb',show);
+ const cur={f:onHub,m:onGm,c:onCom,me:onMe,ch:onCh,p:onPf};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap) ----------
-const APPS=['com','hb','mesa','chat','perfil','tut','road','adm','doa'],COMG=['com','hb','mesa','chat'];
+const APPS=['com','hb','mesa','chat','perfil','tut','road','adm','doa'],COMG=['com','hb'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 // troca de aba da Comunidade sem a transição da tela inteira: só o conteúdo desliza
@@ -205,7 +208,7 @@ function segGo(id,a,b){const s=SYS().find(x=>x.id===id);if(!s)return;segFrom=a;
  const dir=b>a?1:-1;[...ap.children].filter(el=>!el.classList.contains('fx-seg')).forEach(el=>{
   el.animate([{transform:`translateX(${dir*36}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.includes(sys));if(!topApp())return;const ap=D.getElementById('app');if(!ap||!ap.firstElementChild)return;
- if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['hb','Biblioteca',IC.book],['mesa','Mesas',IC.mesa],['chat','Chat',IC.chat]].filter(([id])=>SYS().some(x=>x.id===id));
+ if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['hb','Biblioteca',IC.book]].filter(([id])=>SYS().some(x=>x.id===id));
   if(it.length>1){const sg=D.createElement('div');sg.className='fx-seg';sg.setAttribute('role','tablist');sg.setAttribute('aria-label','Comunidade');
    const ix=it.findIndex(([id])=>id===sys);sg.style.setProperty('--n',it.length);
    sg.innerHTML=`<span class="fx-ind" aria-hidden="true"></span>`+it.map(([id,l,i])=>`<button type="button" role="tab" aria-selected="${id===sys}" class="${id===sys?'on':''}" data-fxseg="${id}">${i}${l}</button>`).join('');

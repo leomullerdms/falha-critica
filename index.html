@@ -7391,11 +7391,18 @@ const auS=x=>x.pin||/^@/.test(x.au||'')?(x.au||'alguém'):'Jogador';const au=x=>
 const PIN=[{id:'of_rcd',pin:1,uid:'',au:'@mestre',t:'hb',sis:'t20',k:'regra',n:'Dado de recursos',rv:1,c:Date.UTC(2026,11,2,15),u:Date.UTC(2026,11,2,17),
  d:'Regra da casa para munição. Cada munição do inventário (flechas, virotes, balas…) ganha o próprio dado, começando em 1d12. Ao recarregar, role o dado: se cair 1 ou 2, ele desce um passo (d12 → d8 → d6 → d4). Um 1 ou 2 no d4 acaba com aquela munição. Comprar recursos sobe um passo. Depois de baixar, o dado aparece na aba Combate das fichas de Tormenta20.',
  x:JSON.stringify({id:'of-rcd',sis:'t20',k:'regra',tp:'rcd',fa:2,n:'Dado de recursos',d:'Cada munição começa no maior dado. Ao recarregar, role: se cair 1 ou 2, o dado desce um passo. Um 1 ou 2 no menor dado acaba com ela. Comprar recursos sobe um passo.',st:'12, 8, 6, 4',kw:'flecha\nvirote\nbala\npedra\ndardo\ncartucho\nmunição',cat:1})}];
+// livros oficiais (PDF) dos sistemas do criador: só baixar, ninguém publica por aqui
+const LIV=[{sis:'cl',n:'Clarissima Luceat',s:'Livro de regras · Entre o medo e a esperança',f:'livros/clarissima-luceat.pdf',img:'img/img_cl.webp',p:38,mb:'6,3 MB'},
+ {sis:'rup',n:'A Ruptura',s:'Livro de regras · Investigação, fenda e sobrevivência',f:'livros/a-ruptura.pdf',img:'img/img_rup.webp',p:90,mb:'1,4 MB'}];
+const livOn=()=>LIV.filter(b=>sysOn().includes(b.sis));
+const livH=()=>{const L=livOn().filter(b=>!CS.fs||b.sis===CS.fs);if(!L.length)return '<p class="mut hbem">Nenhum livro deste sistema ainda.</p>';
+ return L.map(b=>`<div class="card cmliv"><img class="cmlivc" src="${E(b.img)}" alt="" loading="lazy"><div class="cmlivt"><div class="ct">${E(b.n)}</div><div class="mut">${E(b.s)}</div><div class="mut cmlivm">PDF · ${b.p} páginas · ${E(b.mb)}</div>
+ <div class="cmlivb"><a class="btn r" href="${E(b.f)}" download="${E(b.f.split('/').pop())}">Baixar PDF</a><a class="btn" href="${E(b.f)}" target="_blank" rel="noopener">Abrir</a></div></div></div>`).join('')};
 const pinsH=()=>CS.tab==='mine'?'':filt(PIN.filter(x=>sysOn().includes(x.sis))).map((x,i)=>rowH(x,i)).join('');
 const rowH=(x,i)=>`<div class="card hbcard cmcard${x.pin?' cmpin':''}" role="button" tabindex="0" data-cmu="open" data-id="${E(x.id)}">${x.pin?'<span class="cmrk cmof">Fixado</span>':CS.tab==='top'&&i<3&&!CS.fs&&!CS.fk&&!CS.q?`<span class="cmrk">${i+1}º</span>`:''}<div class="crest hbi cm-${E(x.k)}" aria-hidden="true">${ICON[x.k]||'✦'}</div><div><div class="ct">${E(x.n)}</div><div class="mut">${E((SN[x.sis]||['',''])[1])} · ${E(KN[x.k]||'')} · por ${E(au(x))}${x.pin?' · <b class="cmofb">Criador do app</b>':''}</div>${rvB(x)}</div>${x.pin?'':`<span class="cmdl" aria-label="${x.dl||0} downloads"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${x.dl||0}</span>`}</div>`;
 // selo "Não revisado" / "Aprovado" (revisão do administrador; rejeitado = removido)
 const rvB=x=>x.rv?'<span class="cmst ok">✓ Aprovado</span>':'<span class="cmst pend">Não revisado</span>';
-function itemsH(){const t=CS.tab,st=CS.st[t];
+function itemsH(){const t=CS.tab,st=CS.st[t];if(t==='liv')return livH();
  if(st==='err')return CS.err[t]==='local'?'<p class="mut hbem">A Comunidade funciona no site do app, com internet. Abra o Falha Crítica pelo endereço de sempre.</p>':`<p class="mut hbem">${E(CS.err[t])}</p><div class="row"><button type="button" class="btn" data-cmu="retry">Tentar de novo</button></div>`;
  const P=pinsH();if(st!=='ok')return P+'<p class="mut hbem">Carregando…</p>';
  if(t==='mine'&&!me())return `<p class="mut hbem">Entre com Google para ver e publicar as suas criações.</p><div class="row"><button type="button" class="btn r" data-cmu="login">Entrar com Google</button></div>`;
@@ -7404,9 +7411,9 @@ function itemsH(){const t=CS.tab,st=CS.st[t];
  return P+L.map(rowH).join('')}
 function listH(){const on=sysOn();
  return `<div class="hbw"><div class="hbintro"><b>Feito pela comunidade</b><p>Baixe fichas e homebrews de outros jogadores e compartilhe os seus. Tudo o que você baixa vai para a sua Biblioteca.</p><button type="button" class="btn r hbnew" data-cmu="pub">+ Compartilhar</button></div>
- <div class="cmtabs" role="tablist">${[['top','Mais baixados'],['new','Recentes'],['mine','Minhas']].map(([k,l])=>`<button type="button" role="tab" data-cmu="tab" data-v="${k}" aria-selected="${CS.tab===k}">${l}</button>`).join('')}</div>
- <input id="cmq" type="search" class="hbq" placeholder="Buscar por nome, descrição ou autor" value="${E(CS.q)}" autocomplete="off">
- ${chips('fs',[['','Todos os sistemas']].concat(on.map(s=>[s,SN[s][0]])),CS.fs)}${chips('fk',[['','Tudo'],['ficha','Fichas'],['cls','Classes'],['tri','Trilhas'],['raca','Raças'],['ori','Origens'],['regra','Regras da casa'],['pod','Poderes'],['rit','Rituais e magias'],['item','Itens'],['cri','Criaturas']],CS.fk)}<div class="hbchips" role="group"><button type="button" data-cmu="rv" class="${CS.rv?'on':''}" aria-pressed="${!!CS.rv}">✓ Revisados</button></div>
+ <div class="cmtabs" role="tablist">${[['top','Mais baixados'],['new','Recentes'],['mine','Minhas'],['liv','Livros']].map(([k,l])=>`<button type="button" role="tab" data-cmu="tab" data-v="${k}" aria-selected="${CS.tab===k}">${l}</button>`).join('')}</div>
+ ${CS.tab==='liv'?`<p class="mut cmlivi">Livros oficiais dos sistemas do Falha Crítica, em PDF. Baixe e leia no seu aparelho, mesmo sem internet.</p>${chips('fs',[['','Todos os sistemas']].concat(livOn().map(b=>[b.sis,SN[b.sis][0]])),CS.fs)}`:`<input id="cmq" type="search" class="hbq" placeholder="Buscar por nome, descrição ou autor" value="${E(CS.q)}" autocomplete="off">
+ ${chips('fs',[['','Todos os sistemas']].concat(on.map(s=>[s,SN[s][0]])),CS.fs)}${chips('fk',[['','Tudo'],['ficha','Fichas'],['cls','Classes'],['tri','Trilhas'],['raca','Raças'],['ori','Origens'],['regra','Regras da casa'],['pod','Poderes'],['rit','Rituais e magias'],['item','Itens'],['cri','Criaturas']],CS.fk)}<div class="hbchips" role="group"><button type="button" data-cmu="rv" class="${CS.rv?'on':''}" aria-pressed="${!!CS.rv}">✓ Revisados</button></div>`}
  <div class="hbl" id="cml">${itemsH()}</div></div>`}
 // ---------- detalhe ----------
 const parse=x=>{try{return JSON.parse(x.x||'null')}catch(e){return null}};
@@ -7474,7 +7481,7 @@ async function download(x){const o=parse(x);if(!o){toast('Arquivo com defeito');
 // ---------- eventos ----------
 document.addEventListener('input',e=>{if(typeof SYS==='undefined'||SYS!=='com')return;if(e.target.id==='cmq'){CS.q=e.target.value;paint()}});
 document.addEventListener('click',async e=>{if(typeof SYS==='undefined'||SYS!=='com')return;const b=e.target&&e.target.closest?e.target.closest('[data-cmu]'):null;if(!b)return;const d=b.dataset,a=d.cmu;
- if(a==='tab'){CS.tab=d.v;render();load(d.v);return}
+ if(a==='tab'){CS.tab=d.v;render();if(d.v!=='liv')load(d.v);return}
  if(a==='fs'||a==='fk'){CS[a]=CS[a]===d.v?'':d.v;const y=window.scrollY;render();window.scrollTo(0,y);return}
  if(a==='rv'){CS.rv=!CS.rv;const y=window.scrollY;render();window.scrollTo(0,y);return}
  if(a==='retry'){load(CS.tab,true);return}
@@ -7511,7 +7518,10 @@ const st=document.createElement('style');st.textContent=`
 .cmcard{position:relative}.cmpin{border-color:var(--red)!important}.cmof{background:var(--red)!important;color:#fff!important}.cmofb{color:var(--red);font-weight:700}.cmdl{display:flex;align-items:center;gap:4px;font:700 13px Inter,system-ui,sans-serif;color:var(--mut);flex:none;margin-left:6px}
 .cmrk{position:absolute;top:-6px;left:-6px;background:var(--red);color:#fff;font:800 11px Inter,system-ui,sans-serif;border-radius:999px;padding:2px 7px;z-index:1}
 .cm-cls{color:#fff;background:#8a5a12!important}.cm-tri{color:#fff;background:#3d5a80!important}.cm-raca{color:#fff;background:#6b3d7a!important}.cm-ori{color:#fff;background:#2f6b5a!important}.cm-regra{color:#fff;background:#5a4a2f!important}.cm-ficha{color:#fff;background:#1d4e89!important}.cm-pod{color:#fff;background:#6a2bb8!important}.cm-rit{color:#fff;background:#a3121f!important}.cm-item{color:#fff;background:#2b6b4f!important}.cm-cri{color:#fff;background:#222!important}
-.cmd{white-space:pre-wrap;line-height:1.45}.cmft{width:96px;height:96px;border-radius:12px;object-fit:cover;float:right;margin-left:10px}`;
+.cmd{white-space:pre-wrap;line-height:1.45}
+.cmtabs button{padding:0 4px}.cmlivi{margin:0 2px 10px;line-height:1.45}
+.cmliv{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}.cmlivc{width:78px;height:104px;border-radius:10px;object-fit:cover;flex:none;background:var(--line)}
+.cmlivt{flex:1;min-width:0}.cmlivt .ct{font-size:17px}.cmlivm{font-size:13px;margin-top:4px}.cmlivb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cmlivb .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin:0}.cmft{width:96px;height:96px;border-radius:12px;object-fit:cover;float:right;margin-left:10px}`;
 document.head.append(st);
 })();
 // ===== COMUNIDADE (fim) =====

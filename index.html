@@ -9024,8 +9024,8 @@ function ctx(){const el=document.getElementById('ttctx');if(!el)return;const o=T
 // ---------- painéis ----------
 function panel(k){T.panel=T.panel===k?'':k;const el=document.getElementById('ttpan');if(!el)return;if(!T.panel){el.hidden=true;el.innerHTML='';return}el.hidden=false;
  if(k==='maps'){const o=tt(T.c),m=curMap();el.innerHTML=`<div class="ttph"><b>Mapas</b><button type="button" class="ttb" data-t="pclose" aria-label="Fechar">✕</button></div>
-  ${o.maps.map(x=>`<div class="ttmr${x.id===(m&&m.id)?' on':''}"><button type="button" class="ttml" data-t="mpick" data-v="${x.id}"><b>${E(x.n)}</b><small>${x.id===(m&&m.id)?'Na mesa agora':'Toque para mostrar aos jogadores'}</small></button><button type="button" class="ttcb ttdel" data-t="mdel" data-v="${x.id}">Apagar</button></div>`).join('')||'<p class="mut">Nenhum mapa ainda. Envie a imagem de um mapa ou comece com uma grade vazia.</p>'}
-  <div class="ttrow"><button type="button" class="btn r" data-t="mnew">Enviar imagem de mapa</button><button type="button" class="btn" data-t="mblank">Grade vazia</button></div>
+  ${o.maps.map(x=>`<div class="ttmr${x.id===(m&&m.id)?' on':''}"><button type="button" class="ttml" data-t="mpick" data-v="${x.id}"><b>${E(x.n)}</b><small>${x.id===(m&&m.id)?'Na mesa agora':'Toque para mostrar aos jogadores'}</small></button><button type="button" class="ttcb ttdel" data-t="mdel" data-v="${x.id}">Apagar</button></div>`).join('')||'<p class="mut">Nenhum mapa ainda. Gere um chão pronto, envie a imagem de um mapa ou comece com uma grade vazia.</p>'}
+  <div class="ttrow"><button type="button" class="btn r" data-t="gen">Gerar mapa</button><button type="button" class="btn" data-t="mnew">Enviar imagem</button><button type="button" class="btn" data-t="mblank">Grade vazia</button></div>
   ${m?`<div class="ttph" style="margin-top:14px"><b>Grade de “${E(m.n)}”</b></div>
   <label class="ttlb">Tamanho do quadrado: <b id="ttgsv">${m.gs||70}px</b></label><input type="range" min="20" max="200" step="1" value="${m.gs||70}" data-t="gs" aria-label="Tamanho do quadrado">
   <label class="ttlb">Ajuste horizontal</label><input type="range" min="0" max="${m.gs||70}" step="1" value="${m.gx||0}" data-t="gx" aria-label="Ajuste horizontal da grade">
@@ -9033,6 +9033,14 @@ function panel(k){T.panel=T.panel===k?'':k;const el=document.getElementById('ttp
   <div class="ttrow"><button type="button" class="ttcb" data-t="gon">${m.gon===0?'Mostrar grade':'Esconder grade'}</button><button type="button" class="ttcb" data-t="gcol">Grade ${m.gc==='#fff'?'escura':'clara'}</button><button type="button" class="ttcb" data-t="mren">Renomear mapa</button></div>
   <div class="ttph" style="margin-top:14px"><b>Névoa de guerra</b></div><p class="mut ttsm">Com a névoa ligada, os jogadores só veem o que você revelar. Use a ferramenta Névoa e arraste sobre o mapa para revelar uma área.</p>
   <div class="ttrow"><button type="button" class="ttcb" data-t="fogon">${m.fog&&m.fog.on?'Desligar névoa':'Ligar névoa'}</button>${m.fog&&m.fog.on?`<button type="button" class="ttcb" data-t="fogreset">Cobrir tudo de novo</button>`:''}${(m.dr||[]).length?`<button type="button" class="ttcb" data-t="drclr">Apagar desenhos</button>`:''}</div>`:''}`}
+ if(k==='gen'){const G0=T.gen||(T.gen={b:'campo',z:1,seed:(Math.random()*1e9)>>>0});const Z=GEN_Z[G0.z];
+  el.innerHTML=`<div class="ttph"><b>Gerar mapa</b><button type="button" class="ttb" data-t="pclose" aria-label="Fechar">✕</button></div>
+  <p class="mut ttsm">Escolha o terreno e o tamanho. Cada sorteio cria um chão diferente, já com a grade.</p>
+  <button type="button" class="ttgpv" data-t="greroll" aria-label="Sortear outro mapa" style="aspect-ratio:${Z[0]}/${Z[1]};width:min(100%,calc(32vh * ${Z[0]/Z[1]}))"><canvas id="ttgcv"></canvas><span>Toque para sortear outro</span></button>
+  <div class="ttlb">Terreno</div><div class="ttchips">${Object.entries(GEN_B).map(([id,b])=>`<button type="button" class="ttcb" data-t="gbio" data-v="${id}" aria-pressed="${G0.b===id}" title="${b.d}">${b.n}</button>`).join('')}</div>
+  <div class="ttlb">Tamanho</div><div class="ttchips">${GEN_Z.map((z,i)=>`<button type="button" class="ttcb" data-t="gsz" data-v="${i}" aria-pressed="${G0.z===i}">${z[3]} <small>${z[0]}×${z[1]}</small></button>`).join('')}</div>
+  <div class="ttrow"><button type="button" class="btn" data-t="greroll">Sortear de novo</button><button type="button" class="btn r" data-t="guse">Usar este mapa</button></div>`;
+  setTimeout(genPrev,0)}
  if(k==='tok'){const c=T.c,pl=Object.entries(c.pl||{}),m=curMap();const on=new Set(toks().map(o=>o.pid).filter(Boolean));
   el.innerHTML=`<div class="ttph"><b>Adicionar token</b><button type="button" class="ttb" data-t="pclose" aria-label="Fechar">✕</button></div>
   ${m?'':'<p class="mut">Crie um mapa antes.</p>'}
@@ -9047,6 +9055,116 @@ const sumH=sm=>{if(!sm)return '<p class="mut">Abra o tabletop pela ficha ligada 
  const bar=(a,l,cl)=>a&&a[1]>0?`<div class="ttbar ${cl}"><i style="width:${Math.max(0,Math.min(100,a[0]/a[1]*100))}%"></i><span>${l} ${a[0]}/${a[1]}</span></div>`:'';
  return `<div class="ttsum"><div class="mut">${E([sm.r,sm.k,sm.nv?'nível '+sm.nv:''].filter(Boolean).join(' · '))}</div>${bar(sm.pv,'PV','pv')}${bar(sm.pm,sm.sis==='op'?'PE':'PM','pm')}${sm.san?bar(sm.san,'SAN','san'):''}
  <div class="ttgx"><div><b>${E(sm.df??'—')}</b><span>Defesa</span></div>${(sm.gx||[]).map(([l,v])=>`<div><b>${E(v)}</b><span>${E(l)}</span></div>`).join('')}</div></div>`};
+// ---------- gerador de mapas (chão) ----------
+// Terreno procedural, desenhado pixel a pixel num canvas, com texturas próprias (ruído + Voronoi).
+// opt = {b: bioma, c: colunas, r: linhas, g: px por quadrado, seed}. Devolve um canvas.
+const GEN_B={
+// wf/rf: fração do mapa coberta por água e por pedra (o sorteio muda a forma, não a proporção)
+ campo:{n:'Campo',d:'Grama, flores e trilhas de terra',wf:0,rf:.07,path:1,sand:0},
+ rocha:{n:'Rochoso',d:'Platôs de pedra cortados por trilhas',wf:0,rf:.42,path:1,sand:0},
+ lago:{n:'Beira do lago',d:'Água, margem de areia e grama',wf:.34,rf:.05,path:1,sand:1},
+ rio:{n:'Rio',d:'Um rio atravessando o campo',wf:0,rf:.06,path:1,sand:1,river:1},
+ areia:{n:'Deserto',d:'Areia, dunas e rochas',wf:0,rf:.16,path:0,sand:0,desert:1}};
+function genMap(opt){
+ const B=GEN_B[opt.b]||GEN_B.campo,G=opt.g,Wd=opt.c*G,Ht=opt.r*G,seed=opt.seed>>>0;
+ // ruído determinístico
+ const hash=(x,y,s)=>{let h=(x*374761393+y*668265263+s*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296};
+ const sm=t=>t*t*(3-2*t);
+ const vn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=sm(xf),v=sm(yf);
+  const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+ const fbm=(x,y,s,o)=>{let t=0,a=.5,f=1,n=0;for(let i=0;i<o;i++){t+=vn(x*f,y*f,s+i*31)*a;n+=a;a*=.5;f*=2.03}return t/n};
+ // Voronoi para as pedras (devolve distância até a borda entre células)
+ const vor=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y);let d1=9,d2=9,id=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const cx=xi+i,cy=yi+j,px=cx+.15+.7*hash(cx,cy,s),py=cy+.15+.7*hash(cx,cy,s+7),dx=px-x,dy=py-y,d=dx*dx+dy*dy;
+   if(d<d1){d2=d1;d1=d;id=hash(cx,cy,s+13)}else if(d<d2)d2=d}return [Math.sqrt(d2)-Math.sqrt(d1),id]};
+ const S=seed%100000;
+ // campos em escala de quadrado (independe da resolução)
+ const k=1/G;
+ // classe por pixel: 0 grama 1 terra 2 pedra 3 água 4 areia
+ const N=Wd*Ht,cls=new Uint8Array(N),hv=new Float32Array(N),pv=new Float32Array(N);
+ const ox=hash(1,2,S)*500,oy=hash(3,4,S)*500;
+ // trilhas e rio: curvas sinuosas que atravessam o mapa (em quadrados)
+ let rs=seed^0x9e3779b9;const rnd=()=>{rs=Math.imul(rs^(rs>>>15),2246822507);rs=Math.imul(rs^(rs>>>13),3266489909);rs^=rs>>>16;return (rs>>>0)/4294967296};
+ const curve=(h,w)=>{const L=h?opt.r:opt.c;return {h,o:L*(.25+.5*rnd()),a:L*(.7+.5*rnd()),f:.04+.03*rnd(),s:(rnd()*900)|0,w}};
+ const hz=rnd()<.5,PA=[];
+ if(B.path){PA.push(curve(hz,.55+.25*rnd()));if(rnd()<.55)PA.push(curve(!hz,.45+.2*rnd()))}
+ const RV=B.river?curve(!hz,1.1+.6*rnd()):null;
+ // relevo (com contorno levemente ondulado) e limites de água/pedra pela proporção pedida
+ const hAt=(u,v)=>{const wx=u+(fbm(u*.35,v*.35,S+50,2)-.5)*1.6,wy=v+(fbm(u*.35,v*.35,S+60,2)-.5)*1.6;return fbm(wx*.075,wy*.075,S,4)};
+ const smp=[];for(let y=.25;y<opt.r;y+=.5)for(let x=.25;x<opt.c;x+=.5)smp.push(hAt(x+ox,y+oy));smp.sort((a,b)=>a-b);
+ const q=f=>smp[Math.max(0,Math.min(smp.length-1,Math.floor(f*smp.length)))];
+ const RL=B.rf?q(1-B.rf):9,WL=B.wf?q(B.wf):-9,SL=B.wf?q(B.wf+.06):-9;
+ for(let y=0;y<Ht;y++)for(let x=0;x<Wd;x++){const u=x*k+ox,v=y*k+oy,i=y*Wd+x;
+  const h=hAt(u,v);hv[i]=h;
+  let c=0;
+  if(B.desert)c=4;
+  let p=9;
+  for(const q of PA){const t=q.h?x*k:y*k,w=q.h?y*k:x*k,cc=q.o+(fbm(t*q.f,q.s,S+q.s,3)-.5)*q.a,d=Math.abs(w-cc)/q.w;if(d<p)p=d}
+  pv[i]=p;
+  if(p<1)c=1;
+  if(h>RL)c=2;
+  if(h<WL)c=3;else if(B.sand&&h<SL&&c!==2)c=4;
+  if(RV){const q=RV,t=q.h?x*k:y*k,w=q.h?y*k:x*k,cc=q.o+(fbm(t*q.f,q.s,S+q.s,3)-.5)*q.a,ww=q.w*(.85+.3*fbm(t*.1,7,S+77,2)),d=Math.abs(w-cc);
+   if(d<ww){c=3;hv[i]=1-d/ww}else if(d<ww+.45&&c!==2)c=4}
+  cls[i]=c}
+ const cv=document.createElement('canvas');cv.width=Wd;cv.height=Ht;const g=cv.getContext('2d');const im=g.createImageData(Wd,Ht),D=im.data;
+ const at=(x,y)=>cls[Math.min(Ht-1,Math.max(0,y))*Wd+Math.min(Wd-1,Math.max(0,x))];
+ const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+ const band=(t,n)=>Math.floor(t*n)/n;
+ const GR=B.desert?[[196,170,110],[214,190,128]]:[[74,140,58],[110,170,70]],GR3=[52,108,46];
+ const DIRT=[[198,156,98],[218,180,120]],ROCK=[[178,170,150],[204,196,174]],ROCKD=[96,88,76],SAND=[[222,202,150],[236,220,172]];
+ const WS=[106,196,206],WD=[34,98,146];
+ const L=Math.max(1,Math.round(G/28)); // espessura do contorno
+ const sh=Math.round(G*.22);           // sombra das pedras
+ for(let y=0;y<Ht;y++)for(let x=0;x<Wd;x++){const i=y*Wd+x,c=cls[i],u=x*k+ox,v=y*k+oy;let col;
+  const big=fbm(u*.12,v*.12,S+500,3),mid=fbm(u*.7,v*.7,S+600,2),fine=hash(x>>1,y>>1,S+700);
+  if(c===0||(c===4&&B.desert)){const P=c===4?SAND:GR;col=mix(P[0],P[1],band(big*.9+mid*.35-.1,5));
+   if(c===0&&mid>.66)col=mix(col,GR3,.35);
+   col=mix(col,[255,255,255],(fine-.5)*.06)}
+  else if(c===1){col=mix(DIRT[0],DIRT[1],band(mid,4));
+   const e=pv[i]+(fbm(u*2.2,v*2.2,S+720,2)-.5)*.6; // borda da trilha se mistura à grama
+   if(e>.8)col=mix(col,GR[0],.7);else if(e>.66)col=mix(col,GR[0],.3);
+   if(hash(x>>2,y>>2,S+710)>.985)col=mix(col,[120,96,64],.6)}
+  else if(c===2){const [vd,id]=vor(u*1.15,v*1.15,S+800);col=mix(ROCK[0],ROCK[1],id*.7+mid*.3);
+   if(vd<.07)col=mix(col,ROCKD,.55);else if(vd<.13)col=mix(col,[255,250,235],.12);
+   const moss=fbm(u*.3,v*.3,S+900,3);if(moss>.6)col=mix(col,GR[1],moss>.66?.55:.25)}
+  else if(c===3){const dpt=B.river?hv[i]:Math.min(1,(WL-hv[i])/Math.max(.02,WL-smp[0]));col=mix(WS,WD,band(Math.min(1,dpt*1.1+(mid-.5)*.15),5));
+   const rp=fbm(u*.9,v*1.8,S+1000,2);if(rp>.7&&rp<.73&&dpt>.15)col=mix(col,[220,240,245],.55)}
+  else if(c===4){col=mix(SAND[0],SAND[1],band(mid,4));if(fine>.93)col=mix(col,[150,130,90],.3)}
+  // contornos e sombras
+  let edge=false;
+  if(c===2){for(let d=1;d<=L*2&&!edge;d++)if(at(x+d,y)!==2||at(x-d,y)!==2||at(x,y+d)!==2||at(x,y-d)!==2)edge=d;
+   if(edge){col=edge<=L?[60,52,44]:mix(col,[120,110,96],.6)}
+   // borda de baixo do platô: face do penhasco
+   else{for(let d=1;d<=Math.round(G*.14);d++)if(at(x,y+d)!==2){col=mix(col,[128,116,98],.55);break}}}
+  else{ // sombra projetada por pedra acima/esquerda
+   let sd=false;for(let d=1;d<=sh;d+=2)if(at(x-d,y-d)===2){sd=true;break}
+   if(sd)col=mix(col,[20,30,30],.33);
+   if(c===3){ // espuma e contorno da margem
+    let e=0;for(let d=1;d<=L*4&&!e;d++)if(at(x+d,y)!==3||at(x-d,y)!==3||at(x,y+d)!==3||at(x,y-d)!==3)e=d;
+    if(e&&e<=L)col=[40,64,70];else if(e&&e<=L*3)col=mix(col,[235,248,250],.75);else if(e)col=mix(col,[235,248,250],.3)}}
+  D[i*4]=col[0];D[i*4+1]=col[1];D[i*4+2]=col[2];D[i*4+3]=255}
+ g.putImageData(im,0,0);
+ // enfeites: tufos de grama, flores, pedrinhas
+ const area=opt.c*opt.r;g.lineCap='round';
+ for(let n=0;n<area*1.6;n++){const x=rnd()*Wd,y=rnd()*Ht,c=at(x|0,y|0),r=rnd();
+  if(c===0&&!B.desert){if(r<.62){g.strokeStyle='rgba(30,80,30,.55)';g.lineWidth=Math.max(1,G/45);const s=G*.07;g.beginPath();g.moveTo(x-s,y-s*1.2);g.lineTo(x-s*.3,y);g.lineTo(x,y-s*1.5);g.lineTo(x+s*.3,y);g.lineTo(x+s,y-s*1.1);g.stroke()}
+   else if(r<.9){const fc=['#f2c84b','#f7f1e3','#c58be0','#f39c6b'][(rnd()*4)|0],s=G*.035;g.fillStyle=fc;for(let a=0;a<5;a++){const t=a/5*6.283;g.beginPath();g.arc(x+Math.cos(t)*s,y+Math.sin(t)*s,s*.75,0,7);g.fill()}g.fillStyle='#8a5a1e';g.beginPath();g.arc(x,y,s*.55,0,7);g.fill()}
+   else{peb(x,y,G*(.06+rnd()*.06))}}
+  else if((c===1||c===4)&&r<.35)peb(x,y,G*(.03+rnd()*.05));
+  else if(c===4&&B.desert&&r>.9){g.strokeStyle='rgba(150,120,70,.45)';g.lineWidth=Math.max(1,G/40);g.beginPath();g.arc(x,y,G*.35,3.6,5.8);g.stroke()}}
+ function peb(x,y,s){g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x+s*.35,y+s*.35,s,s*.8,0,0,7);g.fill();g.fillStyle='#b9b2a2';g.strokeStyle='#5d564c';g.lineWidth=Math.max(1,G/60);g.beginPath();g.ellipse(x,y,s,s*.8,rnd()*3,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x-s*.3,y-s*.25,s*.4,s*.25,0,0,7);g.fill()}
+ return cv}
+const GEN_Z=[[16,12,70,'Pequeno'],[24,16,70,'Médio'],[32,22,60,'Grande']];
+function genPrev(){const cv=document.getElementById('ttgcv');if(!cv||!T.gen)return;const Z=GEN_Z[T.gen.z];
+ const px=(cv.parentNode.clientWidth||320)*Math.min(2,window.devicePixelRatio||1);const r=genMap({b:T.gen.b,c:Z[0],r:Z[1],g:Math.max(10,Math.min(40,Math.round(px/Z[0]))),seed:T.gen.seed});cv.width=r.width;cv.height=r.height;cv.getContext('2d').drawImage(r,0,0)}
+async function genUse(){if(!T.gm||!T.gen)return;const G0=T.gen,Z=GEN_Z[G0.z],ld=document.getElementById('ttld');panel('');if(ld){ld.hidden=false;ld.textContent='Gerando o mapa…'}
+ await new Promise(r=>setTimeout(r,60));
+ try{const cv=genMap({b:G0.b,c:Z[0],r:Z[1],g:Z[2],seed:G0.seed});const src=cv.toDataURL('image/jpeg',.84);const id=uid();await imPut(id,src);
+  const o2=tt(T.c),nb=GEN_B[G0.b]||GEN_B.campo,k=o2.maps.filter(x=>x.gen&&x.gen.b===G0.b).length;
+  const nm={id:uid(),n:nb.n+(k?' '+(k+1):''),img:id,iw:cv.width,ih:cv.height,gs:Z[2],gon:1,gc:'#000',go:.28,tok:[],dr:[],fog:{on:0,rev:[]},gen:{b:G0.b,c:Z[0],r:Z[1],seed:G0.seed}};
+  o2.maps.push(nm);o2.cur=nm.id;T.sel=null;T.fitted=0;await loadImg();fit();pub();pubImg(T.c.code,id);T.gen.seed=(Math.random()*1e9)>>>0;toast('Mapa gerado e já na mesa.')}
+ catch(err){if(ld)ld.hidden=true;toast('Não deu para gerar o mapa')}}
 // ---------- sincronização ----------
 const LAST={};
 let pubT=0;
@@ -9091,6 +9209,11 @@ function bind(ov){const st=document.getElementById('ttst');
   if(a==='gmfull'){close();X().view(b.dataset.v);return}
   if(a==='sheet'){if(!T.gm){panel('me');return}panel('sheet');return}
   if(!T.gm)return;
+  if(a==='gen'){panel('gen');return}
+  if(a==='gbio'||a==='gsz'){if(a==='gbio')T.gen.b=b.dataset.v;else T.gen.z=+b.dataset.v;ov.querySelectorAll(`[data-t=${a}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));
+   const Z=GEN_Z[T.gen.z],pv=document.querySelector('.ttgpv');if(pv){pv.style.aspectRatio=Z[0]+'/'+Z[1];pv.style.width=`min(100%,calc(32vh * ${Z[0]/Z[1]}))`}genPrev();return}
+  if(a==='greroll'){T.gen.seed=(Math.random()*1e9)>>>0;genPrev();return}
+  if(a==='guse'){genUse();return}
   if(a==='mnew'){document.getElementById('ttfile').click();return}
   if(a==='mblank'){const o2=tt(T.c);const nm={id:uid(),n:'Mapa '+(o2.maps.length+1),img:'',iw:1680,ih:1120,gs:70,gon:1,gc:'#000',go:.35,tok:[],dr:[],fog:{on:0,rev:[]}};o2.maps.push(nm);o2.cur=nm.id;loadImg();home();panel('maps');panel('maps');pub();return}
   if(a==='mpick'){tt(T.c).cur=b.dataset.v;T.sel=null;T.fitted=0;loadImg();fit();panel('maps');panel('maps');pub();const mm=curMap();if(mm&&mm.img)pubImg(T.c.code,mm.img);return}
@@ -9179,6 +9302,8 @@ const st=document.createElement('style');st.textContent=`
 #ttpan{position:absolute;z-index:6;left:0;right:0;bottom:0;max-height:78%;overflow:auto;background:#1f2229;border-radius:18px 18px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -10px 30px rgba(0,0,0,.45)}
 .ttph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.ttph b{font-size:17px}
 #ttpan .mut,.ttsm{color:#9aa1ad;font-size:13.5px;line-height:1.45}.ttlb{display:block;font-size:13px;font-weight:700;color:#c7ccd6;margin:12px 0 6px}
+.ttgpv{position:relative;display:block;margin:8px auto 0;padding:0;border:0;border-radius:12px;overflow:hidden;background:#2a2e37;cursor:pointer}.ttgpv canvas{display:block;width:100%;height:100%}.ttgpv span{position:absolute;left:8px;bottom:8px;background:rgba(15,17,22,.78);color:#fff;border-radius:8px;padding:4px 9px;font:600 12px Inter,system-ui,sans-serif}
+.ttchips{display:flex;flex-wrap:wrap;gap:6px}.ttchips .ttcb[aria-pressed=true]{background:#e2533b;color:#fff}.ttchips small{opacity:.75;font-weight:500}
 #ttpan input[type=range]{width:100%;accent-color:#e2533b}#ttpan input:not([type]){flex:1;min-width:0;background:#2a2e37;border:1px solid #3a3f4b;border-radius:10px;color:#fff;padding:10px 12px;font:500 15px Inter,system-ui,sans-serif}
 .ttrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ttrow .btn{flex:1}
 .ttmr{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ttml{flex:1;border:1px solid #333845;background:#262a33;border-radius:12px;text-align:left;padding:10px 12px;color:#eef0f4;cursor:pointer;display:block;width:100%}.ttml b{display:block;font-size:15px}.ttml small{color:#9aa1ad;font-size:12.5px}

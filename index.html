@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><script>window.FC_ONLY=["t20","cl","rup","op","fm","dnd","hb","com","perfil","chat","tut","road","adm","gm"];window.FC_NO=["opr"]</script><script>(function(){try{
+<html lang="pt-BR"><head><script>window.FC_ONLY=["t20","cl","rup","op","fm","dnd","hb","com","mesa","perfil","chat","tut","road","adm","gm"];window.FC_NO=["opr"]</script><script>(function(){try{
 var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o.xk)return;
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
@@ -4168,7 +4168,7 @@ if(d.pan){gainPM(1,'Panache');sheet();return}
  if(d.del){if(t.dataset.arm){bkSnap(true,'antes de apagar');db=db.filter(c=>c.id!==d.del);save();home()}else{t.dataset.arm=1;t.textContent='Apagar?';t.style.background='var(--red)';t.style.color='#fff';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='✕';t.style.background='';t.style.color=''}},3000)}return}
  if(d.open){cur=fix(db.find(c=>c.id===d.open));tab='geral';sheet();return}
  if(t.id==='nw'){trans(()=>{cur=fix(novo());db.unshift(cur);save();tab='geral';sheet()},1)}
- if(t.id==='bk'){if(window.gmBack&&gmBack())return;if(SYS==='cl'){clBack()}else if(SYS==='rup'){rupBack()}else if(SYS==='op'){opBack()}else if(SYS==='fm'){fmBack()}else if(SYS==='opr'){oprBack()}else if(SYS==='dnd'){dndBack()}else if(SYS==='hb'){hbBack()}else if(SYS==='com'){comBack()}else if(SYS==='adm'){admBack()}else if(SYS==='road'){roadBack()}else if(SYS==='tut'){tutBack()}else if(SYS==='perfil'){perfilBack()}else if(SYS==='chat'){chatBack()}else if(cur){trans(()=>{cur=null;home()},-1)}else goHub()}
+ if(t.id==='bk'){if(window.gmBack&&gmBack())return;if(SYS==='cl'){clBack()}else if(SYS==='rup'){rupBack()}else if(SYS==='op'){opBack()}else if(SYS==='fm'){fmBack()}else if(SYS==='opr'){oprBack()}else if(SYS==='dnd'){dndBack()}else if(SYS==='hb'){hbBack()}else if(SYS==='com'){comBack()}else if(SYS==='adm'){admBack()}else if(SYS==='road'){roadBack()}else if(SYS==='tut'){tutBack()}else if(SYS==='perfil'){perfilBack()}else if(SYS==='chat'){chatBack()}else if(SYS==='mesa'){mesaBack()}else if(cur){trans(()=>{cur=null;home()},-1)}else goHub()}
  if(t.id==='bkp'){bkOpen()}
 });
 document.addEventListener('click',e=>{const c=e.target.closest('[data-open]');if(c&&!e.target.closest('button')){const oid=c.dataset.open;trans(()=>{cur=fix(db.find(x=>x.id===oid));tab='geral';sheet()},1)}});
@@ -7544,10 +7544,13 @@ document.head.append(st);
 // Tocar no nome de alguém abre o perfil. Lá dá para dar um apelido para a pessoa: fica só na sua conta
 //   (localStorage fc_chat_ap, que sobe para users/{uid}/meta/fc_chat_ap junto com os outros dados da conta).
 // Os dois carregam as 30 mensagens mais recentes; rolar até o topo carrega mais 30.
+// Grupos de mesa (aba Mesas): quando todos confirmam presença numa mesa, nasce grp/{id da mesa} = {u, n, t, lu}
+//   com as mensagens em grp/{id}/m, cifradas do mesmo jeito (a chave de cada mensagem vai para os aparelhos de todos).
 // Regras do Firestore: firestore-chat.rules (colar no Firebase).
 (()=>{
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAGE=30,MAXP=500,MAXD=2000;
+const GICO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1M7.6 14.4 12 21.5l4.4-7.1"/></svg>';
 {const st=document.createElement('style');st.textContent='.fchpw{margin:6px 4px 4px;font-size:12.5px;line-height:1.35;color:var(--mut)}';document.head.append(st)}
 const DEMO=()=>window.FC_CHATDEMO||null;
 const C=()=>window.FCCOMM||null;
@@ -7681,7 +7684,8 @@ function mkDemo(){const ME={uid:'demo_eu',name:'Você',email:'',photo:''};let U=
 
 // ---------- estado ----------
 // ST.v: 'pub' (público) | 'dms' (lista do privado) | 'dm' (uma conversa)
-const ST={v:'pub',pub:null,dms:null,dm:null,draft:{},busy:false,last:0,sel:''};
+const ST={v:'pub',pub:null,dms:null,grps:null,dm:null,draft:{},busy:false,last:0,sel:''};
+const grpOf=gid=>ST.grps&&ST.grps.L&&ST.grps.L.find(g=>g.id===gid)||null;
 const UN={};const stop=k=>{if(UN[k]){try{UN[k]()}catch(e){}delete UN[k]}};
 const stopAll=()=>Object.keys(UN).forEach(stop);
 // uma lista de mensagens (público ou uma conversa): até 30 ao vivo + as antigas carregadas ao rolar
@@ -7693,12 +7697,16 @@ const setRd=(cid,t)=>{const r=RD();if((r[cid]||0)>=t)return;r[cid]=t;try{localSt
 
 // ---------- telas ----------
 const app=()=>document.getElementById('app');
-window.chatHome=()=>{const u=me();ST._u=u?u.uid:'';render();start()};
+window.chatHome=()=>{const u=me();ST._u=u?u.uid:'';if(ST.pendG){const g=ST.pendG;ST.pendG=null;openGrp(g);start();return}render();start()};
+// abre o grupo de uma mesa direto (vindo da aba Mesas)
+window.chatOpenGrp=gid=>{ST.pendG=gid;if(typeof openSys==='function')openSys('chat')};
+// publica a chave deste aparelho (a aba Mesas chama ao entrar numa mesa, para o grupo já poder cifrar para você)
+window.fcChatKey=async()=>{const u=me();if(!u||!online()||!SUB)return;try{const a=await api();await publishKey(a,u.uid)}catch(e){}};
 window.chatBack=()=>{if(ST.v==='prof'){const f=ST.prof&&ST.prof.from||'pub';ST.prof=null;ST.v=f==='dm'&&!ST.dm?'dms':f;trans(()=>{render();start()},-1);return}
  if(ST.v==='dm'){stop('dm');ST.dm=null;ST.v='dms';trans(()=>{render();start()},-1);return}stopAll();if(typeof goHub==='function')goHub()};
 const onChat=()=>typeof SYS!=='undefined'&&SYS==='chat';
 function render(){if(!onChat())return;document.documentElement.classList.remove('cl','rup','op','hubm');
- const T=document.getElementById('ttl');if(T){T.textContent=ST.v==='dm'&&ST.dm?nameT(ST.dm.peer,'Conversa'):ST.v==='prof'?'Perfil':'Chat';if(ST.v!=='dm'&&ST.v!=='prof'){const b=document.createElement('span');b.className='fcbeta';b.textContent='Beta';T.append(b)}}
+ const T=document.getElementById('ttl');if(T){T.textContent=ST.v==='dm'&&ST.dm?(ST.dm.g?grpName(ST.dm.gid):nameT(ST.dm.peer,'Conversa')):ST.v==='prof'?'Perfil':'Chat';if(ST.v!=='dm'&&ST.v!=='prof'){const b=document.createElement('span');b.className='fcbeta';b.textContent='Beta';T.append(b)}}
  const bk=document.getElementById('bk');if(bk)bk.hidden=false;const nav=document.getElementById('nav');if(nav)nav.hidden=true;
  app().innerHTML=`<div class="fch${ST.v==='dm'?' fch-dm':''}" id="fch">${body()}</div>`;fit();requestAnimationFrame(fit);setTimeout(fit,350);
  const L=document.getElementById('fchl');if(L){L.scrollTop=L.scrollHeight}}
@@ -7718,7 +7726,8 @@ function dmState(c,uid){if(!c)return 'new';const s=c.st||'ok';if(s==='ok')return
  if(s==='blk')return c.bk===uid?'iblk':(c.by===uid?'wait':'blkd');
  if(c.by===uid)return 'wait';return s==='pend'?'req':'irec'}
 const curStateFor=cid=>{const u=me();return u?dmState(convOf(cid),u.uid):'new'};
-const curState=()=>{const u=me();return ST.dm&&u?dmState(convOf(ST.dm.cid),u.uid):'new'};
+const curState=()=>{const u=me();if(ST.dm&&ST.dm.g)return 'ok';return ST.dm&&u?dmState(convOf(ST.dm.cid),u.uid):'new'};
+const grpName=gid=>{const g=grpOf(gid);return g&&g.n||'Grupo da mesa'};
 function dmBarH(){const D=ST.dm,s=curState(),nm=E(nameT(D.peer,'Essa pessoa'));
  if(s==='wait')return `<div class="fchneed fchwait"><span>⏳ <b>Pedido enviado.</b> Você poderá mandar mais mensagens quando ${nm} aceitar a conversa.</span></div>`;
  if(s==='req')return `<div class="fchreq"><p><b>${nm} quer conversar com você.</b> Você vê só a primeira mensagem. Se aceitar, vocês podem conversar normalmente; se recusar ou bloquear, ${nm} não consegue mandar mais nada.</p><div class="fchreqb"><button type="button" class="btn r" data-chu="acc">Aceitar</button><button type="button" class="btn" data-chu="rec">Recusar</button><button type="button" class="btn fchbad" data-chu="blk">Bloquear</button></div></div>`;
@@ -7759,26 +7768,33 @@ const dayL=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);if(
 // A primeira carga e as antigas carregadas ao rolar para cima não animam.
 const ANIM=360;
 function msgsH(F,kind){const u=me(),L=sorted(F);let h='',pd='',pu='',pt=0;const first=!F.shown;F.shown=F.shown||new Set();F.anT=F.anT||{};const tn=Date.now();
- h+=F.more?`<div class="fchtop">${F.olderBusy?'Carregando mensagens anteriores…':'Role para cima para ver as anteriores'}</div>`:`<div class="fchtop">${kind==='pub'?'Começo do chat público':'Começo da conversa'}${kind==='dm'?'<br><span>🔒 As mensagens são protegidas com criptografia de ponta a ponta. Só vocês dois conseguem ler.</span>':''}</div>`;
- if(!L.length)h+=`<p class="mut fchem">${kind==='pub'?'Ninguém falou nada ainda. Diga oi!':'Mande uma mensagem para pedir para conversar.'}</p>`;
+ h+=F.more?`<div class="fchtop">${F.olderBusy?'Carregando mensagens anteriores…':'Role para cima para ver as anteriores'}</div>`:`<div class="fchtop">${kind==='pub'?'Começo do chat público':'Começo da conversa'}${kind==='dm'?`<br><span>🔒 As mensagens são protegidas com criptografia de ponta a ponta. ${ST.dm&&ST.dm.g?'Só as pessoas da mesa conseguem ler.':'Só vocês dois conseguem ler.'}</span>`:''}</div>`;
+ if(!L.length)h+=`<p class="mut fchem">${kind==='pub'?'Ninguém falou nada ainda. Diga oi!':ST.dm&&ST.dm.g?'A mesa fechou! Diga oi para o grupo e combinem a primeira sessão.':'Mande uma mensagem para pedir para conversar.'}</p>`;
  L.forEach(m=>{const t=m.t||Date.now(),dk=dayK(t);if(dk!==pd){h+=`<div class="fchday"><span>${E(dayL(t))}</span></div>`;pd=dk;pu=''}
-  const mine=u&&(kind==='pub'?m.u:m.f)===u.uid,who=kind==='pub'?m.u:m.f,grp=who===pu&&t-pt<5*60000;pu=who;pt=t;
+  const GR=kind==='dm'&&ST.dm&&ST.dm.g;const mine=u&&(kind==='pub'?m.u:m.f)===u.uid,who=kind==='pub'?m.u:m.f,grp=who===pu&&t-pt<5*60000;pu=who;pt=t;
   const txt=kind==='pub'?censor(m.x):m.x==null?null:m.x;
   const body=txt==null?`<i class="fchlock">${m.e==='old'?'🔒 Mensagem enviada antes deste aparelho entrar no chat':m.e==='dec'?'🔒 Não deu para abrir esta mensagem':'Abrindo…'}</i>`:E(txt);
-  const nm=kind==='pub'&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(m.u)}" style="color:${E((window.FCP&&FCP.get(m.u)||{}).cor||'var(--red)')}">${apGet(m.u)?`${E(apGet(m.u))} <small class="fchnk">@${E(m.n||'alguém')}</small>`:'@'+E(m.n||'alguém')}${tagH(m.u)}</button>`:'';
-  const av=kind==='pub'&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav" data-chu="who" data-u="${E(m.u)}" role="button" aria-label="Ver perfil">${window.FCP?FCP.av(m.u,FCP.get(m.u)||{nk:m.n},30):''}</span>`):'';
+  const nm=GR&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(who)}" style="color:${E((window.FCP&&FCP.get(who)||{}).cor||'var(--red)')}">${nameH(who,'alguém')}${tagH(who)}</button>`:kind==='pub'&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(m.u)}" style="color:${E((window.FCP&&FCP.get(m.u)||{}).cor||'var(--red)')}">${apGet(m.u)?`${E(apGet(m.u))} <small class="fchnk">@${E(m.n||'alguém')}</small>`:'@'+E(m.n||'alguém')}${tagH(m.u)}</button>`:'';
+  const av=GR&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav" data-chu="who" data-u="${E(who)}" role="button" aria-label="Ver perfil">${window.FCP?FCP.av(who,FCP.get(who),30):''}</span>`):kind==='pub'&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav" data-chu="who" data-u="${E(m.u)}" role="button" aria-label="Ver perfil">${window.FCP?FCP.av(m.u,FCP.get(m.u)||{nk:m.n},30):''}</span>`):'';
   const can=kind==='pub'&&(mine||isAdm());
   if(!first&&!F.shown.has(m.id)&&!F.anT[m.id])F.anT[m.id]=tn;F.shown.add(m.id);
   const el=F.anT[m.id]?tn-F.anT[m.id]:ANIM;if(el>=ANIM&&F.anT[m.id])delete F.anT[m.id];
   h+=`<div class="fchm${mine?' me':''}${grp?' g':''}${m.p?' p':''}${el<ANIM?' fchan':''}" data-id="${E(m.id)}"${el<ANIM&&el>0?` style="--and:-${el}ms"`:''}>${av}<div class="fchb"${can?` data-chu="sel" data-id="${E(m.id)}" tabindex="0"`:''}>${nm}<span class="fchx">${body}</span><span class="fcht">${m.p?'enviando…':hm(t)}</span>${can&&ST.sel===m.id?`<span class="fchact"><button type="button" class="btn" data-chu="del" data-id="${E(m.id)}">Apagar</button></span>`:''}</div></div>`});
  return h}
-function dmTopH(){const p=ST.dm&&ST.dm.peer;return `<div class="fchdh"><button type="button" class="fchdhp" data-chu="who" data-u="${E(p||'')}" aria-label="Ver perfil">${p&&window.FCP?FCP.av(p,FCP.get(p),34):''}<div><b>${p?nameH(p,'Conversa'):'Conversa'}${tagH(p)}</b><small>🔒 Ponta a ponta · toque para ver o perfil</small></div></button>${curState()==='ok'&&convOf(ST.dm.cid)?'<button type="button" class="btn fchhb" data-chu="blk" aria-label="Bloquear esta pessoa">Bloquear</button>':''}</div>`}
-const unreadN=()=>{const u=me();if(!u||!ST.dms||!ST.dms.L)return 0;const r=RD();return ST.dms.L.filter(c=>{const s=dmState(c,u.uid);return s==='req'||(s==='ok'&&c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0))}).length};
+function dmTopH(){if(ST.dm&&ST.dm.g){const g=grpOf(ST.dm.gid),L=g&&g.u||[];return `<div class="fchdh"><button type="button" class="fchdhp" data-chu="gmesa" aria-label="Ver a mesa"><span class="fchgav" aria-hidden="true">${GICO}</span><div><b>${E(grpName(ST.dm.gid))}</b><small>${L.length?L.length+' pessoas · ':''}🔒 Ponta a ponta · toque para ver a mesa</small></div></button></div>`}
+ const p=ST.dm&&ST.dm.peer;return `<div class="fchdh"><button type="button" class="fchdhp" data-chu="who" data-u="${E(p||'')}" aria-label="Ver perfil">${p&&window.FCP?FCP.av(p,FCP.get(p),34):''}<div><b>${p?nameH(p,'Conversa'):'Conversa'}${tagH(p)}</b><small>🔒 Ponta a ponta · toque para ver o perfil</small></div></button>${curState()==='ok'&&convOf(ST.dm.cid)?'<button type="button" class="btn fchhb" data-chu="blk" aria-label="Bloquear esta pessoa">Bloquear</button>':''}</div>`}
+const unreadN=()=>{const u=me();if(!u||!ST.dms||!ST.dms.L)return 0;const r=RD();return ST.dms.L.filter(c=>{const s=dmState(c,u.uid);return s==='req'||(s==='ok'&&c.lu&&c.lu!==u.uid&&(c.t||0)>(r[c.id]||0))}).length+grpUnread()};
+const grpUnread=()=>{const u=me();if(!u||!ST.grps||!ST.grps.L)return 0;const r=RD();return ST.grps.L.filter(g=>g.lu&&g.lu!==u.uid&&(g.t||0)>(r['grp_'+g.id]||0)).length};
+function grpsH(){const u=me(),r=RD(),G=ST.grps&&ST.grps.L||[];if(!G.length||!u)return '';
+ return `<div class="fchsec">Grupos de mesa</div>`+G.slice().sort((x,y)=>(y.t||0)-(x.t||0)).map(g=>{const nw=g.lu&&g.lu!==u.uid&&(g.t||0)>(r['grp_'+g.id]||0);
+  const when=g.t?E(dayK(g.t)===dayK(Date.now())?hm(g.t):dayL(g.t)):'';
+  return `<button type="button" class="fchd fchg${nw?' nw':''}" data-chu="ogrp" data-g="${E(g.id)}"><span class="fchgav" aria-hidden="true">${GICO}</span><span class="fchdn"><b>${E(g.n||'Grupo da mesa')}</b><small>${(g.u||[]).length} pessoas · ${g.lu===u.uid?'Você: ':''}🔒 Mensagem protegida</small></span><span class="fchdt">${when}${nw?'<i class="fchdot">•</i>':''}</span></button>`}).join('')}
 function dmsH(){const D=ST.dms,u=me(),r=RD();
  let h=`<form class="fchnew2" data-chu="newdm"><span aria-hidden="true">@</span><input id="fchnk" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="21" placeholder="nickname da pessoa" aria-label="Nickname da pessoa"><button type="submit" class="btn r">Conversar</button></form>`;
  if(!myNick())h+=`<div class="fchneed"><span>Escolha um nickname no seu perfil para que as pessoas encontrem você.</span><button type="button" class="btn" data-chu="perfil">Escolher nickname</button></div>`;
  if(!D||D.st==='load')return h+'<p class="mut fchem">Carregando…</p>';
  if(D.st==='err')return h+`<p class="mut fchem">${E(D.err)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-chu="retry">Tentar de novo</button></div>`;
+ const GH=grpsH();if(GH)h+=GH+'<div class="fchsec">Conversas</div>';
  if(!D.L.length)return h+'<p class="mut fchem">Nenhuma conversa ainda. Digite o nickname de alguém acima para começar.</p><p class="mut fchnote">🔒 As conversas privadas têm criptografia de ponta a ponta: nem o servidor do app consegue ler.</p>';
  const peerOf=c=>c.u.find(x=>x!==u.uid)||u.uid,when=c=>c.t?E(dayK(c.t)===dayK(Date.now())?hm(c.t):dayL(c.t)):'';
  const RQ=D.L.filter(c=>dmState(c,u.uid)==='req'),CV=D.L.filter(c=>!['req','irec'].includes(dmState(c,u.uid)));
@@ -7810,7 +7826,7 @@ document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='fchl'){needOl
 // ---------- dados ao vivo ----------
 async function start(){const u=me();if(!onChat()||!u||!online())return;
  try{const a=await api();if(window.FCP&&!FCP.get(u.uid))FCP.load([u.uid]).then(ch=>{if(ch&&onChat())render()});
-  watchDms(a,u);publishKey(a,u.uid).catch(()=>{});
+  watchDms(a,u);watchGrps(a,u);publishKey(a,u.uid).catch(()=>{});
   if(ST.v==='pub')watchPub(a);else if(ST.v==='dm'&&ST.dm)watchDm(a,u)}catch(e){}}
 function watchPub(a){if(UN.pub)return;const F=ST.pub=ST.pub||feed();
  UN.pub=a.chatPubWatch(PAGE,L=>{const had=F.M.size,mu=(me()||{}).uid;let novo=false,meu=false;L.forEach(m=>{if(!F.M.has(m.id)&&had){novo=true;if(m.u===mu)meu=true}F.M.set(m.id,m)});
@@ -7825,11 +7841,16 @@ function watchDms(a,u){if(UN.dms)return;ST.dms=ST.dms||{st:'load',L:[]};
   if(window.FCP)FCP.load(L.map(c=>c.u.find(x=>x!==u.uid)).filter(Boolean)).then(ch=>{if(ch&&onChat()&&ST.v==='dms')render()});
   if(!onChat())return;if(ST.v==='dms')render();else if(ST.v==='dm'&&ST.dm){const s=curState();if(ST.dm.s!==s){const had=ST.dm.s!=null;ST.dm.s=s;if(had)render()}}else{const t=document.querySelector('.fchtabs');if(t)t.outerHTML=tabsH()}},
   e=>{ST.dms.st='err';ST.dms.err=errTx(e);stop('dms');if(onChat()&&ST.v==='dms')render()})}
+function watchGrps(a,u){if(UN.grps||!a.grpList)return;ST.grps=ST.grps||{st:'load',L:[]};
+ UN.grps=a.grpList(u.uid,L=>{ST.grps.L=L;ST.grps.st='ok';
+  if(window.FCP)FCP.load([].concat(...L.map(g=>g.u||[]))).then(ch=>{if(ch&&onChat()&&ST.v==='dm'&&ST.dm&&ST.dm.g)paintList()});
+  if(!onChat())return;if(ST.v==='dms')render();else if(ST.v==='dm'&&ST.dm&&ST.dm.g){const h=document.querySelector('.fchdh');if(h)h.outerHTML=dmTopH();const T=document.getElementById('ttl');if(T)T.textContent=grpName(ST.dm.gid)}else{const t=document.querySelector('.fchtabs');if(t)t.outerHTML=tabsH()}},
+  e=>{ST.grps.st='err';stop('grps')})}
 async function decAll(F,cid,uid,ids){let mine;try{mine=await myKey(uid)}catch(e){return}
  await Promise.all(ids.map(async id=>{const m=F.M.get(id);if(!m||m.x!=null||m.e)return;
   if(!m.k||!m.k[mine.id]){m.e='old';return}try{m.x=await decMsg(m,cid,mine)}catch(e){m.e='dec'}}))}
 function watchDm(a,u){if(UN.dm||!ST.dm)return;const D=ST.dm,F=D.F=D.F||feed(),cid=D.cid;
- UN.dm=a.dmWatch(cid,PAGE,async L=>{const had=F.M.size;let novo=false,meu=false;const ids=[];
+ UN.dm=(D.g?a.grpWatch.bind(null,D.gid):a.dmWatch.bind(null,cid))(PAGE,async L=>{const had=F.M.size;let novo=false,meu=false;const ids=[];
   L.forEach(m=>{const o=F.M.get(m.id);if(o&&o.x!=null){o.t=m.t;o.ts=m.ts;o.p=m.p;return}if(!o&&had){novo=true;if(m.f===u.uid)meu=true}F.M.set(m.id,Object.assign(o||{},m));ids.push(m.id)});
   await decAll(F,cid,u.uid,ids);if(ST.dm!==D)return;
   if(F.st!=='ok'){F.st='ok';F.more=L.length>=PAGE}
@@ -7838,7 +7859,7 @@ function watchDm(a,u){if(UN.dm||!ST.dm)return;const D=ST.dm,F=D.F=D.F||feed(),ci
   e=>{F.st='err';F.err=errTx(e);stop('dm');if(ST.v==='dm')render()})}
 async function older(){const F=ST.v==='pub'?ST.pub:ST.dm&&ST.dm.F;if(!F||F.st!=='ok'||!F.more||F.olderBusy)return;const o=oldest(F);if(!o)return;
  F.olderBusy=true;paintList('older');const D=ST.dm,u=me();
- try{const a=await api();const L=ST.v==='pub'?await a.chatPubOlder(o.ts,PAGE):await a.dmOlder(D.cid,o.ts,PAGE);
+ try{const a=await api();const L=ST.v==='pub'?await a.chatPubOlder(o.ts,PAGE):D.g?await a.grpOlder(D.gid,o.ts,PAGE):await a.dmOlder(D.cid,o.ts,PAGE);
   L.forEach(m=>{if(!F.M.has(m.id))F.M.set(m.id,m);if(F.shown)F.shown.add(m.id)});F.more=L.length>=PAGE;
   if(ST.v==='pub'){if(window.FCP)FCP.load(L.map(m=>m.u))}else await decAll(F,D.cid,u.uid,L.map(m=>m.id))}
  catch(e){toast('Não deu para carregar as mensagens anteriores')}
@@ -7850,6 +7871,10 @@ async function openDm(peer){const u=me();if(!u)return;stop('dm');const cid=cidOf
   if(window.FCP&&!FCP.get(peer))await FCP.load([peer]);watchDm(a,u);if(ST.v==='dm')render()}
  catch(e){if(ST.dm){ST.dm.F=feed();ST.dm.F.st='err';ST.dm.F.err=errTx(e)}render()}}
 
+async function openGrp(gid){const u=me();if(!u)return;stop('dm');
+ ST.dm={g:1,gid,cid:'grp_'+gid,peer:null,F:null,nokey:false,s:'ok'};ST.v='dm';ST.sel='';render();
+ try{const a=await api();const g=grpOf(gid);if(window.FCP&&g)await FCP.load(g.u||[]);watchDm(a,u);if(ST.v==='dm')render()}
+ catch(e){if(ST.dm){ST.dm.F=feed();ST.dm.F.st='err';ST.dm.F.err=errTx(e)}render()}}
 // ---------- enviar ----------
 async function send(){const u=me(),ta=document.getElementById('fcht');if(!u||!ta||ST.busy)return;
  const kind=ST.v==='pub'?'pub':'dm';let tx=ta.value.replace(/\s+$/,'').replace(/^\s+/,'');if(!tx)return;
@@ -7859,6 +7884,12 @@ async function send(){const u=me(),ta=document.getElementById('fcht');if(!u||!ta
  try{const a=await api();
   if(kind==='pub'){const nk=myNick();if(!nk){toast('Escolha um nickname no perfil');ST.busy=false;return}
    const x=censor(tx);ST.draft.pub='';ta.value='';ST.last=Date.now();upCount();await a.chatPubSend(u.uid,{n:nk,x})}
+  else if(ST.dm&&ST.dm.g){const D=ST.dm,g=grpOf(D.gid);if(!g){toast('Carregando o grupo, tente de novo em um instante');ST.busy=false;return}
+   const mine=await publishKey(a,u.uid);const per=Math.max(2,Math.floor(95/Math.max(1,(g.u||[]).length)));
+   const all=await Promise.all((g.u||[]).map(x=>devsOf(a,x,x===u.uid).then(L=>L.slice(0,per)).catch(()=>[])));
+   const seen=new Set([mine.id]);const devs=[{id:mine.id,x:mine.x,y:mine.y}];all.forEach(L=>L.forEach(d=>{if(!seen.has(d.id)){seen.add(d.id);devs.push(d)}}));
+   const env=await encMsg(tx,D.cid,u.uid,mine,devs.slice(0,100));ST.draft[D.cid]='';ta.value='';ST.last=Date.now();upCount();
+   await a.grpSend(D.gid,u.uid,env)}
   else{const D=ST.dm;if(!D)return;const s=curState();
    if(ST.dms&&ST.dms.st!=='ok'){toast('Carregando as conversas, tente de novo em um instante');ST.busy=false;return}
    if(s!=='ok'&&s!=='new'){render();ST.busy=false;return}
@@ -7884,9 +7915,11 @@ document.addEventListener('click',e=>{if(!onChat())return;const b=e.target&&e.ta
  if(a==='demo'){if(!window.FC_CHATDEMO)window.FC_CHATDEMO=mkDemo();window.FC_CHATDEMO.signIn();toast('Demonstração: nada sai deste aparelho');return}
  if(a==='login'){const d=DEMO();if(d){d.signIn()}else if(C())C().signIn();return}
  if(a==='tab'){const v=b.dataset.v;if((v==='pub')===(ST.v==='pub'))return;stop('dm');ST.dm=null;ST.v=v;ST.sel='';render();start();return}
- if(a==='retry'){if(ST.v==='pub'){ST.pub=null;stop('pub')}else if(ST.v==='dms'){ST.dms=null;stop('dms')}else if(ST.dm){const p=ST.dm.peer;stop('dm');openDm(p);return}render();start();return}
+ if(a==='retry'){if(ST.v==='pub'){ST.pub=null;stop('pub')}else if(ST.v==='dms'){ST.dms=null;stop('dms')}else if(ST.dm){if(ST.dm.g){const g=ST.dm.gid;stop('dm');openGrp(g);return}const p=ST.dm.peer;stop('dm');openDm(p);return}render();start();return}
  if(a==='perfil'){stopAll();if(typeof openSys==='function')openSys('perfil');return}
  if(a==='open'){openDm(b.dataset.u);return}
+ if(a==='ogrp'){openGrp(b.dataset.g);return}
+ if(a==='gmesa'&&ST.dm&&ST.dm.g){const g=ST.dm.gid;stopAll();if(window.mesaOpen)mesaOpen(g);return}
  if(['acc','rec','blk','unblk'].includes(a)&&ST.dm){const D=ST.dm,u=me();if(!u)return;
   const v=a==='acc'?{st:'ok'}:a==='rec'?{st:'rec'}:a==='blk'?{st:'blk',bk:u.uid}:{st:'ok',bk:null};
   const msg={acc:'Conversa aceita',rec:'Pedido recusado',blk:'Pessoa bloqueada',unblk:'Pessoa desbloqueada'}[a];
@@ -7899,7 +7932,7 @@ document.addEventListener('click',e=>{if(!onChat())return;const b=e.target&&e.ta
  if(a==='sel'){if(e.target.closest('.fchact'))return;ST.sel=ST.sel===b.dataset.id?'':b.dataset.id;paintList();return}
  if(a==='del'){const id=b.dataset.id;ST.sel='';(async()=>{try{const ap=await api();await ap.chatPubDel(id);if(ST.pub){ST.pub.M.delete(id)}paintList();toast('Mensagem apagada')}catch(err){toast('Não deu para apagar agora')}})();return}});
 // troca de conta enquanto está no chat; sair do chat desliga a escuta ao vivo
-setInterval(()=>{if(!onChat()){if(Object.keys(UN).length)stopAll();return}const sg=tagSig();if(ST._tg!==sg){const fst=ST._tg==null;ST._tg=sg;if(!fst){if(ST.v==='dms')render();else{paintList();const h=document.querySelector('.fchdh');if(h)h.outerHTML=dmTopH()}}}const u=me(),k=u?u.uid:'';if(ST._u!==k){ST._u=k;stopAll();ST.pub=null;ST.dms=null;ST.dm=null;ST.prof=null;if(ST.v==='dm'||ST.v==='prof')ST.v='dms';render();start()}},1500);
+setInterval(()=>{if(!onChat()){if(Object.keys(UN).length)stopAll();return}const sg=tagSig();if(ST._tg!==sg){const fst=ST._tg==null;ST._tg=sg;if(!fst){if(ST.v==='dms')render();else{paintList();const h=document.querySelector('.fchdh');if(h)h.outerHTML=dmTopH()}}}const u=me(),k=u?u.uid:'';if(ST._u!==k){ST._u=k;stopAll();ST.pub=null;ST.dms=null;ST.grps=null;ST.dm=null;ST.prof=null;if(ST.v==='dm'||ST.v==='prof')ST.v='dms';render();start()}},1500);
 
 const st=document.createElement('style');st.textContent=`
 .fch{display:flex;flex-direction:column;min-height:340px;margin:0 -6px}
@@ -7952,6 +7985,8 @@ const st=document.createElement('style');st.textContent=`
 .fchneed.fchwait{border-color:#e8b923;background:color-mix(in srgb,#e8b923 12%,var(--card));color:var(--ink)}
 .fchhint{flex:none;border:1.5px solid var(--line);border-top:0;background:var(--card);color:var(--mut);font-size:13px;line-height:1.4;padding:8px 12px 0}
 .fchhint+.fchc{border-top:0}
+.fchgav{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--red) 18%,var(--card));color:var(--red);border:1.5px solid color-mix(in srgb,var(--red) 40%,var(--line))}
+.fchdh .fchgav{width:34px;height:34px;border-radius:11px}.fchd.fchg{border-color:color-mix(in srgb,var(--red) 35%,var(--line))}.fchd.fchg.nw{border-color:var(--red)}
 .fchdh .fchhb{margin-left:auto;min-height:32px;padding:4px 12px;font-size:13px}
 
 .fchnk{font-weight:600;font-size:.82em;opacity:.72;margin-left:2px}
@@ -7977,6 +8012,310 @@ const st=document.createElement('style');st.textContent=`
 document.head.append(st);
 })();
 // ===== CHAT (fim) =====
+// ===== MESAS (início) =====
+// Aba "Mesas" da Comunidade: anúncios de mesas GRATUITAS para achar jogadores ou mestre.
+// Quem cria (jogador ou mestre) escolhe o sistema, os dias e o horário e quantas vagas de jogador a mesa tem.
+// Um mestre que entra numa mesa criada por jogador dá o nome e os detalhes da campanha.
+// Quando a mesa completa (mestre + todas as vagas), começa um prazo de 24 h para todos confirmarem presença.
+// Quem não confirma sai sozinho e a vaga reabre (qualquer aparelho que abrir a mesa depois do prazo faz isso,
+// e o Google Apps Script do dono também, junto com o e-mail de aviso). Com todos confirmados, nasce o grupo
+// da mesa no chat privado (grp/{id da mesa}, com criptografia de ponta a ponta).
+// Firestore: mesa/{id} (ver as regras em firestore-COMPLETO.rules) · mesa/{id}/mden/{uid} denúncia.
+(()=>{
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H24=864e5,MAXN=8,MAXOWN=3;
+const SN={t20:['Tormenta20','T20','img/img_t20.webp'],dnd:['D&D 5e','D&D','img/img_dnd.webp'],op:['Ordem Paranormal','OP','img/img_op.webp'],fm:['Feiticeiros & Maldições','F&M','img/img_fm.webp'],rup:['A Ruptura','RUP','img/img_rup.webp'],cl:['Clarissima Luceat','CL','img/img_cl.webp'],opr:['OP RPG','OPR',''],out:['Outro sistema','RPG','']};
+const SORD=['t20','dnd','op','fm','rup','cl','opr','out'];
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const FQ={s:'Sessões semanais',q:'Sessões quinzenais',m:'Sessões mensais',u:'Sessão única (one-shot)'};
+const IC={cal:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ web:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5S9.6 5.9 12 3.5z"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ clk:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ d20:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1M7.6 14.4 12 21.5l4.4-7.1"/></svg>'};
+const MS={v:'list',tab:'all',fs:'',fk:'',data:{},st:{},err:{},id:null,cur:null,f:null,busy:false,mine:null};
+const app=()=>document.getElementById('app');
+const C=()=>window.FCCOMM||null;
+const me=()=>{try{return C()&&C().user()}catch(e){return null}};
+const onMesa=()=>typeof SYS!=='undefined'&&SYS==='mesa';
+async function api(){const c=C();if(!c||!c.on())throw new Error('local');return c.api()}
+const isAdm=()=>{try{return !!(C()&&C().adm&&C().adm())}catch(e){return false}};
+const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return c==='local'?'As mesas funcionam no site do app, com internet.':/permission/i.test(c)?'O servidor recusou. Se você é o dono do app, cole as regras novas no Firebase.':/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu certo agora. Tente de novo.'};
+const nick=uid=>window.FCP?FCP.name(uid,'Jogador'):'Jogador';
+const myNick=()=>{const u=me();if(!u)return '';const p=window.FCP&&FCP.get(u.uid);return p&&p.nk||''};
+const av=(uid,sz)=>window.FCP?FCP.av(uid,FCP.get(uid),sz):'';
+// ---------- regras da mesa (iguais às do servidor) ----------
+const sysN=m=>m.sis==='out'&&m.so?m.so:(SN[m.sis]||SN.out)[0];
+const title=m=>m.n||(m.ms?'Mesa de '+sysN(m):'Procurando mestre de '+sysN(m));
+const full=m=>!!m.ms&&(m.j||[]).length>=m.vg;
+const membros=(ms,j)=>(ms?[ms]:[]).concat(j);
+const prazo=m=>(m.ft||0)+H24;
+const late=m=>m.st==='cf'&&m.ft&&Date.now()>prazo(m)+60000;
+const isIn=(m,uid)=>!!uid&&(m.m||[]).includes(uid);
+const hh=t=>{const [h,mi]=String(t||'').split(':');return h?(+h)+'h'+(mi&&mi!=='00'?mi:''):''};
+const diasT=d=>{const L=(d||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7));return L.length===7?'Todos os dias':L.map(i=>DIAS[i]).join(', ')};
+const quando=m=>`${diasT(m.dias)} · ${hh(m.hi)}–${hh(m.hf)}`;
+const falta=m=>{const r=Math.max(0,prazo(m)-Date.now()),h=Math.floor(r/36e5),mi=Math.floor(r%36e5/6e4);return h?`${h}h ${String(mi).padStart(2,'0')}min`:`${mi}min`};
+const pend=(m,uid)=>m.st==='cf'&&isIn(m,uid)&&!(m.cf||[]).includes(uid);
+// ---------- dados ----------
+async function load(tab,force){if(!force&&MS.data[tab])return;MS.st[tab]='load';paint();
+ try{const a=await api(),u=me();let L;
+  if(tab==='all')L=await a.mesaList(150);
+  else if(tab==='mine'){if(!u){MS.data[tab]=[];MS.st[tab]='ok';paint();return}L=await a.mesaMine(u.uid)}
+  else if(tab==='den'){const D=await a.mesaDenAll();const ids=[...new Set(D.map(d=>d.item))];const all=MS.data.all||await a.mesaList(150);
+   L=ids.map(id=>{const m=all.find(x=>x.id===id);return m?Object.assign({},m,{den:D.filter(d=>d.item===id)}):{id,gone:1,den:D.filter(d=>d.item===id)}})}
+  MS.data[tab]=L;MS.st[tab]='ok';
+  if(window.FCP)FCP.load([].concat(...L.map(m=>m.m||[]))).then(ch=>{if(ch)paint()});
+  L.filter(late).slice(0,5).forEach(m=>expire(m).catch(()=>{}))}
+ catch(e){MS.st[tab]='err';MS.err[tab]=String(e&&e.message)==='local'?'local':errTx(e)}paint()}
+// atualiza a mesa nas listas depois de mexer nela
+function keep(m){['all','mine'].forEach(t=>{const L=MS.data[t];if(!L)return;const i=L.findIndex(x=>x.id===m.id);if(i>=0)L[i]=m});if(MS.cur&&MS.cur.id===m.id)MS.cur=m}
+function drop(id){['all','mine'].forEach(t=>{if(MS.data[t])MS.data[t]=MS.data[t].filter(x=>x.id!==id)});if(MS.cur&&MS.cur.id===id)MS.cur=null}
+// ---------- ações ----------
+async function upd(m,v){const a=await api();await a.mesaUpd(m.id,Object.assign(v,{u:'$ts'}));const n=Object.assign({},m,v,{u:Date.now()});if(v.ft==='$ts')n.ft=Date.now();keep(n);return n}
+async function expire(m){const C2=new Set(m.cf||[]);const j=(m.j||[]).filter(x=>C2.has(x)),ms=C2.has(m.ms)?m.ms:'',mm=membros(ms,j);
+ const a=await api();if(!mm.length){await a.mesaDel(m.id);drop(m.id);return null}
+ const v={j,ms,m:mm,st:'ab',ft:null};if(!C2.has(m.dn))v.dn=mm[0];if(m.ms&&!C2.has(m.ms)){v.n='';v.d=''}return upd(m,v)}
+async function join(m,asGm,nd){const u=me();if(!u)return;
+ const j=asGm?(m.j||[]):(m.j||[]).concat(u.uid),ms=asGm?u.uid:m.ms,mm=membros(ms,j),cheia=!!ms&&j.length>=m.vg;
+ const v=asGm?{ms,m:mm,st:cheia?'cf':'ab',ft:cheia?'$ts':null,n:nd?nd.n:m.n,d:nd?nd.d:m.d}:{j,m:mm,st:cheia?'cf':'ab',ft:cheia?'$ts':null};
+ const n=await upd(m,v);if(window.fcChatKey)fcChatKey();return n}
+async function leave(m){const u=me();const j=(m.j||[]).filter(x=>x!==u.uid),ms=m.ms===u.uid?'':m.ms,mm=membros(ms,j);const a=await api();
+ if(!mm.length){await a.mesaDel(m.id);drop(m.id);return null}
+ const v={j,ms,m:mm,cf:(m.cf||[]).filter(x=>x!==u.uid),st:'ab',ft:null};if(m.dn===u.uid)v.dn=mm[0];if(m.ms===u.uid){v.n='';v.d=''}return upd(m,v)}
+async function confirm(m){const u=me();const cf=(m.cf||[]).concat(u.uid);const all=new Set(m.m||[]);const ok=cf.length===all.size&&cf.every(x=>all.has(x));
+ const n=await upd(m,{cf,st:ok?'ok':'cf'});if(window.fcChatKey)await fcChatKey();if(ok)await grp(n);return n}
+// grupo no chat: nasce (ou é atualizado) quando a mesa está com todos confirmados
+async function grp(m){const u=me();if(!m||m.st!=='ok'||!isIn(m,u&&u.uid))return;const a=await api();if(!a.grpGet)return;
+ const g=await a.grpGet(m.id),nm=title(m).slice(0,80),same=g&&!g.nope&&Array.isArray(g.u)&&g.u.length===m.m.length&&m.m.every(x=>g.u.includes(x));
+ if(same&&g.n===nm)return;try{await a.grpPut(m.id,m.m,nm,u.uid)}catch(e){}}
+// ---------- telas ----------
+window.mesaHome=()=>{MS.v='list';MS.id=null;MS.cur=null;MS.f=null;render();load(MS.tab,true)};
+window.mesaOpen=id=>{const go=()=>{MS.v='det';MS.id=id;MS.cur=null;render();watch(id)};if(typeof SYS!=='undefined'&&SYS==='mesa'){trans(go,1);return}
+ if(typeof openSys!=='function')return;MS.pendOpen=id;openSys('mesa')};
+window.mesaBack=()=>{if(MS.v==='form'&&MS.f&&MS.f.id){MS.f=null;MS.v='det';trans(()=>{render();watch(MS.id)},-1);return}
+ if(MS.v!=='list'){unwatch();MS.v='list';MS.id=null;MS.cur=null;MS.f=null;trans(()=>{render();window.scrollTo(0,0);load(MS.tab,true)},-1);return}if(typeof goHub==='function')goHub()};
+function render(){if(!onMesa())return;if(MS.pendOpen){const id=MS.pendOpen;MS.pendOpen=null;MS.v='det';MS.id=id;MS.cur=null;watch(id)}
+ document.documentElement.classList.remove('cl','rup','op','hubm');
+ const T=document.getElementById('ttl');if(T){T.textContent=MS.v==='det'?(MS.cur?title(MS.cur):'Mesa'):MS.v==='form'?(MS.f&&MS.f.id?'Editar anúncio':'Nova mesa'):'Mesas';if(MS.v==='list'){const b=document.createElement('span');b.className='fcbeta';b.textContent='Beta';T.append(b)}}
+ const bk=document.getElementById('bk');if(bk)bk.hidden=false;const nav=document.getElementById('nav');if(nav)nav.hidden=true;
+ app().innerHTML=MS.v==='det'?detH():MS.v==='form'?formH():listH()}
+const paint=()=>{if(!onMesa())return;if(MS.v==='list'){const l=document.getElementById('msl');if(l){l.innerHTML=itemsH();return}}render()};
+const chips=(k,opts,cur,multi)=>`<div class="hbchips" role="group">${opts.map(([v,l])=>{const on=multi?(cur||[]).includes(v):cur===v;return `<button type="button" data-msu="${k}" data-v="${E(v)}" class="${on?'on':''}" aria-pressed="${on}">${E(l)}</button>`}).join('')}</div>`;
+// bolinhas das vagas de jogador
+const dots=m=>{const n=(m.j||[]).length;let h='';for(let i=0;i<m.vg;i++)h+=`<i class="${i<n?'on':''}"></i>`;return `<span class="msdots" aria-hidden="true">${h}</span>`};
+const vagasT=m=>{const r=m.vg-(m.j||[]).length;return r>0?`${r} ${r>1?'vagas abertas':'vaga aberta'}`:'Vagas completas'};
+function pill(m){const u=me();if(m.st==='ok')return `<span class="mspill ok">${IC.ok}Mesa confirmada</span>`;
+ if(m.st==='cf')return `<span class="mspill cf">${IC.clk}${pend(m,u&&u.uid)?'Confirme em '+falta(m):'Confirmando · '+falta(m)}</span>`;
+ return m.ms?`<span class="mspill ab">Vagas abertas</span>`:`<span class="mspill pm">Procurando mestre</span>`}
+const hdH=(m,big)=>{const s=SN[m.sis]||SN.out;return `<div class="mshd${big?' big':''}${s[2]?'':' noimg'}"${s[2]?` style="background-image:url('${E(s[2])}')"`:''}><span class="mssig">${IC.d20}${E(s[1])}</span><span class="ms18" title="Mesas só para maiores de 18 anos">+18</span><span class="msfree">Gratuita</span></div>`};
+const gmRow=m=>m.ms?`<div class="msgm">${av(m.ms,34)}<span><b>${E(nick(m.ms))}</b><small>Mestre</small></span></div>`:`<div class="msgm none"><span class="msq" aria-hidden="true">?</span><span><b>Sem mestre ainda</b><small>Um mestre pode entrar e dar nome à campanha</small></span></div>`;
+function cardH(m){return `<div class="card mscard" role="button" tabindex="0" data-msu="open" data-id="${E(m.id)}">${hdH(m)}<div class="msbd">${pill(m)}
+ <div class="msti">${E(title(m))}</div><div class="mssub">${E(sysN(m))} · ${E(FQ[m.fq]||'')}</div>${gmRow(m)}
+ <div class="msrow">${IC.cal}<span><b>${E(quando(m))}</b></span></div><div class="msrow">${IC.web}<span>Online${m.on?' · '+E(m.on):''}</span></div>
+ <div class="msft"><div class="msfr"><b>Grátis</b><small>sem custo para jogar</small></div><div class="msvg"><span class="${m.vg-(m.j||[]).length>0?'':'cheio'}">${vagasT(m)}</span>${dots(m)}</div></div>
+ <span class="btn r msbt">Ver detalhes</span></div></div>`}
+function bannerH(){const u=me();const L=(MS.mine||[]).filter(m=>pend(m,u&&u.uid));if(!L.length)return '';
+ return L.map(m=>`<button type="button" class="msban" data-msu="open" data-id="${E(m.id)}"><span class="msbani">${IC.clk}</span><span><b>A mesa “${E(title(m))}” completou!</b><small>Confirme a sua presença em ${falta(m)}. Quem não confirmar sai da mesa.</small></span><em aria-hidden="true">›</em></button>`).join('')}
+const filt=L=>L.filter(m=>(!MS.fs||m.sis===MS.fs)&&(!MS.fk||(MS.fk==='gm'?!m.ms:(m.vg-(m.j||[]).length>0))));
+function itemsH(){const t=MS.tab,st=MS.st[t];
+ if(st==='err')return MS.err[t]==='local'?'<p class="mut hbem">As mesas funcionam no site do app, com internet. Abra o Falha Crítica pelo endereço de sempre.</p>':`<p class="mut hbem">${E(MS.err[t])}</p><div class="row"><button type="button" class="btn" data-msu="retry">Tentar de novo</button></div>`;
+ if(st!=='ok')return '<p class="mut hbem">Carregando…</p>';
+ if(t==='den'){const L=MS.data.den||[];if(!L.length)return '<p class="mut hbem">Nenhuma denúncia de mesa.</p>';
+  return L.map(m=>`<div class="card msden"><div><b>${m.gone?'Mesa já removida':E(title(m))}</b>${m.den.map(d=>`<p class="mut">${E(nick(d.uid))}: ${E(d.w||'sem motivo')}</p>`).join('')}</div><div class="row">${m.gone?'':`<button type="button" class="btn" data-msu="open" data-id="${E(m.id)}">Ver</button><button type="button" class="btn hbdel" data-msu="admdel" data-id="${E(m.id)}">Remover mesa</button>`}<button type="button" class="btn" data-msu="denok" data-id="${E(m.id)}">Descartar denúncias</button></div></div>`).join('')}
+ const u=me();let L=MS.data[t]||[];
+ if(t==='all')L=L.filter(m=>m.st==='ab'&&!isIn(m,u&&u.uid));
+ else L=L.slice().sort((a,b)=>(b.u||0)-(a.u||0));
+ L=filt(L);
+ if(!L.length)return `<p class="mut hbem">${t==='mine'?(u?'Você ainda não está em nenhuma mesa. Entre numa das abertas ou crie um anúncio.':'Entre com Google para ver as suas mesas.'):'Nenhuma mesa aberta com esses filtros. Que tal criar a primeira?'}</p>`;
+ return `<div class="msgrid">${L.map(cardH).join('')}</div>`}
+function listH(){const u=me();
+ const tabs=[['all','Abertas'],['mine','Minhas mesas']].concat(isAdm()?[['den','Denúncias']]:[]);
+ if(!u)return `<div class="hbw"><div class="hbintro msintro"><b>Mesas gratuitas</b><p>Ache gente para jogar. Jogadores e mestres anunciam mesas com o sistema e o horário, as vagas vão enchendo e, quando todos confirmam, o grupo da mesa aparece no seu chat privado.</p><button type="button" class="btn r hbnew" data-msu="login">Entrar com Google</button></div>
+  <p class="mut hbem">Para ver e entrar nas mesas, entre com a sua conta. As mesas são só para maiores de 18 anos.</p></div>`;
+ return `<div class="hbw">${bannerH()}<div class="hbintro msintro"><b>Mesas gratuitas</b><p>Ache gente para jogar. Entre numa mesa aberta ou crie um anúncio como jogador ou mestre. Quando a mesa enche, todos têm 24 horas para confirmar.</p><button type="button" class="btn r hbnew" data-msu="new">+ Criar anúncio</button></div>
+ <div class="cmtabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" data-msu="tab" data-v="${k}" aria-selected="${MS.tab===k}">${l}</button>`).join('')}</div>
+ ${MS.tab==='den'?'':'<div class="msflt">'+chips('fs',[['','Todos os sistemas']].concat(SORD.map(k=>[k,SN[k][0]])),MS.fs)+chips('fk',[['','Tudo'],['gm','Precisa de mestre'],['pl','Precisa de jogador']],MS.fk)+'</div>'}
+ <div id="msl">${itemsH()}</div></div>`}
+// ---------- detalhe ----------
+let UNW=null;const unwatch=()=>{if(UNW){try{UNW()}catch(e){}UNW=null}};
+async function watch(id){unwatch();try{const a=await api();UNW=a.mesaWatch(id,m=>{if(MS.id!==id)return;
+  if(!m){MS.cur=null;MS.gone=1;if(MS.v==='det')render();return}MS.gone=0;MS.cur=m;keep(m);
+  if(window.FCP)FCP.load(m.m||[]).then(ch=>{if(ch&&MS.v==='det'&&!busyEdit())render()});
+  if(late(m))expire(m).catch(()=>{});if(m.st==='ok')grp(m).catch(()=>{});
+  if(MS.v==='det'&&!busyEdit())render()},e=>{MS.err.det=errTx(e);if(MS.v==='det')render()})}catch(e){MS.err.det=errTx(e);render()}}
+const busyEdit=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA/.test(a.tagName))};
+function slotH(uid,role,m){const ok=(m.cf||[]).includes(uid);return `<div class="msslot"><span class="msav">${av(uid,40)}</span><span class="msnm"><b>${E(nick(uid))}${uid===m.dn?' <small class="msdn">criou o anúncio</small>':''}</b><small>${role}</small></span>${m.st!=='ab'?`<span class="msck ${ok?'on':''}">${ok?IC.ok+'Confirmou':'Falta confirmar'}</span>`:''}</div>`}
+function detH(){const m=MS.cur,u=me(),uid=u&&u.uid;
+ if(MS.gone)return '<div class="hbw"><p class="mut hbem">Esta mesa não existe mais. O anúncio foi apagado.</p></div>';
+ if(!m)return `<div class="hbw"><p class="mut hbem">${MS.err.det?E(MS.err.det):'Carregando…'}</p></div>`;
+ const inM=isIn(m,uid),eu=pend(m,uid),livres=m.vg-(m.j||[]).length;
+ let slots=m.ms?slotH(m.ms,'Mestre',m):`<div class="msslot vazio"><span class="msq" aria-hidden="true">?</span><span class="msnm"><b>Vaga de mestre</b><small>Ainda sem mestre</small></span></div>`;
+ (m.j||[]).forEach(x=>slots+=slotH(x,'Jogador',m));for(let i=0;i<livres;i++)slots+=`<div class="msslot vazio"><span class="msq" aria-hidden="true">+</span><span class="msnm"><b>Vaga aberta</b><small>Jogador</small></span></div>`;
+ let box='';
+ if(m.st==='cf')box=eu?`<div class="msbox cf"><b>A mesa completou! Confirme a sua presença</b><p>Você tem <b>${falta(m)}</b>. Quem não confirmar no prazo sai da mesa sozinho, e a vaga volta a ficar aberta.</p><button type="button" class="btn r" data-msu="conf">Confirmar presença</button></div>`
+  :`<div class="msbox cf"><b>Mesa completa: esperando as confirmações</b><p>${inM?'Você já confirmou. ':''}Faltam ${(m.m||[]).length-(m.cf||[]).length} de ${(m.m||[]).length}. O prazo acaba em <b>${falta(m)}</b>. Avisamos todos por e-mail.</p></div>`;
+ if(m.st==='ok')box=`<div class="msbox ok"><b>Mesa confirmada!</b><p>${inM?'Todos confirmaram. O grupo da mesa está nas suas conversas privadas, com criptografia de ponta a ponta.':'Esta mesa já fechou com todo mundo confirmado.'}</p>${inM?'<button type="button" class="btn r" data-msu="grp">Abrir o grupo no chat</button>':''}</div>`;
+ const acts=[];
+ if(!u)acts.push('<button type="button" class="btn r" data-msu="login">Entrar com Google para participar</button>');
+ else if(!inM&&m.st==='ab'){if(livres>0)acts.push('<button type="button" class="btn r" data-msu="joinp">Entrar como jogador</button>');if(!m.ms)acts.push(`<button type="button" class="btn${livres>0?'':' r'}" data-msu="joing">Entrar como mestre</button>`)}
+ if(inM&&m.ms===uid)acts.push('<button type="button" class="btn" data-msu="gmed">Nome e detalhes da campanha</button>');
+ if(inM&&m.dn===uid&&m.st==='ab')acts.push('<button type="button" class="btn" data-msu="edit">Editar anúncio</button>');
+ if(inM)acts.push('<button type="button" class="btn hbdel" data-msu="leave">Sair da mesa</button>');
+ if(inM&&m.dn===uid)acts.push('<button type="button" class="btn hbdel" data-msu="del">Apagar anúncio</button>');
+ if(u&&!inM)acts.push('<button type="button" class="btn" data-msu="rep">Denunciar</button>');
+ if(isAdm()&&m.dn!==uid)acts.push('<button type="button" class="btn hbdel" data-msu="admdel" data-id="'+E(m.id)+'">Remover (administrador)</button>');
+ return `<div class="hbw msdet">${hdH(m,1)}<div class="msdh">${pill(m)}<h2 class="msti">${E(title(m))}</h2><div class="mssub">${E(sysN(m))} · ${E(FQ[m.fq]||'')}</div></div>
+ ${box}
+ <section class="box hbsec msinfo"><div class="msrow">${IC.cal}<span><b>${E(quando(m))}</b><small>${E(FQ[m.fq]||'')}</small></span></div><div class="msrow">${IC.web}<span><b>Online${m.on?' · '+E(m.on):''}</b><small>Mesa gratuita: ninguém paga para jogar</small></span></div></section>
+ ${m.d?`<section class="box hbsec"><span class="lb ct">Sobre a campanha</span><p class="msp">${E(m.d)}</p></section>`:''}
+ ${m.ob?`<section class="box hbsec"><span class="lb ct">Recado de ${E(nick(m.dn))}</span><p class="msp">${E(m.ob)}</p></section>`:''}
+ <section class="box hbsec"><span class="lb ct">Quem está na mesa <small class="msvgn">${vagasT(m)}</small></span>${dots(m)}<div class="msslots">${slots}</div></section>
+ <div class="hbsave msacts">${acts.join('')}</div>
+ <p class="mut msnote">Mesas são só para maiores de 18 anos e sempre gratuitas. Respeite todo mundo; quem desrespeitar pode ser denunciado e banido.</p></div>`}
+// ---------- criar / editar ----------
+const blank=()=>({cr:'jog',sis:'t20',so:'',dias:[6],hi:'20:00',hf:'23:00',fq:'s',on:'Discord',vg:4,n:'',d:'',ob:'',a18:false});
+function formH(){const f=MS.f,ed=!!f.id,gm=ed?f.gm:f.cr==='mes';
+ return `<div class="hbw msform">${ed?'':`<section class="box hbsec"><span class="lb ct">Você vai ser</span>${chips('fcr',[['jog','Jogador'],['mes','Mestre']],f.cr)}<p class="mut hbsub">${f.cr==='mes'?'Você narra a mesa e procura jogadores.':'Você procura um mestre e outros jogadores. Quando um mestre entrar, ele dá o nome à campanha.'}</p></section>`}
+ <section class="box hbsec"><span class="lb ct">Sistema</span>${chips('fsis',SORD.map(k=>[k,SN[k][0]]),f.sis)}${f.sis==='out'?`<input id="mfso" class="msin" maxlength="40" placeholder="Qual sistema? Ex.: Pathfinder 2e" value="${E(f.so)}">`:''}</section>
+ <section class="box hbsec"><span class="lb ct">Dias e horário disponíveis</span>${chips('fdia',[1,2,3,4,5,6,0].map(i=>[String(i),DIAS[i]]),f.dias.map(String),1)}
+  <div class="mshr"><label>Começa<input id="mfhi" type="time" value="${E(f.hi)}"></label><label>Termina<input id="mfhf" type="time" value="${E(f.hf)}"></label></div>
+  ${chips('ffq',[['s','Semanal'],['q','Quinzenal'],['m','Mensal'],['u','Sessão única']],f.fq)}</section>
+ <section class="box hbsec"><span class="lb ct">Onde vão jogar</span><input id="mfon" class="msin" maxlength="60" placeholder="Discord, Roll20, Foundry…" value="${E(f.on)}"></section>
+ <section class="box hbsec"><span class="lb ct">Vagas para jogadores</span><div class="msstep"><button type="button" class="btn" data-msu="vg-" aria-label="Menos uma vaga">−</button><b id="mfvg">${f.vg}</b><button type="button" class="btn" data-msu="vg+" aria-label="Mais uma vaga">+</button></div><p class="mut hbsub">Sem contar o mestre. ${ed?'':(f.cr==='jog'?'Você já ocupa uma delas.':'')}</p></section>
+ ${gm?`<section class="box hbsec"><span class="lb ct">Campanha</span><input id="mfn" class="msin" maxlength="80" placeholder="Nome da campanha" value="${E(f.n)}"><textarea id="mfd" class="msin" rows="4" maxlength="1000" placeholder="Detalhes: tom da história, nível, regras da casa, o que esperar…">${E(f.d)}</textarea></section>`
+  :`<section class="box hbsec"><span class="lb ct">Recado <small>opcional</small></span><textarea id="mfob" class="msin" rows="3" maxlength="300" placeholder="O que você procura? Ex.: primeira vez jogando, prefiro mesa tranquila.">${E(f.ob)}</textarea></section>`}
+ ${ed?'':`<label class="ofok ms18c"><input type="checkbox" id="mf18"${f.a18?' checked':''}> Tenho 18 anos ou mais e entendo que as mesas daqui são sempre gratuitas.</label>`}
+ <div class="hbsave"><button type="button" class="btn r" data-msu="save"${MS.busy?' disabled':''}>${MS.busy?'Salvando…':ed?'Salvar':'Publicar anúncio'}</button></div></div>`}
+function readForm(){const f=MS.f,g=id=>document.getElementById(id);
+ if(g('mfso'))f.so=g('mfso').value.trim();if(g('mfhi'))f.hi=g('mfhi').value;if(g('mfhf'))f.hf=g('mfhf').value;if(g('mfon'))f.on=g('mfon').value.trim();
+ if(g('mfn'))f.n=g('mfn').value.trim();if(g('mfd'))f.d=g('mfd').value.trim();if(g('mfob'))f.ob=g('mfob').value.trim();if(g('mf18'))f.a18=g('mf18').checked}
+async function save(){readForm();const f=MS.f,u=me();if(!u||MS.busy)return;
+ if(!f.dias.length){toast('Escolha pelo menos um dia');return}if(!/^\d\d:\d\d$/.test(f.hi)||!/^\d\d:\d\d$/.test(f.hf)){toast('Preencha o horário');return}
+ if(f.sis==='out'&&!f.so){toast('Diga qual é o sistema');return}
+ const gm=f.id?f.gm:f.cr==='mes';if(gm&&!f.n){toast('Dê um nome para a campanha');return}
+ if(!f.id&&!f.a18){toast('Confirme que tem 18 anos ou mais');return}
+ MS.busy=true;render();
+ try{const a=await api();
+  if(f.id){const m=MS.cur;if(!m||m.st!=='ab'){toast('A mesa já completou: não dá mais para editar');MS.busy=false;MS.f=null;MS.v='det';render();return}
+   if(m.ms&&f.vg<=(m.j||[]).length){toast('Com essa quantidade de vagas a mesa ficaria completa. Deixe pelo menos uma vaga livre.');MS.busy=false;render();return}
+   if(f.vg<(m.j||[]).length){toast('Já tem mais jogadores do que isso na mesa');MS.busy=false;render();return}
+   let n=await upd(m,{sis:f.sis,so:f.sis==='out'?f.so:'',dias:f.dias,hi:f.hi,hf:f.hf,fq:f.fq,on:f.on,vg:f.vg,ob:gm?m.ob:f.ob});
+   if(gm&&(f.n!==m.n||f.d!==m.d))n=await upd(n,{n:f.n,d:f.d});
+   toast('Anúncio atualizado');MS.busy=false;MS.f=null;MS.v='det';trans(()=>{render();watch(MS.id)},-1);return}
+  const mine=await a.mesaMine(u.uid).catch(()=>[]);if(mine.filter(m=>m.dn===u.uid&&m.st!=='ok').length>=MAXOWN){toast('Você já tem '+MAXOWN+' anúncios abertos. Apague um antes de criar outro.');MS.busy=false;render();return}
+  const v={dn:u.uid,cr:f.cr,sis:f.sis,so:f.sis==='out'?f.so:'',dias:f.dias,hi:f.hi,hf:f.hf,fq:f.fq,on:f.on,vg:f.vg,ms:f.cr==='mes'?u.uid:'',j:f.cr==='mes'?[]:[u.uid],m:[u.uid],
+   n:f.cr==='mes'?f.n:'',d:f.cr==='mes'?f.d:'',ob:f.cr==='mes'?'':f.ob,st:'ab',ft:null,cf:[],c:'$ts',u:'$ts'};
+  const id=await a.mesaNew(v);ok18();if(window.fcChatKey)fcChatKey();MS.data={};MS.busy=false;MS.f=null;toast('Anúncio publicado!');
+  MS.v='det';MS.id=id;MS.cur=null;trans(()=>{render();watch(id)},1)}
+ catch(e){MS.busy=false;toast(errTx(e));render()}}
+// ---------- 18+ e nickname antes de entrar ----------
+const K18=()=>'fc_mesa18_'+((me()||{}).uid||'');
+const ok18=()=>{try{localStorage.setItem(K18(),'1')}catch(e){}};
+const has18=()=>{try{return localStorage.getItem(K18())==='1'}catch(e){return false}};
+function sheet(title,body,btn,on){const old=document.getElementById('msw');if(old)old.remove();const w=document.createElement('div');w.className='gmw';w.id='msw';
+ w.innerHTML=`<div class="pgw" role="dialog" aria-modal="true" aria-label="${E(title)}"><div class="pgh"><b>${E(title)}</b><button type="button" data-msx aria-label="Fechar">✕</button></div><div class="gmb msw">${body}<div class="hbsave"><button type="button" class="btn r" data-msok>${E(btn)}</button><button type="button" class="btn" data-msx>Cancelar</button></div></div></div>`;
+ const close=()=>w.remove();w.addEventListener('click',async e=>{if(e.target===w||e.target.closest('[data-msx]')){close();return}const b=e.target.closest('[data-msok]');if(!b)return;b.disabled=true;try{if(await on(w)!==false)close();else b.disabled=false}catch(err){b.disabled=false;toast(errTx(err))}});
+ document.body.appendChild(w);const f=w.querySelector('input,textarea');if(f)setTimeout(()=>f.focus(),60);return w}
+async function gate(){const u=me();if(!u){if(C())C().signIn();return false}
+ if(window.FCP){const p=FCP.get(u.uid);if(!p||!p._f)await FCP.load([u.uid]).catch(()=>{});}
+ if(!myNick()){sheet('Escolha um nickname','<p>Para entrar numa mesa, escolha um nickname no seu perfil. É assim que as outras pessoas da mesa vão ver você.</p>','Escolher nickname',()=>{if(typeof openSys==='function')openSys('perfil')});return false}
+ if(has18())return true;
+ return new Promise(res=>{const w=sheet('Antes de entrar','<p>As mesas daqui são <b>sempre gratuitas</b> e só para <b>maiores de 18 anos</b>. Quando a mesa completar, você recebe um e-mail e tem 24 horas para confirmar presença.</p><label class="ofok"><input type="checkbox" id="ms18"> Tenho 18 anos ou mais</label>','Continuar',w=>{if(!w.querySelector('#ms18').checked){toast('Confirme que tem 18 anos ou mais');return false}ok18();res(true)});
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-msx]'))res(false)})})}
+// ---------- eventos ----------
+document.addEventListener('click',async e=>{if(!onMesa())return;const b=e.target&&e.target.closest?e.target.closest('[data-msu]'):null;if(!b)return;const a=b.dataset.msu,m=MS.cur;
+ if(a==='login'){if(C())C().signIn();return}
+ if(a==='tab'){MS.tab=b.dataset.v;render();load(MS.tab,true);return}
+ if(a==='fs'||a==='fk'){MS[a]=MS[a]===b.dataset.v?'':b.dataset.v;if(a==='fs'&&!b.dataset.v)MS.fs='';render();return}
+ if(a==='retry'){load(MS.tab,true);return}
+ if(a==='open'){mesaOpen(b.dataset.id);return}
+ if(a==='new'){if(!await gate())return;MS.f=blank();MS.f.a18=has18();MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1);return}
+ if(a==='edit'&&m){MS.f={id:m.id,gm:m.ms===(me()||{}).uid,sis:m.sis,so:m.so||'',dias:(m.dias||[]).slice(),hi:m.hi,hf:m.hf,fq:m.fq,on:m.on||'',vg:m.vg,n:m.n||'',d:m.d||'',ob:m.ob||''};unwatch();MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1);return}
+ if(MS.v==='form'&&MS.f){const f=MS.f;readForm();
+  if(a==='fcr'){f.cr=b.dataset.v;render();return}if(a==='fsis'){f.sis=b.dataset.v;render();return}if(a==='ffq'){f.fq=b.dataset.v;render();return}
+  if(a==='fdia'){const i=+b.dataset.v;f.dias=f.dias.includes(i)?f.dias.filter(x=>x!==i):f.dias.concat(i);render();return}
+  if(a==='vg-'||a==='vg+'){const mx=MAXN-1,mn=f.id&&m?Math.max(1,(m.j||[]).length):1;f.vg=Math.min(mx,Math.max(mn,f.vg+(a==='vg+'?1:-1)));const x=document.getElementById('mfvg');if(x)x.textContent=f.vg;return}
+  if(a==='save'){save();return}}
+ if(!m)return;
+ if(a==='joinp'||a==='joing'){if(!await gate())return;
+  if(a==='joing'){sheet('Entrar como mestre',`<p>Você vai narrar esta mesa. Dê um nome para a campanha e conte como ela vai ser (dá para mudar depois).</p><input id="msgn" class="msin" maxlength="80" placeholder="Nome da campanha" value="${E(m.n)}"><textarea id="msgd" class="msin" rows="4" maxlength="1000" placeholder="Detalhes: tom da história, nível, regras da casa…">${E(m.d)}</textarea>`,'Entrar como mestre',async w=>{const n=w.querySelector('#msgn').value.trim(),d=w.querySelector('#msgd').value.trim();if(!n){toast('Dê um nome para a campanha');return false}
+    const cur=MS.cur;if(!cur||cur.ms||cur.st!=='ab'){toast('Outra pessoa já entrou como mestre');return true}await join(cur,true,{n,d});toast(full(MS.cur||{})?'Você entrou! A mesa completou: confirme a presença':'Você é o mestre desta mesa!');render();window.scrollTo(0,0)});return}
+  b.disabled=true;try{const n=await join(m,false);toast(full(n)?'Você entrou! A mesa completou: confirme a presença':'Você entrou na mesa!');render();window.scrollTo(0,0)}catch(err){b.disabled=false;toast(/permission/i.test(String(err&&err.code))?'Não deu: a vaga pode ter sido ocupada. Veja a mesa de novo.':errTx(err))}return}
+ if(a==='conf'){b.disabled=true;try{const n=await confirm(m);toast(n.st==='ok'?'Mesa confirmada! O grupo está no seu chat privado':'Presença confirmada');render();window.scrollTo(0,0)}catch(err){b.disabled=false;toast(errTx(err))}return}
+ if(a==='grp'){unwatch();if(window.chatOpenGrp)chatOpenGrp(m.id);return}
+ if(a==='gmed'){sheet('Campanha',`<input id="msgn" class="msin" maxlength="80" placeholder="Nome da campanha" value="${E(m.n)}"><textarea id="msgd" class="msin" rows="5" maxlength="1000" placeholder="Detalhes da campanha">${E(m.d)}</textarea>`,'Salvar',async w=>{const n=w.querySelector('#msgn').value.trim(),d=w.querySelector('#msgd').value.trim();if(!n){toast('Dê um nome para a campanha');return false}const x=await upd(MS.cur,{n,d});if(x.st==='ok')grp(x).catch(()=>{});toast('Campanha atualizada');render()});return}
+ if(a==='leave'){sheet('Sair da mesa',`<p>${m.st==='ok'?'A mesa já estava confirmada. Se você sair, ela volta a procurar alguém para a sua vaga.':'A sua vaga volta a ficar aberta para outra pessoa.'}${m.dn===(me()||{}).uid&&(m.m||[]).length>1?' O anúncio passa para outra pessoa da mesa.':''}</p>`,'Sair da mesa',async()=>{await leave(MS.cur);toast('Você saiu da mesa');if(!MS.cur||!(MS.cur.m||[]).length){MS.v='list';render();load(MS.tab,true)}else render()});return}
+ if(a==='del'){sheet('Apagar anúncio','<p>A mesa some para todo mundo, inclusive para quem já entrou. Não dá para desfazer.</p>','Apagar',async()=>{const ap=await api();await ap.mesaDel(m.id);drop(m.id);unwatch();toast('Anúncio apagado');MS.v='list';render();load(MS.tab,true)});return}
+ if(a==='rep'){sheet('Denunciar mesa','<p>Conte o que está errado (cobrança, conteúdo ofensivo, golpe…). Só o administrador vê.</p><textarea id="msrw" class="msin" rows="3" maxlength="300"></textarea>','Enviar denúncia',async w=>{const ap=await api();await ap.mesaDen(m.id,me().uid,w.querySelector('#msrw').value.trim());toast('Denúncia enviada. Obrigado!')});return}});
+document.addEventListener('click',async e=>{if(!onMesa())return;const b=e.target&&e.target.closest?e.target.closest('[data-msu="admdel"],[data-msu="denok"]'):null;if(!b||!isAdm())return;const id=b.dataset.id,ap=await api().catch(()=>null);if(!ap)return;
+ b.disabled=true;try{const D=(MS.data.den||[]).find(x=>x.id===id);if(b.dataset.msu==='admdel'){await ap.mesaDel(id);drop(id);toast('Mesa removida')}else toast('Denúncias descartadas');for(const d of (D&&D.den)||[])await ap.mesaDenDel(id,d.uid).catch(()=>{});
+  if(MS.data.den)MS.data.den=MS.data.den.filter(x=>x.id!==id);if(MS.v==='det'&&b.dataset.msu==='admdel'){unwatch();MS.v='list'}render()}catch(err){b.disabled=false;toast(errTx(err))}});
+document.addEventListener('keydown',e=>{if(!onMesa())return;const t=e.target;if(t&&t.matches&&t.matches('.mscard')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
+// ---------- minhas mesas ao vivo: aviso de confirmação na tela inicial e prazo vencido ----------
+let UNM=null,MU='';
+setInterval(async()=>{const u=me(),k=u?u.uid:'';if(k!==MU){MU=k;if(UNM){try{UNM()}catch(e){}UNM=null}MS.mine=null;MS.data={};
+  if(k){try{const a=await api();if(a.mesaMineWatch)UNM=a.mesaMineWatch(k,L=>{MS.mine=L;L.filter(late).forEach(m=>expire(m).catch(()=>{}));L.filter(m=>m.st==='ok').forEach(m=>grp(m).catch(()=>{}));
+   if(window.FCP)FCP.load([].concat(...L.map(m=>m.m||[])));hubBan();if(onMesa()&&MS.v==='list'){const t=document.querySelector('#app .msban');const want=bannerH();if((t?1:0)!==(want?1:0))render()}},()=>{})}catch(e){}}}
+ hubBan();if(onMesa()&&MS.v!=='form'&&!busyEdit()&&(MS.v==='det'?MS.cur&&MS.cur.st==='cf':!!document.querySelector('#app .mspill.cf'))){const n=++MS.tk;if(n%15===0)render()}},2000);MS.tk=0;
+// aviso na tela inicial quando alguma mesa sua precisa de confirmação
+function hubBan(){const g=document.querySelector('#app .hubg');if(!g)return;const u=me(),L=(MS.mine||[]).filter(m=>pend(m,u&&u.uid));let el=g.querySelector(':scope>.mshub');
+ if(!L.length){if(el)el.remove();return}const m=L[0],h=`<span class="msbani">${IC.clk}</span><span><b>Sua mesa completou!</b><small>Confirme presença em “${E(title(m))}” em ${falta(m)}</small></span><em aria-hidden="true">›</em>`;
+ if(!el){el=document.createElement('button');el.type='button';el.className='msban mshub';el.addEventListener('click',()=>mesaOpen(el.dataset.id));g.prepend(el)}if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}el.dataset.id=m.id}
+const st=document.createElement('style');st.textContent=`
+.msgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:4px}
+.mscard{display:flex;flex-direction:column;align-items:stretch!important;padding:0!important;overflow:hidden;cursor:pointer;border-radius:18px!important;gap:0!important}
+.mshd{position:relative;height:108px;background:linear-gradient(135deg,#1d2d4a,#0f3b33) center/cover no-repeat;flex:none}
+.mshd::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,10,20,.05),rgba(5,10,20,.55))}
+.mshd.big{height:150px;border-radius:18px;margin-bottom:12px}
+.mshd>span{position:absolute;z-index:1}
+.mssig{left:10px;top:10px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 6px;border-radius:99px;background:rgba(124,58,237,.92);color:#fff;font:800 11.5px Inter,system-ui,sans-serif}
+.ms18{right:10px;top:10px;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.78);color:#fff;font:800 11.5px Inter,system-ui,sans-serif}
+.msfree{right:10px;bottom:10px;padding:3px 9px;border-radius:99px;background:var(--fx-em,#10b981);color:#03231a;font:800 11px Inter,system-ui,sans-serif}
+.msbd{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px}
+.mscard>.mshd{flex:none}.mscard>.msbd{flex:1 1 auto}
+.mspill{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font:800 11.5px Inter,system-ui,sans-serif;color:#fff;background:#7c3aed}
+.mspill.ab{background:#0f766e}.mspill.pm{background:#b45309}.mspill.cf{background:#b91c1c}.mspill.ok{background:#7c3aed}
+.msti{font:800 17px/1.25 Inter,system-ui,sans-serif;color:var(--ink);margin:0}
+.mssub{color:var(--mut);font-size:13px;margin-top:-4px}
+.msgm{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.msgm b{display:block;font:700 14px Inter,system-ui,sans-serif}.msgm small{display:block;color:var(--mut);font-size:12px}
+.msq{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed var(--line);color:var(--mut);font:800 16px Inter,system-ui,sans-serif}
+.msrow{display:flex;align-items:flex-start;gap:10px;color:var(--ink);font-size:14px}.msrow svg{flex:none;color:var(--mut);margin-top:1px}.msrow small{display:block;color:var(--mut);font-size:12.5px}
+.msft{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.msfr b{display:block;font:800 18px Inter,system-ui,sans-serif;color:var(--ink)}.msfr small{color:var(--mut);font-size:12px}
+.msvg{text-align:right}.msvg>span:not(.msdots){display:block;color:var(--fx-em2,#34d399);font:800 13.5px Inter,system-ui,sans-serif;margin-bottom:5px}.msvg>span.cheio{color:var(--mut)}
+.msdots{display:inline-flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.msdots i{width:11px;height:11px;border-radius:50%;background:#8d9ab0;opacity:.55}.msdots i.on{background:var(--fx-em,#10b981);opacity:1;box-shadow:0 0 0 2px color-mix(in srgb,var(--fx-em,#10b981) 25%,transparent)}
+.msbt{display:flex;align-items:center;justify-content:center;margin-top:4px;min-height:44px;background:linear-gradient(90deg,#0f766e,#4ade80)!important;border:0!important;color:#03231a!important;font-weight:800}
+.msban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid #ef4444;border-radius:16px;background:color-mix(in srgb,#ef4444 14%,var(--card));color:var(--ink);padding:12px 14px;margin:0 0 12px;cursor:pointer;font:inherit}
+.msban b{display:block;font:800 15px Inter,system-ui,sans-serif}.msban small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.msban em{margin-left:auto;font-style:normal;font-size:22px;color:var(--mut)}
+.msbani{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#ef4444;color:#fff}.msbani svg{width:20px;height:20px}
+.mshub{grid-column:1/-1}
+.msdet .msdh{display:flex;flex-direction:column;gap:6px;margin:0 2px 12px}.msdet h2.msti{font-size:22px}
+.msbox{border-radius:16px;padding:14px;margin:0 0 12px;border:1.5px solid}.msbox b{font:800 16px Inter,system-ui,sans-serif}.msbox p{margin:6px 0 10px;line-height:1.45;font-size:14.5px}
+.msbox.cf{border-color:#ef4444;background:color-mix(in srgb,#ef4444 12%,var(--card))}.msbox.ok{border-color:#7c3aed;background:color-mix(in srgb,#7c3aed 14%,var(--card))}.msbox .btn{width:100%}
+.msinfo{display:flex;flex-direction:column;gap:12px}
+.msp{white-space:pre-wrap;line-height:1.5;margin:4px 0 0}
+.msvgn{float:right;font-weight:700;color:var(--fx-em2,#34d399);text-transform:none;letter-spacing:0}
+.msslots{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.msslot{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
+.msslot.vazio{border-style:dashed;opacity:.8}.msslot .msq{width:40px;height:40px}
+.msnm{flex:1;min-width:0}.msnm b{display:block;font:700 14.5px Inter,system-ui,sans-serif}.msnm small{display:block;color:var(--mut);font-size:12.5px}.msdn{font-weight:600;color:var(--mut);font-size:11.5px}
+.msck{display:inline-flex;align-items:center;gap:4px;font:800 12px Inter,system-ui,sans-serif;color:var(--mut);white-space:nowrap}.msck.on{color:var(--fx-em2,#34d399)}
+.msacts{display:flex;flex-wrap:wrap;gap:8px}.msacts .btn{flex:1 1 200px}
+.msnote{font-size:12.5px;text-align:center;margin:14px 6px}
+.msin{display:block;width:100%;box-sizing:border-box;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15.5px;background:var(--bg);color:var(--ink)}
+textarea.msin{resize:vertical}
+.mshr{display:flex;gap:10px;margin:10px 0}.mshr label{flex:1;display:flex;flex-direction:column;gap:4px;font:700 13px Inter,system-ui,sans-serif;color:var(--mut)}.mshr input{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;font:600 16px Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);color-scheme:dark}
+.msstep{display:flex;align-items:center;gap:14px}.msstep .btn{width:48px;min-height:44px;font-size:22px;padding:0}.msstep b{font:800 24px Inter,system-ui,sans-serif;min-width:28px;text-align:center}
+.ms18c{margin:6px 2px 4px;line-height:1.4}
+.msw p{line-height:1.45}.msw .hbsave{margin-top:14px}
+.msflt .hbchips{margin:6px 0}
+@media(max-width:640px){.msflt .hbchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.msflt .hbchips::-webkit-scrollbar{display:none}.msflt .hbchips button{flex:none}}
+.msden{flex-direction:column;align-items:stretch!important;gap:8px}
+@media(min-width:900px){.msdet{max-width:760px;margin:0 auto}.msform{max-width:760px;margin:0 auto}}`;
+document.head.append(st);
+})();
+// ===== MESAS (fim) =====
 // ===== ENVIAR PARA ALGUÉM (início) =====
 // Compartilha um homebrew (ou uma ficha guardada na Biblioteca) direto com outra pessoa, sem passar pela Comunidade.
 // Gera um código de 12 caracteres e um link (#receber=CODIGO). O pacote viaja pelos mesmos servidores da mesa online,
@@ -8910,6 +9249,7 @@ const SYSTEMS=[
  {id:'perfil',nome:'Perfil',sigla:'EU',menu:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="11" r="5.5"/><path d="M5.5 27c1.6-5.6 5.6-8.5 10.5-8.5s8.9 2.9 10.5 8.5"/></g></svg>',sub:'Seu nickname e o que você publicou',nc:1,conta:()=>0,abrir:()=>perfilHome()},
  {id:'hb',nome:'Biblioteca',sigla:'BIB',menu:1,beta:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="6" width="5" height="20" rx="1"/><rect x="11.5" y="9" width="5" height="17" rx="1"/><path d="M19.2 9.6 23.8 8.4 28 24.6 23.4 25.8z"/><path d="M5 11h5M11.5 13h5M3 27h26"/></g></svg>',sub:'Seus homebrews: poderes, rituais, itens e criaturas',cls:'hbs',un:['criação','criações'],conta:()=>window.fcHB?fcHB.count():0,abrir:()=>hbHome()},
  {id:'com',nome:'Comunidade',sigla:'COM',menu:1,beta:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="10" r="4.2"/><path d="M8.5 26c0-4.4 3.4-7.6 7.5-7.6s7.5 3.2 7.5 7.6"/><circle cx="7" cy="13" r="3"/><path d="M2.5 24c0-3 2-5.2 4.8-5.4"/><circle cx="25" cy="13" r="3"/><path d="M29.5 24c0-3-2-5.2-4.8-5.4"/></g></svg>',sub:'Fichas e homebrews de outros jogadores',cls:'cms',nc:1,conta:()=>0,abrir:()=>comHome()},
+ {id:'mesa',nome:'Mesas',sigla:'MES',menu:1,beta:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="17" rx="9" ry="4.5"/><path d="M7 17v3.5c0 2.5 4 4.5 9 4.5s9-2 9-4.5V17"/><circle cx="16" cy="7" r="2.6"/><circle cx="4.8" cy="13" r="2.2"/><circle cx="27.2" cy="13" r="2.2"/></g></svg>',sub:'Ache gente para jogar mesas gratuitas',nc:1,conta:()=>0,abrir:()=>mesaHome()},
  {id:'chat',nome:'Chat',sigla:'CHAT',menu:1,beta:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5A3.5 3.5 0 0 1 8.5 5h11A3.5 3.5 0 0 1 23 8.5v6a3.5 3.5 0 0 1-3.5 3.5H12l-5 4v-4.3A3.5 3.5 0 0 1 5 14.5z"/><path d="M26.5 12.5a3 3 0 0 1 .5 1.7v5.3a3.5 3.5 0 0 1-2 3.2V27l-4.5-3.5H15"/></g></svg>',sub:'Converse com todo mundo ou em privado',nc:1,conta:()=>0,abrir:()=>chatHome()},
  {id:'tut',nome:'Tutorial',sigla:'TUT',menu:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M13.5 12.2v7.6l6.5-3.8z" fill="currentColor"/></g></svg>',sub:'Vídeos ensinando a usar o app',nc:1,conta:()=>0,abrir:()=>tutHome()},
  {id:'road',nome:'Roadmap',sigla:'MAP',menu:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3z"/><path d="M12 5v19M20 8v19"/></g></svg>',sub:'O que vem por aí no app',nc:1,conta:()=>0,abrir:()=>roadHome()},
@@ -8983,6 +9323,9 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
  const prov=()=>{const p=new Au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
  Au.getRedirectResult(auth).catch(()=>{});
  const col=uid=>F.collection(db_,'users',uid,'fichas');
+ const mesaMs=x=>x&&x.toMillis?x.toMillis():x==null?null:x;
+ const mesaOf=d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id},v,{c:mesaMs(v.c),u:mesaMs(v.u),ft:mesaMs(v.ft),p:d.metadata.hasPendingWrites})};
+ const mesaTs=v=>{const o={};Object.keys(v).forEach(k=>{o[k]=v[k]==='$ts'?F.serverTimestamp():v[k]});return o};
  const api={
   onUser:cb=>Au.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,name:u.displayName||'',email:u.email||'',photo:u.photoURL||'',cr:(()=>{try{return Date.parse(u.metadata.creationTime)||0}catch(e){return 0}})()}:null)),
   signIn:async()=>{try{await Au.signInWithPopup(auth,prov())}catch(e){const saf=/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){if(saf&&e.code==='auth/popup-blocked'){const x=new Error('popup');x.code='fc/safari-popup';throw x}await Au.signInWithRedirect(auth,prov());return}throw e}},
@@ -9029,6 +9372,24 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   dmSet:(cid,v)=>F.updateDoc(F.doc(db_,'dm',cid),v.bk===null?Object.assign({},v,{bk:F.deleteField()}):v),
   dmOlder:async(cid,ts,n)=>{const s=await F.getDocs(F.query(F.collection(db_,'dm',cid,'m'),F.orderBy('t','desc'),F.startAfter(ts),F.limit(n)));return s.docs.map(d=>{const v=d.data();return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0,ts:v.t})})},
   dmSend:async(cid,u,f,env,plain,nw)=>{const b=F.writeBatch(db_);if(nw)b.set(F.doc(db_,'dm',cid),{u,t:F.serverTimestamp(),lu:f,st:'pend',by:f});else b.set(F.doc(db_,'dm',cid),{u,t:F.serverTimestamp(),lu:f},{merge:true});b.set(F.doc(F.collection(db_,'dm',cid,'m')),Object.assign({f,t:F.serverTimestamp()},env));await b.commit()},
+  // mesas gratuitas (aba Mesas): ts() vira a hora do servidor; datas voltam em milissegundos
+  mesaList:async n=>{const s=await F.getDocs(F.query(F.collection(db_,'mesa'),F.orderBy('c','desc'),F.limit(n)));return s.docs.map(mesaOf)},
+  mesaMine:async uid=>{const s=await F.getDocs(F.query(F.collection(db_,'mesa'),F.where('m','array-contains',uid)));return s.docs.map(mesaOf)},
+  mesaWatch:(id,cb,ecb)=>F.onSnapshot(F.doc(db_,'mesa',id),d=>cb(d.exists()?mesaOf(d):null),ecb),
+  mesaMineWatch:(uid,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'mesa'),F.where('m','array-contains',uid)),s=>cb(s.docs.map(mesaOf)),ecb),
+  mesaNew:async v=>{const r=F.doc(F.collection(db_,'mesa'));await F.setDoc(r,mesaTs(v));return r.id},
+  mesaUpd:(id,v)=>F.updateDoc(F.doc(db_,'mesa',id),mesaTs(v)),
+  mesaDel:id=>F.deleteDoc(F.doc(db_,'mesa',id)),
+  mesaDen:(id,uid,w)=>F.setDoc(F.doc(db_,'mesa',id,'mden',uid),{t:Date.now(),w}),
+  mesaDenAll:async()=>{const s=await F.getDocs(F.collectionGroup(db_,'mden'));return s.docs.map(d=>Object.assign({item:d.ref.parent.parent.id,uid:d.id},d.data()))},
+  mesaDenDel:(id,uid)=>F.deleteDoc(F.doc(db_,'mesa',id,'mden',uid)),
+  // grupo da mesa no chat privado (cifrado de ponta a ponta, como o dm)
+  grpList:(uid,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'grp'),F.where('u','array-contains',uid)),s=>cb(s.docs.map(d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0})})),ecb),
+  grpGet:async id=>{try{const d=await F.getDoc(F.doc(db_,'grp',id));return d.exists()?d.data():null}catch(e){return {nope:1}}},
+  grpPut:(id,u,n,me)=>F.setDoc(F.doc(db_,'grp',id),{u,n,t:F.serverTimestamp(),lu:me}),
+  grpWatch:(id,n,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'grp',id,'m'),F.orderBy('t','desc'),F.limit(n)),s=>cb(s.docs.map(d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id,p:d.metadata.hasPendingWrites},v,{t:v.t&&v.t.toMillis?v.t.toMillis():Date.now(),ts:v.t})})),ecb),
+  grpOlder:async(id,ts,n)=>{const s=await F.getDocs(F.query(F.collection(db_,'grp',id,'m'),F.orderBy('t','desc'),F.startAfter(ts),F.limit(n)));return s.docs.map(d=>{const v=d.data();return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0,ts:v.t})})},
+  grpSend:async(id,f,env)=>{const b=F.writeBatch(db_);b.set(F.doc(F.collection(db_,'grp',id,'m')),Object.assign({f,t:F.serverTimestamp()},env));b.update(F.doc(db_,'grp',id),{t:F.serverTimestamp(),lu:f});await b.commit()},
   perfilSave:async(uid,v,old)=>{const b=F.writeBatch(db_);if(v.nk&&v.nk!==old){b.set(F.doc(db_,'nick',v.nk),{uid,t:Date.now()});if(old)b.delete(F.doc(db_,'nick',old))}b.set(F.doc(db_,'perfil',uid),v);await b.commit()},
   // revisão do administrador e painel
   commSet:(id,v)=>F.setDoc(F.doc(db_,'comunidade',id),v,{merge:true}),
@@ -9060,6 +9421,9 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
    await delQ('publicações da Comunidade',F.query(F.collection(db_,'comunidade'),F.where('uid','==',uid)));
    await delQ('mensagens do chat público',F.query(F.collection(db_,'chat_pub'),F.where('u','==',uid)));
    try{const s=await F.getDocs(F.query(F.collection(db_,'dm'),F.where('u','array-contains',uid)));for(const c of s.docs)await delQ('mensagens do chat privado',F.query(F.collection(db_,'dm',c.id,'m'),F.where('f','==',uid)))}catch(e){left.add('mensagens do chat privado')}
+   try{const s=await F.getDocs(F.query(F.collection(db_,'grp'),F.where('u','array-contains',uid)));for(const c of s.docs)await delQ('mensagens dos grupos de mesa',F.query(F.collection(db_,'grp',c.id,'m'),F.where('f','==',uid)))}catch(e){left.add('mensagens dos grupos de mesa')}
+   try{const s=await F.getDocs(F.query(F.collection(db_,'mesa'),F.where('m','array-contains',uid)));for(const d of s.docs){const v=d.data(),j=(v.j||[]).filter(x=>x!==uid),ms=v.ms===uid?'':(v.ms||''),m=(ms?[ms]:[]).concat(j);if(!m.length){await F.deleteDoc(d.ref);continue}
+    const o={j,ms,m,cf:(v.cf||[]).filter(x=>x!==uid),st:'ab',ft:null,u:F.serverTimestamp()};if(v.dn===uid)o.dn=m[0];if(v.ms===uid){o.n='';o.d=''}await F.updateDoc(d.ref,o)}}catch(e){left.add('mesas')}
    await delQ('chaves do chat privado',F.collection(db_,'chatkeys',uid,'dev'));
    await del1('controle de envio do chat',F.doc(db_,'chat_rl',uid));
    await delQ('sugestões enviadas',F.query(F.collection(db_,'sug'),F.where('uid','==',uid)));
@@ -9075,6 +9439,7 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
    await g('publicacoes_comunidade',async()=>dd(await F.getDocs(F.query(F.collection(db_,'comunidade'),F.where('uid','==',uid)))));
    await g('chat_publico_minhas_mensagens',async()=>dd(await F.getDocs(F.query(F.collection(db_,'chat_pub'),F.where('u','==',uid)))).map(m=>Object.assign(m,{t:m.t&&m.t.toDate?m.t.toDate().toISOString():m.t})));
    await g('chat_privado_conversas',async()=>dd(await F.getDocs(F.query(F.collection(db_,'dm'),F.where('u','array-contains',uid)))).map(c=>({id:c.id,pessoas:c.u,ultima:c.t&&c.t.toDate?c.t.toDate().toISOString():c.t,obs:'o conteúdo das mensagens é cifrado de ponta a ponta e só pode ser lido no chat do app'})));
+   await g('mesas',async()=>dd(await F.getDocs(F.query(F.collection(db_,'mesa'),F.where('m','array-contains',uid)))).map(m=>Object.assign(m,{c:m.c&&m.c.toDate?m.c.toDate().toISOString():m.c,u:m.u&&m.u.toDate?m.u.toDate().toISOString():m.u,ft:m.ft&&m.ft.toDate?m.ft.toDate().toISOString():m.ft})));
    return o},
   getUser:async uid=>{const d=await F.getDoc(F.doc(db_,'users',uid));return d.exists()?d.data():null},
   recent:()=>{try{return Date.now()-Date.parse(auth.currentUser.metadata.lastSignInTime)<4*60000}catch(e){return false}},
@@ -9164,14 +9529,14 @@ async function start(u){U=u;err='';first=true;set('sync');const api=await fb();
  paint();hubRefresh()}
 function stop(){U=null;if(unsubM)try{unsubM()}catch(e){}unsubM=null;if(xOn()&&XOUT){XOUT=false;try{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u')}catch(e){}RLOAD(300)}if(unsub)try{unsub()}catch(e){}unsub=null;first=true;set('off');hubRefresh()}
 // ---------- LGPD: aviso e consentimento no primeiro login (e de novo quando a política mudar) ----------
-const LGV='2026-12-07';
+const LGV='2026-12-08';
 async function lgAsk(api,u){const k='fc_lgpd_'+u.uid;try{if(localStorage.getItem(k)===LGV)return}catch(e){}
  try{const r=api.getUser?await api.getUser(u.uid):null;if(r&&r.lg&&r.lg.v===LGV){localStorage.setItem(k,LGV);return}}catch(e){}
  if(!U||U.uid!==u.uid||document.getElementById('lgok'))return;
  const m=document.createElement('div');m.className='gmw';m.id='lgok';
  m.innerHTML=`<div class="pgw" role="dialog" aria-modal="true" aria-labelledby="lgokt"><div class="pgh"><b id="lgokt">Antes de continuar</b></div><div class="gmb lg-b">
 <p>Com a conta, o Falha Crítica guarda seus dados no Firebase, do Google, em servidores fora do Brasil.</p>
-<ul class="lg-ok"><li><b>Só você vê</b> suas fichas, campanhas e anotações.</li><li><b>Fica visível para outras pessoas</b> o que você coloca no perfil (nickname, bio e, se você marcar, a foto), nas publicações da Comunidade e no chat público.</li><li><b>As conversas privadas</b> são cifradas de ponta a ponta.</li><li><b>Você manda nos seus dados:</b> em Sua conta dá para baixar uma cópia ou apagar tudo.</li></ul>
+<ul class="lg-ok"><li><b>Só você vê</b> suas fichas, campanhas e anotações.</li><li><b>Fica visível para outras pessoas</b> o que você coloca no perfil (nickname, bio e, se você marcar, a foto), nas publicações da Comunidade, nas Mesas e no chat público.</li><li><b>As conversas privadas</b> são cifradas de ponta a ponta.</li><li><b>Você manda nos seus dados:</b> em Sua conta dá para baixar uma cópia ou apagar tudo.</li></ul>
 <label class="lg-age"><input type="checkbox" id="lgage"> Tenho 18 anos ou mais, ou uso o app com autorização do meu pai, mãe ou responsável.</label>
 <p class="mut">Leia a <a href="#" data-lg="priv">Política de Privacidade</a> e os <a href="#" data-lg="termos">Termos de uso</a>.</p>
 <button type="button" class="btn r" data-lgk="ok" disabled style="width:100%">Concordo e quero continuar</button><button type="button" class="btn" data-lgk="no" style="width:100%;margin-top:8px">Agora não (sair da conta)</button></div></div>`;
@@ -9240,7 +9605,7 @@ function menu(){if(!U)return;
     if(left.length){try{await api.sugAdd({t:'LGPD',s:'Exclusão de dados',m:'Pedido automático de exclusão: a conta foi excluída pelo app, mas não deu para apagar sozinho: '+left.join(', ')+'. Apague manualmente no Firebase (uid abaixo) em até 15 dias.',c:'',v:typeof APP_V!=='undefined'?APP_V:'',a:'',t0:now(),uid,n:'',e:'',r:false})}catch(e){}}
     await api.delUser();
     try{indexedDB.deleteDatabase('fc_chat')}catch(e){}
-    try{Object.keys(localStorage).forEach(k=>{if(/^(fc_pc|fc_chat_rd|fc_admk|fc_admr|fc_xreg_|fc_lgpd_)/.test(k))localStorage.removeItem(k)})}catch(e){}
+    try{Object.keys(localStorage).forEach(k=>{if(/^(fc_pc|fc_chat_rd|fc_admk|fc_admr|fc_xreg_|fc_lgpd_|fc_mesa18_)/.test(k))localStorage.removeItem(k)})}catch(e){}
     S={last:{},mt:{},q:[],dq:[]};sv();close();toast(left.length?'Conta excluída. O que faltou apagar ('+left.join(', ')+') será apagado pelo responsável em até 15 dias.':'Conta e todos os dados da nuvem apagados')}
    catch(e){XOUT=false;b.disabled=false;b.dataset.arm='';b.textContent='Excluir conta e todos os dados';toast(e&&String(e.code||'').includes('popup')?'É preciso confirmar o login do Google para excluir a conta.':'Não deu para apagar agora. Tente de novo.')}}})}
 // ---------- sugestões: qualquer um envia, só o dono lê ----------
@@ -9322,7 +9687,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
-{v:'6.10',d:'07/12/2026',i:["Visual novo: tema escuro azul-marinho com detalhes em verde e tela inicial com destaques para Doações, Chat, Roadmap e Crie a sua ficha", "Navegação nova: barra de baixo com Fichas, Sistemas, Comunidade, Mestre e Perfil. O Tutorial e o código de acesso ficam no Perfil", "No computador, o menu (Fichas, Sistemas, Comunidade, Mestre e Perfil) fica na lateral esquerda, centralizado e com um item embaixo do outro, e não cobre mais o campo de mensagem do chat. No celular continua embaixo", "Tela inicial: o lápis ao lado de Escolha o sistema deixa você esconder os sistemas que não joga e mudar a ordem deles. As fichas dos sistemas escondidos continuam salvas, e com login a escolha vale em todos os aparelhos", "Comunidade: abas Explorar, Minha biblioteca e Chat", "Chat público: converse com todo mundo do site, com até 500 caracteres por mensagem e filtro de palavrões. Aparecem as últimas 30 mensagens, e as anteriores carregam ao rolar para cima", "Chat privado: conversas entre duas pessoas com criptografia de ponta a ponta", "Mestre: a aba do Mestre fica igual em todos os aparelhos da sua conta, e o servidor da campanha passa para o último aparelho usado", "Aba Combate: Recursos, Defesa (com as resistências) e Ataques aparecem primeiro, e depois o resto", "Poderes: os cards mostram só o nome e uma setinha. Toque para ler a descrição; os botões de gastar PM ou PE continuam à vista", "Escolhas feitas, como o Caminho do Arcanista, se fecham e mostram só o que foi escolhido. Toque na setinha para abrir de novo e trocar", "Ordem Paranormal: textos maiores e atributos mais fáceis de distribuir, com − e + em cada atributo e os pontos restantes em destaque", "Nova cena e Novo dia agora ficam lado a lado", "Doações: nova tela com QR code e Pix copia e cola. Quem doar a partir de R$ 1 pode pedir a TAG de apoiador, que aparece no perfil e no chat", "Perfil: a sua foto aparece no botão Perfil da barra de baixo", "Nova TAG ★ Criador no perfil e no chat, só para o criador do site", "Roadmap: Aniquilação aparece como um sistema independente, e entrou o card dos Arquivos Secretos, de Ordem Paranormal", "Carro-casa: toda base do grupo vem com um Quarto coletivo fixo com 10 camas (5 beliches), que não gasta espaço do porte e não pode ser demolido", "Chat privado: a primeira mensagem vira um pedido de conversa, e quem recebe escolhe Aceitar, Recusar ou Bloquear", "Chat: toque no nome ou na foto de alguém para abrir o perfil. Dá para dar um apelido que só você vê", "Chat: mensagens novas entram com uma animação suave", "Destaques da tela inicial: deslizam só para os lados, um por vez, sem uma foto invadir a outra", "Mestre: as abas da campanha viram uma barra arredondada com símbolos, embaixo no celular e na lateral no computador", "Mestre: Preparar combate, para montar inimigos (digitados ou do Bestiário), iniciativas e a ordem do turno antes de iniciar, sem os jogadores verem", "Quadro branco: mover e redimensionar itens com o dedo no celular, alças nos 4 cantos, opções numa barra embaixo, encaixar na grade e sincronização por quadro entre aparelhos", "Sua conta: Excluir conta agora apaga todos os seus dados do site, e o novo botão Baixar meus dados gera uma cópia de tudo", "Nova Política de Privacidade e Termos de Uso, com consentimento no primeiro login e aviso no chat público de que todos veem as mensagens", "D&D 5e: ficha e regras atualizadas para as regras de 2024 (SRD 5.2), com 338 magias, classes, subclasses, espécies com linhagens, antecedentes, talentos, condições, maestria em armas e exaustão nova. Fichas antigas são convertidas sozinhas", "Claríssima Luceat agora também aparece na versão pública", "A Ruptura agora aparece na versão pública e foi atualizada com o livro novo: atributos em 2d6 (fica o maior), 6 classes (Sobrevivente, Combatente e Ritualístico são novas), habilidades complementares, entidades e seus poderes, truques, 99 rituais, armas, armaduras, itens farmacêuticos, carga e condições com descrição. Fichas antigas abrem sem perder nada", "Ruptura: cada perícia agora mostra o atributo dela ao lado do valor, e o valor já soma o atributo quando a mesa rola 1d20 + atributo + bônus. Vale para as fichas que já existem", "Comunidade: nova aba Livros, para baixar em PDF os livros de Clarissima Luceat e A Ruptura, com filtro por sistema", "A Ruptura: ficha organizada como a de Tormenta, com as abas Geral, Perícias, Combate, Habilidades, Rituais, Itens e Notas. A aba Combate reúne Recursos, Defesa, Ataques e Condições, e no computador a ficha abre em painéis lado a lado", "A Ruptura: Defesa calculada como 10 + Velocidade + bônus de terceiros (armaduras, escudos e habilidades somam sozinhos)", "A Ruptura: perícia treinada soma +2 sozinha. Nas fichas em que esse +2 tinha sido posto à mão no bônus extra, ele sai do extra para não contar em dobro, e o total fica igual", "A Ruptura: bônus de itens equipados somam nas perícias e na Defesa. Qualquer item pode ter bônus de Defesa, bônus em perícias e bônus em perícias treinadas (a Armadura da Ruptura já vem com +2 nas treinadas)", "A Ruptura: aviso na aba Geral quando há ponto de atributo para distribuir ou o aumento de atributo dos níveis 5 e 17 ainda não foi escolhido, com botão para escolher", "Tela inicial: os destaques ganharam fundos ilustrados (coração de cristal nas Doações, balões de conversa no Chat, mapa do tesouro no Roadmap e ficha com d20 em Crie a sua ficha), leves e legíveis no celular e no computador"]},
+{v:'6.10',d:'07/12/2026',i:["Visual novo: tema escuro azul-marinho com detalhes em verde e tela inicial com destaques para Doações, Chat, Roadmap e Crie a sua ficha", "Navegação nova: barra de baixo com Fichas, Sistemas, Comunidade, Mestre e Perfil. O Tutorial e o código de acesso ficam no Perfil", "No computador, o menu (Fichas, Sistemas, Comunidade, Mestre e Perfil) fica na lateral esquerda, centralizado e com um item embaixo do outro, e não cobre mais o campo de mensagem do chat. No celular continua embaixo", "Tela inicial: o lápis ao lado de Escolha o sistema deixa você esconder os sistemas que não joga e mudar a ordem deles. As fichas dos sistemas escondidos continuam salvas, e com login a escolha vale em todos os aparelhos", "Comunidade: abas Explorar, Minha biblioteca e Chat", "Chat público: converse com todo mundo do site, com até 500 caracteres por mensagem e filtro de palavrões. Aparecem as últimas 30 mensagens, e as anteriores carregam ao rolar para cima", "Chat privado: conversas entre duas pessoas com criptografia de ponta a ponta", "Mestre: a aba do Mestre fica igual em todos os aparelhos da sua conta, e o servidor da campanha passa para o último aparelho usado", "Aba Combate: Recursos, Defesa (com as resistências) e Ataques aparecem primeiro, e depois o resto", "Poderes: os cards mostram só o nome e uma setinha. Toque para ler a descrição; os botões de gastar PM ou PE continuam à vista", "Escolhas feitas, como o Caminho do Arcanista, se fecham e mostram só o que foi escolhido. Toque na setinha para abrir de novo e trocar", "Ordem Paranormal: textos maiores e atributos mais fáceis de distribuir, com − e + em cada atributo e os pontos restantes em destaque", "Nova cena e Novo dia agora ficam lado a lado", "Doações: nova tela com QR code e Pix copia e cola. Quem doar a partir de R$ 1 pode pedir a TAG de apoiador, que aparece no perfil e no chat", "Perfil: a sua foto aparece no botão Perfil da barra de baixo", "Nova TAG ★ Criador no perfil e no chat, só para o criador do site", "Roadmap: Aniquilação aparece como um sistema independente, e entrou o card dos Arquivos Secretos, de Ordem Paranormal", "Carro-casa: toda base do grupo vem com um Quarto coletivo fixo com 10 camas (5 beliches), que não gasta espaço do porte e não pode ser demolido", "Chat privado: a primeira mensagem vira um pedido de conversa, e quem recebe escolhe Aceitar, Recusar ou Bloquear", "Chat: toque no nome ou na foto de alguém para abrir o perfil. Dá para dar um apelido que só você vê", "Chat: mensagens novas entram com uma animação suave", "Destaques da tela inicial: deslizam só para os lados, um por vez, sem uma foto invadir a outra", "Mestre: as abas da campanha viram uma barra arredondada com símbolos, embaixo no celular e na lateral no computador", "Mestre: Preparar combate, para montar inimigos (digitados ou do Bestiário), iniciativas e a ordem do turno antes de iniciar, sem os jogadores verem", "Quadro branco: mover e redimensionar itens com o dedo no celular, alças nos 4 cantos, opções numa barra embaixo, encaixar na grade e sincronização por quadro entre aparelhos", "Sua conta: Excluir conta agora apaga todos os seus dados do site, e o novo botão Baixar meus dados gera uma cópia de tudo", "Nova Política de Privacidade e Termos de Uso, com consentimento no primeiro login e aviso no chat público de que todos veem as mensagens", "D&D 5e: ficha e regras atualizadas para as regras de 2024 (SRD 5.2), com 338 magias, classes, subclasses, espécies com linhagens, antecedentes, talentos, condições, maestria em armas e exaustão nova. Fichas antigas são convertidas sozinhas", "Claríssima Luceat agora também aparece na versão pública", "A Ruptura agora aparece na versão pública e foi atualizada com o livro novo: atributos em 2d6 (fica o maior), 6 classes (Sobrevivente, Combatente e Ritualístico são novas), habilidades complementares, entidades e seus poderes, truques, 99 rituais, armas, armaduras, itens farmacêuticos, carga e condições com descrição. Fichas antigas abrem sem perder nada", "Ruptura: cada perícia agora mostra o atributo dela ao lado do valor, e o valor já soma o atributo quando a mesa rola 1d20 + atributo + bônus. Vale para as fichas que já existem", "Comunidade: nova aba Livros, para baixar em PDF os livros de Clarissima Luceat e A Ruptura, com filtro por sistema", "A Ruptura: ficha organizada como a de Tormenta, com as abas Geral, Perícias, Combate, Habilidades, Rituais, Itens e Notas. A aba Combate reúne Recursos, Defesa, Ataques e Condições, e no computador a ficha abre em painéis lado a lado", "A Ruptura: Defesa calculada como 10 + Velocidade + bônus de terceiros (armaduras, escudos e habilidades somam sozinhos)", "A Ruptura: perícia treinada soma +2 sozinha. Nas fichas em que esse +2 tinha sido posto à mão no bônus extra, ele sai do extra para não contar em dobro, e o total fica igual", "A Ruptura: bônus de itens equipados somam nas perícias e na Defesa. Qualquer item pode ter bônus de Defesa, bônus em perícias e bônus em perícias treinadas (a Armadura da Ruptura já vem com +2 nas treinadas)", "A Ruptura: aviso na aba Geral quando há ponto de atributo para distribuir ou o aumento de atributo dos níveis 5 e 17 ainda não foi escolhido, com botão para escolher", "Tela inicial: os destaques ganharam fundos ilustrados (coração de cristal nas Doações, balões de conversa no Chat, mapa do tesouro no Roadmap e ficha com d20 em Crie a sua ficha), leves e legíveis no celular e no computador", "Comunidade: nova aba Mesas, para achar gente para jogar mesas gratuitas. Jogadores e mestres anunciam com sistema, dias e horário, as vagas enchem as bolinhas e, quando a mesa completa, todos têm 24 horas para confirmar (com aviso por e-mail). Quem não confirma sai e a vaga reabre. Com todos confirmados, o grupo da mesa aparece no chat privado, com criptografia de ponta a ponta"]},
 {v:'6.9',d:'03/12/2026',i:["Feiticeiros & Maldições: a lista do seletor de habilidades, talentos e aptidões volta a rolar quando há muitos itens, sem travar a ficha."]},
 {v:'6.8',d:'02/12/2026',i:["Mestre: nova regra opcional de Bases do Heróis de Arton. Monte tipo, porte, cômodos e mobílias na aba Base, e os jogadores acompanham pela mesa online", "Bases: os jogadores juntam dinheiro da ficha para comprar melhorias, com barra de progresso, e o mestre constrói na hora ou cancela e devolve o dinheiro", "Mestre: dá para esconder a base dos jogadores quando quiser", "Mestre: envie modelos 3D (.glb, .gltf, .stl, .obj) e os jogadores giram e dão zoom na hora, no próprio celular", "Mestre: com muitas abas na campanha, elas ficam em duas linhas no celular"]},
 {v:'6.7',d:'02/12/2026',i:["Mestre: a aba Jogadores mostra só o Resumo do grupo, com raça, classe, nível e condições em cada linha", "Dado de recursos oficial: agora o dado desce quando cair 1 ou 2, e quem cria a própria regra escolhe esse limite"]},
@@ -10751,7 +11116,7 @@ window.campCompl=(c,done)=>compOpen({titulo:'Complementos da campanha',texto:'Ma
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-t20slim]');if(!b||typeof cur==='undefined'||!cur)return;cur.semlim=cur.semlim?0:1;save();sheet();toast(cur.semlim?'Sem limites ligado nesta ficha':'Limites das regras de volta')});
 // ===== PRIVACIDADE, TERMOS E SOBRE (LGPD) =====
 (()=>{
-const LG_NOME='Leonardo Müller',LG_MAIL='leonardomullerdomingos16@gmail.com',LG_DATA='07/12/2026';
+const LG_NOME='Leonardo Müller',LG_MAIL='leonardomullerdomingos16@gmail.com',LG_DATA='08/12/2026';
 const only=()=>Array.isArray(window.FC_ONLY)?window.FC_ONLY:null;
 const M=`<a href="mailto:${LG_MAIL}">${LG_MAIL}</a>`;
 const P=(t,b)=>`<p><b>${t}</b> ${b}</p>`;
@@ -10769,31 +11134,33 @@ ${P('Sem login.','Tudo fica só no seu aparelho (no armazenamento do navegador) 
 <tr><td>Perfil: nickname, bio, cor, como você joga, sistemas, desde quando usa o app e, só se você marcar, a foto do Google</td><td>Mostrar quem você é na Comunidade e no chat</td><td>Qualquer pessoa no app</td></tr>
 <tr><td>Publicações na Comunidade (nome, descrição, conteúdo, autor pelo @nickname, datas e downloads) e a marca de quais você baixou</td><td>Compartilhar criações</td><td>Publicações: qualquer pessoa. Marcas de download: só a contagem</td></tr>
 <tr><td>Chat público: @nickname, mensagem e horário</td><td>Conversar com quem usa o app</td><td>Todas as pessoas logadas</td></tr>
-<tr><td>Chat privado: mensagens cifradas, chaves públicas dos seus aparelhos, com quem você conversa e quando</td><td>Conversa entre duas pessoas</td><td>O conteúdo, só vocês dois; o servidor só guarda o texto cifrado</td></tr>
+<tr><td>Chat privado: mensagens cifradas, chaves públicas dos seus aparelhos, com quem você conversa e quando</td><td>Conversa entre duas pessoas e grupo de cada mesa confirmada</td><td>O conteúdo, só as pessoas da conversa; o servidor só guarda o texto cifrado</td></tr>
+<tr><td>Mesas: anúncios (sistema, dias e horário, onde jogam, vagas, nome e detalhes da campanha e recado), quem está em cada mesa pelo @nickname e quem confirmou presença</td><td>Achar gente para jogar e formar a mesa</td><td>Todas as pessoas logadas</td></tr>
 <tr><td>Sugestões e pedidos de TAG: a mensagem, o contato que você escrever, a versão do app, o navegador e o aparelho e, se você estiver logado, nome e e-mail da conta. No pedido de TAG, também o nome usado no Pix e o dia ou valor</td><td>Responder, corrigir problemas e conferir doações</td><td>Só o responsável</td></tr>
 <tr><td>Denúncias de publicações (motivo e conta que denunciou), banimentos (conta, nome, motivo e data) e registros do modo administrador</td><td>Moderação e segurança da comunidade</td><td>Só o responsável</td></tr>
 <tr><td>Código de acesso aos sistemas extras: nome, e-mail, código usado e data</td><td>Controlar quem tem acesso</td><td>Só o responsável</td></tr>
 <tr><td>Contador de visitas (uma por aparelho por dia, sem identificar a pessoa)</td><td>Saber quantas pessoas usam o app</td><td>Só o responsável</td></tr></table>
 <p>Não pedimos CPF, telefone nem endereço. Não usamos cookies de rastreamento nem ferramentas de análise ou de anúncios. O navegador guarda no seu aparelho as fichas, as preferências e a chave privada do chat, que nunca sai dele.</p>
 ${P('Mesa online e envio de fichas.','Na mesa online, no “Enviar para alguém” e no “Passar fichas para outro aparelho”, os dados vão cifrados com o código da campanha ou do envio por servidores públicos de mensagens (MQTT: EMQX, HiveMQ e Eclipse Mosquitto), fora do Brasil. Sem o código, ninguém lê. Os envios são apagados quando o outro aparelho recebe ou quando o código vence; as mensagens da campanha podem ficar guardadas nesses servidores, sempre cifradas, até serem substituídas ou apagadas.')}
+${P('Avisos das Mesas por e-mail.','Quando uma mesa em que você está completa, o app manda um e-mail para o endereço da sua conta Google avisando que você tem 24 horas para confirmar a presença, e um lembrete perto do fim do prazo. O envio é feito pelo Gmail do responsável, por um script do Google Apps Script que lê o endereço direto do login do Firebase. O e-mail é usado só para esses avisos e não aparece para ninguém da mesa.')}
 ${P('Doações.','A doação por Pix acontece no app do seu banco: o Falha Crítica não recebe dados de pagamento. Como em qualquer Pix, o responsável vê no extrato o nome de quem doou. A TAG de apoiador é dada à mão e fica visível no seu perfil e no chat.')}
 ${P('Com quem compartilhamos.','Não vendemos nem cedemos seus dados. Eles passam por serviços que fazem o app funcionar: o Google (login, banco de dados Firebase, fontes de texto e o código do Firebase), o GitHub (hospedagem do site), os servidores MQTT da mesa online e as redes Cloudflare (cdnjs) e jsDelivr, de onde vem o modelo 3D. Esses serviços recebem pelo menos o seu endereço IP. As pessoas da sua campanha veem a ficha que você ligar a ela.')}
 ${P('Transferência internacional.','Esses serviços têm servidores nos Estados Unidos e em outros países. A transferência é necessária para prestar o serviço que você pediu (LGPD, art. 33, IX).')}
-${P('Base legal.','Conta, fichas, perfil, Comunidade e chat: execução do serviço que você pediu ao criar a conta (art. 7º, V). Moderação, segurança, estatísticas e sugestões: legítimo interesse em manter o app seguro e funcionando (art. 7º, IX). Mostrar a foto do Google no perfil: o seu consentimento, que você retira desmarcando a opção (art. 7º, I).')}
+${P('Base legal.','Conta, fichas, perfil, Comunidade, chat, Mesas e os avisos das Mesas por e-mail: execução do serviço que você pediu ao criar a conta (art. 7º, V). Moderação, segurança, estatísticas e sugestões: legítimo interesse em manter o app seguro e funcionando (art. 7º, IX). Mostrar a foto do Google no perfil: o seu consentimento, que você retira desmarcando a opção (art. 7º, I).')}
 ${P('Quanto tempo guardamos.','Enquanto a conta existir. As mensagens do chat público ficam até você ou o responsável apagar. Registros de banimento ficam enquanto forem necessários para a segurança da comunidade.')}
-${P('Excluir a conta.','Em Sua conta › “Excluir conta e todos os dados”, o app apaga da nuvem as fichas e campanhas, o perfil e o nickname, as suas mensagens do chat público e do privado, as chaves do chat, as suas publicações, as sugestões que você mandou, o registro de código e o login. Se alguma parte não puder ser apagada na hora, o app envia um pedido automático e o responsável a apaga em até 15 dias. As fichas do seu aparelho continuam nele até você apagar. Conversas privadas que a outra pessoa recebeu continuam no aparelho e no chat dela.')}
+${P('Excluir a conta.','Em Sua conta › “Excluir conta e todos os dados”, o app apaga da nuvem as fichas e campanhas, o perfil e o nickname, as suas mensagens do chat público, do privado e dos grupos de mesa, as chaves do chat, tira você das mesas em que estava (o anúncio passa para outra pessoa da mesa ou some, se ficar vazio), as suas publicações, as sugestões que você mandou, o registro de código e o login. Se alguma parte não puder ser apagada na hora, o app envia um pedido automático e o responsável a apaga em até 15 dias. As fichas do seu aparelho continuam nele até você apagar. Conversas privadas que a outra pessoa recebeu continuam no aparelho e no chat dela.')}
 ${P('Seus direitos.',`Pela LGPD (art. 18), você pode confirmar se tratamos seus dados, acessá-los, corrigi-los, pedir anonimização, bloqueio ou eliminação, levar seus dados para outro serviço, saber com quem são compartilhados e retirar o consentimento. No app: em Sua conta › “Baixar meus dados” você recebe uma cópia em arquivo; o perfil se corrige na tela Perfil (nome e foto vêm da conta Google); e “Excluir conta e todos os dados” apaga tudo. Para qualquer outro pedido, escreva para ${M}; respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).`)}
-${P('Crianças e adolescentes.','O app é feito para maiores de 18 anos. Adolescentes só podem usar com a autorização do pai, da mãe ou de um responsável, e crianças menores de 12 anos só com o consentimento específico de um deles (LGPD, art. 14). Ao entrar, pedimos essa confirmação. Um responsável pode pedir a exclusão da conta de um menor pelo e-mail acima. Não compartilhe dados pessoais no chat.')}
+${P('Crianças e adolescentes.','O app é feito para maiores de 18 anos. Adolescentes só podem usar com a autorização do pai, da mãe ou de um responsável, e crianças menores de 12 anos só com o consentimento específico de um deles (LGPD, art. 14). As Mesas, onde você combina de jogar com pessoas que não conhece, são só para maiores de 18 anos. Ao entrar, pedimos essa confirmação. Um responsável pode pedir a exclusão da conta de um menor pelo e-mail acima. Não compartilhe dados pessoais no chat.')}
 ${P('Segurança.','Usamos conexão segura (HTTPS), regras de acesso no banco de dados, criptografia de ponta a ponta no chat privado e criptografia na mesa online. Se acontecer um incidente de segurança que possa trazer risco ou dano relevante, avisaremos as pessoas afetadas e a ANPD, como manda a LGPD.')}
 ${P('Mudanças.','Se esta política mudar, a data no topo será atualizada e o app pede a sua confirmação de novo.')}`,
 termos:()=>`<p class="mut">Atualizados em ${LG_DATA}</p>
 <p>Ao usar o Falha Crítica, você concorda com estes termos. Se não concordar, não use o app.</p>
 ${P('O que é.','Uma ferramenta gratuita de fichas e campanhas de RPG feita por fãs, para uso pessoal e em mesas de jogo. Não substitui os livros oficiais.')}
-${P('Idade.','O app é para maiores de 18 anos. Menores só podem usar com a autorização do pai, da mãe ou de um responsável.')}
+${P('Idade.','O app é para maiores de 18 anos. Menores só podem usar com a autorização do pai, da mãe ou de um responsável. As Mesas são só para maiores de 18 anos, sem exceção.')}
 ${P('Sua conta.','Você entra com sua conta Google e responde pelo que acontece nela. Não compartilhe o acesso.')}
 ${P('Seu conteúdo.','Fichas, anotações e arquivos que você cria ou envia continuam seus. Você nos autoriza apenas a guardá-los e mostrá-los a você e a quem você escolher: as pessoas das suas campanhas, quem recebe um envio seu e, no caso do perfil, das publicações da Comunidade e do chat público, todas as pessoas do app.')}
-${P('Conduta.','Na Comunidade, no chat e na mesa online, não envie conteúdo ilegal, ofensivo, discriminatório, sexual envolvendo menores, nem dados pessoais de outras pessoas, e não viole direitos de terceiros. Não tente acessar dados de outras pessoas nem sobrecarregar o serviço.')}
-${P('Moderação.','O responsável pode apagar mensagens e publicações e suspender ou banir contas que violem estes termos. Você pode denunciar publicações na Comunidade.')}
+${P('Conduta.','Na Comunidade, no chat e na mesa online, não envie conteúdo ilegal, ofensivo, discriminatório, sexual envolvendo menores, nem dados pessoais de outras pessoas, e não viole direitos de terceiros. As mesas anunciadas no app são sempre gratuitas: não cobre para jogar nem use o anúncio para vender algo. Não tente acessar dados de outras pessoas nem sobrecarregar o serviço.')}
+${P('Moderação.','O responsável pode apagar mensagens e publicações e suspender ou banir contas que violem estes termos. Você pode denunciar publicações na Comunidade e anúncios de mesas.')}
 ${P('Doações.','Doar é opcional e não libera nenhuma função do app. A TAG de apoiador é só um agradecimento.')}
 ${P('Sem garantia.','O app é oferecido como está, sem garantia de funcionamento contínuo. Faça backup das fichas importantes. Não respondemos por perdas de dados nem por decisões tomadas com base nos cálculos do app.')}
 ${P('Encerramento.','Você pode excluir sua conta e todos os dados quando quiser, em Sua conta. Podemos encerrar o serviço, avisando com pelo menos 30 dias para você baixar seus dados.')}

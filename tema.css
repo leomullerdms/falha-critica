@@ -190,6 +190,8 @@ html.fxapp input[type=search],html.fxapp .hbw input[type=text]{border:1px solid 
 .fx-seg button.on{color:#03231a}
 .fx-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n));border-radius:12px;background:var(--fx-em);box-shadow:0 8px 18px -10px rgba(16,185,129,.8);transform:translateX(calc(var(--i,0) * (100% + 4px)));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.fx-ind{transition:none}}
+/* com 4 abas (Explorar · Biblioteca · Mesas · Chat) no celular: sem ícones, para os nomes caberem */
+@media (max-width:520px){.fx-seg button{gap:0;padding:0 2px;font-size:13.5px}.fx-seg button svg{display:none}}
 
 /* extras do Perfil e Roadmap no rodapé */
 .fx-xl{display:flex;flex-direction:column;gap:12px;margin:22px 0 10px}

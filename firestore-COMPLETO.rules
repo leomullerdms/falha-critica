@@ -1,0 +1,380 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function dono() {
+      return request.auth != null
+        && request.auth.token.email == 'leonardomullerdomingos16@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /xsys/config {
+      allow read: if request.auth != null;
+      allow write: if dono();
+    }
+
+    match /xsys/config/codes/{h} {
+      allow read: if request.auth != null;
+      allow write: if dono();
+    }
+
+    match /xsys/config/users/{uid} {
+      allow read: if dono() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if dono() || (request.auth != null && request.auth.uid == uid);
+    }
+
+    match /xsys/admin {
+      allow read, write: if dono();
+    }
+
+    match /sug/{id} {
+      allow create: if request.resource.data.m is string
+        && request.resource.data.m.size() > 0
+        && request.resource.data.m.size() <= 4000
+        && request.resource.data.r == false;
+      allow read, update, delete: if dono();
+      // LGPD: a pessoa lê e apaga as sugestões que ela mesma mandou
+      allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // ---- Comunidade + Administração ----
+    function fcAdm() {
+      return request.auth != null && (
+        request.auth.token.email == 'leonardomullerdomingos16@gmail.com'
+        || exists(/databases/$(database)/documents/adm/$(request.auth.uid)));
+    }
+    function fcBanido() {
+      return exists(/databases/$(database)/documents/ban/$(request.auth.uid));
+    }
+    // quem digita o código de administrador no app vira administrador
+    match /adm/{u} {
+      allow read: if request.auth != null && request.auth.uid == u;
+      allow create, update: if request.auth != null && request.auth.uid == u
+        && request.resource.data.c == 'ADM-9R6G-T6RM';
+      allow delete: if request.auth != null && request.auth.uid == u;
+    }
+    // banidos da comunidade
+    match /ban/{u} {
+      allow read: if request.auth != null && (request.auth.uid == u || fcAdm());
+      allow write: if fcAdm();
+    }
+    // painel: o administrador pode contar contas e fichas
+    match /users/{u} {
+      allow read: if fcAdm();
+    }
+    match /{path=**}/fichas/{f} {
+      allow read: if fcAdm();
+    }
+    match /{path=**}/den/{u} {
+      allow read: if fcAdm();
+    }
+    // visitas (cada aparelho soma 1 por dia)
+    match /stats_dias/{dia} {
+      allow read: if fcAdm();
+      allow create: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+    }
+    match /stats/{d} {
+      allow read: if fcAdm();
+      allow create: if d == 'geral' && request.resource.data.keys().hasOnly(['dev']) && request.resource.data.dev == 1;
+      allow update: if d == 'geral' && request.resource.data.keys().hasOnly(['dev']) && request.resource.data.dev == resource.data.dev + 1;
+    }
+    // perfil público e nickname único
+    match /nick/{n} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && n.matches('^[a-z0-9_.]{3,20}$')
+        && getAfter(/databases/$(database)/documents/perfil/$(request.auth.uid)).data.nk == n;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    match /perfil/{u} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == u
+        && request.resource.data.nk is string
+        && getAfter(/databases/$(database)/documents/nick/$(request.resource.data.nk)).data.uid == u
+        && request.resource.data.bio is string && request.resource.data.bio.size() <= 200;
+      allow delete: if request.auth != null && request.auth.uid == u;
+    }
+    match /comunidade/{id} {
+      allow read: if true;
+      // publicar: logado, não banido, com o próprio id, sempre como "Não revisado" (rv == false)
+      allow create: if fcAdm() || (request.auth != null && !fcBanido()
+        && request.resource.data.uid == request.auth.uid
+        && id.matches(request.auth.uid + '_.*')
+        && request.resource.data.dl == 0
+        && request.resource.data.rv == false
+        && request.resource.data.x is string && request.resource.data.x.size() < 400000
+        && request.resource.data.n is string && request.resource.data.n.size() <= 80
+        && request.resource.data.d is string && request.resource.data.d.size() <= 1500);
+      allow update: if fcAdm() || (request.auth != null && (
+          // o autor atualiza (volta para "Não revisado", sem mexer nos downloads)
+          (!fcBanido() && resource.data.uid == request.auth.uid
+            && request.resource.data.uid == resource.data.uid
+            && request.resource.data.dl == resource.data.dl
+            && request.resource.data.rv == false
+            && request.resource.data.x.size() < 400000)
+          // qualquer conta soma 1 download, uma vez só
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dl'])
+            && request.resource.data.dl == resource.data.dl + 1
+            && !exists(/databases/$(database)/documents/comunidade/$(id)/dl/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/comunidade/$(id)/dl/$(request.auth.uid)))));
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || fcAdm());
+      match /dl/{u} {
+        allow read, create: if request.auth != null && request.auth.uid == u;
+      }
+      match /den/{u} {
+        allow create, update: if request.auth != null && request.auth.uid == u;
+        allow read, delete: if fcAdm();
+      }
+    }
+
+    // ---------- CHAT (início) ----------
+    function chatIn() { return request.auth != null; }
+    function chatBan() { return exists(/databases/$(database)/documents/ban/$(request.auth.uid)); }
+    function chatAdm() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email == 'leonardomullerdomingos16@gmail.com';
+    }
+
+    // Chat público: quem está logado lê; escreve só com o próprio nickname, até 500 caracteres,
+    // no máximo 1 mensagem a cada 2 segundos (chat_rl). Apaga: o autor ou o administrador.
+    match /chat_pub/{id} {
+      allow read: if chatIn();
+      allow create: if chatIn() && !chatBan()
+        && request.resource.data.keys().hasOnly(['u', 'n', 'x', 't'])
+        && request.resource.data.u == request.auth.uid
+        && request.resource.data.x is string
+        && request.resource.data.x.size() > 0 && request.resource.data.x.size() <= 500
+        && request.resource.data.n is string
+        && request.resource.data.n == get(/databases/$(database)/documents/perfil/$(request.auth.uid)).data.nk
+        && request.resource.data.t == request.time
+        && getAfter(/databases/$(database)/documents/chat_rl/$(request.auth.uid)).data.t == request.time;
+      allow delete: if chatIn() && (resource.data.u == request.auth.uid || chatAdm());
+    }
+    match /chat_rl/{uid} {
+      allow read: if chatIn() && request.auth.uid == uid;
+      allow create: if chatIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
+      allow update: if chatIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time
+        && request.time > resource.data.t + duration.value(2, 's');
+      allow delete: if chatIn() && request.auth.uid == uid;
+    }
+
+    // Chaves PÚBLICAS de cada aparelho (a chave privada nunca sai do aparelho).
+    match /chatkeys/{uid}/dev/{dev} {
+      allow read: if chatIn();
+      allow write: if chatIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['x', 'y', 't'])
+        && request.resource.data.x is string && request.resource.data.x.size() < 100
+        && request.resource.data.y is string && request.resource.data.y.size() < 100;
+    }
+
+    // Chat privado: só as duas pessoas da conversa leem e escrevem. O conteúdo vai cifrado.
+    // Pedido de conversa: a primeira mensagem cria a conversa com st 'pend' e by = quem pediu.
+    // Quem pediu só manda essa mensagem; a outra pessoa aceita ('ok'), recusa ('rec') ou bloqueia ('blk').
+    // Conversas antigas, sem st, valem como aceitas.
+    function dmD() { return request.resource.data; }
+    function dmSt(d) { return d.get('st', 'ok'); }
+    function dmSame() { return dmD().t == resource.data.t && dmD().lu == resource.data.lu; }
+    match /dm/{cid} {
+      allow read: if chatIn() && request.auth.uid in resource.data.u;
+      allow create: if chatIn() && !chatBan()
+        && dmD().keys().hasOnly(['u', 't', 'lu', 'st', 'by'])
+        && dmD().u is list && dmD().u.size() == 2
+        && request.auth.uid in dmD().u
+        && dmD().u[0] < dmD().u[1]
+        && cid == dmD().u[0] + '_' + dmD().u[1]
+        && dmD().lu == request.auth.uid
+        && dmD().t == request.time
+        && dmD().st == 'pend' && dmD().by == request.auth.uid;
+      allow update: if chatIn()
+        && request.auth.uid in resource.data.u
+        && dmD().keys().hasOnly(['u', 't', 'lu', 'st', 'by', 'bk'])
+        && dmD().u == resource.data.u
+        && dmD().get('by', '') == resource.data.get('by', '')
+        && (
+          // mensagem nova numa conversa aceita
+          (!chatBan() && dmSt(resource.data) == 'ok' && dmSt(dmD()) == 'ok'
+            && dmD().lu == request.auth.uid && dmD().t == request.time
+            && dmD().get('bk', '') == resource.data.get('bk', ''))
+          // quem recebeu o pedido aceita ou recusa
+          || (dmSt(resource.data) in ['pend', 'rec'] && request.auth.uid != resource.data.get('by', '')
+            && dmD().st in ['ok', 'rec'] && !('bk' in dmD()) && dmSame())
+          // qualquer um dos dois bloqueia
+          || (dmSt(resource.data) != 'blk' && dmD().st == 'blk' && dmD().bk == request.auth.uid && dmSame())
+          // só quem bloqueou desbloqueia
+          || (dmSt(resource.data) == 'blk' && resource.data.bk == request.auth.uid
+            && dmD().st == 'ok' && !('bk' in dmD()) && dmSame())
+        );
+      match /m/{mid} {
+        allow read: if chatIn()
+          && request.auth.uid in get(/databases/$(database)/documents/dm/$(cid)).data.u;
+        allow create: if chatIn() && !chatBan()
+          && request.auth.uid in getAfter(/databases/$(database)/documents/dm/$(cid)).data.u
+          && (
+            // conversa aceita
+            dmSt(getAfter(/databases/$(database)/documents/dm/$(cid)).data) == 'ok'
+            // ou a mensagem do pedido, criada junto com a conversa
+            || (!exists(/databases/$(database)/documents/dm/$(cid))
+              && getAfter(/databases/$(database)/documents/dm/$(cid)).data.st == 'pend'
+              && getAfter(/databases/$(database)/documents/dm/$(cid)).data.by == request.auth.uid)
+          )
+          && request.resource.data.keys().hasOnly(['f', 't', 'sd', 'sx', 'sy', 'iv', 'c', 'k'])
+          && request.resource.data.f == request.auth.uid
+          && request.resource.data.t == request.time
+          && request.resource.data.c is string && request.resource.data.c.size() <= 12000
+          && request.resource.data.k is map && request.resource.data.k.size() <= 20;
+        allow delete: if chatIn() && resource.data.f == request.auth.uid;
+      }
+    }
+    // ---------- CHAT (fim) ----------
+
+    // ---------- MESAS (início) ----------
+    // Aba Mesas (Comunidade): anúncios de mesas GRATUITAS para achar jogadores ou mestre.
+    // mesa/{id}: dn (dono do anúncio), cr ('jog' ou 'mes': quem criou), sis, so (outro sistema), dias, hi, hf,
+    //   fq (frequência), on (onde: Discord, Roll20...), vg (vagas de jogador), ms (mestre ou ''), j (jogadores),
+    //   m (todo mundo: mestre + jogadores), n (nome da campanha), d (detalhes), ob (recado de quem criou),
+    //   st ('ab' aberta, 'cf' completa e confirmando, 'ok' todos confirmaram), ft (quando completou), cf (quem confirmou), c, u.
+    // Quando a mesa completa, todos têm 24 h para confirmar. Depois do prazo, qualquer pessoa logada
+    // (ou o Google Apps Script do dono) tira só quem não confirmou e a vaga reabre.
+    function msIn() { return request.auth != null; }
+    function msMe() { return request.auth.uid; }
+    function msBan() { return exists(/databases/$(database)/documents/ban/$(request.auth.uid)); }
+    function msPrazo(r) { return r.ft + duration.value(24, 'h'); }
+    function msGrupo(d) { return d.ms == '' ? d.j.toSet() : d.j.toSet().union([d.ms].toSet()); }
+    function msCheia(d) { return d.ms != '' && d.j.size() == d.vg; }
+    function msMudou(k) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(k); }
+    function msValida(d) {
+      return d.keys().hasOnly(['dn', 'cr', 'sis', 'so', 'dias', 'hi', 'hf', 'fq', 'on', 'vg', 'ms', 'j', 'm', 'n', 'd', 'ob', 'st', 'ft', 'cf', 'c', 'u'])
+        && d.keys().hasAll(['dn', 'cr', 'sis', 'so', 'dias', 'hi', 'hf', 'fq', 'on', 'vg', 'ms', 'j', 'm', 'n', 'd', 'ob', 'st', 'ft', 'cf', 'c', 'u'])
+        && d.cr in ['jog', 'mes']
+        && d.sis in ['t20', 'op', 'fm', 'rup', 'cl', 'dnd', 'opr', 'out']
+        && d.so is string && d.so.size() <= 40
+        && d.dias is list && d.dias.size() >= 1 && d.dias.size() <= 7
+        && d.hi is string && d.hi.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && d.hf is string && d.hf.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && d.fq in ['s', 'q', 'm', 'u']
+        && d.on is string && d.on.size() <= 60
+        && d.vg is int && d.vg >= 1 && d.vg <= 7
+        && d.ms is string
+        && d.j is list && d.j.size() <= d.vg && d.j.toSet().size() == d.j.size()
+        && d.m is list && d.m.toSet() == msGrupo(d) && d.m.size() == msGrupo(d).size()
+        && d.m.size() == d.j.size() + (d.ms == '' ? 0 : 1)
+        && d.dn in d.m
+        && d.n is string && d.n.size() <= 80
+        && d.d is string && d.d.size() <= 1000
+        && d.ob is string && d.ob.size() <= 300
+        && d.cf is list && d.m.toSet().hasAll(d.cf) && d.cf.toSet().size() == d.cf.size()
+        && d.u == request.time
+        && (msCheia(d)
+          ? (d.ft is timestamp && d.st == (d.cf.toSet() == d.m.toSet() ? 'ok' : 'cf'))
+          : (d.st == 'ab' && d.ft == null));
+    }
+    match /mesa/{id} {
+      allow read: if msIn();
+      allow create: if msIn() && !msBan()
+        && msValida(request.resource.data)
+        && request.resource.data.dn == msMe()
+        && request.resource.data.c == request.time
+        && request.resource.data.st == 'ab' && request.resource.data.cf.size() == 0
+        && ((request.resource.data.cr == 'jog' && request.resource.data.j == [msMe()] && request.resource.data.ms == ''
+              && request.resource.data.n == '' && request.resource.data.d == '')
+          || (request.resource.data.cr == 'mes' && request.resource.data.j.size() == 0 && request.resource.data.ms == msMe()));
+      allow update: if msIn() && msValida(request.resource.data) && (
+          // entrar como jogador
+          (!msBan() && resource.data.st == 'ab' && !(msMe() in resource.data.m)
+            && msMudou(['j', 'm', 'st', 'ft', 'u'])
+            && request.resource.data.j == resource.data.j.concat([msMe()])
+            && (!msCheia(request.resource.data) || request.resource.data.ft == request.time))
+          // entrar como mestre (pode já dar nome e detalhes à campanha)
+          || (!msBan() && resource.data.st == 'ab' && resource.data.ms == '' && !(msMe() in resource.data.m)
+            && msMudou(['ms', 'm', 'st', 'ft', 'n', 'd', 'u'])
+            && request.resource.data.ms == msMe()
+            && (!msCheia(request.resource.data) || request.resource.data.ft == request.time))
+          // sair da mesa (a vaga reabre; se era o dono, o anúncio passa para outra pessoa da mesa)
+          || (msMe() in resource.data.m
+            && msMudou(['j', 'ms', 'm', 'cf', 'st', 'ft', 'dn', 'n', 'd', 'u'])
+            && request.resource.data.j == resource.data.j.removeAll([msMe()])
+            && request.resource.data.ms == (resource.data.ms == msMe() ? '' : resource.data.ms)
+            && request.resource.data.cf == resource.data.cf.removeAll([msMe()])
+            && (resource.data.dn == msMe() || request.resource.data.dn == resource.data.dn)
+            && (resource.data.ms == msMe() || (request.resource.data.n == resource.data.n && request.resource.data.d == resource.data.d)))
+          // confirmar presença dentro das 24 h
+          || (resource.data.st == 'cf' && msMe() in resource.data.m && !(msMe() in resource.data.cf)
+            && request.time < msPrazo(resource.data)
+            && msMudou(['cf', 'st', 'u'])
+            && request.resource.data.cf == resource.data.cf.concat([msMe()]))
+          // prazo vencido: sai só quem não confirmou
+          || (resource.data.st == 'cf' && request.time > msPrazo(resource.data)
+            && msMudou(['j', 'ms', 'm', 'st', 'ft', 'dn', 'n', 'd', 'u'])
+            && request.resource.data.j.toSet() == resource.data.j.toSet().intersection(resource.data.cf.toSet())
+            && request.resource.data.ms == (resource.data.ms in resource.data.cf ? resource.data.ms : '')
+            && (!(resource.data.dn in resource.data.cf) || request.resource.data.dn == resource.data.dn)
+            && (resource.data.ms in resource.data.cf ? (request.resource.data.n == resource.data.n && request.resource.data.d == resource.data.d) : true))
+          // quem criou muda sistema, horário, vagas e recado enquanto a mesa está aberta
+          || (!msBan() && resource.data.dn == msMe() && resource.data.st == 'ab'
+            && msMudou(['sis', 'so', 'dias', 'hi', 'hf', 'fq', 'on', 'vg', 'ob', 'st', 'ft', 'u'])
+            && request.resource.data.st == 'ab')
+          // o mestre dá nome e detalhes à campanha
+          || (!msBan() && resource.data.ms == msMe() && msMudou(['n', 'd', 'u']))
+        );
+      // apagar: quem é dono do anúncio, o administrador, ou qualquer um se o prazo venceu sem ninguém confirmar
+      allow delete: if msIn() && (resource.data.dn == msMe() || fcAdm()
+        || (resource.data.st == 'cf' && request.time > msPrazo(resource.data) && resource.data.cf.size() == 0));
+      // denúncia de um anúncio (só o administrador lê)
+      match /mden/{u} {
+        allow create, update: if msIn() && msMe() == u
+          && request.resource.data.keys().hasOnly(['t', 'w'])
+          && request.resource.data.w is string && request.resource.data.w.size() <= 300;
+        allow read, delete: if fcAdm();
+      }
+    }
+    match /{path=**}/mden/{u} {
+      allow read: if fcAdm();
+    }
+
+    // Grupo da mesa no chat privado (criptografia de ponta a ponta, como as conversas de duas pessoas).
+    // grp/{id da mesa} = {u (pessoas), n (nome), t, lu}  ·  grp/{id}/m/{id} = mensagem cifrada
+    // Só nasce (ou troca de pessoas) quando a mesa está com todos confirmados, e com exatamente as pessoas da mesa.
+    function grpMesa(g) { return get(/databases/$(database)/documents/mesa/$(g)).data; }
+    function grpDaMesa(g) {
+      return request.resource.data.keys().hasOnly(['u', 'n', 't', 'lu'])
+        && grpMesa(g).st == 'ok' && msMe() in grpMesa(g).m
+        && request.resource.data.u is list
+        && request.resource.data.u.toSet() == grpMesa(g).m.toSet()
+        && request.resource.data.u.size() == grpMesa(g).m.size()
+        && request.resource.data.n is string && request.resource.data.n.size() <= 80
+        && request.resource.data.t == request.time && request.resource.data.lu == msMe();
+    }
+    match /grp/{g} {
+      allow read: if msIn() && (resource == null || msMe() in resource.data.u);
+      allow create: if msIn() && !msBan() && grpDaMesa(g);
+      allow update: if msIn() && (
+          // mensagem nova
+          (!msBan() && msMe() in resource.data.u
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'lu'])
+            && request.resource.data.t == request.time && request.resource.data.lu == msMe())
+          // a mesa fechou de novo (com outra pessoa) ou o mestre mudou o nome
+          || (!msBan() && grpDaMesa(g)));
+      match /m/{mid} {
+        allow read: if msIn() && msMe() in get(/databases/$(database)/documents/grp/$(g)).data.u;
+        allow create: if msIn() && !msBan()
+          && msMe() in getAfter(/databases/$(database)/documents/grp/$(g)).data.u
+          && request.resource.data.keys().hasOnly(['f', 't', 'sd', 'sx', 'sy', 'iv', 'c', 'k'])
+          && request.resource.data.f == msMe()
+          && request.resource.data.t == request.time
+          && request.resource.data.c is string && request.resource.data.c.size() <= 12000
+          && request.resource.data.k is map && request.resource.data.k.size() <= 100;
+        allow delete: if msIn() && resource.data.f == msMe();
+      }
+    }
+    // ---------- MESAS (fim) ----------
+
+  }
+}

@@ -134,6 +134,8 @@ html.fcx #fcdr .fcdi{border-radius:16px;border:1px solid var(--fx-line);backgrou
 #fxbar .fx-ph{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid transparent;margin:-1px 0}
 #fxbar button.on .fx-ph{border-color:var(--fx-em2);box-shadow:0 0 10px rgba(52,211,153,.45)}
 html.fcx.fxb body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+/* nada pode passar da largura da tela: no celular, um conteúdo que vaza para o lado (como a tela entrando deslizada na troca de aba) faz o navegador "abrir" a página e a barra de baixo afunda */
+html.fcx body{overflow-x:clip}
 /* computador: menu na lateral esquerda, centralizado na altura, um item embaixo do outro */
 html.pc #fxbar{left:16px;right:auto;top:50%;bottom:auto;width:84px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:none;transform:translateY(-50%);flex-direction:column;justify-content:flex-start;gap:4px;border:1px solid var(--fx-line2);border-radius:22px;padding:8px 6px;box-shadow:0 20px 40px -18px rgba(0,0,0,.8);box-sizing:border-box}
 html.pc #fxbar::-webkit-scrollbar{display:none}

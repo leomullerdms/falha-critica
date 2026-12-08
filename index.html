@@ -7392,8 +7392,8 @@ const PIN=[{id:'of_rcd',pin:1,uid:'',au:'@mestre',t:'hb',sis:'t20',k:'regra',n:'
  d:'Regra da casa para munição. Cada munição do inventário (flechas, virotes, balas…) ganha o próprio dado, começando em 1d12. Ao recarregar, role o dado: se cair 1 ou 2, ele desce um passo (d12 → d8 → d6 → d4). Um 1 ou 2 no d4 acaba com aquela munição. Comprar recursos sobe um passo. Depois de baixar, o dado aparece na aba Combate das fichas de Tormenta20.',
  x:JSON.stringify({id:'of-rcd',sis:'t20',k:'regra',tp:'rcd',fa:2,n:'Dado de recursos',d:'Cada munição começa no maior dado. Ao recarregar, role: se cair 1 ou 2, o dado desce um passo. Um 1 ou 2 no menor dado acaba com ela. Comprar recursos sobe um passo.',st:'12, 8, 6, 4',kw:'flecha\nvirote\nbala\npedra\ndardo\ncartucho\nmunição',cat:1})}];
 // livros oficiais (PDF) dos sistemas do criador: só baixar, ninguém publica por aqui
-const LIV=[{sis:'cl',n:'Clarissima Luceat',s:'Livro de regras · Entre o medo e a esperança',f:'livros/clarissima-luceat.pdf',img:'img/img_cl.webp',p:38,mb:'6,3 MB'},
- {sis:'rup',n:'A Ruptura',s:'Livro de regras · Investigação, fenda e sobrevivência',f:'livros/a-ruptura.pdf',img:'img/img_rup.webp',p:90,mb:'1,4 MB'}];
+const LIV=[{sis:'cl',n:'Clarissima Luceat',s:'Livro de regras · Entre o medo e a esperança',f:'livros/clarissima-luceat.pdf',img:'img/capa_cl.webp',p:38,mb:'6,3 MB'},
+ {sis:'rup',n:'A Ruptura',s:'Livro de regras · Investigação, fenda e sobrevivência',f:'livros/a-ruptura.pdf',img:'img/capa_rup.webp',p:90,mb:'1,4 MB'}];
 const livOn=()=>LIV.filter(b=>sysOn().includes(b.sis));
 const livH=()=>{const L=livOn().filter(b=>!CS.fs||b.sis===CS.fs);if(!L.length)return '<p class="mut hbem">Nenhum livro deste sistema ainda.</p>';
  return L.map(b=>`<div class="card cmliv"><img class="cmlivc" src="${E(b.img)}" alt="" loading="lazy"><div class="cmlivt"><div class="ct">${E(b.n)}</div><div class="mut">${E(b.s)}</div><div class="mut cmlivm">PDF · ${b.p} páginas · ${E(b.mb)}</div>
@@ -7520,7 +7520,7 @@ const st=document.createElement('style');st.textContent=`
 .cm-cls{color:#fff;background:#8a5a12!important}.cm-tri{color:#fff;background:#3d5a80!important}.cm-raca{color:#fff;background:#6b3d7a!important}.cm-ori{color:#fff;background:#2f6b5a!important}.cm-regra{color:#fff;background:#5a4a2f!important}.cm-ficha{color:#fff;background:#1d4e89!important}.cm-pod{color:#fff;background:#6a2bb8!important}.cm-rit{color:#fff;background:#a3121f!important}.cm-item{color:#fff;background:#2b6b4f!important}.cm-cri{color:#fff;background:#222!important}
 .cmd{white-space:pre-wrap;line-height:1.45}
 .cmtabs button{padding:0 4px}.cmlivi{margin:0 2px 10px;line-height:1.45}
-.cmliv{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}.cmlivc{width:78px;height:104px;border-radius:10px;object-fit:cover;flex:none;background:var(--line)}
+.cmliv{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}.cmlivc{width:90px;height:120px;border-radius:8px;object-fit:cover;box-shadow:0 4px 14px #0008;flex:none;background:var(--line)}
 .cmlivt{flex:1;min-width:0}.cmlivt .ct{font-size:17px}.cmlivm{font-size:13px;margin-top:4px}.cmlivb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cmlivb .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin:0}.cmft{width:96px;height:96px;border-radius:12px;object-fit:cover;float:right;margin-left:10px}`;
 document.head.append(st);
 })();

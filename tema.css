@@ -332,3 +332,19 @@ html:not(.pc) #fxbar{padding-left:2px;padding-right:2px}
 html:not(.pc) #fxbar button{flex:1 1 auto;min-width:0;max-width:96px;font-size:11px;gap:4px;letter-spacing:-.1px}
 html:not(.pc) #fxbar button svg{width:24px;height:24px}
 html:not(.pc) #fxbar .fx-ph{width:26px;height:26px}
+/* ===== jeito de aplicativo ===== */
+/* toque sem o quadrado azul do navegador, sem a espera do toque duplo e sem selecionar texto ao segurar botões */
+html.fcx{-webkit-tap-highlight-color:transparent}
+html.fcx :is(button,[role="button"],[role="tab"],a,.card,label,summary,select,input[type="checkbox"],input[type="radio"]){touch-action:manipulation}
+html.fcx :is(button,[role="button"],[role="tab"],#fxbar,#nav,.top){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* barra de baixo: destaque verde que desliza até a aba ativa */
+#fxbar{isolation:isolate}
+#fxbar .fx-bind{position:absolute;left:0;top:0;z-index:-1;border-radius:99px;pointer-events:none;opacity:0;background:rgba(52,211,153,.16);box-shadow:inset 0 0 0 1px rgba(52,211,153,.28);
+ transition:transform .38s cubic-bezier(.2,.9,.25,1.05),width .38s cubic-bezier(.2,.9,.25,1.05),height .38s,opacity .2s}
+#fxbar button{position:relative;transition:color .25s}
+#fxbar button.on svg{filter:none}
+html.pc #fxbar .fx-bind{border-radius:16px;background:linear-gradient(180deg,rgba(52,211,153,.18),rgba(16,185,129,.08));box-shadow:inset 0 0 0 1px rgba(52,211,153,.35)}
+html.pc #fxbar button.on{background:none;box-shadow:none}
+/* rolagem: sem o "puxa e estica" da página inteira prender a barra; listas internas rolam sozinhas */
+html.fcx{overscroll-behavior-x:none}
+@media (prefers-reduced-motion:reduce){#fxbar .fx-bind,#fxbar button{transition:none}}

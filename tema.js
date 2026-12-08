@@ -306,3 +306,66 @@ function start(){const n=D.getElementById('nav');if(!n)return;
  window.addEventListener('resize',()=>{last=null;paint()});paint()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();
+// ===== jeito de aplicativo =====
+// Só cuida da sensação: o botão afunda de leve no toque, a barra de baixo tem um destaque que desliza
+// até a aba ativa e, ao trocar de tela, o título e os blocos da tela nova entram em sequência.
+// Não muda cliques, dados nem telas. Com "movimento reduzido" no aparelho, nada disso anima.
+(()=>{
+const D=document,H=D.documentElement;
+const RM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
+const EZ='cubic-bezier(.2,.8,.2,1)';
+// ---- toque: o que é clicável afunda um pouco enquanto o dedo está em cima ----
+const PR='button,[role="button"],[role="tab"],a[href],.card,.fx-fc,.fx-li,summary,label.chip,[data-open],[data-sys],[data-fxb]';
+let pr=null;
+const rel=()=>{if(!pr)return;const{el,a}=pr;pr=null;try{const s=getComputedStyle(el).scale;el.animate([{scale:s==='none'?'1':s},{scale:'1'}],{duration:260,easing:'cubic-bezier(.3,1.4,.5,1)'});a.cancel()}catch(e){}};
+D.addEventListener('pointerdown',e=>{if(RM()||e.button>0)return;const t=e.target;if(!t||!t.closest)return;
+ const el=t.closest(PR);if(!el||el.disabled||el.closest('input,textarea,select,[contenteditable="true"],#nav.gmnav'))return;
+ if(!el.animate)return;rel();const r=el.getBoundingClientRect();if(!r.width||r.width>900)return;
+ // botões pequenos afundam mais; cartões grandes, só um pouco
+ const k=r.width*r.height>60000?.985:r.width<120?.92:.965;
+ try{const a=el.animate([{scale:'1'},{scale:String(k)}],{duration:110,easing:'ease-out',fill:'forwards'});pr={el,a}}catch(e){}},{passive:true});
+['pointerup','pointercancel','dragstart'].forEach(n=>D.addEventListener(n,rel,{passive:true}));
+D.addEventListener('scroll',rel,{passive:true,capture:true});
+// ---- barra de baixo: destaque que desliza até a aba ativa ----
+let ind=null,lastK=null;
+function pill(){const b=D.getElementById('fxbar');if(!b)return;
+ if(!ind||ind.parentNode!==b){ind=D.createElement('span');ind.className='fx-bind';ind.setAttribute('aria-hidden','true');b.prepend(ind);lastK=null}
+ const on=b.querySelector('[data-fxb].on');if(b.hidden||!on){ind.style.opacity='0';lastK=null;return}
+ const pc=H.classList.contains('pc');let x,y,w,h;
+ if(pc){x=on.offsetLeft;y=on.offsetTop;w=on.offsetWidth;h=on.offsetHeight}
+ else{const ic=on.querySelector('svg,.fx-ph'),B=b.getBoundingClientRect(),ir=ic?ic.getBoundingClientRect():null;w=Math.min(on.offsetWidth+10,54);h=30;x=on.offsetLeft+(on.offsetWidth-w)/2;y=ir&&ir.height?ir.top-B.top-b.clientTop+ir.height/2-h/2:on.offsetTop+4}
+ if(!isFinite(x)||!isFinite(y))return;
+ const k=on.dataset.fxb,tf=`translate(${x}px,${y}px)`;
+ const same=ind.dataset.tf===tf&&ind.style.width===w+'px'&&ind.style.height===h+'px';
+ if(same&&ind.style.opacity==='1')return;
+ const anim=lastK&&lastK!==k&&!RM();
+ if(!anim)ind.style.transition='none';
+ ind.dataset.tf=tf;ind.style.transform=tf;ind.style.width=w+'px';ind.style.height=h+'px';ind.style.opacity='1';
+ if(!anim){void ind.offsetWidth;ind.style.transition=''}
+ if(anim){const ic=on.querySelector('svg,.fx-ph');if(ic&&ic.animate)ic.animate([{transform:'scale(.8)'},{transform:'scale(1.12)',offset:.6},{transform:'scale(1)'}],{duration:380,easing:EZ})}
+ lastK=k}
+// ---- troca de tela: título e blocos entram em sequência ----
+let lastScr=null;
+const scrKey=()=>{const t=D.getElementById('ttl');const n=t&&(t.querySelector('.fx-nm')||t.firstChild);return String(G('SYS'))+'|'+(n?n.textContent.trim():'')};
+function blocks(ap){let L=[...ap.children];
+ // se a tela é um único invólucro, os blocos de verdade estão dentro dele
+ for(let i=0;i<2&&L.length===1&&L[0].children.length>1;i++)L=[...L[0].children];
+ const vh=innerHeight;return L.filter(el=>{if(el.nodeType!==1||/^(SCRIPT|STYLE|TEMPLATE)$/.test(el.tagName))return false;const r=el.getBoundingClientRect();return r.height>0&&r.top<vh&&r.bottom>0}).slice(0,10)}
+function enter(){const k=scrKey();if(k===lastScr)return;const first=lastScr==null;lastScr=k;if(first||RM())return;
+ // digitando (ex.: o nome da ficha muda o título): não anima
+ const ae=D.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea,select,[contenteditable="true"]'))return;
+ const ap=D.getElementById('app');if(!ap||!ap.animate)return;
+ const t=D.getElementById('ttl');if(t&&t.animate)t.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:EZ});
+ blocks(ap).forEach((el,i)=>{try{el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:40+i*38,easing:EZ,fill:'backwards'})}catch(e){}})}
+let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;pill();enter()})};
+function start(){const ap=D.getElementById('app'),t=D.getElementById('ttl');
+ if(ap)new MutationObserver(run).observe(ap,{childList:true});
+ if(t)new MutationObserver(run).observe(t,{childList:true,characterData:true,subtree:true});
+ new MutationObserver(run).observe(H,{attributes:true,attributeFilter:['class']});
+ const wb=()=>{const b=D.getElementById('fxbar');if(!b){setTimeout(wb,200);return}new MutationObserver(run).observe(b,{attributes:true,subtree:true,attributeFilter:['class','hidden']});run()};wb();
+ addEventListener('resize',()=>{lastK=null;run()});
+ if(D.fonts&&D.fonts.ready)D.fonts.ready.then(()=>{lastK=null;run()});
+ lastScr=scrKey();run()}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();

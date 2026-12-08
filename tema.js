@@ -242,23 +242,6 @@ function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObser
  // garante o tema escuro mesmo se algo trocar o atributo
  new MutationObserver(()=>{if(H.getAttribute('data-theme')!=='dark')H.setAttribute('data-theme','dark')}).observe(H,{attributes:true,attributeFilter:['data-theme']})}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
-// computador: o conteúdo do cabeçalho (logo e botões) fica na mesma coluna do conteúdo da tela,
-// em qualquer largura e em qualquer tela (a largura do conteúdo muda entre início, chat, fichas...)
-let alQ=0;
-function alignTop(){alQ=0;const t=D.querySelector('.top'),a=D.getElementById('app');if(!t)return;
- const clr=()=>{t.style.removeProperty('padding-left');t.style.removeProperty('padding-right')};
- if(!H.classList.contains('pc')||!a){clr();return}
- const ar=a.getBoundingClientRect();if(!ar.width){clr();return}
- const cs=getComputedStyle(a),tr=t.getBoundingClientRect();
- const l=Math.round(ar.left+parseFloat(cs.paddingLeft||0)-tr.left),r=Math.round(tr.right-(ar.right-parseFloat(cs.paddingRight||0)));
- t.style.setProperty('padding-left',Math.max(16,l)+'px','important');t.style.setProperty('padding-right',Math.max(16,r)+'px','important')}
-const alS=()=>{if(!alQ)alQ=requestAnimationFrame(alignTop)};
-function alStart(){alignTop();window.addEventListener('resize',alS);
- new MutationObserver(alS).observe(H,{attributes:true,attributeFilter:['class']});
- const a=D.getElementById('app');if(a){new MutationObserver(alS).observe(a,{attributes:true,attributeFilter:['class','style']});
-  if(window.ResizeObserver)new ResizeObserver(alS).observe(a)}
- new MutationObserver(alS).observe(D.body,{attributes:true,attributeFilter:['class','style']})}
-if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',alStart);else alStart();
 })();
 // ===== barra de abas do Mestre (dentro da campanha) =====
 // As abas da campanha viram uma barra arredondada só com símbolos: no celular fica embaixo da tela

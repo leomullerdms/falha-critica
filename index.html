@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='183ee5d248ce',U='fcx.bin?t='+TOK;
+var TOK='fddbf1d76c14',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -8102,18 +8102,19 @@ function render(){if(!onMesa())return;if(MS.pendOpen){const id=MS.pendOpen;MS.pe
  app().innerHTML=MS.v==='det'?detH():MS.v==='form'?formH():listH()}
 const paint=()=>{if(!onMesa())return;if(MS.v==='list'){const l=document.getElementById('msl');if(l){l.innerHTML=itemsH();return}}render()};
 const chips=(k,opts,cur,multi)=>`<div class="hbchips" role="group">${opts.map(([v,l])=>{const on=multi?(cur||[]).includes(v):cur===v;return `<button type="button" data-msu="${k}" data-v="${E(v)}" class="${on?'on':''}" aria-pressed="${on}">${E(l)}</button>`}).join('')}</div>`;
-// bolinhas das vagas de jogador
-const dots=m=>{const n=(m.j||[]).length;let h='';for(let i=0;i<m.vg;i++)h+=`<i class="${i<n?'on':''}"></i>`;return `<span class="msdots" aria-hidden="true">${h}</span>`};
-const vagasT=m=>{const r=m.vg-(m.j||[]).length;return r>0?`${r} ${r>1?'vagas abertas':'vaga aberta'}`:'Vagas completas'};
+// lugares da mesa: o do mestre (primeira bolinha, como na lista) + as vagas de jogador
+const livresT=m=>Math.max(0,m.vg-(m.j||[]).length)+(m.ms?0:1);
+const dots=m=>{const n=(m.j||[]).length;let h=`<i class="gm${m.ms?' on':''}"></i>`;for(let i=0;i<m.vg;i++)h+=`<i class="${i<n?'on':''}"></i>`;return `<span class="msdots" aria-hidden="true">${h}</span>`};
+const vagasT=m=>{const r=livresT(m);return r>0?`${r} ${r>1?'vagas abertas':'vaga aberta'}`:'Vagas completas'};
 function pill(m){const u=me();if(m.st==='ok')return `<span class="mspill ok">${IC.ok}Mesa confirmada</span>`;
  if(m.st==='cf')return `<span class="mspill cf">${IC.clk}${pend(m,u&&u.uid)?'Confirme em '+falta(m):'Confirmando · '+falta(m)}</span>`;
  return m.ms?`<span class="mspill ab">Vagas abertas</span>`:`<span class="mspill pm">Procurando mestre</span>`}
-const hdH=(m,big)=>{const s=SN[m.sis]||SN.out;return `<div class="mshd${big?' big':''}${s[2]?'':' noimg'}"${s[2]?` style="background-image:url('${E(s[2])}')"`:''}><span class="mssig">${IC.d20}${E(s[1])}</span><span class="ms18" title="Mesas só para maiores de 18 anos">+18</span><span class="msfree">Gratuita</span></div>`};
+const hdH=(m,big)=>{const s=SN[m.sis]||SN.out;return `<div class="mshd${big?' big':''}${s[2]?'':' noimg'}"${s[2]?` style="background-image:url('${E(s[2])}')"`:''}><span class="mssig">${IC.d20}${E(s[1])}</span><span class="ms18" title="Mesas só para maiores de 18 anos">+18</span></div>`};
 const gmRow=m=>m.ms?`<div class="msgm">${av(m.ms,34)}<span><b>${E(nick(m.ms))}</b><small>Mestre</small></span></div>`:`<div class="msgm none"><span class="msq" aria-hidden="true">?</span><span><b>Sem mestre ainda</b><small>Um mestre pode entrar e dar nome à campanha</small></span></div>`;
-function cardH(m){return `<div class="card mscard" role="button" tabindex="0" data-msu="open" data-id="${E(m.id)}">${hdH(m)}<div class="msbd">${pill(m)}
+function cardH(m){const u=me();return `<div class="card mscard" role="button" tabindex="0" data-msu="open" data-id="${E(m.id)}">${hdH(m)}<div class="msbd"><div class="mspills">${pill(m)}${isIn(m,u&&u.uid)?'<span class="mspill eu">Sua mesa</span>':''}</div>
  <div class="msti">${E(title(m))}</div><div class="mssub">${E(sysN(m))} · ${E(FQ[m.fq]||'')}</div>${gmRow(m)}
  <div class="msrow">${IC.cal}<span><b>${E(quando(m))}</b></span></div><div class="msrow">${IC.web}<span>Online${m.on?' · '+E(m.on):''}</span></div>
- <div class="msft"><div class="msfr"><b>Grátis</b><small>sem custo para jogar</small></div><div class="msvg"><span class="${m.vg-(m.j||[]).length>0?'':'cheio'}">${vagasT(m)}</span>${dots(m)}</div></div>
+ <div class="msft"><span class="msvgt${livresT(m)>0?'':' cheio'}">${vagasT(m)}</span>${dots(m)}</div>
  <span class="btn r msbt">Ver detalhes</span></div></div>`}
 function bannerH(){const u=me();const L=(MS.mine||[]).filter(m=>pend(m,u&&u.uid));if(!L.length)return '';
  return L.map(m=>`<button type="button" class="msban" data-msu="open" data-id="${E(m.id)}"><span class="msbani">${IC.clk}</span><span><b>A mesa “${E(title(m))}” completou!</b><small>Confirme a sua presença em ${falta(m)}. Quem não confirmar sai da mesa.</small></span><em aria-hidden="true">›</em></button>`).join('')}
@@ -8124,7 +8125,7 @@ function itemsH(){const t=MS.tab,st=MS.st[t];
  if(t==='den'){const L=MS.data.den||[];if(!L.length)return '<p class="mut hbem">Nenhuma denúncia de mesa.</p>';
   return L.map(m=>`<div class="card msden"><div><b>${m.gone?'Mesa já removida':E(title(m))}</b>${m.den.map(d=>`<p class="mut">${E(nick(d.uid))}: ${E(d.w||'sem motivo')}</p>`).join('')}</div><div class="row">${m.gone?'':`<button type="button" class="btn" data-msu="open" data-id="${E(m.id)}">Ver</button><button type="button" class="btn hbdel" data-msu="admdel" data-id="${E(m.id)}">Remover mesa</button>`}<button type="button" class="btn" data-msu="denok" data-id="${E(m.id)}">Descartar denúncias</button></div></div>`).join('')}
  const u=me();let L=MS.data[t]||[];
- if(t==='all')L=L.filter(m=>m.st==='ab'&&!isIn(m,u&&u.uid));
+ if(t==='all')L=L.filter(m=>m.st==='ab');
  else L=L.slice().sort((a,b)=>(b.u||0)-(a.u||0));
  L=filt(L);
  if(!L.length)return `<p class="mut hbem">${t==='mine'?(u?'Você ainda não está em nenhuma mesa. Entre numa das abertas ou crie um anúncio.':'Entre com Google para ver as suas mesas.'):'Nenhuma mesa aberta com esses filtros. Que tal criar a primeira?'}</p>`;
@@ -8167,7 +8168,7 @@ function detH(){const m=MS.cur,u=me(),uid=u&&u.uid;
  if(isAdm()&&m.dn!==uid)acts.push('<button type="button" class="btn hbdel" data-msu="admdel" data-id="'+E(m.id)+'">Remover (administrador)</button>');
  return `<div class="hbw msdet">${hdH(m,1)}<div class="msdh">${pill(m)}<h2 class="msti">${E(title(m))}</h2><div class="mssub">${E(sysN(m))} · ${E(FQ[m.fq]||'')}</div></div>
  ${box}
- <section class="box hbsec msinfo"><div class="msrow">${IC.cal}<span><b>${E(quando(m))}</b><small>${E(FQ[m.fq]||'')}</small></span></div><div class="msrow">${IC.web}<span><b>Online${m.on?' · '+E(m.on):''}</b><small>Mesa gratuita: ninguém paga para jogar</small></span></div></section>
+ <section class="box hbsec msinfo"><div class="msrow">${IC.cal}<span><b>${E(quando(m))}</b><small>${E(FQ[m.fq]||'')}</small></span></div><div class="msrow">${IC.web}<span><b>Online${m.on?' · '+E(m.on):''}</b></span></div></section>
  ${m.d?`<section class="box hbsec"><span class="lb ct">Sobre a campanha</span><p class="msp">${E(m.d)}</p></section>`:''}
  ${m.ob?`<section class="box hbsec"><span class="lb ct">Recado de ${E(nick(m.dn))}</span><p class="msp">${E(m.ob)}</p></section>`:''}
  <section class="box hbsec"><span class="lb ct">Quem está na mesa <small class="msvgn">${vagasT(m)}</small></span>${dots(m)}<div class="msslots">${slots}</div></section>
@@ -8271,11 +8272,11 @@ const st=document.createElement('style');st.textContent=`
 .mshd>span{position:absolute;z-index:1}
 .mssig{left:10px;top:10px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 6px;border-radius:99px;background:rgba(124,58,237,.92);color:#fff;font:800 11.5px Inter,system-ui,sans-serif}
 .ms18{right:10px;top:10px;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.78);color:#fff;font:800 11.5px Inter,system-ui,sans-serif}
-.msfree{right:10px;bottom:10px;padding:3px 9px;border-radius:99px;background:var(--fx-em,#10b981);color:#03231a;font:800 11px Inter,system-ui,sans-serif}
+
 .msbd{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px}
 .mscard>.mshd{flex:none}.mscard>.msbd{flex:1 1 auto}
 .mspill{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font:800 11.5px Inter,system-ui,sans-serif;color:#fff;background:#7c3aed}
-.mspill.ab{background:#0f766e}.mspill.pm{background:#b45309}.mspill.cf{background:#b91c1c}.mspill.ok{background:#7c3aed}
+.mspill.ab{background:#0f766e}.mspill.pm{background:#b45309}.mspill.cf{background:#b91c1c}.mspill.ok{background:#7c3aed}.mspills{display:flex;flex-wrap:wrap;gap:6px}.mspill.eu{background:transparent;color:var(--fx-em2,#34d399);box-shadow:inset 0 0 0 1.5px currentColor}.msvgt{color:var(--fx-em2,#34d399);font:800 13.5px Inter,system-ui,sans-serif}.msvgt.cheio{color:var(--mut)}.msft{align-items:center!important}.msdots i.gm{border-radius:3px;transform:rotate(45deg) scale(.86)}
 .msti{font:800 17px/1.25 Inter,system-ui,sans-serif;color:var(--ink);margin:0}
 .mssub{color:var(--mut);font-size:13px;margin-top:-4px}
 .msgm{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.msgm b{display:block;font:700 14px Inter,system-ui,sans-serif}.msgm small{display:block;color:var(--mut);font-size:12px}

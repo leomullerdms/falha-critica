@@ -51,8 +51,9 @@ function abrirFicha(c){const os=G('openSys');if(!os)return;os(sysOf(c));let t=0;
   if(el){el.click();return}if(++t<30)setTimeout(tk,80)};setTimeout(tk,120)}
 
 function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id===id);return s&&s.img?s.img:''};const has=id=>S.some(x=>x.id===id);const os=id=>{const o=G('openSys');if(o)o(id)};
- // ordem dos destaques: Doações, Chat, Roadmap e o convite para criar a ficha
+ // ordem dos destaques: Doações, Mesas, Chat, Roadmap e o convite para criar a ficha
  if(window.doaOpen)out.push({cls:'doa',pill:'♥ Apoie o site',t:'Apoie o Falha Crítica',p:'Doe por Pix. É só doação: não libera nada no site. Doando a partir de R$ 1, você ganha a TAG de apoiador no perfil.',b:'Quero apoiar',ic:IC.heart,bg:'',go:()=>window.doaOpen()});
+ if(has('mesa'))out.push({cls:'mesa',pill:'Novo · Mesas',t:'Ache gente para jogar',p:'Mesas gratuitas de RPG para jogador e mestre. Escolha sistema, dia e horário, e o grupo da mesa nasce no chat.',b:'Procurar mesas',ic:IC.mesa,bg:'',go:()=>os('mesa')});
  if(has('chat'))out.push({cls:'chat',pill:'Novo · Chat',t:'Converse com a Comunidade',p:'Chat público para falar com todo mundo e conversas privadas protegidas com criptografia de ponta a ponta.',b:'Abrir o chat',ic:IC.chat,bg:'',go:()=>os('chat')});
  if(has('road'))out.push({cls:'road',pill:'Roadmap',t:'O que vem por aí',p:'Veja o que já chegou e o que está nos planos: novos sistemas, ferramentas para o Mestre e mais.',b:'Ver o roadmap',ic:IC.map,bg:'',go:()=>os('road')});
  const sist=S.filter(x=>!x.menu&&x.img&&!x.lock&&!svHidden(x.id));

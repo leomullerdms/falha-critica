@@ -16,6 +16,7 @@ const IC={
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.3-4.2 4.2-6.3 7.5-6.3s6.2 2.1 7.5 6.3"/></svg>',
  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="4" width="4" height="16" rx="1"/><rect x="9" y="6.5" width="4" height="13.5" rx="1"/><path d="m15 7.2 3.6-1 3 12.6-3.6 1z"/></svg>',
+ mesa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="13" rx="7.5" ry="3.5"/><path d="M4.5 13v2.5c0 1.9 3.4 3.5 7.5 3.5s7.5-1.6 7.5-3.5V13"/><circle cx="12" cy="5" r="2"/><circle cx="3.5" cy="9.5" r="1.6"/><circle cx="20.5" cy="9.5" r="1.6"/></svg>',
  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z"/></svg>',
  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 19.5 6v6c0 4.8-3.2 8.1-7.5 9.7C7.7 20.1 4.5 16.8 4.5 12V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></svg>',
@@ -191,7 +192,7 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap) ----------
-const APPS=['com','hb','chat','perfil','tut','road','adm','doa'],COMG=['com','hb','chat'];
+const APPS=['com','hb','mesa','chat','perfil','tut','road','adm','doa'],COMG=['com','hb','mesa','chat'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 // troca de aba da Comunidade sem a transição da tela inteira: só o conteúdo desliza
@@ -203,7 +204,7 @@ function segGo(id,a,b){const s=SYS().find(x=>x.id===id);if(!s)return;segFrom=a;
  const dir=b>a?1:-1;[...ap.children].filter(el=>!el.classList.contains('fx-seg')).forEach(el=>{
   el.animate([{transform:`translateX(${dir*36}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.includes(sys));if(!topApp())return;const ap=D.getElementById('app');if(!ap||!ap.firstElementChild)return;
- if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['hb','Biblioteca',IC.book],['chat','Chat',IC.chat]].filter(([id])=>SYS().some(x=>x.id===id));
+ if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['hb','Biblioteca',IC.book],['mesa','Mesas',IC.mesa],['chat','Chat',IC.chat]].filter(([id])=>SYS().some(x=>x.id===id));
   if(it.length>1){const sg=D.createElement('div');sg.className='fx-seg';sg.setAttribute('role','tablist');sg.setAttribute('aria-label','Comunidade');
    const ix=it.findIndex(([id])=>id===sys);sg.style.setProperty('--n',it.length);
    sg.innerHTML=`<span class="fx-ind" aria-hidden="true"></span>`+it.map(([id,l,i])=>`<button type="button" role="tab" aria-selected="${id===sys}" class="${id===sys?'on':''}" data-fxseg="${id}">${i}${l}</button>`).join('');

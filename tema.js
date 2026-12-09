@@ -175,7 +175,7 @@ function enhanceTitle(){const t=D.getElementById('ttl');if(!t)return;
 let bar=null;
 function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Atalhos');bar.hidden=true;
  const hasS=id=>SYS().some(x=>x.id===id);
- bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],hasS('mapa')&&['ma','Mapas',IC.map,1],['m','Mestre',IC.crown],['p','Perfil',IC.user]].filter(Boolean).map(([k,l,i,bt])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span>${bt?'<em class="fx-bt">Beta</em>':''}</button>`).join('');
+ bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],hasS('mapa')&&['ma','Mapas',IC.map,1],['m','Mestre',IC.crown]].filter(Boolean).map(([k,l,i,bt])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span>${bt?'<em class="fx-bt">Beta</em>':''}</button>`).join('');
  D.body.appendChild(bar);
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
   const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
@@ -185,8 +185,7 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
   else if(k==='c'){const g=SYS().find(x=>x.id==='com')?'com':SYS().find(x=>x.id==='hb')?'hb':null;if(g&&!COMG.includes(G('SYS'))&&G('openSys'))G('openSys')(g)}
   else if(k==='me'){if(G('SYS')!=='mesa'&&G('openSys'))G('openSys')('mesa')}
   else if(k==='ma'){if(G('SYS')!=='mapa'&&G('openSys'))G('openSys')('mapa')}
-  else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}
-  else if(k==='p'){if(G('SYS')!=='perfil'&&G('openSys'))G('openSys')('perfil')}});
+  else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}});
  return bar}
 let barTap=-1e9,barRe=0;
 function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav');
@@ -198,7 +197,7 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
  // trocando de aba pela barra, a tela passa por um instante "no meio" (título ainda carregando): a barra não desce e sobe nesse meio-tempo
  if(!show&&!b.hidden&&(H.classList.contains('trn')||performance.now()-barTap<900)){clearTimeout(barRe);barRe=setTimeout(updBar,120);return}
  b.hidden=!show;H.classList.toggle('fxb',show);
- const cur={f:onHub,m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa,p:onPf};
+ const cur={f:onHub,m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap) ----------
@@ -228,21 +227,25 @@ function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.include
   x.innerHTML=`<b>Mais</b>${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace('class="fcdcode"','class="fx-code"'):''}`;
   x.addEventListener('click',e=>{const o=e.target.closest('[data-fxo]');if(o&&G('openSys'))G('openSys')(o.dataset.fxo)});ap.appendChild(x)}}
 
-// foto da conta no botão Perfil da barra (sem foto, fica o ícone)
+// Perfil no topo da tela, no canto direito (saiu da barra de baixo para ela ter mais espaço).
+// Mostra a foto da conta (sem foto, fica o ícone) e aparece nas mesmas telas em que a barra aparece.
+// A Administração fica dentro do Perfil, na lista "Mais" (só neste aparelho com o código).
 let lastPh=null;
-function updPhoto(){if(!bar)return;let ph='';try{const u=window.FCCOMM&&FCCOMM.user();ph=u&&typeof u.photo==='string'&&/^https:\/\//.test(u.photo)?u.photo:''}catch(e){}
- if(ph===lastPh)return;lastPh=ph;const b=bar.querySelector('[data-fxb="p"]');if(!b)return;const old=b.querySelector('svg,.fx-ph');if(!old)return;
- if(ph){const im=D.createElement('img');im.className='fx-ph';im.alt='';im.referrerPolicy='no-referrer';im.src=ph;im.onerror=()=>{im.replaceWith(mkIc());lastPh=''};old.replaceWith(im)}else old.replaceWith(mkIc())}
+const PFS=['perfil','tut','doa'];
 const mkIc=()=>{const t=D.createElement('span');t.innerHTML=IC.user;return t.firstChild};
-setInterval(updPhoto,2000);
-// atalho da Administração no topo da tela inicial (onde ficava o menu de três barrinhas), só neste aparelho com o código
-function updAdm(){const t=D.querySelector('.top');if(!t)return;let b=D.getElementById('fxadm');
- const on=H.classList.contains('hubm')&&!!(G('admUnlocked')&&G('admUnlocked')())&&SYS().some(s=>s.id==='adm');
+function updPf(){const t=D.querySelector('.top');if(!t)return;let b=D.getElementById('fxpf');
+ const on=H.classList.contains('fxb')&&SYS().some(s=>s.id==='perfil');
  if(!on){if(b)b.hidden=true;return}
- if(!b){b=D.createElement('button');b.type='button';b.id='fxadm';b.setAttribute('aria-label','Administração');b.title='Administração';b.innerHTML=IC.shield;
-  b.addEventListener('click',()=>{if(G('openSys'))G('openSys')('adm')});t.appendChild(b)}
- b.hidden=false}
-function tick(){const g=D.querySelector('#app .hubg');if(g){enhanceHub(g);svPull()}enhanceTitle();enhanceApp();updBar();updPhoto();updAdm()}
+ if(!b){b=D.createElement('button');b.type='button';b.id='fxpf';b.setAttribute('aria-label','Perfil');b.title='Perfil';b.appendChild(mkIc());lastPh=null;
+  b.addEventListener('click',()=>{if(G('SYS')!=='perfil'&&G('openSys'))G('openSys')('perfil')});t.appendChild(b)}
+ else if(b.parentNode!==t||b.nextElementSibling)t.appendChild(b);
+ b.hidden=false;const cur=PFS.includes(G('SYS'));b.classList.toggle('on',cur);if(cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ let ph='';try{const u=window.FCCOMM&&FCCOMM.user();ph=u&&typeof u.photo==='string'&&/^https:\/\//.test(u.photo)?u.photo:''}catch(e){}
+ if(ph===lastPh)return;lastPh=ph;const old=b.querySelector('svg,.fx-ph');
+ const nw=ph?(()=>{const im=D.createElement('img');im.className='fx-ph';im.alt='';im.referrerPolicy='no-referrer';im.src=ph;im.onerror=()=>{im.replaceWith(mkIc());lastPh=''};return im})():mkIc();
+ if(old)old.replaceWith(nw);else b.appendChild(nw)}
+setInterval(updPf,2000);
+function tick(){const g=D.querySelector('#app .hubg');if(g){enhanceHub(g);svPull()}enhanceTitle();enhanceApp();updBar();updPf()}
 let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;tick()})};
 function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true});
  new MutationObserver(sched).observe(H,{attributes:true,attributeFilter:['class']});

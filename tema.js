@@ -174,7 +174,7 @@ function enhanceTitle(){const t=D.getElementById('ttl');if(!t)return;
 let bar=null;
 function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Atalhos');bar.hidden=true;
  const hasS=id=>SYS().some(x=>x.id===id);
- bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],['m','Mestre',IC.crown],['p','Perfil',IC.user]].filter(Boolean).map(([k,l,i])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span></button>`).join('');
+ bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],hasS('mapa')&&['ma','Mapas',IC.map,1],['m','Mestre',IC.crown],['p','Perfil',IC.user]].filter(Boolean).map(([k,l,i,bt])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span>${bt?'<em class="fx-bt">Beta</em>':''}</button>`).join('');
  D.body.appendChild(bar);
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
   const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
@@ -183,6 +183,7 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
   else if(k==='m'){if(G('SYS')!=='gm'&&G('openSys'))G('openSys')('gm')}
   else if(k==='c'){const g=SYS().find(x=>x.id==='com')?'com':SYS().find(x=>x.id==='hb')?'hb':null;if(g&&!COMG.includes(G('SYS'))&&G('openSys'))G('openSys')(g)}
   else if(k==='me'){if(G('SYS')!=='mesa'&&G('openSys'))G('openSys')('mesa')}
+  else if(k==='ma'){if(G('SYS')!=='mapa'&&G('openSys'))G('openSys')('mapa')}
   else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}
   else if(k==='p'){if(G('SYS')!=='perfil'&&G('openSys'))G('openSys')('perfil')}});
  return bar}
@@ -190,13 +191,13 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
  const onHub=sys==null&&!!D.querySelector('#app .hubg');
  // na lista de campanhas do Mestre (sem abas abertas) a barra também aparece
  const onGm=sys==='gm'&&H.classList.contains('hubm')&&(!nav||nav.hidden)&&!D.querySelector('#app .gmt,#app [data-gmtab]');
- const top=topApp();const onCom=top&&COMG.includes(sys),onMe=top&&sys==='mesa',onCh=top&&sys==='chat',onPf=top&&['perfil','tut','doa'].includes(sys);
- const show=onHub||onGm||onCom||onMe||onCh||onPf||(top&&sys==='road');b.hidden=!show;H.classList.toggle('fxb',show);
- const cur={f:onHub,m:onGm,c:onCom,me:onMe,ch:onCh,p:onPf};
+ const top=topApp();const onCom=top&&COMG.includes(sys),onMe=top&&sys==='mesa',onCh=top&&sys==='chat',onMa=top&&sys==='mapa',onPf=top&&['perfil','tut','doa'].includes(sys);
+ const show=onHub||onGm||onCom||onMe||onCh||onMa||onPf||(top&&sys==='road');b.hidden=!show;H.classList.toggle('fxb',show);
+ const cur={f:onHub,m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa,p:onPf};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap) ----------
-const APPS=['com','hb','mesa','chat','perfil','tut','road','adm','doa'],COMG=['com','hb'];
+const APPS=['com','hb','mesa','chat','mapa','perfil','tut','road','adm','doa'],COMG=['com','hb'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 // troca de aba da Comunidade sem a transição da tela inteira: só o conteúdo desliza

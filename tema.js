@@ -235,7 +235,27 @@ function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.include
   const t=D.getElementById('ttl');if(t&&sys!=='com'&&!t.textContent.trim().startsWith('Comunidade')){const bt=t.querySelector('.fcbeta');t.textContent='Comunidade';if(bt)t.appendChild(bt)}}
  if(sys==='perfil'&&!ap.querySelector(':scope>.fx-xl')){const S=SYS(),x=D.createElement('section');x.className='fx-xl';const adm=S.find(s=>s.id==='adm'&&!(s.hid&&s.hid()));
   x.innerHTML=`<b>Mais</b>${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace('class="fcdcode"','class="fx-code"'):''}`;
-  x.addEventListener('click',e=>{const o=e.target.closest('[data-fxo]');if(o&&G('openSys'))G('openSys')(o.dataset.fxo)});ap.appendChild(x)}}
+  x.addEventListener('click',e=>{const o=e.target.closest('[data-fxo]');if(o&&G('openSys'))G('openSys')(o.dataset.fxo)});ap.appendChild(x)}
+ if(sys==='adm')ownTools(ap)}
+
+// ---------- Controle do código e Sugestões recebidas: dentro do painel de Administração (só o dono) ----------
+// Saíram da janela "Sua conta". Na versão pública chamam window.fcOwnerTools; na versão com código (arquivo
+// cifrado mais antigo) abrem a janela da conta escondida e tocam no botão dela, que continua lá por baixo.
+const OWNH='ce51c75b4459f77f7d42abacedcc3c89a86c53c0';let ownOk=null,ownFor='';
+async function isOwner(){const T=window.fcOwnerTools;if(T&&T.on)return !!T.on();
+ let u=null;try{u=window.FCCOMM&&FCCOMM.user()}catch(e){}const em=String(u&&u.email||'').toLowerCase();if(!em)return false;
+ if(ownFor===em&&ownOk!=null)return ownOk;ownFor=em;
+ try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fcown|'+em));ownOk=Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)===OWNH}catch(e){ownOk=false}return ownOk}
+function ownGo(k){const T=window.fcOwnerTools;if(T&&T[k]){T[k]();return}
+ H.classList.add('fx-ownh');const t=D.createElement('button');t.type='button';t.hidden=true;t.dataset.cld='menu';D.body.append(t);t.click();t.remove();
+ const w=D.getElementById('cldw'),b=w&&w.querySelector(`[data-cw="${k==='code'?'xadm':'sugs'}"]`);
+ if(b)b.click();else if(w){w.remove();D.body.style.overflow=''}
+ setTimeout(()=>H.classList.remove('fx-ownh'),0)}
+async function ownTools(ap){const hd=ap.querySelector('.hbw.adm>.admhd');if(!hd||hd.parentNode.querySelector(':scope>.fx-own'))return;
+ if(!await isOwner()||hd.parentNode.querySelector(':scope>.fx-own')||!hd.isConnected)return;
+ const x=D.createElement('section');x.className='fx-own';x.setAttribute('aria-label','Ferramentas do dono');
+ x.innerHTML=`<button type="button" class="fx-li code" data-fxown="code"><i aria-hidden="true">${IC.shield}</i><span><b>Controle do código</b><small>Códigos, ativações e quem usa</small></span><em aria-hidden="true">›</em></button><button type="button" class="fx-li sugs" data-fxown="sugs"><i aria-hidden="true">${IC.chat}</i><span><b>Sugestões recebidas</b><small>O que o pessoal mandou pelo app</small></span><em aria-hidden="true">›</em></button>`;
+ x.addEventListener('click',e=>{const b=e.target.closest('[data-fxown]');if(b)ownGo(b.dataset.fxown)});hd.after(x)}
 
 // Perfil no topo da tela, no canto direito (saiu da barra de baixo para ela ter mais espaço).
 // Mostra a foto da conta (sem foto, fica o ícone) e aparece nas mesmas telas em que a barra aparece.

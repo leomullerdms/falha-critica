@@ -104,7 +104,7 @@ function tagH(){const c=C(),u=me();
 function paintAdm(){const box=D.getElementById('doa-adm');if(!box)return;if(!isAdm()){box.innerHTML='';return}
  const L=APO.slice();if(window.FCP&&FCP.load)FCP.load(L).then(ch=>{if(ch&&G('SYS')==='doa')paintAdm()});
  box.innerHTML=`<section class="doa-card doa-admc"><h3>Apoiadores <small>só você vê</small></h3>
- <p class="mut doa-hint">Os pedidos chegam em <b>Conta › Sugestões recebidas</b>. Confira no banco se a doação foi de pelo menos R$ 1,00 e dê a TAG pelo nickname.</p>
+ <p class="mut doa-hint">Os pedidos chegam em <b>Perfil › Administração › Sugestões recebidas</b>. Confira no banco se a doação foi de pelo menos R$ 1,00 e dê a TAG pelo nickname.</p>
  <div class="doa-row"><input id="doa-ank" class="doa-in" maxlength="21" placeholder="@nickname" autocapitalize="off" autocomplete="off" spellcheck="false"><button type="button" class="btn" data-doa="add" ${ST.adm.st==='busy'?'disabled':''}>Dar TAG</button></div>
  ${ST.adm.err?`<p class="doa-err">${E(ST.adm.err)}</p>`:''}
  ${L.length?`<ul class="doa-ls">${L.map(uid=>`<li><span>${E(window.FCP?FCP.name(uid,'conta '+uid.slice(0,6)):uid)}</span><button type="button" class="btn" data-doa="rm" data-uid="${E(uid)}">Tirar</button></li>`).join('')}</ul>`:'<p class="mut doa-hint">Ninguém com a TAG ainda.</p>'}

@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='fddbf1d76c14',U='fcx.bin?t='+TOK;
+var TOK='47223e203dcd',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -4078,7 +4078,7 @@ function pericias(){let g=DL('dlof',['Alquimista','Armeiro','Engenhoqueiro','Coz
  const rows=SK.map(s=>{const[k,nm,a,f]=s;let hd='';if(a!==last){last=a;hd=`<div class="grp">${a.toUpperCase()}</div>`}
   const name=k.startsWith('oficio')?`Ofício (<input data-k="on.${k}" list="dlof" value="${esc(cur.on[k])}" style="width:110px;display:inline">)`:nm;
   return hd+`<div class="sk"><div class="v" data-c="sk:${k}"></div><div>${name}<small>${f.includes('p')?' ✢':''}${f.includes('t')?' ✱':''}${rTr(k)?' ★':''}</small></div><input type="checkbox" data-k="tr.${k}" ${get('tr.'+k)||rTr(k)?'checked':''} ${rTr(k)?'disabled':''}><input data-k="ou.${k}" type="number" inputmode="text" value="${num('ou.'+k)}" style="text-align:center"></div>`}).join('');
- return g+condH()+`<div class="g3" style="margin-top:10px"><div class="at"><b>½ Nível</b><div class="big" data-c="meio"></div></div><div class="at"><b>Treino</b><div class="big" data-c="bt"></div></div><div class="at"><b>Pen. Armad.</b><div class="big" data-c="pen"></div></div></div>
+ return g+(window.inspBox?inspBox():'')+condH()+`<div class="g3" style="margin-top:10px"><div class="at"><b>½ Nível</b><div class="big" data-c="meio"></div></div><div class="at"><b>Treino</b><div class="big" data-c="bt"></div></div><div class="at"><b>Pen. Armad.</b><div class="big" data-c="pen"></div></div></div>
  <p class="mut" style="margin:12px 2px 0">★ treinada pela raça ou classe · ✛ penalidade de armadura · ✱ só treinada</p>`+box('Perícias',`<div class="sk" style="border:0;font-size:13px;color:var(--mut);padding:0"><span style="text-align:center">Total</span><span>Perícia</span><span>Treino</span><span style="text-align:center">Outros</span></div>`+rows)}
 const ATC=a=>`<div class="ac"><div class="an ct">${a.toUpperCase()}</div><div class="tot" data-c="tot:${a}"></div><div class="rc" data-c="rc:${a}"></div><div class="sub"><span>Base</span>${ST('atr.'+a)}</div><div class="sub"><span>Extra</span>${ST('atrx.'+a)}</div></div>`;
 const rpOn=()=>!!(cur&&cur.rp&&cur.rp[0]&&cur.rp[0].p);const omA=()=>[((cur.ch||{}).omem||[]).length>0,rpOn(),!!(((cur.ex||{}).omem)||'').trim()];const omN=()=>omA().filter(Boolean).length;const omV=k=>omA()[k]||omN()===0;
@@ -5337,15 +5337,15 @@ window.fcRoll=o=>{try{
  const reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  el=document.createElement('div');el.id='fcdice';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.dataset.s=o.sys||sysNow()||'x';
  const A=grp(o,'fda'),G=o.dmg?grp(o.dmg,'fdg'):null;
- el.innerHTML=`<div class="fdc"><div class="fdt">${E(o.t||'Rolagem')}</div>${A.h}<div class="fdn">${E(o.note||'')}</div>${G?G.h:''}<div class="fdb"><button type="button" data-fdh>Histórico</button></div></div>`;
- document.body.append(el);el.addEventListener('click',e=>{if(e.target.closest('[data-fdh]')){e.stopPropagation();hide();if(window.fcHist)fcHist();return}hide()});
+ el.innerHTML=`<div class="fdc"><div class="fdt">${E(o.t||'Rolagem')}</div>${A.h}<div class="fdn">${E(o.note||'')}</div>${G?G.h:''}<div class="fdb">${o.rr&&o.rr.fn?`<button type="button" data-fdr>${window.fcInsp?fcInsp.STAR:''}${E(o.rr.l||'Rolar de novo')}</button>`:''}<button type="button" data-fdh>Histórico</button></div></div>`;
+ document.body.append(el);el.addEventListener('click',e=>{if(e.target.closest('[data-fdr]')){e.stopPropagation();hide();try{o.rr.fn()}catch(x){}return}if(e.target.closest('[data-fdh]')){e.stopPropagation();hide();if(window.fcHist)fcHist();return}hide()});
  const all=[...el.querySelectorAll('.fda .fdd')].map((n,i)=>[n,A.D[i],'a',i]).concat(G?[...el.querySelectorAll('.fdg .fdd')].map((n,i)=>[n,G.D[i],'g',i]):[]);
  const finish=()=>{all.forEach(([n,x,g,i])=>{n.classList.remove('spin');n.classList.add('land');n.querySelector('b').textContent=x.v;
    if(g==='a'){if((o.pick!=null&&o.pick!==i)||o.drop===i)n.classList.add('dim');if(x.f===20&&(o.pick==null||o.pick===i)){if(x.v===20)n.classList.add('c20');else if(x.v===1)n.classList.add('c1')}}
    else if(o.dmg.crit&&x.v===x.f)n.classList.add('mx')});
   el.classList.add('done');if(o.tone)el.classList.add(o.tone);
   try{if(navigator.vibrate&&o.tone==='crit')navigator.vibrate([30,40,60])}catch(e){}
-  tm.push(setTimeout(hide,(o.tone?4200:3200)+(G?2400:0)))};
+  tm.push(setTimeout(hide,(o.tone?4200:3200)+(G?2400:0)+(o.rr?3800:0)))};
  if(reduce){finish();return}
  const iv=setInterval(()=>all.forEach(([n,x])=>{n.querySelector('b').textContent=rnd(x.f)}),55);tm.push(iv);
  tm.push(setTimeout(()=>{clearInterval(iv);finish()},640));
@@ -5390,9 +5390,9 @@ const on=()=>{try{return typeof SYS!=='undefined'&&SYS==='t20'&&typeof cur!=='un
 const crit=x=>{const t=String(critEff(x)||'');const m=t.match(/(?:(\d+)\s*\/\s*)?x\s*(\d+)/i);return m?{mg:+(m[1]||20),mu:+m[2]}:{mg:20,mu:2}};
 document.addEventListener('click',e=>{if(!on()||!window.fcRoll)return;const t=e.target;if(!t||!t.closest)return;
  const sk=t.closest('.sk .v[data-c^="sk:"]');
- if(sk){const id=sk.dataset.c.slice(3),s=SK.find(z=>z[0]===id);if(!s)return;const v=fcRnd(20);fcRoll20(s[1],v,skTot(s));return}
+ if(sk){const id=sk.dataset.c.slice(3),s=SK.find(z=>z[0]===id);if(!s)return;const v=fcRnd(20);fcRoll20(s[1],v,skTot(s),window.inspX?inspX(s[1],()=>skTot(s),v):undefined);return}
  const at=t.closest('.ac .tot[data-c^="tot:"]');
- if(at){const a=at.dataset.c.slice(4);const v=fcRnd(20);fcRoll20(ATNM[a]||a.toUpperCase(),v,atrT(a));return}
+ if(at){const a=at.dataset.c.slice(4);const v=fcRnd(20);fcRoll20(ATNM[a]||a.toUpperCase(),v,atrT(a),window.inspX?inspX(ATNM[a]||a.toUpperCase(),()=>atrT(a),v):undefined);return}
  const ak=t.closest('.atk-r [data-c^="ak:"],.atk-r [data-c^="ad:"]');
  if(ak){const [k,i]=ak.dataset.c.split(':'),x=(cur.at||[])[+i];if(!x)return;const nm=x.n||'Ataque',dm=String(dano(x)||'');
   if(k==='ad'){const r=fcEx(dm);if(!r.ok){toast('Defina o dado de dano (ex.: 1d8)');return}fcRoll({t:nm+' · dano',d:r.d,b:r.b,tot:Math.max(0,r.tot),sub:r.sub});return}
@@ -5493,6 +5493,74 @@ const css=document.createElement('style');css.textContent=`.rcit{padding:10px 0;
 .rcroll{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:50%;background:transparent;color:inherit;cursor:pointer;opacity:.8}.rcroll:active{opacity:1}
 .rcps{display:flex;gap:4px;margin:6px 0}.rcp{min-width:36px;padding:3px 6px;border-radius:8px;border:1.5px solid var(--line);font-size:12px;text-align:center;color:var(--mut)}.rcp.on{border-color:currentColor;color:inherit}.rcp.cur{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .rcb{margin-top:4px}.rcl{font-size:12px;margin-top:4px}`;
+document.head.append(css);
+})();
+// Regra da casa "Ponto de Inspiração" (Tormenta20), publicada na Comunidade pelo @mestre.
+// Só vale para quem baixou a regra para a Biblioteca: o mestre dá pontos pela aba Jogadores da campanha
+// e o jogador vê e gasta os pontos na aba Perícias da ficha. 1 ponto = rolar de novo um teste que falhou.
+// Na ficha: cur.insp (pontos), cur.inspR (a ficha tem a regra; o mestre vê pela cópia da ficha).
+(()=>{
+const STAR='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><polygon points="12,0.8 13.8,7.8 19.9,4.1 16.2,10.2 23.2,12 16.2,13.8 19.9,19.9 13.8,16.2 12,23.2 10.2,16.2 4.1,19.9 7.8,13.8 0.8,12 7.8,10.2 4.1,4.1 10.2,7.8" fill="currentColor"/></svg>';
+const rule=()=>{try{const L=window.fcHB&&fcHB.list?fcHB.list():[];return L.find(x=>x&&x.sis==='t20'&&x.k==='regra'&&x.tp==='insp')||null}catch(e){return null}};
+const esc_=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// na versão com código (código de ativação) a regra já vem ligada, como o Dado de recursos; na pública, só baixando da Comunidade
+const codeOn=()=>{if(window.FC_RCD_ON)return true;try{const o=JSON.parse(localStorage.getItem('fc_xsys')||'null');return !!(o&&o.xk)}catch(e){return false}};
+const has=()=>!!rule()||codeOn();
+const sheetOn=()=>{try{return typeof SYS!=='undefined'&&SYS==='t20'&&typeof cur!=='undefined'&&!!cur}catch(e){return false}};
+// último teste rolado em cada ficha (para o botão "Rolar de novo" da caixa)
+const LT={};
+const linked=id=>{try{const lk=window.GMX&&GMX.lkOf&&GMX.lkOf(id);return !!(lk&&lk.code)}catch(e){return false}};
+const stars=n=>{const k=Math.min(n,10);return k?`<span class="inspst" aria-hidden="true">${STAR.repeat(k)}${n>10?`<em>+${n-10}</em>`:''}</span>`:''};
+function inner(){const n=Math.max(0,+cur.insp||0),L=LT[cur.id];
+ let h=`<div class="insph"><span class="inspi">${STAR}</span><div class="inspt"><b>${esc_((rule()||{}).n||'Ponto de Inspiração')}</b><small>O mestre dá pontos por jogadas diferentes e criativas</small></div><span class="inspn" aria-label="${n} ponto${n===1?'':'s'}">${n}</span></div>${stars(n)}`;
+ if(n){h+=`<p class="mut inspx">Gaste 1 ponto para rolar de novo um teste que falhou: toque em <b>Rolar de novo</b> logo depois da rolagem${L?' ou aqui embaixo':''}.</p>`;
+  h+=`<div class="insprw">${L?`<button type="button" class="btn r insprr" data-insp="rr">${STAR}<span>Rolar de novo: ${esc_(L.t)} (deu ${L.tot})</span></button>`:''}<button type="button" class="btn insprr" data-insp="use">${STAR}<span>Usar 1 ponto (dados físicos)</span></button></div>`}
+ else h+=`<p class="mut inspx">${linked(cur.id)?'Quando você fizer uma jogada criativa, o mestre pode te dar um ponto pela campanha.':'Ligue a ficha a uma campanha em <b>Mesa online</b> para receber pontos do mestre.'}</p>`;
+ return h}
+window.inspBox=()=>{if(!sheetOn()||!has())return '';
+ // a ficha avisa (pela cópia que vai para o mestre) que o jogador tem a regra
+ if(!cur.inspR){cur.inspR=1;setTimeout(()=>{try{save()}catch(e){}},0)}
+ return `<section class="box insp" id="inspbox"><span class="lb ct">Inspiração</span><div id="inspin">${inner()}</div></section>`};
+const paint=()=>{const b=document.getElementById('inspin');if(b&&sheetOn())b.innerHTML=inner()};
+// rolagem de novo: gasta 1 ponto e rola o mesmo teste (mesmo bônus de agora)
+function use(t,bf){if(!sheetOn()||!has())return;const n=+cur.insp||0;if(n<1){toast('Sem Pontos de Inspiração');return}
+ cur.insp=n-1;try{save()}catch(e){}const v=fcRnd(20),b=+bf()||0;
+ LT[cur.id]=null;paint();
+ fcRoll20(t+' · Inspiração',v,b,{note:'Rolado de novo com Ponto de Inspiração'+(v===20?' · 20 natural!':v===1?' · 1 natural':''),
+  rr:cur.insp>0?{l:'Rolar de novo (1 inspiração)',fn:()=>use(t,bf)}:null})}
+// chamado pelas rolagens de teste da ficha de Tormenta20 (perícias e atributos): guarda o teste e oferece o botão
+window.inspX=(t,bf,v)=>{if(!sheetOn()||!has())return undefined;const b=+bf()||0;LT[cur.id]={t,bf,tot:v+b};setTimeout(paint,0);
+ return (+cur.insp||0)>0?{rr:{l:'Rolar de novo (1 inspiração)',fn:()=>use(t,bf)}}:undefined};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-insp]');if(!b||!sheetOn())return;
+ if(b.dataset.insp==='rr'){const L=LT[cur.id];if(L)use(L.t,L.bf)}
+ // dados físicos: só desconta o ponto e avisa o mestre
+ if(b.dataset.insp==='use'){const n=+cur.insp||0;if(n<1)return;cur.insp=n-1;try{save()}catch(e){}LT[cur.id]=null;paint();
+  try{const lk=window.GMX&&GMX.lkOf&&GMX.lkOf(cur.id);if(lk&&lk.code&&GMX.roomFor)GMX.roomFor(lk.code).pubX('iu/'+lk.pid,{n:String(cur.nome||'').slice(0,60),r:cur.insp},false)}catch(e){}
+  toast('1 Ponto de Inspiração usado. Role o teste de novo nos seus dados'+(cur.insp?' · resta'+(cur.insp>1?'m ':' ')+cur.insp:''))}});
+// jogador: ponto que chegou do mestre (já somado na ficha pelo módulo do mestre)
+window.inspGot=(c,d)=>{try{if(sheetOn()&&cur.id===c.id)paint()}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([40,40,80])}catch(e){}
+ const t=document.createElement('div');t.className='insptoast';t.setAttribute('role','status');t.innerHTML=`<span class="inspi">${STAR}</span><div><b>${d>1?'+'+d+' Pontos':'+1 Ponto'} de Inspiração!</b><small>${esc_(c.nome||'Seu personagem')} agora tem ${+c.insp||0}. Use para rolar de novo um teste que falhou.</small></div>`;
+ document.body.append(t);setTimeout(()=>t.classList.add('out'),4200);setTimeout(()=>t.remove(),4600)};
+window.fcInsp={on:has,rule,STAR};
+const css=document.createElement('style');css.textContent=`.insp .insph{display:flex;align-items:center;gap:10px}
+.inspi{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#ffcc4d;background:radial-gradient(circle,rgba(255,204,77,.22),rgba(255,204,77,.06));box-shadow:inset 0 0 0 1.5px rgba(255,204,77,.45)}
+.inspi svg{width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(255,204,77,.5))}
+.inspt{flex:1;min-width:0}.inspt b{display:block}.inspt small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
+.inspn{font:700 30px/1 Inter,system-ui,sans-serif;color:#ffcc4d;min-width:34px;text-align:center}
+.inspst{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0;color:#ffcc4d}.inspst svg{width:18px;height:18px}.inspst em{font-style:normal;font-weight:700;font-size:13px;align-self:center}
+.inspx{margin:10px 0 0;font-size:13px}
+.insprw{display:flex;flex-wrap:wrap;gap:8px}.insprr{margin-top:10px;display:inline-flex;align-items:center;gap:8px;max-width:100%}.insprr svg{width:16px;height:16px;flex:none}.insprr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fcdice .fdb button[data-fdr]{border-color:rgba(255,204,77,.7);color:#ffcc4d;display:inline-flex;align-items:center;gap:6px}#fcdice .fdb button[data-fdr] svg{width:14px;height:14px}
+.insptoast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:calc(14px + env(safe-area-inset-top));z-index:9999;display:flex;align-items:center;gap:10px;max-width:min(420px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px;border-radius:16px;background:var(--card,#16213a);color:var(--tx,#fff);border:1.5px solid rgba(255,204,77,.6);box-shadow:0 12px 36px rgba(0,0,0,.45);animation:inspIn .35s cubic-bezier(.2,.9,.3,1.3)}
+.insptoast b{display:block}.insptoast small{display:block;color:var(--mut);font-size:12px;line-height:1.3}.insptoast.out{opacity:0;transform:translateY(-12px);transition:.3s}
+@keyframes inspIn{from{opacity:0;transform:translateY(-18px) scale(.9)}to{opacity:1;transform:none}}
+.gminsp .gmir{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}.gminsp .gmir:first-of-type{border-top:0}
+.gminsp .gmin{flex:1;min-width:0}.gminsp .gmin b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gminsp .gmin small{display:block;color:var(--mut);font-size:12px}
+.gminsp .gmic{display:inline-flex;align-items:center;gap:4px;color:#ffcc4d;font-weight:700;font-size:18px;min-width:44px}.gminsp .gmic svg{width:18px;height:18px}
+.gminsp .btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.gminsp .btn svg{width:15px;height:15px}
+.crest.hbinsp,.card>.crest.hbinsp{color:#ffd65c!important}.crest.hbinsp svg{width:26px;height:26px;filter:drop-shadow(0 0 5px rgba(255,204,77,.55))}
+.gminsp .gmih{display:flex;align-items:center;gap:10px;margin-bottom:6px}.gminsp .gmih p{margin:0;font-size:13px}`;
 document.head.append(css);
 })();
 // Visualizador 3D próprio (sem bibliotecas): abre .glb, .gltf (arquivo único), .stl e .obj.
@@ -6811,7 +6879,7 @@ function render(){if(typeof SYS!=='undefined'&&SYS!=='hb')return;document.docume
  const y=window.scrollY;app().innerHTML=HS.v==='list'?listH():HS.v==='sys'?sysH():HS.v==='fv'?fvH():HS.v==='new1'?new1H():HS.v==='new2'?new2H():edH();
  if((HS.v==='ed'||HS.v==='sys')&&HS.keepY)window.scrollTo(0,y);HS.keepY=false}
 const chips=(k,opts,cur)=>`<div class="hbchips" role="group">${opts.map(([v,l])=>`<button type="button" data-hbu="${k}" data-v="${E(v)}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${E(l)}</button>`).join('')}</div>`;
-const cardH=h=>`<div class="card hbcard" role="button" tabindex="0" data-hbu="open" data-id="${h.id}"><div class="crest hbi hb-${h.k}" aria-hidden="true">${ICON[h.k]}</div><div><div class="ct">${E(h.n||'Sem nome')}</div><div class="mut">${HS.v==='list'?E(SD[h.sis].ab)+' · ':''}${E(h.k==='ficha'?'Ficha'+(h.au?' de '+h.au:''):h.k==='pod'?(h.cat||'Poder'):h.k==='rit'?SD[h.sis].rit+(h.circ?' '+h.circ+'º':''):h.k==='item'?(h.ik==='arma'?'Arma':h.ik==='prot'?'Proteção':'Item'):h.k==='cls'||h.k==='raca'?(h.k==='cls'?'Classe':'Raça')+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):h.k==='tri'?TRN(h.sis)+(h.clsN?' de '+h.clsN:'')+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):'Criatura · '+SD[h.sis].nd+' '+(h.nd||'?'))}${(h.fx||[]).length?' · '+h.fx.length+(h.fx.length>1?' efeitos':' efeito'):''}</div></div>${window.shareChoose||window.comPublish?`<button type="button" class="hbsh" data-hbu="qshare" data-id="${h.id}" aria-label="Compartilhar ${E(h.n||'')}" title="Compartilhar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></g></svg></button>`:''}<span class="go" aria-hidden="true">›</span></div>`;
+const cardH=h=>`<div class="card hbcard" role="button" tabindex="0" data-hbu="open" data-id="${h.id}"><div class="crest hbi hb-${h.k}${h.tp==='insp'?' hbinsp':''}" aria-hidden="true">${h.tp==='insp'&&window.fcInsp?fcInsp.STAR:ICON[h.k]}</div><div><div class="ct">${E(h.n||'Sem nome')}</div><div class="mut">${HS.v==='list'?E(SD[h.sis].ab)+' · ':''}${E(h.k==='ficha'?'Ficha'+(h.au?' de '+h.au:''):h.k==='pod'?(h.cat||'Poder'):h.k==='rit'?SD[h.sis].rit+(h.circ?' '+h.circ+'º':''):h.k==='item'?(h.ik==='arma'?'Arma':h.ik==='prot'?'Proteção':'Item'):h.k==='cls'||h.k==='raca'?(h.k==='cls'?'Classe':'Raça')+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):h.k==='tri'?TRN(h.sis)+(h.clsN?' de '+h.clsN:'')+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):h.k==='regra'?'Regra da casa'+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):h.k==='ori'?'Origem'+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):'Criatura · '+SD[h.sis].nd+' '+(h.nd||'?'))}${(h.fx||[]).length?' · '+h.fx.length+(h.fx.length>1?' efeitos':' efeito'):''}</div></div>${window.shareChoose||window.comPublish?`<button type="button" class="hbsh" data-hbu="qshare" data-id="${h.id}" aria-label="Compartilhar ${E(h.n||'')}" title="Compartilhar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></g></svg></button>`:''}<span class="go" aria-hidden="true">›</span></div>`;
 const match=h=>{if(!HS.q)return true;const q=N(HS.q);return N(h.n+' '+h.d+' '+(h.cat||'')).includes(q)};
 // estante: um sistema por prateleira
 function listH(){const on=sysOn(),all=HB.l.filter(h=>on.includes(h.sis));
@@ -7014,7 +7082,7 @@ const inc=h=>{if(!h||!CK[h.sis])return '';
  if(h.k==='cls'){const f=[],ph=named(h.hab).length,pp=named(h.pw).length,m=minPw(h.sis);if(!ph)f.push('pelo menos 1 habilidade de classe');if(pp<m)f.push((m-pp)+' poder'+(m-pp>1?'es':'')+' de classe (mínimo '+m+')');return f.length?'Falta '+f.join(' e ')+' para aparecer nas fichas.':''}
  if(h.k==='tri'){if(!h.cls)return 'Escolha a classe para aparecer nas fichas.';const m=minTri(h.sis),n=named(h.hab).length;return n<m?'Falta'+(m-n>1?'m ':' ')+(m-n)+' habilidade'+(m-n>1?'s':'')+' (mínimo '+m+') para aparecer nas fichas.':''}
  if(h.k==='raca'){return named(h.hab).length?'':'Falta pelo menos 1 habilidade de raça para aparecer nas fichas.'}
- if(h.k==='regra'){const st=String(h.st||'').split(/[^0-9]+/).filter(Boolean);if(st.length<2)return 'Falta a sequência do dado (pelo menos 2 passos, ex.: 12, 8, 6, 4).';if(!String(h.kw||'').trim()&&!h.cat)return 'Falta dizer quais itens contam como recurso.';return ''}
+ if(h.k==='regra'&&h.tp==='insp')return '';if(h.k==='regra'){const st=String(h.st||'').split(/[^0-9]+/).filter(Boolean);if(st.length<2)return 'Falta a sequência do dado (pelo menos 2 passos, ex.: 12, 8, 6, 4).';if(!String(h.kw||'').trim()&&!h.cat)return 'Falta dizer quais itens contam como recurso.';return ''}
  if(h.k==='ori'){const f=[],n=(h.tr||[]).length;if(h.sis==='op'&&n!==2)f.push(n<2?(2-n)+' perícia'+(2-n>1?'s':'')+' (são 2)':'deixar só 2 perícias');if(h.sis!=='op'&&!n)f.push('pelo menos 1 perícia');if(!named(h.hab).length)f.push('o poder de origem');return f.length?'Falta '+f.join(' e ')+' para aparecer nas fichas.':''}
  return ''};
 window.hbClsInc=inc;
@@ -7083,7 +7151,8 @@ window.hbClsEd=(e,saved)=>{const k=K(),s=e.sis,E=k.E,F=k.F,S=k.S,sec=k.sec,C=CK[
   h+=sec('Perícias e traços',`<div class="hbg">${skChips(e,'tr','Perícias treinadas pela raça')}${F('Traços (um por linha)','trtx',e.trtx||'',{ta:3,cls:'hbwide',ph:'Visão no escuro\nTipo: monstro'})}</div>`);
   h+=sec('Habilidades de raça',listP(e,'hab',{tl:'Habilidade',ph:'Ex.: Pele de Pedra',add:'+ Adicionar habilidade'}),{sub:'Aparecem na ficha de quem escolher esta raça; os efeitos entram no cálculo.'});
  }
- if(e.k==='regra'){
+ if(e.k==='regra'&&e.tp==='insp')h+=sec('Ponto de Inspiração',`<div class="mut">Só o mestre dá pontos, pela aba Jogadores da campanha, quando alguém faz uma jogada diferente e criativa. Cada ponto deixa o jogador rolar de novo um teste que falhou. Vale quando o mestre e o jogador têm esta regra na Biblioteca.</div>`);
+ else if(e.k==='regra'){
   h+=sec('Dado de recursos',`<div class="hbg">${F('Passos do dado, do maior para o menor','st',e.st||'',{ph:'12, 8, 6, 4',cls:'hbwide',hint:'separados por vírgula'})}${F('O dado desce quando cair até','fa',e.fa||1,{ph:'2',n:1,hint:'1 = só no 1; 2 = no 1 ou 2'})}${F('Itens que contam como recurso (uma palavra por linha)','kw',e.kw||'',{ta:4,cls:'hbwide',ph:'flecha\nvirote'})}<label class="hbwide hbck"><input type="checkbox" data-hbu="rgcat" ${e.cat?'checked':''}> Também todas as munições do catálogo</label></div>`,{sub:'Cada item do inventário cujo nome tenha uma dessas palavras ganha o próprio dado na aba Combate.'});
  }
  if(e.k==='ori'){
@@ -7101,7 +7170,8 @@ window.hbClsPrev=e=>{const k=K(),s=e.sis,E=k.E,miss=inc(e);
   h+=named(e.hab).map(x=>`<div><b>${E(s==='op'?'NEX '+(x.lv||0)+'%':s==='cl'?'Inicial':'Nível '+(x.lv||1))}</b> ${E(x.n)}${fx(x.fx)}</div>`).join('');
   h+=`<p class="mut">${named(e.pw).length} poder${named(e.pw).length===1?'':'es'} de classe para escolher. Na ficha: escolha “${E(e.n||'esta classe')}” no campo de classe.</p>`}
  if(e.k==='tri')h+=named(e.hab).map(x=>`<div>${s==='op'?`<b>NEX ${x.lv}%</b> `:''}${E(x.n)}${fx(x.fx)}</div>`).join('')+`<p class="mut">Na ficha: escolha a classe e depois ${s==='op'?'a trilha':'a subclasse'} “${E(e.n||'')}”.</p>`;
- if(e.k==='regra'){const st=String(e.st||'').split(/[^0-9]+/).filter(Boolean);h+=`<div class="mut">${E(e.d||'')}</div><div><b>Dado:</b> ${E(st.map(x=>'d'+x).join(' → ')||'—')} → acabou · desce ao cair ${(+e.fa||1)>1?'1 a '+(+e.fa):'1'}</div><div class="mut">Conta como recurso: ${E(String(e.kw||'').split('\n').map(x=>x.trim()).filter(Boolean).join(', ')||'—')}${e.cat?' e munições do catálogo':''}</div><p class="mut">Na ficha: aparece na aba Combate de quem tiver esta regra na Biblioteca.</p>`}
+ if(e.k==='regra'&&e.tp==='insp')h+=`<div class="mut">${E(e.d||'')}</div><div><b>Quem dá:</b> só o mestre, pela aba Jogadores da campanha</div><div><b>Para que serve:</b> 1 ponto = rolar de novo um teste que falhou</div><p class="mut">Na ficha: aparece na aba Perícias, com a estrela de inspiração, para quem tiver esta regra na Biblioteca (na versão com código, já vem ligada). O mestre também precisa ter a regra.</p>`;
+ else if(e.k==='regra'){const st=String(e.st||'').split(/[^0-9]+/).filter(Boolean);h+=`<div class="mut">${E(e.d||'')}</div><div><b>Dado:</b> ${E(st.map(x=>'d'+x).join(' → ')||'—')} → acabou · desce ao cair ${(+e.fa||1)>1?'1 a '+(+e.fa):'1'}</div><div class="mut">Conta como recurso: ${E(String(e.kw||'').split('\n').map(x=>x.trim()).filter(Boolean).join(', ')||'—')}${e.cat?' e munições do catálogo':''}</div><p class="mut">Na ficha: aparece na aba Combate de quem tiver esta regra na Biblioteca.</p>`}
  if(e.k==='ori'){const sk=(e.tr||[]).map(id=>{const z=k.skl(s).find(x=>x[0]===id);return z?z[1]:id});h+=`<div class="mut">${E(sk.join(', ')||'Sem perícias')}</div>`+named(e.hab).map(x=>`<div><b>${E(x.n)}</b>${fx(x.fx)}</div>`).join('')+`<p class="mut">Na ficha: escolha “${E(e.n||'')}” no campo de origem.</p>`}
  if(e.k==='raca'){const m=Object.entries(e.mod||{}).filter(([,v])=>+v).map(([a,v])=>a.toUpperCase()+' '+(v>0?'+':'')+v);if(+e.esc)m.push('+1 em '+e.esc+' à escolha');h+=`<div class="mut">${E(m.join(', ')||'Sem modificadores')} · ${E(e.desloc||'9m')} · ${E(e.tam||'Médio')}</div>`+named(e.hab).map(x=>`<div><b>${E(x.n)}</b>${fx(x.fx)}</div>`).join('')+`<p class="mut">Na ficha: escolha “${E(e.n||'')}” no campo de raça.</p>`}
  return h+'</div>'};
@@ -7392,7 +7462,10 @@ const auS=x=>x.pin||/^@/.test(x.au||'')?(x.au||'alguém'):'Jogador';const au=x=>
 // publicações oficiais do criador, embutidas no app (aparecem fixadas no topo para todo mundo)
 const PIN=[{id:'of_rcd',pin:1,uid:'',au:'@mestre',t:'hb',sis:'t20',k:'regra',n:'Dado de recursos',rv:1,c:Date.UTC(2026,11,2,15),u:Date.UTC(2026,11,2,17),
  d:'Regra da casa para munição. Cada munição do inventário (flechas, virotes, balas…) ganha o próprio dado, começando em 1d12. Ao recarregar, role o dado: se cair 1 ou 2, ele desce um passo (d12 → d8 → d6 → d4). Um 1 ou 2 no d4 acaba com aquela munição. Comprar recursos sobe um passo. Depois de baixar, o dado aparece na aba Combate das fichas de Tormenta20.',
- x:JSON.stringify({id:'of-rcd',sis:'t20',k:'regra',tp:'rcd',fa:2,n:'Dado de recursos',d:'Cada munição começa no maior dado. Ao recarregar, role: se cair 1 ou 2, o dado desce um passo. Um 1 ou 2 no menor dado acaba com ela. Comprar recursos sobe um passo.',st:'12, 8, 6, 4',kw:'flecha\nvirote\nbala\npedra\ndardo\ncartucho\nmunição',cat:1})}];
+ x:JSON.stringify({id:'of-rcd',sis:'t20',k:'regra',tp:'rcd',fa:2,n:'Dado de recursos',d:'Cada munição começa no maior dado. Ao recarregar, role: se cair 1 ou 2, o dado desce um passo. Um 1 ou 2 no menor dado acaba com ela. Comprar recursos sobe um passo.',st:'12, 8, 6, 4',kw:'flecha\nvirote\nbala\npedra\ndardo\ncartucho\nmunição',cat:1})},
+ {id:'of_insp',pin:1,uid:'',au:'@mestre',t:'hb',sis:'t20',k:'regra',n:'Ponto de Inspiração',rv:1,c:Date.UTC(2026,11,8,22),u:Date.UTC(2026,11,8,22),
+ d:'Regra da casa que premia jogadas diferentes e criativas. Quando um jogador surpreende a mesa, o mestre dá a ele um Ponto de Inspiração pela aba Jogadores da campanha. Cada ponto deixa o jogador rolar de novo um teste que falhou. Mestre e jogadores precisam baixar a regra (na versão com código ela já vem ligada): os pontos aparecem na aba Perícias das fichas de Tormenta20, com a estrela de inspiração.',
+ x:JSON.stringify({id:'of-insp',sis:'t20',k:'regra',tp:'insp',n:'Ponto de Inspiração',d:'O mestre dá um Ponto de Inspiração quando o jogador faz uma jogada diferente e criativa. Gaste 1 ponto para rolar de novo um teste que falhou.'})}];
 // livros oficiais (PDF) dos sistemas do criador: só baixar, ninguém publica por aqui
 const LIV=[{sis:'cl',n:'Clarissima Luceat',s:'Livro de regras · Entre o medo e a esperança',f:'livros/clarissima-luceat.pdf',img:'img/capa_cl.webp',p:38,mb:'6,3 MB'},
  {sis:'rup',n:'A Ruptura',s:'Livro de regras · Investigação, fenda e sobrevivência',f:'livros/a-ruptura.pdf',img:'img/capa_rup.webp',p:90,mb:'1,4 MB'}];
@@ -7401,7 +7474,8 @@ const livH=()=>{const L=livOn().filter(b=>!CS.fs||b.sis===CS.fs);if(!L.length)re
  return L.map(b=>`<div class="card cmliv"><img class="cmlivc" src="${E(b.img)}" alt="" loading="lazy"><div class="cmlivt"><div class="ct">${E(b.n)}</div><div class="mut">${E(b.s)}</div><div class="mut cmlivm">PDF · ${b.p} páginas · ${E(b.mb)}</div>
  <div class="cmlivb"><a class="btn r" href="${E(b.f)}" download="${E(b.f.split('/').pop())}">Baixar PDF</a><a class="btn" href="${E(b.f)}" target="_blank" rel="noopener">Abrir</a></div></div></div>`).join('')};
 const pinsH=()=>CS.tab==='mine'?'':filt(PIN.filter(x=>sysOn().includes(x.sis))).map((x,i)=>rowH(x,i)).join('');
-const rowH=(x,i)=>`<div class="card hbcard cmcard${x.pin?' cmpin':''}" role="button" tabindex="0" data-cmu="open" data-id="${E(x.id)}">${x.pin?'<span class="cmrk cmof">Fixado</span>':CS.tab==='top'&&i<3&&!CS.fs&&!CS.fk&&!CS.q?`<span class="cmrk">${i+1}º</span>`:''}<div class="crest hbi cm-${E(x.k)}" aria-hidden="true">${ICON[x.k]||'✦'}</div><div><div class="ct">${E(x.n)}</div><div class="mut">${E((SN[x.sis]||['',''])[1])} · ${E(KN[x.k]||'')} · por ${E(au(x))}${x.pin?' · <b class="cmofb">Criador do app</b>':''}</div>${rvB(x)}</div>${x.pin?'':`<span class="cmdl" aria-label="${x.dl||0} downloads"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${x.dl||0}</span>`}</div>`;
+const isInsp=x=>x.k==='regra'&&/"tp":"insp"/.test(x.x||'');
+const rowH=(x,i)=>`<div class="card hbcard cmcard${x.pin?' cmpin':''}" role="button" tabindex="0" data-cmu="open" data-id="${E(x.id)}">${x.pin?'<span class="cmrk cmof">Fixado</span>':CS.tab==='top'&&i<3&&!CS.fs&&!CS.fk&&!CS.q?`<span class="cmrk">${i+1}º</span>`:''}<div class="crest hbi cm-${E(x.k)}${isInsp(x)?' hbinsp':''}" aria-hidden="true">${isInsp(x)&&window.fcInsp?fcInsp.STAR:ICON[x.k]||'✦'}</div><div><div class="ct">${E(x.n)}</div><div class="mut">${E((SN[x.sis]||['',''])[1])} · ${E(KN[x.k]||'')} · por ${E(au(x))}${x.pin?' · <b class="cmofb">Criador do app</b>':''}</div>${rvB(x)}</div>${x.pin?'':`<span class="cmdl" aria-label="${x.dl||0} downloads"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${x.dl||0}</span>`}</div>`;
 // selo "Não revisado" / "Aprovado" (revisão do administrador; rejeitado = removido)
 const rvB=x=>x.rv?'<span class="cmst ok">✓ Aprovado</span>':'<span class="cmst pend">Não revisado</span>';
 function itemsH(){const t=CS.tab,st=CS.st[t];if(t==='liv')return livH();
@@ -15762,7 +15836,13 @@ function grpHtml(c,ids){if(!ids.length)return '';const M=ids.map(id=>({id,m:smOf
  <div class="mut gmgn">Toque num personagem para abrir a ficha. ${M.some(x=>!x.m.gx)?'Quem está com o app desatualizado aparece com “—”.':''}</div></section>`}
 function listHtml(c,ids){
  if(!ids.length)return `<div class="empty"><div class="big">Nenhum jogador ainda</div><p>Passe o código acima. Cada jogador abre a ficha do personagem, toca em “Mesa online” e digita o código. A ficha aparece aqui na hora.</p></div>`;
- return grpHtml(c,ids)}
+ return grpHtml(c,ids)+inspJg(c,ids)}
+// regra da casa Ponto de Inspiração: o mestre (com a regra baixada) dá pontos aos jogadores de Tormenta20
+function inspJg(c,ids){if(!window.fcInsp||!fcInsp.on()||(c.sy||'t20')!=='t20')return '';const S=fcInsp.STAR;
+ const P=ids.filter(id=>(smOf(c.pl[id]).sis||'t20')==='t20');if(!P.length)return '';
+ return `<section class="box gminsp"><span class="lb ct">Pontos de Inspiração</span><div class="gmih"><span class="inspi">${S}</span><p class="mut">Dê um ponto quando alguém fizer uma jogada diferente e criativa. Com ele, o jogador rola de novo um teste que falhou.</p></div>
+ ${P.map(id=>{const p=c.pl[id],m=smOf(p),s=p.s||{},ok=!!s.inspR,n=+s.insp||0,on=isOn(p);
+  return `<div class="gmir"><div class="gmin"><b>${esc(m.n||'Sem nome')}</b><small>${ok?(on?(p.jn||m.jg||'online'):'offline: o ponto chega quando ele abrir a ficha'):'Precisa ter a regra (baixar na Comunidade)'}</small></div><span class="gmic" aria-label="${n} ponto${n===1?'':'s'}">${S}${n}</span><button type="button" class="btn${ok?' r':''}" data-gm="insp" data-pid="${esc(id)}" ${ok?'':'disabled'}>${S}Dar 1 ponto</button></div>`}).join('')}</section>`}
 let lsT=0;
 function listSoon(now){clearTimeout(lsT);lsT=setTimeout(()=>{const c=camp();if(!c||GMS.view)return;if(tabOn('jg')){const el=document.getElementById('gmlist');if(el){const ids=Object.keys(c.pl).sort((a,b)=>{const A=c.pl[a],B=c.pl[b];return (isOn(B)-isOn(A))||(smOf(A).n||'').localeCompare(smOf(B).n||'','pt-BR')});el.innerHTML=listHtml(c,ids);const sp=document.querySelector('.gmh span');if(sp)sp.textContent=ids.length?ids.length+(ids.length>1?' fichas':' ficha'):''}}
   if(tabOn('cb')&&!popOn('gcw')&&!popOn('gdw')&&!popOn('gaw')&&!popOn('giw')&&!popOn('gvw')){const f=document.activeElement;if(f&&(f.classList&&f.classList.contains('gmini')||f.id==='fcq')){listSoon();return}const y=scrollY;campRender();scrollTo(0,y)}},now?0:350)}
@@ -16116,6 +16196,10 @@ document.addEventListener('click',e=>{
  else if(a==='media')mdOpen();
  else if(a==='code'){copyTxt(fmtCode((camp()||{}).code||'')).then(ok=>toast(ok?'Código copiado':'Não consegui copiar'))}
  else if(a==='view')viewOpen(d.pid);
+ else if(a==='insp'){const c=camp(),p=c&&c.pl[d.pid];if(!p)return;if(!window.fcInsp||!fcInsp.on()){toast('Baixe a regra Ponto de Inspiração na Comunidade');return}if(!p.s||!p.s.inspR){toast('O jogador precisa baixar a regra Ponto de Inspiração');return}
+  p.ig=(+p.ig||0)+1;p.s.insp=(+p.s.insp||0)+1;gmSaveNow();try{roomFor(c.code).pubX('in/'+d.pid,{g:p.ig},true)}catch(x){}
+  const y=scrollY;const el=document.getElementById('gmlist');if(el){const ids=Object.keys(c.pl).sort((a,b)=>{const A=c.pl[a],B=c.pl[b];return (isOn(B)-isOn(A))||(smOf(A).n||'').localeCompare(smOf(B).n||'','pt-BR')});el.innerHTML=listHtml(c,ids)}else campRender();scrollTo(0,y);
+  toast('Ponto de Inspiração para '+(smOf(p).n||'o jogador'))}
  else if(a==='prm'){e.stopPropagation();prmOpen(d.pid)}
  else if(a==='pnote')pnote(d.pid);
  else if(a==='ged')gedStart();
@@ -16203,8 +16287,15 @@ function gedRx(k,pid,o){if(!o||!o.s||typeof o.s!=='object')return;
   try{const S=typeof SYS!=='undefined'?SYS:'';const open=S==='t20'?(typeof cur!=='undefined'&&cur&&cur.id===c.id):(window[S+'Cur']&&window[S+'Cur']()&&window[S+'Cur']().id===c.id);
    if(open){const f=document.activeElement;if(!(f&&f.closest&&f.closest('#app')&&f.matches('input,textarea,select'))){const y=scrollY;if(S==='t20'){cur=c;sheet()}else if(window[S+'View']){window[S+'View'](c,true);ROset(false)}scrollTo(0,y)}}}catch(e){}
   toast('O mestre alterou sua ficha')})}
+// jogador: pontos de inspiração dados pelo mestre (contador total retido em in/<pid>; aplica só o que falta)
+function inspRx(k,pid,o){if(!o||!window.fcInsp||!fcInsp.on())return;const g=Math.max(0,+o.g||0);
+ Object.keys(LK).forEach(id=>{const lk=LK[id];if(lk.pid!==pid||FC.norm(lk.code)!==k)return;const c=sheetBy(id);if(!c||(c.sis||'t20')!=='t20')return;
+  const d=g-(+lk.ig||0);if(d<=0)return;lk.ig=g;lkSave();c.insp=(+c.insp||0)+d;c.inspR=1;try{save()}catch(e){}
+  try{if(window.inspGot)inspGot(c,d)}catch(e){}})}
 function onX(k,s,o){const q=s.split('/');
  if(q[0]==='ge'&&q[1]){gedRx(k,q[1],o);return}
+ if(q[0]==='in'&&q[1]){inspRx(k,q[1],o);return}
+ if(q[0]==='iu'&&q[1]){const c=GM.camps.find(x=>FC.norm(x.code)===k),p=c&&c.pl[q[1]];if(!p||!o)return;if(p.s)p.s.insp=Math.max(0,+o.r||0);toast('✴ '+(o.n||smOf(p).n||'Um jogador')+' usou 1 Ponto de Inspiração (dados físicos)');if(GMS.camp===c.id)listSoon(true);return}
  if(q[0]==='bd'&&q[1]){bzRx(k,q[1],o);return}
  if(q[0]==='rl'&&q[1]){if(window.fcRollRx)fcRollRx(k,q[1],o);return}
  if(q[0]==='tt'){if(window.ttRx)ttRx(k,q.slice(1),o);return}

@@ -477,6 +477,7 @@ body .btn{height:auto;min-height:38px;line-height:1.12;padding-top:5px;padding-b
 .cp-mini .cp-cv{height:88px!important;width:100%;object-fit:cover;object-position:center 35%;aspect-ratio:auto!important}
 .cp-mini .cp-intro{margin-bottom:10px}
 /* Clarissima Luceat */
+.cltre{margin:0 0 10px;font-style:italic;line-height:1.45}.cltrlv{background:rgba(160,120,40,.16)!important}.cltrv{margin-top:6px;font-size:13.5px;line-height:1.4;padding:6px 9px;border-radius:8px;background:rgba(160,120,40,.10)}.cltroff{opacity:.55}.cltrin textarea{width:100%;font:12px ui-monospace,monospace}.cltrtb{margin-top:10px}.cltrtb summary{cursor:pointer;font-weight:700;padding:6px 0}.cltrsc{overflow-x:auto}.cltrtb table{border-collapse:collapse;font-size:12.5px;min-width:520px;width:100%}.cltrtb th,.cltrtb td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.cltrtb thead th{font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}.cltrtb .on{background:rgba(160,120,40,.16)}
 #clp{position:fixed;inset:0;z-index:58;background:rgba(10,8,8,.62);display:flex;align-items:flex-end;justify-content:center}
 #clp .pgw>#clb{overflow-y:auto;flex:1 1 auto;min-height:0;padding-bottom:18px;-webkit-overflow-scrolling:touch}
 #clq{font-size:16px;border:1.5px solid var(--line);border-radius:3px;padding:9px 10px;background:var(--card)}
@@ -12685,6 +12686,33 @@ function clAbCard(c,a,R){const used=c.uso[a.key],pas=clPassive(a),cost=a.c;let t
  if(a.u){btn=used?`<button type="button" class="clus on" data-clx="use" data-key="${esc(a.key)}" data-u="${a.u}">Usada · toque para desfazer</button>`:`<button type="button" class="clus" data-clx="use" data-key="${esc(a.key)}" data-u="${a.u}" data-c="${eg}">Usar${eg?' (−'+eg+'\u00a0MP)':''}</button>`}
  else if(cost>0)btn=`<button type="button" class="clus" data-clx="use" data-key="${esc(a.key)}" data-u="" data-c="${eg}">Usar (−${eg}&nbsp;MP)</button>`;
  return `<div class="clab${used?' used':''}"><div class="clabh"><b>${esc(a.n)}</b>${tag?`<span class="cltg">${esc(tag)}</span>`:''}${a.u?`<span class="cltg u">1×/${a.u==='sessao'?'sessão':a.u}</span>`:''}</div><div class="cld">${esc(a.d)}</div>${btn}</div>`}
+// ---------- trilha própria da ficha (c.trs): cada jogador tem a sua, colada como código na própria ficha ----------
+// c.trs={n,e,cols:[[nível,rótulo]...],h:[{lv,n,t,d,lend,ev:[[nível,texto,custoMP,tipo?]...]}]}; não aparece em nenhuma lista do site
+const CLTRS_COLS=[[3,'Nível 3–4'],[5,'Nível 5–6'],[7,'Nível 7–9'],[10,'Nível 10']];
+const clTrsOk=t=>!!(t&&typeof t==='object'&&String(t.n||'').trim()&&Array.isArray(t.h)&&t.h.length);
+const clTrsTier=(x,N)=>{let r=null;(x.ev||[]).forEach(e=>{if(N>=+e[0])r=e});return r};
+function clTrsParse(txt){let o;const s=String(txt||''),i=s.indexOf('{'),j=s.lastIndexOf('}');if(i<0||j<i)return null;try{o=JSON.parse(s.slice(i,j+1))}catch(e){return null}
+ if(!o||typeof o!=='object')return null;const str=v=>String(v==null?'':v).slice(0,1200);
+ const h=(Array.isArray(o.h)?o.h:[]).filter(x=>x&&String(x.n||'').trim()).slice(0,12).map(x=>({lv:Math.min(10,Math.max(1,+x.lv||1)),n:str(x.n).slice(0,80),t:str(x.t).slice(0,80),d:str(x.d),lend:x.lend?1:0,
+  ev:(Array.isArray(x.ev)?x.ev:[]).filter(e=>Array.isArray(e)).slice(0,10).map(e=>{const r=[Math.min(10,Math.max(1,+e[0]||1)),str(e[1]).slice(0,200),Math.max(0,Math.min(99,+e[2]||0))];if(e[3])r.push(str(e[3]).slice(0,80));return r}).sort((a,b)=>a[0]-b[0])}));
+ const cols=(Array.isArray(o.cols)?o.cols:[]).filter(e=>Array.isArray(e)).slice(0,6).map(e=>[Math.min(10,Math.max(1,+e[0]||1)),str(e[1]).slice(0,40)]);
+ const t={n:str(o.n).trim().slice(0,60),e:str(o.e),cols:cols.length?cols:CLTRS_COLS,h};return clTrsOk(t)?t:null}
+let clTrsIn=false,clTrsRm=0;
+function clTrsBox(c,R){const ro=document.documentElement.classList.contains('ro'),t=clTrsOk(c.trs)?c.trs:null,N=R.N;
+ const notes=`<textarea data-clk="tri" rows="${t?3:4}" placeholder="${t?'Anotações da trilha combinadas com o Mestre…':'Habilidades da trilha combinadas com o Mestre'+(N>=10?' e a Habilidade Lendária':'')+'…'}">${esc(c.tri)}</textarea>`;
+ if(!t){const inp=clTrsIn&&!ro?`<div class="cltrin"><textarea id="cltrsin" rows="4" spellcheck="false" placeholder="Cole aqui o código da trilha que você recebeu"></textarea><div class="row"><button type="button" class="btn" data-clx="trsok">Colocar na ficha</button><button type="button" class="btn" data-clx="trsin">Cancelar</button></div></div>`:'';
+  return clBox('Trilha',`<div class="mut clmt fold">Cada jogador desenvolve a própria trilha com o Mestre, ganhando habilidades nos níveis 3, 5, 7 e 10. A Habilidade Lendária (nível 10) fecha a trilha. No nível 9, qualquer classe pode conjurar Rituais, pagando o custo definido pelo Mestre.</div>${notes}${ro?'':inp||`<div class="row"><button type="button" class="btn" data-clx="trsin">Colar trilha pronta</button></div>`}`)}
+ const cols=t.cols&&t.cols.length?t.cols:CLTRS_COLS;let ci=-1;cols.forEach((x,i)=>{if(N>=x[0])ci=i});
+ const cards=t.h.slice().sort((a,b)=>a.lv-b.lv).map(x=>{const on=N>=x.lv,lv=`<span class="cltg cltrlv">${x.lend?'Lendária · ':''}Nível ${x.lv}</span>`;
+  if(!on)return `<div class="clab cltroff"><div class="clabh"><b>${esc(x.n)}</b>${lv}</div><div class="cld">${esc(x.d)}</div><div class="cltrv">Libera no nível ${x.lv}${x.t?' · '+esc(x.t):''}</div></div>`;
+  const tr=clTrsTier(x,N),tp=(tr&&tr[3])||x.t||'',a={src:'r',key:'r:'+x.n,n:x.n,t:tp,d:x.d,c:tr?+tr[2]||0:0};a.u=clUse('',tp);
+  let card=clAbCard(c,a,R).replace(`<b>${esc(x.n)}</b>`,`<b>${esc(x.n)}</b>${lv}`);
+  if(tr)card=card.replace(/(<div class="cld">[^<]*<\/div>)/,`$1<div class="cltrv"><b>No nível ${N}:</b> ${esc(tr[1])}</div>`);
+  return card}).join('');
+ const cell=(x,lvc)=>{if(x.lv>lvc)return '—';let r=null;(x.ev||[]).forEach(e=>{if(lvc>=+e[0])r=e});return r?esc(r[1]):'—'};
+ const tab=`<details class="cltrtb"><summary>Evolução da trilha</summary><div class="cltrsc"><table><thead><tr><th>Habilidade</th>${cols.map((x,i)=>`<th${i===ci?' class="on"':''}>${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${t.h.map(x=>`<tr><th>${esc(x.n)}</th>${cols.map((y,i)=>`<td${i===ci?' class="on"':''}>${cell(x,y[0])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+ const rm=ro?'':`<div class="row"><button type="button" class="btn" data-clx="trsrm">${clTrsRm>Date.now()?'Toque de novo para tirar a trilha':'Tirar trilha da ficha'}</button></div>`;
+ return clBox('Trilha · '+esc(t.n),`${t.e?`<div class="mut cltre">${esc(t.e)}</div>`:''}${cards}${tab}<div class="mut clmt" style="margin-top:10px">Anotações</div>${notes}${rm}`)}
 function clHab(c,R){const k=R.k;let h='';
  if(!k)return `<div class="empty"><div class="big">Escolha uma classe</div><p>Na aba Geral, escolha a origem e a classe para ver as habilidades.</p></div>`;
  const ab=R.ab;
@@ -12700,7 +12728,7 @@ function clHab(c,R){const k=R.k;let h='';
  h+=clBox('Subclasses',`<div class="mut clmt">${R.N<3?'Subclasses a partir do nível 3.':`<div class="fold">Você ganha acesso a subclasses nos níveis 3, 5 e 7: até 2 da sua classe e 1 de outra classe (a de outra classe só a partir do nível 5).</div><b>Escolhidas: ${c.sub.length} de ${R.subMax}</b>`}</div>`+
   c.sub.map((s,i)=>{const kk=CLC(s.c),ss=kk&&kk.sub.find(y=>y.n===s.n);if(!ss)return '';return `<div class="clsub"><div class="clabh"><b>${esc(ss.n)}</b><span class="cltg">${esc(kk.n)}${s.c!==k.id?' · outra classe':''}</span><button type="button" class="clx" data-clx="rm" data-t="sub" data-id="${i}" aria-label="Remover ${esc(ss.n)}">✕</button></div><div class="mut">${esc(ss.e)}</div>${ab.filter(a=>a.sub===ss.n).map(a=>clAbCard(c,a,R)).join('')}</div>`}).join('')+
   `<div class="row"><button type="button" class="btn" data-clx="pop" data-t="sub"${c.sub.length>=R.subMax?' disabled':''}>+ Escolher subclasse</button></div>${c.sub.length>=R.subMax?`<div class="mut clmt">${R.N>=7?'As 3 subclasses já foram escolhidas.':'Você está no nível '+R.N+': próxima subclasse no nível '+(R.N<3?3:R.N<5?5:7)+'.'}</div>`:''}`);
- if(R.N>=3)h+=clBox('Trilha',`<div class="mut clmt fold">Cada jogador desenvolve a própria trilha com o Mestre, ganhando habilidades nos níveis 3, 5, 7 e 10. A Habilidade Lendária (nível 10) fecha a trilha. No nível 9, qualquer classe pode conjurar Rituais, pagando o custo definido pelo Mestre.</div><textarea data-clk="tri" rows="4" placeholder="Habilidades da trilha combinadas com o Mestre${R.N>=10?' e a Habilidade Lendária':''}…">${esc(c.tri)}</textarea>`);
+ if(R.N>=3||clTrsOk(c.trs))h+=clTrsBox(c,R);
  return h}
 function clMagAcc(c,R){const mist=R.k&&R.k.id==='mistico';return CLD.cat.map(x=>{const lv=mist?x.mist:x.out;return {...x,lv,ok:lv!==null&&R.N>=lv,why:lv===null?'Só Místicos realizam rituais':R.N<lv?'Disponível no nível '+lv:''}})}
 const clMgBase=m=>+m.mp||(CLD.cat.find(x=>x.id===m.cat)||{mp:0}).mp;
@@ -12897,6 +12925,9 @@ function clClick(e){if(SYS!=='cl')return;const b=e.target&&e.target.closest?e.ta
   else if(t==='sub'){c.sub.splice(+d.id,1)}
   else if(t==='it'){const k='it:'+d.id;if(CLARM!==k){CLARM=k;clRender();setTimeout(()=>{if(CLARM===k){CLARM='';if(clc===c&&CLT==='itn')clRender()}},3000);return}CLARM='';c.it.splice(+d.id,1)}
   save();clRender();return}
+ if(a==='trsin'){clTrsIn=!clTrsIn;clRender();if(clTrsIn)setTimeout(()=>{const t=document.getElementById('cltrsin');if(t)t.focus()},30);return}
+ if(a==='trsok'){const el=document.getElementById('cltrsin'),t=clTrsParse(el&&el.value);if(!t){toast('Código de trilha inválido');return}c.trs=t;clTrsIn=false;save();clRender();toast('Trilha '+t.n+' na ficha');return}
+ if(a==='trsrm'){if(clTrsRm<Date.now()){clTrsRm=Date.now()+4000;clRender();setTimeout(()=>{if(clTrsRm&&clTrsRm<=Date.now()){clTrsRm=0;if(SYS==='cl'&&clc===c)clRender()}},4100);return}clTrsRm=0;delete c.trs;Object.keys(c.uso||{}).forEach(k=>{if(k.indexOf('r:')===0)delete c.uso[k]});save();clRender();toast('Trilha tirada da ficha');return}
  if(a==='use'){const R=clCalc(c),key=d.key,cost=+d.c||0;
   if(c.uso[key]){delete c.uso[key];save();clRender();return}
   if(!clSpend(c,cost))return;if(d.u)c.uso[key]=d.u;save();clRender();if(cost)toast('−'+cost+' MP');return}

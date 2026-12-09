@@ -215,6 +215,14 @@ html.fxapp input[type=search],html.fxapp .hbw input[type=text]{border:1px solid 
 .fx-li.tut>i{background:rgba(16,185,129,.15);color:var(--fx-em2)}
 .fx-li.road>i{background:rgba(245,158,11,.15);color:var(--fx-am2)}
 .fx-li.adm>i{background:rgba(56,189,248,.15);color:#7dd3fc}
+/* Controle do código e Sugestões recebidas no painel de Administração (saíram da janela Sua conta) */
+.fx-own{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+@media (max-width:640px){.fx-own{grid-template-columns:1fr}}
+.fx-own .fx-li{padding:13px 14px}
+.fx-li.code>i{background:rgba(16,185,129,.15);color:var(--fx-em2)}
+.fx-li.sugs>i{background:rgba(245,158,11,.15);color:var(--fx-am2)}
+#cldw [data-cw="xadm"],#cldw [data-cw="sugs"]{display:none!important}
+html.fx-ownh #cldw{visibility:hidden!important}
 .fx-code{align-self:flex-start;background:none;border:0;padding:6px 2px;color:var(--fx-mut);font:600 14px var(--fx-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* sem o menu de três barrinhas */

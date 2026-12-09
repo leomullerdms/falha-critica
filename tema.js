@@ -175,8 +175,8 @@ function enhanceTitle(){const t=D.getElementById('ttl');if(!t)return;
 let bar=null;
 function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Atalhos');bar.hidden=true;
  const hasS=id=>SYS().some(x=>x.id===id);
- bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],hasS('mapa')&&['ma','Mapas',IC.map,1],['m','Mestre',IC.crown]].filter(Boolean).map(([k,l,i,bt])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span>${bt?'<em class="fx-bt">Beta</em>':''}</button>`).join('');
- D.body.appendChild(bar);
+ bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],hasS('mapa')&&['ma','Mapas',IC.map,1],['m','Mestre',IC.crown]].filter(Boolean).map(([k,l,i,bt])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span>${bt?'<em class="fx-bt">Beta</em>':''}${k==='ch'?'<i class="fx-nb" aria-hidden="true" hidden></i>':''}</button>`).join('');
+ D.body.appendChild(bar);chatBadge(G('fcChatUnread')?G('fcChatUnread')():0,true);
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
   const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
   if(k==='f'||k==='s'){hubSec=k;hubLock=performance.now();updBar()}
@@ -188,6 +188,12 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
   else if(k==='ma'){if(G('SYS')!=='mapa'&&G('openSys'))G('openSys')('mapa')}
   else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}});
  return bar}
+// selo de mensagens não lidas em cima do Chat (o chat avisa pelo evento 'fc-chat-unread')
+function chatBadge(n,first){if(!bar)return;const btn=bar.querySelector('[data-fxb="ch"]'),nb=btn&&btn.querySelector('.fx-nb');if(!nb)return;
+ n=Math.max(0,n|0);const was=nb.hidden?0:+(nb.dataset.n||0);nb.dataset.n=n;nb.textContent=n>99?'99+':String(n);nb.hidden=!n;
+ btn.setAttribute('aria-label',n?`Chat, ${n} não ${n>1?'lidas':'lida'}`:'Chat');
+ if(n>was&&!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches)nb.animate([{transform:'scale(.4)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'})}
+window.addEventListener('fc-chat-unread',e=>chatBadge(e.detail));
 let barTap=-1e9,barRe=0;
 // na tela inicial, Fichas e Sistemas levam à mesma tela: a parte que está à vista decide qual fica marcada
 let hubSec='f',hubLock=-1e9;

@@ -5503,7 +5503,9 @@ document.head.append(css);
 const STAR='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><polygon points="12,0.8 13.8,7.8 19.9,4.1 16.2,10.2 23.2,12 16.2,13.8 19.9,19.9 13.8,16.2 12,23.2 10.2,16.2 4.1,19.9 7.8,13.8 0.8,12 7.8,10.2 4.1,4.1 10.2,7.8" fill="currentColor"/></svg>';
 const rule=()=>{try{const L=window.fcHB&&fcHB.list?fcHB.list():[];return L.find(x=>x&&x.sis==='t20'&&x.k==='regra'&&x.tp==='insp')||null}catch(e){return null}};
 const esc_=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const has=()=>!!rule();
+// na versão com código (código de ativação) a regra já vem ligada, como o Dado de recursos; na pública, só baixando da Comunidade
+const codeOn=()=>{if(window.FC_RCD_ON)return true;try{const o=JSON.parse(localStorage.getItem('fc_xsys')||'null');return !!(o&&o.xk)}catch(e){return false}};
+const has=()=>!!rule()||codeOn();
 const sheetOn=()=>{try{return typeof SYS!=='undefined'&&SYS==='t20'&&typeof cur!=='undefined'&&!!cur}catch(e){return false}};
 // último teste rolado em cada ficha (para o botão "Rolar de novo" da caixa)
 const LT={};
@@ -5512,7 +5514,7 @@ const stars=n=>{const k=Math.min(n,10);return k?`<span class="inspst" aria-hidde
 function inner(){const n=Math.max(0,+cur.insp||0),L=LT[cur.id];
  let h=`<div class="insph"><span class="inspi">${STAR}</span><div class="inspt"><b>${esc_((rule()||{}).n||'Ponto de Inspiração')}</b><small>O mestre dá pontos por jogadas diferentes e criativas</small></div><span class="inspn" aria-label="${n} ponto${n===1?'':'s'}">${n}</span></div>${stars(n)}`;
  if(n){h+=`<p class="mut inspx">Gaste 1 ponto para rolar de novo um teste que falhou: toque em <b>Rolar de novo</b> logo depois da rolagem${L?' ou aqui embaixo':''}.</p>`;
-  if(L)h+=`<button type="button" class="btn r insprr" data-insp="rr">${STAR}<span>Rolar de novo: ${esc_(L.t)} (deu ${L.tot})</span></button>`}
+  h+=`<div class="insprw">${L?`<button type="button" class="btn r insprr" data-insp="rr">${STAR}<span>Rolar de novo: ${esc_(L.t)} (deu ${L.tot})</span></button>`:''}<button type="button" class="btn insprr" data-insp="use">${STAR}<span>Usar 1 ponto (dados físicos)</span></button></div>`}
  else h+=`<p class="mut inspx">${linked(cur.id)?'Quando você fizer uma jogada criativa, o mestre pode te dar um ponto pela campanha.':'Ligue a ficha a uma campanha em <b>Mesa online</b> para receber pontos do mestre.'}</p>`;
  return h}
 window.inspBox=()=>{if(!sheetOn()||!has())return '';
@@ -5530,7 +5532,11 @@ function use(t,bf){if(!sheetOn()||!has())return;const n=+cur.insp||0;if(n<1){toa
 window.inspX=(t,bf,v)=>{if(!sheetOn()||!has())return undefined;const b=+bf()||0;LT[cur.id]={t,bf,tot:v+b};setTimeout(paint,0);
  return (+cur.insp||0)>0?{rr:{l:'Rolar de novo (1 inspiração)',fn:()=>use(t,bf)}}:undefined};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-insp]');if(!b||!sheetOn())return;
- if(b.dataset.insp==='rr'){const L=LT[cur.id];if(L)use(L.t,L.bf)}});
+ if(b.dataset.insp==='rr'){const L=LT[cur.id];if(L)use(L.t,L.bf)}
+ // dados físicos: só desconta o ponto e avisa o mestre
+ if(b.dataset.insp==='use'){const n=+cur.insp||0;if(n<1)return;cur.insp=n-1;try{save()}catch(e){}LT[cur.id]=null;paint();
+  try{const lk=window.GMX&&GMX.lkOf&&GMX.lkOf(cur.id);if(lk&&lk.code&&GMX.roomFor)GMX.roomFor(lk.code).pubX('iu/'+lk.pid,{n:String(cur.nome||'').slice(0,60),r:cur.insp},false)}catch(e){}
+  toast('1 Ponto de Inspiração usado. Role o teste de novo nos seus dados'+(cur.insp?' · resta'+(cur.insp>1?'m ':' ')+cur.insp:''))}});
 // jogador: ponto que chegou do mestre (já somado na ficha pelo módulo do mestre)
 window.inspGot=(c,d)=>{try{if(sheetOn()&&cur.id===c.id)paint()}catch(e){}
  try{navigator.vibrate&&navigator.vibrate([40,40,80])}catch(e){}
@@ -5544,7 +5550,7 @@ const css=document.createElement('style');css.textContent=`.insp .insph{display:
 .inspn{font:700 30px/1 Inter,system-ui,sans-serif;color:#ffcc4d;min-width:34px;text-align:center}
 .inspst{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0;color:#ffcc4d}.inspst svg{width:18px;height:18px}.inspst em{font-style:normal;font-weight:700;font-size:13px;align-self:center}
 .inspx{margin:10px 0 0;font-size:13px}
-.insprr{margin-top:10px;display:inline-flex;align-items:center;gap:8px;max-width:100%}.insprr svg{width:16px;height:16px;flex:none}.insprr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.insprw{display:flex;flex-wrap:wrap;gap:8px}.insprr{margin-top:10px;display:inline-flex;align-items:center;gap:8px;max-width:100%}.insprr svg{width:16px;height:16px;flex:none}.insprr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #fcdice .fdb button[data-fdr]{border-color:rgba(255,204,77,.7);color:#ffcc4d;display:inline-flex;align-items:center;gap:6px}#fcdice .fdb button[data-fdr] svg{width:14px;height:14px}
 .insptoast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:calc(14px + env(safe-area-inset-top));z-index:9999;display:flex;align-items:center;gap:10px;max-width:min(420px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px;border-radius:16px;background:var(--card,#16213a);color:var(--tx,#fff);border:1.5px solid rgba(255,204,77,.6);box-shadow:0 12px 36px rgba(0,0,0,.45);animation:inspIn .35s cubic-bezier(.2,.9,.3,1.3)}
 .insptoast b{display:block}.insptoast small{display:block;color:var(--mut);font-size:12px;line-height:1.3}.insptoast.out{opacity:0;transform:translateY(-12px);transition:.3s}
@@ -7164,7 +7170,7 @@ window.hbClsPrev=e=>{const k=K(),s=e.sis,E=k.E,miss=inc(e);
   h+=named(e.hab).map(x=>`<div><b>${E(s==='op'?'NEX '+(x.lv||0)+'%':s==='cl'?'Inicial':'Nível '+(x.lv||1))}</b> ${E(x.n)}${fx(x.fx)}</div>`).join('');
   h+=`<p class="mut">${named(e.pw).length} poder${named(e.pw).length===1?'':'es'} de classe para escolher. Na ficha: escolha “${E(e.n||'esta classe')}” no campo de classe.</p>`}
  if(e.k==='tri')h+=named(e.hab).map(x=>`<div>${s==='op'?`<b>NEX ${x.lv}%</b> `:''}${E(x.n)}${fx(x.fx)}</div>`).join('')+`<p class="mut">Na ficha: escolha a classe e depois ${s==='op'?'a trilha':'a subclasse'} “${E(e.n||'')}”.</p>`;
- if(e.k==='regra'&&e.tp==='insp')h+=`<div class="mut">${E(e.d||'')}</div><div><b>Quem dá:</b> só o mestre, pela aba Jogadores da campanha</div><div><b>Para que serve:</b> 1 ponto = rolar de novo um teste que falhou</div><p class="mut">Na ficha: aparece na aba Perícias, com a estrela de inspiração, para quem tiver esta regra na Biblioteca. O mestre também precisa ter a regra.</p>`;
+ if(e.k==='regra'&&e.tp==='insp')h+=`<div class="mut">${E(e.d||'')}</div><div><b>Quem dá:</b> só o mestre, pela aba Jogadores da campanha</div><div><b>Para que serve:</b> 1 ponto = rolar de novo um teste que falhou</div><p class="mut">Na ficha: aparece na aba Perícias, com a estrela de inspiração, para quem tiver esta regra na Biblioteca (na versão com código, já vem ligada). O mestre também precisa ter a regra.</p>`;
  else if(e.k==='regra'){const st=String(e.st||'').split(/[^0-9]+/).filter(Boolean);h+=`<div class="mut">${E(e.d||'')}</div><div><b>Dado:</b> ${E(st.map(x=>'d'+x).join(' → ')||'—')} → acabou · desce ao cair ${(+e.fa||1)>1?'1 a '+(+e.fa):'1'}</div><div class="mut">Conta como recurso: ${E(String(e.kw||'').split('\n').map(x=>x.trim()).filter(Boolean).join(', ')||'—')}${e.cat?' e munições do catálogo':''}</div><p class="mut">Na ficha: aparece na aba Combate de quem tiver esta regra na Biblioteca.</p>`}
  if(e.k==='ori'){const sk=(e.tr||[]).map(id=>{const z=k.skl(s).find(x=>x[0]===id);return z?z[1]:id});h+=`<div class="mut">${E(sk.join(', ')||'Sem perícias')}</div>`+named(e.hab).map(x=>`<div><b>${E(x.n)}</b>${fx(x.fx)}</div>`).join('')+`<p class="mut">Na ficha: escolha “${E(e.n||'')}” no campo de origem.</p>`}
  if(e.k==='raca'){const m=Object.entries(e.mod||{}).filter(([,v])=>+v).map(([a,v])=>a.toUpperCase()+' '+(v>0?'+':'')+v);if(+e.esc)m.push('+1 em '+e.esc+' à escolha');h+=`<div class="mut">${E(m.join(', ')||'Sem modificadores')} · ${E(e.desloc||'9m')} · ${E(e.tam||'Médio')}</div>`+named(e.hab).map(x=>`<div><b>${E(x.n)}</b>${fx(x.fx)}</div>`).join('')+`<p class="mut">Na ficha: escolha “${E(e.n||'')}” no campo de raça.</p>`}
@@ -7458,7 +7464,7 @@ const PIN=[{id:'of_rcd',pin:1,uid:'',au:'@mestre',t:'hb',sis:'t20',k:'regra',n:'
  d:'Regra da casa para munição. Cada munição do inventário (flechas, virotes, balas…) ganha o próprio dado, começando em 1d12. Ao recarregar, role o dado: se cair 1 ou 2, ele desce um passo (d12 → d8 → d6 → d4). Um 1 ou 2 no d4 acaba com aquela munição. Comprar recursos sobe um passo. Depois de baixar, o dado aparece na aba Combate das fichas de Tormenta20.',
  x:JSON.stringify({id:'of-rcd',sis:'t20',k:'regra',tp:'rcd',fa:2,n:'Dado de recursos',d:'Cada munição começa no maior dado. Ao recarregar, role: se cair 1 ou 2, o dado desce um passo. Um 1 ou 2 no menor dado acaba com ela. Comprar recursos sobe um passo.',st:'12, 8, 6, 4',kw:'flecha\nvirote\nbala\npedra\ndardo\ncartucho\nmunição',cat:1})},
  {id:'of_insp',pin:1,uid:'',au:'@mestre',t:'hb',sis:'t20',k:'regra',n:'Ponto de Inspiração',rv:1,c:Date.UTC(2026,11,8,22),u:Date.UTC(2026,11,8,22),
- d:'Regra da casa que premia jogadas diferentes e criativas. Quando um jogador surpreende a mesa, o mestre dá a ele um Ponto de Inspiração pela aba Jogadores da campanha. Cada ponto deixa o jogador rolar de novo um teste que falhou. Mestre e jogadores precisam baixar a regra: os pontos aparecem na aba Perícias das fichas de Tormenta20, com a estrela de inspiração.',
+ d:'Regra da casa que premia jogadas diferentes e criativas. Quando um jogador surpreende a mesa, o mestre dá a ele um Ponto de Inspiração pela aba Jogadores da campanha. Cada ponto deixa o jogador rolar de novo um teste que falhou. Mestre e jogadores precisam baixar a regra (na versão com código ela já vem ligada): os pontos aparecem na aba Perícias das fichas de Tormenta20, com a estrela de inspiração.',
  x:JSON.stringify({id:'of-insp',sis:'t20',k:'regra',tp:'insp',n:'Ponto de Inspiração',d:'O mestre dá um Ponto de Inspiração quando o jogador faz uma jogada diferente e criativa. Gaste 1 ponto para rolar de novo um teste que falhou.'})}];
 // livros oficiais (PDF) dos sistemas do criador: só baixar, ninguém publica por aqui
 const LIV=[{sis:'cl',n:'Clarissima Luceat',s:'Livro de regras · Entre o medo e a esperança',f:'livros/clarissima-luceat.pdf',img:'img/capa_cl.webp',p:38,mb:'6,3 MB'},
@@ -14706,7 +14712,7 @@ function inspJg(c,ids){if(!window.fcInsp||!fcInsp.on()||(c.sy||'t20')!=='t20')re
  const P=ids.filter(id=>(smOf(c.pl[id]).sis||'t20')==='t20');if(!P.length)return '';
  return `<section class="box gminsp"><span class="lb ct">Pontos de Inspiração</span><div class="gmih"><span class="inspi">${S}</span><p class="mut">Dê um ponto quando alguém fizer uma jogada diferente e criativa. Com ele, o jogador rola de novo um teste que falhou.</p></div>
  ${P.map(id=>{const p=c.pl[id],m=smOf(p),s=p.s||{},ok=!!s.inspR,n=+s.insp||0,on=isOn(p);
-  return `<div class="gmir"><div class="gmin"><b>${esc(m.n||'Sem nome')}</b><small>${ok?(on?(p.jn||m.jg||'online'):'offline: o ponto chega quando ele abrir a ficha'):'Precisa baixar a regra na Comunidade'}</small></div><span class="gmic" aria-label="${n} ponto${n===1?'':'s'}">${S}${n}</span><button type="button" class="btn${ok?' r':''}" data-gm="insp" data-pid="${esc(id)}" ${ok?'':'disabled'}>${S}Dar 1 ponto</button></div>`}).join('')}</section>`}
+  return `<div class="gmir"><div class="gmin"><b>${esc(m.n||'Sem nome')}</b><small>${ok?(on?(p.jn||m.jg||'online'):'offline: o ponto chega quando ele abrir a ficha'):'Precisa ter a regra (baixar na Comunidade)'}</small></div><span class="gmic" aria-label="${n} ponto${n===1?'':'s'}">${S}${n}</span><button type="button" class="btn${ok?' r':''}" data-gm="insp" data-pid="${esc(id)}" ${ok?'':'disabled'}>${S}Dar 1 ponto</button></div>`}).join('')}</section>`}
 let lsT=0;
 function listSoon(now){clearTimeout(lsT);lsT=setTimeout(()=>{const c=camp();if(!c||GMS.view)return;if(tabOn('jg')){const el=document.getElementById('gmlist');if(el){const ids=Object.keys(c.pl).sort((a,b)=>{const A=c.pl[a],B=c.pl[b];return (isOn(B)-isOn(A))||(smOf(A).n||'').localeCompare(smOf(B).n||'','pt-BR')});el.innerHTML=listHtml(c,ids);const sp=document.querySelector('.gmh span');if(sp)sp.textContent=ids.length?ids.length+(ids.length>1?' fichas':' ficha'):''}}
   if(tabOn('cb')&&!popOn('gcw')&&!popOn('gdw')&&!popOn('gaw')&&!popOn('giw')&&!popOn('gvw')){const f=document.activeElement;if(f&&(f.classList&&f.classList.contains('gmini')||f.id==='fcq')){listSoon();return}const y=scrollY;campRender();scrollTo(0,y)}},now?0:350)}
@@ -15159,6 +15165,7 @@ function inspRx(k,pid,o){if(!o||!window.fcInsp||!fcInsp.on())return;const g=Math
 function onX(k,s,o){const q=s.split('/');
  if(q[0]==='ge'&&q[1]){gedRx(k,q[1],o);return}
  if(q[0]==='in'&&q[1]){inspRx(k,q[1],o);return}
+ if(q[0]==='iu'&&q[1]){const c=GM.camps.find(x=>FC.norm(x.code)===k),p=c&&c.pl[q[1]];if(!p||!o)return;if(p.s)p.s.insp=Math.max(0,+o.r||0);toast('✴ '+(o.n||smOf(p).n||'Um jogador')+' usou 1 Ponto de Inspiração (dados físicos)');if(GMS.camp===c.id)listSoon(true);return}
  if(q[0]==='bd'&&q[1]){bzRx(k,q[1],o);return}
  if(q[0]==='rl'&&q[1]){if(window.fcRollRx)fcRollRx(k,q[1],o);return}
  if(q[0]==='tt'){if(window.ttRx)ttRx(k,q.slice(1),o);return}

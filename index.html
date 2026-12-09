@@ -9320,6 +9320,56 @@ function edDoor(g,o,G){const t=WT(G),w=ED_DR[o.k][1]*G*(o.s||1),h=w/2;
  if(o.k==='grade'){if(ED.bake)return;g.fillStyle='#1c1d20';g.fillRect(-h+t*.3,-t*.18,w-t*.6,t*.36);g.fillStyle='#7a7e86';for(let x=-h+t*.5;x<h-t*.3;x+=t*.45)g.fillRect(x-t*.06,-t*.32,t*.12,t*.64);return}
  if(ED.bake)return;// na mesa, as folhas da porta são desenhadas ao vivo (abrem e fecham)
  if(o.k==='portadupla'){leaf(-h+t*.3,-1,false);leaf(1,h-t*.3,true)}else leaf(-h+t*.3,h-t*.3,false)}
+// carro abandonado visto de cima (frente para a direita): carroceria, capô, para-brisa trincado, teto, vidro de trás estourado,
+// rodas, faróis, lanternas e retrovisores; por cima, ferrugem, pneu murcho, cacos, mato e às vezes a porta aberta ou a carcaça queimada
+function carDraw(g,o,G,W,H,w,h,rn,lw,rr){
+ const burnt=o.v%7===0,open=o.v%2===1,base=burnt?'#3a3431':['#9c3b2e','#35597a','#7d7a52','#a3a19a','#4d6b4a'][(o.v>>2)%5];
+ const C=(c,f)=>{const n=parseInt(c.slice(1),16),r=n>>16,gg=(n>>8)&255,b=n&255,t=f<0?0:255,a=Math.abs(f);return `rgb(${Math.round(r+(t-r)*a)},${Math.round(gg+(t-gg)*a)},${Math.round(b+(t-b)*a)})`};
+ const BW=h*.84,ol='rgba(12,10,9,.85)',lwo=Math.max(1,lw*.75);
+ // sombra
+ 
+ const body=()=>{g.beginPath();g.moveTo(-w*.86,-BW*.97);g.bezierCurveTo(-w*.3,-BW*1.03,w*.4,-BW*1.03,w*.78,-BW*.92);g.bezierCurveTo(w*.97,-BW*.84,w*1.0,-BW*.45,w*1.0,0);g.bezierCurveTo(w*1.0,BW*.45,w*.97,BW*.84,w*.78,BW*.92);g.bezierCurveTo(w*.4,BW*1.03,-w*.3,BW*1.03,-w*.86,BW*.97);g.bezierCurveTo(-w*.99,BW*.92,-w*.99,BW*.6,-w*.99,0);g.bezierCurveTo(-w*.99,-BW*.6,-w*.99,-BW*.92,-w*.86,-BW*.97);g.closePath()};g.save();g.translate(G*.08,G*.1);body();g.fillStyle='rgba(8,10,12,.32)';g.fill();g.restore();
+ // rodas (aparecem dos lados da carroceria)
+ const flat=(o.v>>1)%4;[[-.64,-1],[.58,-1],[-.64,1],[.58,1]].forEach(([a,b],q)=>{if(burnt&&q===((o.v>>3)%4))return;const fl=q===flat,tw=G*(fl?.42:.38),th=h*(fl?.3:.24);
+  g.save();g.translate(a*w,b*(BW+h*.02));if(fl)g.rotate(.1);rr(-tw/2,-th/2,tw,th,th*.35);g.fillStyle='#161514';g.fill();g.restore()});
+ // carroceria
+ 
+ body();const gr=g.createLinearGradient(0,-BW,0,BW);gr.addColorStop(0,C(base,-.25));gr.addColorStop(.22,base);gr.addColorStop(.5,C(base,.16));gr.addColorStop(.78,base);gr.addColorStop(1,C(base,-.3));g.fillStyle=gr;g.fill();g.lineWidth=lwo;g.strokeStyle=ol;g.stroke();
+ g.save();body();g.clip();
+ // vincos do capô e da tampa do porta-malas
+ g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=Math.max(1,G/70);g.beginPath();g.moveTo(w*.36,-BW*.5);g.quadraticCurveTo(w*.7,-BW*.38,w*.93,-BW*.4);g.moveTo(w*.36,BW*.5);g.quadraticCurveTo(w*.7,BW*.38,w*.93,BW*.4);g.stroke();
+ // linhas das portas
+ g.beginPath();[w*.2,-.18*w,-.56*w].forEach(x=>{g.moveTo(x,-BW);g.lineTo(x,-BW*.8);g.moveTo(x,BW);g.lineTo(x,BW*.8)});g.stroke();
+ // ferrugem, sujeira e tinta queimada
+ for(let i=0;i<(burnt?16:7);i++){const x=(rn()-.5)*W*.9,y=(rn()<.5?-1:1)*BW*(.45+rn()*.55),r=G*(.04+rn()*.09);g.fillStyle=burnt?(rn()<.5?'rgba(160,78,34,.55)':'rgba(8,6,5,.55)'):(rn()<.65?'rgba(146,70,30,.55)':'rgba(70,52,36,.35)');
+  g.beginPath();for(let a=0;a<6.28;a+=.8){const q=r*(.55+rn()*.7);a?g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q*.7):g.moveTo(x+q,y)}g.closePath();g.fill()}
+ g.fillStyle='rgba(90,72,50,.18)';g.fillRect(-w,BW*.5,W,BW*.5);
+ g.restore();
+ // cabine: vidros escuros em volta, teto por cima
+ const gl=burnt?'#100d0c':'#24313b',cab=()=>{g.beginPath();g.moveTo(w*.3,-BW*.7);g.quadraticCurveTo(w*.4,0,w*.3,BW*.7);g.lineTo(-w*.58,BW*.74);g.quadraticCurveTo(-w*.66,0,-w*.58,-BW*.74);g.closePath()};
+ cab();g.fillStyle=gl;g.fill();g.lineWidth=lwo;g.strokeStyle=ol;g.stroke();
+ if(!burnt){g.save();cab();g.clip();g.fillStyle='rgba(170,205,225,.22)';g.beginPath();g.moveTo(w*.26,-BW*.55);g.lineTo(w*.32,-BW*.55);g.lineTo(w*.18,BW*.25);g.lineTo(w*.13,BW*.25);g.closePath();g.fill();g.restore()}
+ const roof=()=>rr(-w*.46,-BW*.6,w*.54,BW*1.2,G*.1);roof();const rg=g.createLinearGradient(0,-BW,0,BW);rg.addColorStop(0,C(base,-.1));rg.addColorStop(.5,C(base,burnt?-.1:.22));rg.addColorStop(1,C(base,-.18));g.fillStyle=rg;g.fill();g.lineWidth=lwo;g.strokeStyle=ol;g.stroke();
+ if(burnt){g.fillStyle='rgba(150,70,30,.5)';g.beginPath();g.ellipse(-w*.1,0,w*.14,BW*.3,.3,0,6.28);g.fill()}
+ // para-brisa trincado (teia a partir de um impacto)
+ if(!burnt){g.save();cab();g.clip();g.beginPath();g.rect(w*.08,-BW,w*.4,BW*2);g.clip();const cx=w*.2,cy=(rn()-.5)*BW*.6;g.strokeStyle='rgba(230,240,245,.8)';g.lineWidth=Math.max(1,G/90);
+  for(let i=0;i<9;i++){const a=i/9*6.28+rn()*.3,L=G*(.18+rn()*.2);g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*L*.45,cy+Math.sin(a)*L*.45+(rn()-.5)*G*.02);g.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);g.stroke()}
+  [G*.05,G*.1].forEach(r=>{g.beginPath();g.arc(cx,cy,r,0,6.28);g.stroke()});g.restore()}
+ // vidro de trás estourado: dá para ver o banco
+ g.save();cab();g.clip();g.fillStyle='#3a2e26';rr(-w*.6,-BW*.52,w*.12,BW*1.04,G*.04);g.fill();g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-w*.6,-BW*.06,w*.12,BW*.12);g.restore();
+ // faróis e lanternas
+ const fy=BW*.62;[-1,1].forEach((b,q)=>{g.fillStyle=burnt?'#2a2522':q===(o.v%2)?'#3a3836':'#e9e6da';g.beginPath();g.ellipse(w*.9,b*fy*.95,G*.05,G*.11,b*.35,0,6.28);g.fill();g.lineWidth=lwo;g.strokeStyle=ol;g.stroke();
+  g.fillStyle=burnt?'#2a1a16':'#a3221c';rr(-w*.985,b*fy-G*.09,G*.06,G*.18,G*.02);g.fill()});
+ g.fillStyle=C(base,-.35);rr(w*.95,-BW*.35,G*.05,BW*.7,G*.02);g.fill();
+ // retrovisores
+ [-1,1].forEach(b=>{g.fillStyle=C(base,-.15);g.beginPath();g.ellipse(w*.26,b*(BW+G*.04),G*.06,G*.035,0,0,6.28);g.fill();g.lineWidth=lwo;g.strokeStyle=ol;g.stroke()});
+ // porta do motorista escancarada
+ if(open){const L=w*.4,T=G*.15;g.save();g.translate(w*.2,-BW*.95);g.rotate(.95);rr(-L,-T,L,T,[G*.03,G*.01,G*.01,G*.08]);g.fillStyle=C(base,.05);g.fill();g.lineWidth=lwo;g.strokeStyle=ol;g.stroke();
+  g.fillStyle=burnt?'#100d0c':'#3c4e5a';rr(-L*.9,-T*.85,L*.55,T*.4,G*.01);g.fill();g.restore();g.fillStyle='#2c231d';rr(-w*.18,-BW*.99,w*.38,BW*.3,G*.02);g.fill()}
+ // cacos no chão e mato subindo
+ if(!burnt){g.fillStyle='rgba(205,228,238,.8)';for(let i=0;i<8;i++){const x=w*(.2+rn()*.9)*(rn()<.5?1:-1),y=(rn()<.5?-1:1)*h*(1.02+rn()*.3);g.beginPath();g.moveTo(x,y);g.lineTo(x+G*.035,y+G*.015);g.lineTo(x+G*.01,y+G*.04);g.closePath();g.fill()}}
+ if(o.v%4>1){g.fillStyle='rgba(70,118,46,.9)';for(let i=0;i<10;i++){const x=-w*.98+rn()*w*.55,y=(rn()-.5)*H*.95;g.beginPath();g.ellipse(x,y,G*(.05+rn()*.05),G*(.03+rn()*.02),rn()*6.28,0,6.28);g.fill()}
+  g.strokeStyle='rgba(56,100,38,.95)';g.lineWidth=Math.max(1,G/45);g.beginPath();g.moveTo(-w*1.02,BW*.9);g.bezierCurveTo(-w*.7,BW*.3,-w*.45,BW*.8,-w*.15,BW*.35);g.stroke()}}
 // móveis
 function edFurn(g,o,G){const F=FURN[o.k],s=o.s||1,W=F[1]*G*s,H=F[2]*G*s,w=W/2,h=H/2,lw=Math.max(1.5,G/30),rn=nRng(o.v||1),k=o.k;
  const OUT='#2b1a0d',WD=['#6e4526','#8a5a32','#a8743f','#c48e55'];
@@ -9415,48 +9465,7 @@ function edFurn(g,o,G){const F=FURN[o.k],s=o.s||1,W=F[1]*G*s,H=F[2]*G*s,w=W/2,h=
   [-1,1].forEach(f=>{g.fillStyle='#3a342c';g.fillRect(f>0?w-G*.1:-w,-h,G*.1,H)});g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-w+G*.1,h-H*.18,W-G*.2,H*.18)}
  else if(k==='escadacaracol'){sh(W,H,w);circ(0,0,w,'#3a342c','#1a1612');const n=12;for(let i=0;i<n;i++){const a0=i/n*6.28-1.57,a1=a0+6.28/n*.9,v=190-i*9;g.fillStyle=`rgb(${v},${v-8},${v-20})`;g.beginPath();g.moveTo(0,0);g.arc(0,0,w*.92,a0,a1);g.closePath();g.fill();g.strokeStyle='rgba(30,26,22,.6)';g.lineWidth=Math.max(1,G/60);g.stroke()}
   circ(0,0,w*.16,'#8c8476','#2f2a24');g.strokeStyle='#2f2a24';g.lineWidth=Math.max(2,G/30);g.beginPath();g.arc(0,0,w*.96,0,6.28);g.stroke()}
- else if(k==='carro'){// carro abandonado visto de cima: frente para a direita, pneus murchos, vidros quebrados, ferrugem e às vezes a porta aberta
-  const burnt=o.v%3===0,open=o.v%2===1,base=burnt?'#3b3532':['#8e3a2c','#3c5f7d','#7a7446','#9a9890','#4f6a48'][o.v%5],dk='#15110e';
-  const shade=(c,f)=>{const n=parseInt(c.slice(1),16),r=n>>16,gg=(n>>8)&255,b=n&255,t=f<0?0:255,a=Math.abs(f);return `rgb(${Math.round(r+(t-r)*a)},${Math.round(gg+(t-gg)*a)},${Math.round(b+(t-b)*a)})`};
-  const bodyP=()=>{g.beginPath();g.moveTo(-w*.9,-h*.86);g.quadraticCurveTo(-w*.99,-h*.84,-w*.99,-h*.55);g.lineTo(-w*.99,h*.55);g.quadraticCurveTo(-w*.99,h*.84,-w*.9,h*.86);
-   g.lineTo(w*.62,h*.88);g.quadraticCurveTo(w*.97,h*.84,w*.99,h*.45);g.lineTo(w*.99,-h*.45);g.quadraticCurveTo(w*.97,-h*.84,w*.62,-h*.88);g.closePath()};
-  sh(W*.98,H*.95,G*.2);
-  // pneus: um murcho (mais largo e torto) e um que caiu
-  [[-.6,-1],[.58,-1],[-.6,1],[.58,1]].forEach(([a,b],q)=>{const flat=q===(o.v>>1)%4,gone=burnt&&q===((o.v>>3)%4);if(gone)return;g.save();g.translate(a*w,b*h*.86);if(flat)g.rotate(.12);
-   const tw=G*(flat?.36:.3),th=G*(flat?.17:.13);rr(-tw/2,-th/2,tw,th,th*.4);g.fillStyle=flat?'#1c1a18':'#141312';g.fill();g.strokeStyle='#050505';g.lineWidth=lw*.8;g.stroke();
-   if(!flat){g.strokeStyle='rgba(120,115,105,.35)';g.lineWidth=Math.max(1,G/70);for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*tw/6,-th/2);g.lineTo(i*tw/6,th/2);g.stroke()}}g.restore()});
-  // carroceria
-  bodyP();const gr=g.createLinearGradient(0,-h,0,h);gr.addColorStop(0,shade(base,.18));gr.addColorStop(.5,base);gr.addColorStop(1,shade(base,-.3));g.fillStyle=gr;g.fill();g.lineWidth=lw*1.2;g.strokeStyle=dk;g.stroke();
-  g.save();bodyP();g.clip();
-  // ferrugem e tinta descascada
-  for(let i=0;i<(burnt?14:9);i++){const x=(rn()-.5)*W*.95,y=(rn()-.5)*H*.9,r=G*(.05+rn()*.12);g.fillStyle=burnt?(rn()<.5?'rgba(150,70,30,.55)':'rgba(10,8,6,.6)'):(rn()<.6?'rgba(150,72,28,.6)':'rgba(96,52,24,.5)');
-   g.beginPath();for(let a=0;a<6.28;a+=.9){const rr2=r*(.6+rn()*.6);a?g.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2*.8):g.moveTo(x+rr2,y)}g.closePath();g.fill()}
-  // amassados e riscos
-  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=Math.max(1,G/55);for(let i=0;i<4;i++){const x=(rn()-.5)*W*.8,y=(rn()-.5)*H*.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+G*(.1+rn()*.25),y+(rn()-.5)*G*.12);g.stroke()}
-  g.restore();
-  // capô (frente) com vincos, para-brisa trincado, teto, vidro traseiro quebrado
-  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=Math.max(1,G/60);g.beginPath();g.moveTo(w*.45,-h*.45);g.quadraticCurveTo(w*.75,-h*.3,w*.93,-h*.32);g.moveTo(w*.45,h*.45);g.quadraticCurveTo(w*.75,h*.3,w*.93,h*.32);g.stroke();
-  const glass=burnt?'#120f0d':'#5d7686',ws=()=>{g.beginPath();g.moveTo(w*.18,-h*.66);g.lineTo(w*.44,-h*.74);g.quadraticCurveTo(w*.5,0,w*.44,h*.74);g.lineTo(w*.18,h*.66);g.closePath()};
-  ws();g.fillStyle=glass;g.fill();g.lineWidth=lw;g.strokeStyle=dk;g.stroke();
-  if(!burnt){g.save();ws();g.clip();const cx=w*.33,cy=(rn()-.5)*h*.5;g.strokeStyle='rgba(235,245,250,.75)';g.lineWidth=Math.max(1,G/80);for(let i=0;i<8;i++){const a=i/8*6.28+rn()*.4,L=G*(.15+rn()*.3);g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*L*.5+(rn()-.5)*G*.04,cy+Math.sin(a)*L*.5);g.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);g.stroke()}
-   g.beginPath();g.arc(cx,cy,G*.07,0,6.28);g.stroke();g.fillStyle='rgba(255,255,255,.18)';g.fillRect(w*.2,-h*.6,w*.05,H*.5);g.restore()}
-  box(-w*.42,-h*.7,w*.6,H*.7,G*.12,shade(base,burnt?-.2:.08),dk);
-  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(-w*.36,-h*.6,w*.48,G*.04);
-  // vidro de trás: quebrado, dá para ver o banco
-  g.beginPath();g.moveTo(-w*.46,-h*.64);g.lineTo(-w*.62,-h*.58);g.quadraticCurveTo(-w*.67,0,-w*.62,h*.58);g.lineTo(-w*.46,h*.64);g.closePath();g.fillStyle='#211b17';g.fill();g.lineWidth=lw;g.strokeStyle=dk;g.stroke();
-  g.fillStyle='#5a4636';rr(-w*.6,-h*.5,w*.1,H*.5,G*.03);g.fill();if(!burnt){g.fillStyle='rgba(140,170,185,.7)';g.beginPath();g.moveTo(-w*.47,-h*.62);g.lineTo(-w*.56,-h*.6);g.lineTo(-w*.5,-h*.3);g.closePath();g.fill();g.beginPath();g.moveTo(-w*.47,h*.62);g.lineTo(-w*.6,h*.55);g.lineTo(-w*.52,h*.38);g.closePath();g.fill()}
-  // faróis e lanternas
-  [[-1,'#d8d4c8'],[1,'#d8d4c8']].forEach(([b,c],q)=>{g.fillStyle=q===(o.v%2)&&!burnt?c:'#2a2624';rr(w*.9,b*h*.62-G*.05,G*.07,G*.11,G*.02);g.fill()});
-  [-1,1].forEach(b=>{g.fillStyle=burnt?'#2a1a16':'#8e1e1a';rr(-w*.99,b*h*.62-G*.06,G*.06,G*.12,G*.02);g.fill()});
-  // retrovisores
-  [-1,1].forEach(b=>{g.fillStyle=shade(base,-.2);rr(w*.2,b*h*.98-G*.03,G*.08,G*.06,G*.02);g.fill()});
-  // porta do motorista aberta, presa na dobradiça da frente
-  if(open){const hx=w*.16,hy=-h*.86;g.save();g.translate(hx,hy);g.rotate(.55);const DL=W*.27,DT=G*.13;rr(-DL,-DT,DL,DT,[G*.02,G*.02,G*.02,G*.06]);g.fillStyle=shade(base,.05);g.fill();g.lineWidth=lw;g.strokeStyle=dk;g.stroke();g.fillStyle=burnt?'#120f0d':'rgba(120,150,165,.85)';rr(-DL*.85,-DT*.75,DL*.55,DT*.38,G*.015);g.fill();g.fillStyle='rgba(150,72,28,.6)';g.beginPath();g.arc(-DL*.25,-DT*.3,G*.05,0,6.28);g.fill();g.restore();
-   g.fillStyle='#3a2e26';rr(-w*.1,-h*.82,w*.26,h*.3,G*.03);g.fill()}
-  // cacos de vidro no chão e mato tomando conta
-  if(!burnt){g.fillStyle='rgba(200,225,235,.75)';for(let i=0;i<7;i++){const x=w*(.3+rn()*.9)*(rn()<.5?1:-1),y=(rn()<.5?-1:1)*h*(1+rn()*.35);g.beginPath();g.moveTo(x,y);g.lineTo(x+G*.04,y+G*.02);g.lineTo(x+G*.01,y+G*.045);g.closePath();g.fill()}}
-  if(o.v%4>1){g.fillStyle='rgba(74,120,48,.85)';for(let i=0;i<9;i++){const a=rn()*6.28,x=-w*.95+rn()*w*.5,y=(rn()-.5)*H;g.beginPath();g.ellipse(x,y,G*(.05+rn()*.06),G*(.03+rn()*.03),a,0,6.28);g.fill()}
-   g.strokeStyle='rgba(60,104,40,.9)';g.lineWidth=Math.max(1,G/50);g.beginPath();g.moveTo(-w*1.05,h*.9);g.bezierCurveTo(-w*.6,h*.4,-w*.3,h*.8,0,h*.3);g.stroke()}}
+ else if(k==='carro')carDraw(g,o,G,W,H,w,h,rn,lw,rr)
  else if(k==='poste'){sh(W,H);box(-w,-h*.5,W*.95,H*.5,G*.03,'#5a5e64','#1c1d20');box(w*.75,-h,W*.18,H,G*.04,'#3a3e44','#1c1d20');circ(w*.84,0,G*.1,'#e8e2c0','#2a2b2e');g.fillStyle='rgba(255,255,255,.2)';g.fillRect(-w,-h*.45,W*.9,G*.02)}
  else if(k==='hidrante'){sh(W,H,w);circ(0,0,w,'#b8312a','#3a100c');circ(0,0,w*.55,'#d84a3a','#3a100c');[-1,1].forEach(f=>box(f*w*.75-G*.06,-G*.06,G*.12,G*.12,2,'#b8312a','#3a100c'));circ(0,0,w*.2,'#e8c04a',0)}
  else if(k==='placatransito'){sh(W,H,w);g.beginPath();for(let i=0;i<8;i++){const a=i/8*6.28+.39;i?g.lineTo(Math.cos(a)*w,Math.sin(a)*w):g.moveTo(Math.cos(a)*w,Math.sin(a)*w)}g.closePath();g.fillStyle='#c8312a';g.fill();g.lineWidth=lw;g.strokeStyle='#f2efe8';g.stroke();g.fillStyle='#f2efe8';g.fillRect(-w*.55,-w*.1,w*1.1,w*.2);g.fillStyle='rgba(120,60,30,.6)';g.beginPath();g.arc(w*.3,w*.4,w*.25,0,6.28);g.fill()}

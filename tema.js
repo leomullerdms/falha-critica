@@ -179,6 +179,7 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
  D.body.appendChild(bar);
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
   const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
+  if(k==='f'||k==='s'){hubSec=k;hubLock=performance.now();updBar()}
   if(k==='f')toHub(()=>{const r=D.querySelector('#app .fx-recent');if(r&&window.scrollY>40)r.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
   else if(k==='s')toHub(scrollSys);
   else if(k==='m'){if(G('SYS')!=='gm'&&G('openSys'))G('openSys')('gm')}
@@ -188,6 +189,14 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
   else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}});
  return bar}
 let barTap=-1e9,barRe=0;
+// na tela inicial, Fichas e Sistemas levam à mesma tela: a parte que está à vista decide qual fica marcada
+let hubSec='f',hubLock=-1e9;
+function secHub(){const h=D.querySelector('#app .hml.fx-sys');if(!h)return 'f';const se=D.scrollingElement||H;
+ const fim=window.scrollY>40&&window.innerHeight+window.scrollY>=se.scrollHeight-4;
+ const t=h.getBoundingClientRect().top;return window.scrollY>40&&(t<=150||(fim&&t<=window.innerHeight*.5))?'s':'f'}
+function hubScroll(){if(bar&&!bar.hidden&&performance.now()-hubLock>1200){const n=secHub();if(n!==hubSec){hubSec=n;updBar()}}}
+window.addEventListener('scroll',hubScroll,{passive:true});
+window.addEventListener('scrollend',()=>{hubLock=-1e9;hubScroll()});
 function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav');
  const onHub=sys==null&&!!D.querySelector('#app .hubg');
  // na lista de campanhas do Mestre (sem abas abertas) a barra também aparece
@@ -197,7 +206,8 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
  // trocando de aba pela barra, a tela passa por um instante "no meio" (título ainda carregando): a barra não desce e sobe nesse meio-tempo
  if(!show&&!b.hidden&&(H.classList.contains('trn')||performance.now()-barTap<900)){clearTimeout(barRe);barRe=setTimeout(updBar,120);return}
  b.hidden=!show;H.classList.toggle('fxb',show);
- const cur={f:onHub,m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa};
+ if(!onHub&&performance.now()-hubLock>1200)hubSec='f';
+ const cur={f:onHub&&hubSec==='f',s:onHub&&hubSec==='s',m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap) ----------

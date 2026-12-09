@@ -5110,7 +5110,9 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mgvClose();if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.mgv!==undefined){e.preventDefault();mgvOpen(+e.target.dataset.mgv)}});
 // ===== MAGIAS (fim) =====
 // ===== BACKUP (início) =====
-const APP_V='6.9',APP_D='03/12/2026';
+// versão do app: a fonte é o topo das NOVIDADES (NOVID[0]); APP_V/APP_D são só reserva e o aviso de atualização das páginas antigas
+const APP_V='6.11',APP_D='09/12/2026';
+const fcVer=()=>{try{const n=NOVID[0];if(n&&n.v)return {v:n.v,d:n.d||''}}catch(e){}return {v:APP_V,d:APP_D}};
 const BK_K='t20_bk',BK_S='t20fichas_snap';
 const bkGet=()=>{try{return JSON.parse(localStorage.getItem(BK_K)||'{}')||{}}catch(e){return{}}};
 const bkPut=o=>{try{localStorage.setItem(BK_K,JSON.stringify(Object.assign(bkGet(),o)))}catch(e){}};
@@ -5131,7 +5133,7 @@ const bkTick=()=>{if(Date.now()-bkLast>60e3){bkLast=Date.now();bkSnap(false,'uso
 const bkPersist=()=>{try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(p=>{bkPut({pers:p?1:0});if(!p)navigator.storage.persist().then(r=>bkPut({pers:r?1:0})).catch(()=>{})}).catch(()=>{})}}catch(e){}};
 // arquivo
 const bkGmN=()=>window.gmData?gmData.count():0;
-const bkFile=()=>{const o={app:'fichas-rpg',versao:APP_V,exportado:new Date().toISOString(),fichas:db};if(bkGmN()){o.campanhas=gmData.camps();o.vinculos=gmData.links()}else if(window.gmData&&Object.keys(gmData.links()).length)o.vinculos=gmData.links();return JSON.stringify(o)};
+const bkFile=()=>{const o={app:'fichas-rpg',versao:fcVer().v,exportado:new Date().toISOString(),fichas:db};if(bkGmN()){o.campanhas=gmData.camps();o.vinculos=gmData.links()}else if(window.gmData&&Object.keys(gmData.links()).length)o.vinculos=gmData.links();return JSON.stringify(o)};
 const bkName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return 'falha-critica-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json'};
 const bkCanShare=()=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'a.json',{type:'application/json'})]}))}catch(e){return false}};
 // modo: 'file' (baixar / salvar) ou 'share' (folha de compartilhamento do aparelho)
@@ -5156,13 +5158,13 @@ const bkDays=()=>{const b=bkGet(),base=b.last||b.first;return base?Math.floor((D
 const bkBanner=()=>{if(!db.length)return '';const b=bkGet();if(!b.first){bkPut({first:Date.now()});return ''}
  if(b.snooze&&Date.now()<b.snooze)return '';const d=bkDays();if(d<7)return '';
  return `<div class='bkn'><div><b>${b.last?'Faz '+d+' dias que você não salva um backup.':'Você ainda não salvou nenhum backup.'}</b><div class='mut'>As fichas ficam só neste navegador. Salve um arquivo para não perdê-las.</div></div><div class='bkr'><button type='button' class='btn r' data-bk='quick'>Salvar agora</button><button type='button' class='btn' data-bk='snooze'>Depois</button></div></div>`};
-const bkFoot=()=>`<div class='bkv'>Versão ${APP_V} · ${APP_D}</div>`;
+const bkFoot=()=>{const V=fcVer();return `<div class='bkv'>Versão ${V.v} · ${V.d}</div>`};
 // pop-up
 const BK_={open:false,imp:null,rst:-1,txt:false};
 const bkClose=()=>{const m=document.getElementById('bkw');if(m)m.remove();BK_.open=false;BK_.imp=null;BK_.rst=-1;BK_.txt=false;document.body.style.overflow=''};
 const bkRender=()=>{const m=document.getElementById('bkw');if(!m)return;const b=bkGet(),sc=(document.getElementById('bkb')||{}).scrollTop||0,L=bkSnaps();
  const pers=b.pers===1?'sim':b.pers===0?'não garantido':'indisponível neste navegador';
- let h=`<div class='pgw' role='dialog' aria-modal='true'><div class='pgh'><b>Backup das fichas</b><button type='button' data-bk='x' aria-label='Fechar'>✕</button></div><div class='pgp'>Versão ${APP_V} · ${APP_D}</div><div id='bkb'>`;
+ let h=`<div class='pgw' role='dialog' aria-modal='true'><div class='pgh'><b>Backup das fichas</b><button type='button' data-bk='x' aria-label='Fechar'>✕</button></div><div class='pgp'>Versão ${fcVer().v} · ${fcVer().d}</div><div id='bkb'>`;
  if(BK_.imp){const I=BK_.imp;const bkNm=I.a.map(c=>c.nome||'Sem nome').concat(I.camps.map(c=>'campanha '+(c.nome||'')));h+=`<div class='bkc'><b>Arquivo com ${[I.a.length?I.a.length+' ficha'+(I.a.length>1?'s':''):'',I.camps.length?I.camps.length+' campanha'+(I.camps.length>1?'s':''):''].filter(Boolean).join(' e ')}</b><div class='mut'>${esc(bkNm.slice(0,6).join(', '))}${bkNm.length>6?'…':''}${I.meta.e?'<br>Salvo em '+esc(bkDt(I.meta.e)):''}</div><div class='mut'>Mesclar adiciona as fichas ao que você já tem (nada é apagado). Substituir troca tudo. Em qualquer caso o app guarda uma cópia antes.</div><div class='bkbt'><button type='button' class='go' data-bk='merge'>Mesclar com as minhas fichas</button><button type='button' data-bk='replace'>Substituir tudo</button><button type='button' data-bk='icancel'>Cancelar</button></div></div>`}
  else if(BK_.rst>=0&&L[BK_.rst]){const S=L[BK_.rst];h+=`<div class='bkc'><b>Restaurar a cópia de ${esc(bkDt(S.t))}?</b><div class='mut'>${S.n} ficha${S.n>1?'s':''}. As fichas de agora ficam guardadas em uma cópia antes.</div><div class='bkbt'><button type='button' class='go' data-bk='dorst'>Restaurar</button><button type='button' data-bk='icancel'>Cancelar</button></div></div>`}
  h+=`<div class='hb'><div>Fichas neste aparelho: <b>${db.length}</b>${bkGmN()?` · campanhas: <b>${bkGmN()}</b>`:''}</div><div>Último backup em arquivo: ${b.last?`<b>${esc(bkDt(b.last))}</b>`:'<b style="color:var(--redd)">nenhum ainda</b>'}</div><div>Armazenamento protegido: <b>${pers}</b></div><div class='mut' style='margin-top:6px'>As fichas ficam guardadas só neste navegador. Se você limpar os dados do site, trocar de navegador ou de aparelho, elas somem. Salve um arquivo de vez em quando e guarde fora do celular (Drive, WhatsApp, e-mail).</div></div>`;
@@ -10858,7 +10860,7 @@ function menu(){if(!U)return;
     try{if(window.fcApoio&&fcApoio.is&&fcApoio.is(uid))left.push('TAG de apoiador')}catch(e){}
     await api.wipe(uid);
     // o que o app não conseguiu apagar sozinho vira um pedido de exclusão para o responsável
-    if(left.length){try{await api.sugAdd({t:'LGPD',s:'Exclusão de dados',m:'Pedido automático de exclusão: a conta foi excluída pelo app, mas não deu para apagar sozinho: '+left.join(', ')+'. Apague manualmente no Firebase (uid abaixo) em até 15 dias.',c:'',v:typeof APP_V!=='undefined'?APP_V:'',a:'',t0:now(),uid,n:'',e:'',r:false})}catch(e){}}
+    if(left.length){try{await api.sugAdd({t:'LGPD',s:'Exclusão de dados',m:'Pedido automático de exclusão: a conta foi excluída pelo app, mas não deu para apagar sozinho: '+left.join(', ')+'. Apague manualmente no Firebase (uid abaixo) em até 15 dias.',c:'',v:typeof fcVer!=='undefined'?fcVer().v:'',a:'',t0:now(),uid,n:'',e:'',r:false})}catch(e){}}
     await api.delUser();
     try{indexedDB.deleteDatabase('fc_chat')}catch(e){}
     try{Object.keys(localStorage).forEach(k=>{if(/^(fc_pc|fc_chat_rd|fc_admk|fc_admr|fc_xreg_|fc_lgpd_|fc_mesa18_)/.test(k))localStorage.removeItem(k)})}catch(e){}
@@ -11048,7 +11050,7 @@ const open=()=>{const o=document.getElementById('sugw');if(o)o.remove();let d={}
  m.addEventListener('click',async e=>{if(e.target===m||e.target.closest('[data-sugx]')){close();return}const b=e.target.closest('[data-sugok]');if(!b)return;
   const v=get();if(v.m.trim().length<5){toast('Escreva a mensagem');return}
   b.disabled=true;b.textContent='Enviando…';
-  try{await window.fcSugAdd({t:v.t,s:v.s,m:v.m,c:v.c,v:typeof APP_V!=='undefined'?APP_V:'',a:navigator.userAgent});try{localStorage.removeItem(DK)}catch(e){}close();toast('Sugestão enviada. Obrigado!')}
+  try{await window.fcSugAdd({t:v.t,s:v.s,m:v.m,c:v.c,v:typeof fcVer!=='undefined'?fcVer().v:'',a:navigator.userAgent});try{localStorage.removeItem(DK)}catch(e){}close();toast('Sugestão enviada. Obrigado!')}
   catch(err){b.disabled=false;b.textContent='Enviar';toast('Não deu para enviar agora. A mensagem ficou salva; tente de novo mais tarde.')}})};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-sugo]'):null;if(b)open()});
 })();
@@ -12425,7 +12427,7 @@ ${P('Mudanças.','Se estes termos mudarem, a data no topo será atualizada e avi
 ${P('Lei aplicável.',`Vale a lei brasileira. Contato: ${M}.`)}`,
 sobre:()=>{const o=only(),t20=!o||o.includes('t20'),cl=!o||o.includes('cl'),ru=!o||o.includes('rup'),op=!o||o.includes('op');
  const own=[t20?'Tormenta, Tormenta20 e seus nomes, regras e textos pertencem à Jambô Editora e aos seus autores.':'',op?'Ordem Paranormal e seus nomes, regras e textos pertencem a Rafael “Cellbit” Lange; o sistema “Paranormal” deste app é uma ficha não oficial, sem parceria, aprovação ou endosso.':'',(cl||ru)?[cl?'Clarissima Luceat':'',ru?'A Ruptura':''].filter(Boolean).join(' e ')+' pertence'+(cl&&ru?'m':'')+' aos seus criadores e '+(cl&&ru?'são usados':'é usado')+' com permissão.':''].filter(Boolean).join(' ');
- return `${typeof FC_LOGO!=='undefined'?`<img class="lg-logo" src="${FC_LOGO.l}" alt="Logo do Falha Crítica: um dragão abraçado a um dado de 20 lados">`:''}<p>O Falha Crítica é uma ferramenta gratuita de fichas e campanhas de RPG, feita por fãs${t20?', sem vínculo, patrocínio ou aprovação da Jambô Editora':''}.</p><p>${own} Para jogar, compre os livros oficiais e apoie quem cria.</p>${t20?`<p>${JB}</p>`:''}${op?`<p>${OPL}</p>`:''}<p>Titulares de direitos podem pedir a remoção de qualquer conteúdo pelo e-mail ${M}; atendemos em até 48 horas.</p><p class="mut">Arte da logo: <a href="https://instagram.com/eu.juliamaria.p" target="_blank" rel="noopener">@eu.juliamaria.p</a></p><p class="mut">Feito por ${LG_NOME}. Versão ${typeof APP_V!=='undefined'?APP_V:''}.</p>`}
+ return `${typeof FC_LOGO!=='undefined'?`<img class="lg-logo" src="${FC_LOGO.l}" alt="Logo do Falha Crítica: um dragão abraçado a um dado de 20 lados">`:''}<p>O Falha Crítica é uma ferramenta gratuita de fichas e campanhas de RPG, feita por fãs${t20?', sem vínculo, patrocínio ou aprovação da Jambô Editora':''}.</p><p>${own} Para jogar, compre os livros oficiais e apoie quem cria.</p>${t20?`<p>${JB}</p>`:''}${op?`<p>${OPL}</p>`:''}<p>Titulares de direitos podem pedir a remoção de qualquer conteúdo pelo e-mail ${M}; atendemos em até 48 horas.</p><p class="mut">Arte da logo: <a href="https://instagram.com/eu.juliamaria.p" target="_blank" rel="noopener">@eu.juliamaria.p</a></p><p class="mut">Feito por ${LG_NOME}. Versão ${typeof fcVer!=='undefined'?fcVer().v:''}.</p>`}
 };
 
 // ---------- Licenças (Jambô e Comunidade) ----------
@@ -17403,7 +17405,7 @@ const newer=(a,b)=>{const x=vNum(a),y=vNum(b);for(let i=0;i<Math.max(x.length,y.
 let busy=false,last=0;
 const idle=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;if(window.FC_AUTHBUSY&&Date.now()-window.FC_AUTHBUSY<180000)return false;if(document.visibilityState==='hidden')return false;return !document.querySelector('.pgw')};
 async function check(){if(busy||Date.now()-last<60000)return;busy=true;last=Date.now();
- try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_V='([\d.]+)'/);if(!m||!newer(m[1],APP_V))return;
+ try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});if(!r.ok)return;const t=await r.text();const m=t.match(/\/\/NOVID_TOPO\s*\{v:'([\d.]+)'/)||t.match(/const APP_V='([\d.]+)'/);if(!m||!newer(m[1],fcVer().v))return;
   let k='';try{k=sessionStorage.getItem('fc_upd')||''}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('fc_upd',m[1])}catch(e){}
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
   // a página guardada pelo service worker tem prioridade no reload: remova o cache para a versão nova entrar

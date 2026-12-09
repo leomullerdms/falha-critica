@@ -51,9 +51,10 @@ function abrirFicha(c){const os=G('openSys');if(!os)return;os(sysOf(c));let t=0;
   if(el){el.click();return}if(++t<30)setTimeout(tk,80)};setTimeout(tk,120)}
 
 function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id===id);return s&&s.img?s.img:''};const has=id=>S.some(x=>x.id===id);const os=id=>{const o=G('openSys');if(o)o(id)};
- // ordem dos destaques: Doações, Mesas, Chat, Roadmap e o convite para criar a ficha
+ // ordem dos destaques: Doações, Mesas, Criador de mapas, Chat, Roadmap e o convite para criar a ficha
  if(window.doaOpen)out.push({cls:'doa',pill:'♥ Apoie o site',t:'Apoie o Falha Crítica',p:'Doe por Pix. É só doação: não libera nada no site. Doando a partir de R$ 1, você ganha a TAG de apoiador no perfil.',b:'Quero apoiar',ic:IC.heart,bg:'',go:()=>window.doaOpen()});
  if(has('mesa'))out.push({cls:'mesa',pill:'Novo · Mesas',t:'Ache gente para jogar',p:'Mesas gratuitas de RPG para jogador e mestre. Escolha sistema, dia e horário, e o grupo da mesa nasce no chat.',b:'Procurar mesas',ic:IC.mesa,bg:'',go:()=>os('mesa')});
+ if(has('mapa'))out.push({cls:'mapa',pill:'Beta · Criador de mapas',t:'Monte o mapa da sua mesa',p:'Terreno, rios, construções e vegetação, em Fantasia ou Distopia. Depois, leve para o Tabletop da campanha.',b:'Criar um mapa',ic:IC.map,bg:'',go:()=>os('mapa')});
  if(has('chat'))out.push({cls:'chat',pill:'Novo · Chat',t:'Converse com a Comunidade',p:'Chat público para falar com todo mundo e conversas privadas protegidas com criptografia de ponta a ponta.',b:'Abrir o chat',ic:IC.chat,bg:'',go:()=>os('chat')});
  if(has('road'))out.push({cls:'road',pill:'Roadmap',t:'O que vem por aí',p:'Veja o que já chegou e o que está nos planos: novos sistemas, ferramentas para o Mestre e mais.',b:'Ver o roadmap',ic:IC.map,bg:'',go:()=>os('road')});
  const sist=S.filter(x=>!x.menu&&x.img&&!x.lock&&!svHidden(x.id));
@@ -174,29 +175,43 @@ function enhanceTitle(){const t=D.getElementById('ttl');if(!t)return;
 let bar=null;
 function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Atalhos');bar.hidden=true;
  const hasS=id=>SYS().some(x=>x.id===id);
- bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],['m','Mestre',IC.crown],['p','Perfil',IC.user]].filter(Boolean).map(([k,l,i])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span></button>`).join('');
+ bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],hasS('mapa')&&['ma','Mapas',IC.map,1],['m','Mestre',IC.crown]].filter(Boolean).map(([k,l,i,bt])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span>${bt?'<em class="fx-bt">Beta</em>':''}</button>`).join('');
  D.body.appendChild(bar);
- bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
   const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
+  if(k==='f'||k==='s'){hubSec=k;hubLock=performance.now();updBar()}
   if(k==='f')toHub(()=>{const r=D.querySelector('#app .fx-recent');if(r&&window.scrollY>40)r.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
   else if(k==='s')toHub(scrollSys);
   else if(k==='m'){if(G('SYS')!=='gm'&&G('openSys'))G('openSys')('gm')}
   else if(k==='c'){const g=SYS().find(x=>x.id==='com')?'com':SYS().find(x=>x.id==='hb')?'hb':null;if(g&&!COMG.includes(G('SYS'))&&G('openSys'))G('openSys')(g)}
   else if(k==='me'){if(G('SYS')!=='mesa'&&G('openSys'))G('openSys')('mesa')}
-  else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}
-  else if(k==='p'){if(G('SYS')!=='perfil'&&G('openSys'))G('openSys')('perfil')}});
+  else if(k==='ma'){if(G('SYS')!=='mapa'&&G('openSys'))G('openSys')('mapa')}
+  else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}});
  return bar}
+let barTap=-1e9,barRe=0;
+// na tela inicial, Fichas e Sistemas levam à mesma tela: a parte que está à vista decide qual fica marcada
+let hubSec='f',hubLock=-1e9;
+function secHub(){const h=D.querySelector('#app .hml.fx-sys');if(!h)return 'f';const se=D.scrollingElement||H;
+ const fim=window.scrollY>40&&window.innerHeight+window.scrollY>=se.scrollHeight-4;
+ const t=h.getBoundingClientRect().top;return window.scrollY>40&&(t<=150||(fim&&t<=window.innerHeight*.5))?'s':'f'}
+function hubScroll(){if(bar&&!bar.hidden&&performance.now()-hubLock>1200){const n=secHub();if(n!==hubSec){hubSec=n;updBar()}}}
+window.addEventListener('scroll',hubScroll,{passive:true});
+window.addEventListener('scrollend',()=>{hubLock=-1e9;hubScroll()});
 function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav');
  const onHub=sys==null&&!!D.querySelector('#app .hubg');
  // na lista de campanhas do Mestre (sem abas abertas) a barra também aparece
  const onGm=sys==='gm'&&H.classList.contains('hubm')&&(!nav||nav.hidden)&&!D.querySelector('#app .gmt,#app [data-gmtab]');
- const top=topApp();const onCom=top&&COMG.includes(sys),onMe=top&&sys==='mesa',onCh=top&&sys==='chat',onPf=top&&['perfil','tut','doa'].includes(sys);
- const show=onHub||onGm||onCom||onMe||onCh||onPf||(top&&sys==='road');b.hidden=!show;H.classList.toggle('fxb',show);
- const cur={f:onHub,m:onGm,c:onCom,me:onMe,ch:onCh,p:onPf};
+ const top=topApp();const onCom=top&&COMG.includes(sys),onMe=top&&sys==='mesa',onCh=top&&sys==='chat',onMa=top&&sys==='mapa',onPf=top&&['perfil','tut','doa'].includes(sys);
+ const show=onHub||onGm||onCom||onMe||onCh||onMa||onPf||(top&&sys==='road');
+ // trocando de aba pela barra, a tela passa por um instante "no meio" (título ainda carregando): a barra não desce e sobe nesse meio-tempo
+ if(!show&&!b.hidden&&(H.classList.contains('trn')||performance.now()-barTap<900)){clearTimeout(barRe);barRe=setTimeout(updBar,120);return}
+ b.hidden=!show;H.classList.toggle('fxb',show);
+ if(!onHub&&performance.now()-hubLock>1200)hubSec='f';
+ const cur={f:onHub&&hubSec==='f',s:onHub&&hubSec==='s',m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap) ----------
-const APPS=['com','hb','mesa','chat','perfil','tut','road','adm','doa'],COMG=['com','hb'];
+const APPS=['com','hb','mesa','chat','mapa','perfil','tut','road','adm','doa'],COMG=['com','hb'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 // troca de aba da Comunidade sem a transição da tela inteira: só o conteúdo desliza
@@ -222,21 +237,25 @@ function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.include
   x.innerHTML=`<b>Mais</b>${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace('class="fcdcode"','class="fx-code"'):''}`;
   x.addEventListener('click',e=>{const o=e.target.closest('[data-fxo]');if(o&&G('openSys'))G('openSys')(o.dataset.fxo)});ap.appendChild(x)}}
 
-// foto da conta no botão Perfil da barra (sem foto, fica o ícone)
+// Perfil no topo da tela, no canto direito (saiu da barra de baixo para ela ter mais espaço).
+// Mostra a foto da conta (sem foto, fica o ícone) e aparece nas mesmas telas em que a barra aparece.
+// A Administração fica dentro do Perfil, na lista "Mais" (só neste aparelho com o código).
 let lastPh=null;
-function updPhoto(){if(!bar)return;let ph='';try{const u=window.FCCOMM&&FCCOMM.user();ph=u&&typeof u.photo==='string'&&/^https:\/\//.test(u.photo)?u.photo:''}catch(e){}
- if(ph===lastPh)return;lastPh=ph;const b=bar.querySelector('[data-fxb="p"]');if(!b)return;const old=b.querySelector('svg,.fx-ph');if(!old)return;
- if(ph){const im=D.createElement('img');im.className='fx-ph';im.alt='';im.referrerPolicy='no-referrer';im.src=ph;im.onerror=()=>{im.replaceWith(mkIc());lastPh=''};old.replaceWith(im)}else old.replaceWith(mkIc())}
+const PFS=['perfil','tut','doa'];
 const mkIc=()=>{const t=D.createElement('span');t.innerHTML=IC.user;return t.firstChild};
-setInterval(updPhoto,2000);
-// atalho da Administração no topo da tela inicial (onde ficava o menu de três barrinhas), só neste aparelho com o código
-function updAdm(){const t=D.querySelector('.top');if(!t)return;let b=D.getElementById('fxadm');
- const on=H.classList.contains('hubm')&&!!(G('admUnlocked')&&G('admUnlocked')())&&SYS().some(s=>s.id==='adm');
+function updPf(){const t=D.querySelector('.top');if(!t)return;let b=D.getElementById('fxpf');
+ const on=H.classList.contains('fxb')&&SYS().some(s=>s.id==='perfil');
  if(!on){if(b)b.hidden=true;return}
- if(!b){b=D.createElement('button');b.type='button';b.id='fxadm';b.setAttribute('aria-label','Administração');b.title='Administração';b.innerHTML=IC.shield;
-  b.addEventListener('click',()=>{if(G('openSys'))G('openSys')('adm')});t.appendChild(b)}
- b.hidden=false}
-function tick(){const g=D.querySelector('#app .hubg');if(g){enhanceHub(g);svPull()}enhanceTitle();enhanceApp();updBar();updPhoto();updAdm()}
+ if(!b){b=D.createElement('button');b.type='button';b.id='fxpf';b.setAttribute('aria-label','Perfil');b.title='Perfil';b.appendChild(mkIc());lastPh=null;
+  b.addEventListener('click',()=>{if(G('SYS')!=='perfil'&&G('openSys'))G('openSys')('perfil')});t.appendChild(b)}
+ else if(b.parentNode!==t||b.nextElementSibling)t.appendChild(b);
+ b.hidden=false;const cur=PFS.includes(G('SYS'));b.classList.toggle('on',cur);if(cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ let ph='';try{const u=window.FCCOMM&&FCCOMM.user();ph=u&&typeof u.photo==='string'&&/^https:\/\//.test(u.photo)?u.photo:''}catch(e){}
+ if(ph===lastPh)return;lastPh=ph;const old=b.querySelector('svg,.fx-ph');
+ const nw=ph?(()=>{const im=D.createElement('img');im.className='fx-ph';im.alt='';im.referrerPolicy='no-referrer';im.src=ph;im.onerror=()=>{im.replaceWith(mkIc());lastPh=''};return im})():mkIc();
+ if(old)old.replaceWith(nw);else b.appendChild(nw)}
+setInterval(updPf,2000);
+function tick(){const g=D.querySelector('#app .hubg');if(g){enhanceHub(g);svPull()}enhanceTitle();enhanceApp();updBar();updPf()}
 let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;tick()})};
 function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true});
  new MutationObserver(sched).observe(H,{attributes:true,attributeFilter:['class']});
@@ -304,5 +323,68 @@ function paint(){const n=D.getElementById('nav');if(!n)return;const on=isGm(n);
 function start(){const n=D.getElementById('nav');if(!n)return;
  new MutationObserver(paint).observe(n,{childList:true,attributes:true,attributeFilter:['hidden','class']});
  window.addEventListener('resize',()=>{last=null;paint()});paint()}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();
+// ===== jeito de aplicativo =====
+// Só cuida da sensação: o botão afunda de leve no toque, a barra de baixo tem um destaque que desliza
+// até a aba ativa e, ao trocar de tela, o título e os blocos da tela nova entram em sequência.
+// Não muda cliques, dados nem telas. Com "movimento reduzido" no aparelho, nada disso anima.
+(()=>{
+const D=document,H=D.documentElement;
+const RM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
+const EZ='cubic-bezier(.2,.8,.2,1)';
+// ---- toque: o que é clicável afunda um pouco enquanto o dedo está em cima ----
+const PR='button,[role="button"],[role="tab"],a[href],.card,.fx-fc,.fx-li,summary,label.chip,[data-open],[data-sys],[data-fxb]';
+let pr=null;
+const rel=()=>{if(!pr)return;const{el,a}=pr;pr=null;try{const s=getComputedStyle(el).scale;el.animate([{scale:s==='none'?'1':s},{scale:'1'}],{duration:260,easing:'cubic-bezier(.3,1.4,.5,1)'});a.cancel()}catch(e){}};
+D.addEventListener('pointerdown',e=>{if(RM()||e.button>0)return;const t=e.target;if(!t||!t.closest)return;
+ const el=t.closest(PR);if(!el||el.disabled||el.closest('input,textarea,select,[contenteditable="true"],#nav.gmnav'))return;
+ if(!el.animate)return;rel();const r=el.getBoundingClientRect();if(!r.width||r.width>900)return;
+ // botões pequenos afundam mais; cartões grandes, só um pouco
+ const k=r.width*r.height>60000?.985:r.width<120?.92:.965;
+ try{const a=el.animate([{scale:'1'},{scale:String(k)}],{duration:110,easing:'ease-out',fill:'forwards'});pr={el,a}}catch(e){}},{passive:true});
+['pointerup','pointercancel','dragstart'].forEach(n=>D.addEventListener(n,rel,{passive:true}));
+D.addEventListener('scroll',rel,{passive:true,capture:true});
+// ---- barra de baixo: destaque que desliza até a aba ativa ----
+let ind=null,lastK=null;
+function pill(){const b=D.getElementById('fxbar');if(!b)return;
+ if(!ind||ind.parentNode!==b){ind=D.createElement('span');ind.className='fx-bind';ind.setAttribute('aria-hidden','true');b.prepend(ind);lastK=null}
+ const on=b.querySelector('[data-fxb].on');if(b.hidden||!on){ind.style.opacity='0';lastK=null;return}
+ const pc=H.classList.contains('pc');let x,y,w,h;
+ if(pc){x=on.offsetLeft;y=on.offsetTop;w=on.offsetWidth;h=on.offsetHeight}
+ else{const ic=on.querySelector('svg,.fx-ph'),B=b.getBoundingClientRect(),ir=ic?ic.getBoundingClientRect():null;w=Math.min(on.offsetWidth+10,56);h=32;x=Math.max(2,Math.min(on.offsetLeft+(on.offsetWidth-w)/2,b.clientWidth-w-2));y=ir&&ir.height?ir.top-B.top-b.clientTop+ir.height/2-h/2:on.offsetTop+4}
+ if(!isFinite(x)||!isFinite(y))return;
+ const k=on.dataset.fxb,tf=`translate(${x}px,${y}px)`;
+ const same=ind.dataset.tf===tf&&ind.style.width===w+'px'&&ind.style.height===h+'px';
+ if(same&&ind.style.opacity==='1')return;
+ const anim=lastK&&lastK!==k&&!RM();
+ if(!anim)ind.style.transition='none';
+ ind.dataset.tf=tf;ind.style.transform=tf;ind.style.width=w+'px';ind.style.height=h+'px';ind.style.opacity='1';
+ if(!anim){void ind.offsetWidth;ind.style.transition=''}
+ if(anim){const ic=on.querySelector('svg,.fx-ph');if(ic&&ic.animate)ic.animate([{transform:'scale(.8)'},{transform:'scale(1.12)',offset:.6},{transform:'scale(1)'}],{duration:380,easing:EZ})}
+ lastK=k}
+// ---- troca de tela: título e blocos entram em sequência ----
+let lastScr=null;
+const scrKey=()=>{const t=D.getElementById('ttl');const n=t&&(t.querySelector('.fx-nm')||t.firstChild);return String(G('SYS'))+'|'+(n?n.textContent.trim():'')};
+function blocks(ap){let L=[...ap.children];
+ // se a tela é um único invólucro, os blocos de verdade estão dentro dele
+ for(let i=0;i<2&&L.length===1&&L[0].children.length>1;i++)L=[...L[0].children];
+ const vh=innerHeight;return L.filter(el=>{if(el.nodeType!==1||/^(SCRIPT|STYLE|TEMPLATE)$/.test(el.tagName))return false;const r=el.getBoundingClientRect();return r.height>0&&r.top<vh&&r.bottom>0}).slice(0,10)}
+function enter(){const k=scrKey();if(k===lastScr)return;const first=lastScr==null;lastScr=k;if(first||RM())return;
+ // digitando (ex.: o nome da ficha muda o título): não anima
+ const ae=D.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea,select,[contenteditable="true"]'))return;
+ const ap=D.getElementById('app');if(!ap||!ap.animate)return;
+ const t=D.getElementById('ttl');if(t&&t.animate)t.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:EZ});
+ blocks(ap).forEach((el,i)=>{try{el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:40+i*38,easing:EZ,fill:'backwards'})}catch(e){}})}
+let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;pill();enter()})};
+function start(){const ap=D.getElementById('app'),t=D.getElementById('ttl');
+ if(ap)new MutationObserver(run).observe(ap,{childList:true});
+ if(t)new MutationObserver(run).observe(t,{childList:true,characterData:true,subtree:true});
+ new MutationObserver(run).observe(H,{attributes:true,attributeFilter:['class']});
+ const wb=()=>{const b=D.getElementById('fxbar');if(!b){setTimeout(wb,200);return}new MutationObserver(run).observe(b,{attributes:true,subtree:true,attributeFilter:['class','hidden']});run()};wb();
+ addEventListener('resize',()=>{lastK=null;run()});
+ if(D.fonts&&D.fonts.ready)D.fonts.ready.then(()=>{lastK=null;run()});
+ lastScr=scrKey();run()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();

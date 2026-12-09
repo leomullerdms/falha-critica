@@ -13157,16 +13157,17 @@ function rPer(c,R){const k0=R.ks[0],d0=k0&&k0.d;let h='';
   h+=rBox('Perícias da classe',`<div class="mut clmt"><b>${esc(d0.n)}</b> já treina: ${d0.fx.map(RSKN).join(', ')}.</div><div class="mut clmt">Escolhas: <b>${have.length}</b> de 3 ${have.length?'· '+have.map(RSKN).join(', '):''}</div><div class="row"><button type="button" class="btn" data-rx="pop" data-t="skp">Escolher perícias</button></div>
   <div class="mut clmt">Perícia livre (nível 1): <b>${c.pl?esc(RSKN(c.pl)):'nenhuma'}</b></div><div class="row"><button type="button" class="btn" data-rx="pop" data-t="skl">Escolher perícia livre</button></div><div class="mut clmt fold">Perícia livre: uma perícia de outra classe, que não esteja na lista da sua. Na multiclasse, as perícias da classe principal são as únicas aprendidas.</div>`)}
  else h+=`<div class="mut clmt fold" style="margin:14px 4px 0">Escolha uma classe na aba Geral para treinar as perícias dela. A origem já treina as perícias que aparecem em cada uma abaixo.</div>`;
- h+=rBox('Como rolar',`<div class="mut clmt">O livro não diz como se rola um teste. Escolha a fórmula da sua mesa; vale para perícias, atributos e ataques desta ficha.</div><div class="oescg otc rtf" role="group">${RTF.map(([k,l])=>`<button type="button" class="oescb${(c.rtf||'d20')===k?' on':''}" data-rx="rtf" data-v="${k}" aria-pressed="${(c.rtf||'d20')===k}">${l}</button>`).join('')}</div><div class="mut clmt fold">Toque no dado ao lado de uma perícia para rolar, no nome para ler a descrição e no valor à direita para ver os bônus ou treinar à mão. Ao lado do valor aparece o atributo da perícia; na fórmula 1d20 + atributo + bônus, o valor já é o total com o atributo. Perícia treinada soma +2 sozinha, e itens equipados somam os bônus deles.</div>`);
+ h+=rBox('Como rolar',`<div class="mut clmt"><b>1d20 + bônus</b>${RROLL==='d20'?' (o bônus é o atributo + perícia)':''}. Todo teste rola um d20 e soma o bônus; vale para perícias, atributos e ataques.</div><div class="mut clmt fold">Toque no dado ao lado de uma perícia para rolar, no nome para ler a descrição e no valor à direita para ver os bônus ou treinar à mão. Ao lado do valor aparece o atributo da perícia${RROLL==='d20'?'; o valor já é o bônus total, com o atributo':', que não soma no teste'}. Perícia treinada soma +2 sozinha, e itens equipados somam os bônus deles.</div>`);
  RUPD.sk.forEach(g=>{const a=RAT[g.a];
   h+=rBox(a.n+' · '+a.ab+' '+R.tot[g.a],g.s.map(s=>rSkRow(c,R,{...s,a:g.a})).join('')+(g.a==='int'&&R.tr.atualidades?rSkRow(c,R,{...RSKX}):''))});
  return h}
-const RTF=[['d20','1d20 + atributo + bônus'],['d20b','1d20 + bônus'],['nd20','Atributo em d20 (fica o maior) + bônus']];
+// rolagem da Ruptura: sempre 1d20 + bônus, igual para todas as fichas (a escolha antiga c.rtf não vale mais)
+const RROLL='d20';
 const rWSk=i=>i.al&&!/corpo|adjacente|toque|curto|^\s*-?\s*$/i.test(i.al)?'pontaria':'luta';
-function rTest(c,R,t,a,bn,dmg,crit){const m=c.rtf||'d20',at=R.tot[a]||0;const o=m==='nd20'?{n:at,b:bn}:m==='d20b'?{n:1,b:bn}:{n:1,b:at+bn};
+function rTest(c,R,t,a,bn,dmg,crit){const m=RROLL,at=R.tot[a]||0;const o=m==='nd20'?{n:at,b:bn}:m==='d20b'?{n:1,b:bn}:{n:1,b:at+bn};
  fcAtk(Object.assign({t,n:o.n,b:o.b,cm:crit?'mult':'none'},crit||{},dmg?{dmg}:{}))}
 // valor da perícia como entra no teste: na fórmula "1d20 + atributo + bônus" o atributo soma no total; nas outras ele aparece à parte
-function rSkVal(c,R,a,bn){const m=c.rtf||'d20',at=R.tot[a]||0,ab=RAT[a].ab;
+function rSkVal(c,R,a,bn){const m=RROLL,at=R.tot[a]||0,ab=RAT[a].ab;
  return m==='nd20'?{v:bn,at:`${Math.max(1,at)}d20 <small>${ab}</small>`,t:`${ab} ${at}: rola ${Math.max(1,at)}d20`}:m==='d20b'?{v:bn,at:`${ab} ${rsg(at)}`,t:`${ab} ${rsg(at)} (não soma nesta fórmula)`,off:1}:{v:at+bn,at:`${ab} ${rsg(at)}`,t:`${ab} ${rsg(at)} + bônus ${rsg(bn)} = ${rsg(at+bn)}`}}
 function rSkRow(c,R,s){const x=R.sk[s.id],op=RARM==='sk:'+s.id,bn=x.t,V=rSkVal(c,R,s.a,bn);
  const prof=s.id==='profissao'&&c.prof?` · ${esc(c.prof)}`:'';
@@ -13393,7 +13394,6 @@ function rRest(c,kind){const per=kind==='cena'?['cena']:kind==='descanso'?['cena
  toast(kind==='cena'?'Fim da cena: usos por cena recarregados':kind==='descanso'?'Descanso: usos por cena, descanso e dia recarregados':'Nova sessão: todos os usos recarregados');save();rRender()}
 function rClick(e){if(SYS!=='rup')return;const b=e.target&&e.target.closest?e.target.closest('[data-rx]'):null;if(!b)return;const d=b.dataset,a=d.rx,c=rc;
  if(a==='new'){trans(()=>{rc=rupNovo();db.unshift(rc);save();RT='geral';rRender()},1);return}
- if(a==='rtf'&&c){c.rtf=d.v;save();rRender();return}
  if(a==='rsk'&&c){const R=rupCalc(c),x=R.sk[d.id];if(!x)return;const s=RUPD.sk.flatMap(g=>g.s).concat([RSKX]).find(y=>y.id===d.id);rTest(c,R,s?s.n:d.id,d.a,x.t);return}
  if(a==='ratr'&&c){const R=rupCalc(c);rTest(c,R,RAT[d.a].n,d.a,0);return}
  if((a==='ratk'||a==='rdmg')&&c){const R=rupCalc(c),it=c.it[+d.i];if(!it)return;const dd=String(it.dd||'').trim().replace(/\+\s*(FOR|VEL)\b/gi,(m,x)=>{const v=R.tot[x.toLowerCase()]||0;return (v<0?'-':'+')+Math.abs(v)});

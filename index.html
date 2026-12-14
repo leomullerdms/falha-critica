@@ -6829,6 +6829,10 @@ const SD={
  dnd:{n:'D&D 5e',ab:'D&D',rit:'Magia',rits:'Magias',nd:'ND',lvl:'nível',cost:'pv',tr:1,mg:0,mu:0,desl:1,fo:1,
   cats:['Outro']}};
 const sysOn=()=>{try{return (typeof SYSTEMS!=='undefined'?SYSTEMS:[]).map(s=>s.id).filter(id=>SD[id])}catch(e){return Object.keys(SD)}};
+// sistemas que aparecem na Biblioteca (prateleiras e "Para qual sistema?"). A Ruptura saiu da Biblioteca:
+// o que já foi criado para ela continua guardado e nas fichas, só não aparece mais aqui.
+const HB_OFF=['rup'];
+const hbOn=()=>sysOn().filter(s=>!HB_OFF.includes(s));
 const ad=s=>AD()[s]||{};
 const skl=s=>{try{return (ad(s).sk&&ad(s).sk())||[]}catch(e){return []}};
 const atl=s=>{try{return (ad(s).atr&&ad(s).atr())||[]}catch(e){return []}};
@@ -6992,7 +6996,7 @@ const chips=(k,opts,cur)=>`<div class="hbchips" role="group">${opts.map(([v,l])=
 const cardH=h=>`<div class="card hbcard" role="button" tabindex="0" data-hbu="open" data-id="${h.id}"><div class="crest hbi hb-${h.k}${h.tp==='insp'?' hbinsp':''}" aria-hidden="true">${h.tp==='insp'&&window.fcInsp?fcInsp.STAR:ICON[h.k]}</div><div><div class="ct">${E(h.n||'Sem nome')}</div><div class="mut">${HS.v==='list'?E(SD[h.sis].ab)+' · ':''}${E(h.k==='ficha'?'Ficha'+(h.au?' de '+h.au:''):h.k==='pod'?(h.cat||'Poder'):h.k==='rit'?SD[h.sis].rit+(h.circ?' '+h.circ+'º':''):h.k==='item'?(h.ik==='arma'?'Arma':h.ik==='prot'?'Proteção':'Item'):h.k==='cls'||h.k==='raca'?(h.k==='cls'?'Classe':'Raça')+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):h.k==='tri'?TRN(h.sis)+(h.clsN?' de '+h.clsN:'')+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):h.k==='regra'?'Regra da casa'+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):h.k==='ori'?'Origem'+(window.hbClsInc&&hbClsInc(h)?' · rascunho':''):'Criatura · '+SD[h.sis].nd+' '+(h.nd||'?'))}${(h.fx||[]).length?' · '+h.fx.length+(h.fx.length>1?' efeitos':' efeito'):''}</div></div>${window.shareChoose||window.comPublish?`<button type="button" class="hbsh" data-hbu="qshare" data-id="${h.id}" aria-label="Compartilhar ${E(h.n||'')}" title="Compartilhar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></g></svg></button>`:''}<span class="go" aria-hidden="true">›</span></div>`;
 const match=h=>{if(!HS.q)return true;const q=N(HS.q);return N(h.n+' '+h.d+' '+(h.cat||'')).includes(q)};
 // estante: um sistema por prateleira
-function listH(){const on=sysOn(),all=HB.l.filter(h=>on.includes(h.sis));
+function listH(){const on=hbOn(),all=HB.l.filter(h=>on.includes(h.sis));
  const found=HS.q?all.filter(match):null;
  return `<div class="hbw"><div class="hbintro"><b>Sua biblioteca</b><p>Tudo o que você cria para as suas fichas, separado por sistema. Abra um sistema para ver o que já tem e criar classes, trilhas, poderes, ${'rituais e magias'}, itens e criaturas. Os efeitos entram sozinhos no cálculo da ficha, como os oficiais.</p>${window.shareRecv?'<button type="button" class="btn hbnew" data-hbu="recv">Receber de alguém (código)</button>':''}</div>
  ${all.length?`<input id="hbq" type="search" class="hbq" placeholder="Buscar em toda a biblioteca" value="${E(HS.q)}" autocomplete="off">`:''}
@@ -7013,7 +7017,7 @@ function fvH(){const h=HS.e,o=h.x||{},f=o.f||{};const bits=window.comFSum?comFSu
  <section class="box hbsec"><span class="lb ct">Personagem</span><div class="hbpv">${f.foto?`<img class="cmft" src="${E(f.foto)}" alt="">`:''}<b>${E(f.nome||h.n)}</b>${bits.map(b=>`<div class="mut">${E(b)}</div>`).join('')}${(o.hb||[]).length?`<p class="mut">Usa ${o.hb.length} homebrew${o.hb.length>1?'s, que já estão':', que já está'} na sua Biblioteca.</p>`:''}</div>${h.d?`<p class="cmd">${E(h.d)}</p>`:''}</section>
  <div class="hbsave"><button type="button" class="btn r" data-hbu="usef">Usar como ficha minha</button>${window.shareSend?'<button type="button" class="btn" data-hbu="send">Enviar para alguém</button>':''}<button type="button" class="btn hbdel" data-hbu="del">Apagar da Biblioteca</button></div>
  <p class="mut">Usar cria uma cópia na sua lista de fichas de ${E(SD[h.sis].n)}. Esta fica guardada aqui para usar de novo.</p></div>`}
-function new1H(){const on=sysOn().filter(s=>!SD[s].fo);return `<div class="hbw"><h2 class="hbh2">Para qual sistema?</h2><div class="hbgrid">${on.map(s=>`<button type="button" class="hbpick" data-hbu="sys" data-v="${s}">${window.sysIcon&&SYSICON[s]?`<i class="hbpi" style="background:${SYSICON[s].c}">${sysIcon(s,26)}</i>`:''}<b>${E(SD[s].n)}</b><span>${E(SD[s].ab)}</span></button>`).join('')}</div></div>`}
+function new1H(){const on=hbOn().filter(s=>!SD[s].fo);return `<div class="hbw"><h2 class="hbh2">Para qual sistema?</h2><div class="hbgrid">${on.map(s=>`<button type="button" class="hbpick" data-hbu="sys" data-v="${s}">${window.sysIcon&&SYSICON[s]?`<i class="hbpi" style="background:${SYSICON[s].c}">${sysIcon(s,26)}</i>`:''}<b>${E(SD[s].n)}</b><span>${E(SD[s].ab)}</span></button>`).join('')}</div></div>`}
 function new2H(){const s=HS.ns;
  return `<div class="hbw"><h2 class="hbh2">O que você quer criar?</h2><p class="mut">${E(SD[s].n)}</p><div class="hbgrid hbg2">${['cls'].concat(window.hbCK&&hbCK[s]&&hbCK[s].tri?['tri']:[],window.hbCK&&hbCK[s]&&hbCK[s].raca?['raca']:[],window.hbCK&&hbCK[s]&&hbCK[s].ori?['ori']:[],window.hbCK&&hbCK[s]&&hbCK[s].regra?['regra']:[],['pod','rit','item','cri']).map(k=>`<button type="button" class="hbpick hbk" data-hbu="kind" data-v="${k}"><i class="hb-${k}">${ICON[k]}</i><b>${E(k==='rit'?SD[s].rit:k==='tri'?kindN('tri',s):KIND[k][0])}</b><span>${E(KD(s)[k])}</span></button>`).join('')}</div></div>`}
 // ---------- editor ----------
@@ -7120,7 +7124,7 @@ document.addEventListener('keydown',e=>{if(typeof SYS==='undefined'||SYS!=='hb')
 fcHB.addMany=(L,src,copy)=>{let n=0;(L||[]).forEach(o=>{if(!o||!o.sis||!o.k)return;const x=JSON.parse(JSON.stringify(o));
  if(copy){if(HB.l.some(h=>h.src===src))return;x.id=uid();x.src=src}else if(get(x.id))return;x.u=Date.now();delete HB.del[x.id];HB.l.unshift(x);n++});if(n)persist();return n};
 fcHB.addFicha=(sis,n,d,au,x,src)=>{if(HB.l.some(h=>h.src===src&&h.k==='ficha'))return 0;HB.l.unshift({id:uid(),sis,k:'ficha',n,d:d||'',au:au||'',x,src,u:Date.now(),fx:[],uso:[]});persist();return 1};
-fcHB.count=()=>HB.l.filter(h=>sysOn().includes(h.sis)).length;
+fcHB.count=()=>HB.l.filter(h=>hbOn().includes(h.sis)).length;
 // estilos
 const st=document.createElement('style');st.textContent=`
 .hbw{padding-bottom:30px}.hbintro{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:4px 0 14px}.hbintro b{font:700 18px var(--display,inherit);display:block;margin-bottom:4px}.hbintro p{margin:0 0 12px;color:var(--mut);line-height:1.45}.hbnew{width:100%}

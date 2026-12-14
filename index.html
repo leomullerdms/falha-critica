@@ -8670,8 +8670,12 @@ const me=()=>{try{return C()&&C().user()}catch(e){return null}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const norm=c=>String(c||'').trim().toUpperCase().replace(/\s+/g,'');
 const hash=async c=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fcadm|'+norm(c)));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)};
-window.admUnlocked=()=>!!LS('fc_admk');
-window.fcAdmOn=()=>{const u=me();return !!(u&&admUnlocked()&&LS('fc_admr')===u.uid)};
+// fc_admk = código digitado e ainda não registrado na conta (sai daqui assim que o registro dá certo)
+// fc_admr = conta que já é administradora no servidor (adm/{uid}); volta sozinha em qualquer novo acesso via admSync
+// fc_admoff = conta que escolheu "Sair do modo administrador" neste aparelho
+const off=u=>!!(u&&LS('fc_admoff')===u.uid);
+window.fcAdmOn=()=>{const u=me();return !!(u&&!off(u)&&LS('fc_admr')===u.uid)};
+window.admUnlocked=()=>{if(LS('fc_admk'))return true;const u=me();if(!u||off(u))return false;try{return !!(C()&&C().adm())}catch(e){return false}};
 const AS={tab:'geral',st:{},data:{},err:{},at:0,det:null,au:null,bf:null};
 const app=()=>document.getElementById('app');
 const nf=n=>n==null?'—':Number(n).toLocaleString('pt-BR');
@@ -8685,15 +8689,22 @@ function codeDlg(){let m=document.getElementById('admdlg');if(m)m.remove();m=doc
  document.body.append(m);
  m.addEventListener('click',async e=>{const t=e.target;if(t===m||t.closest('[data-admx]')){m.remove();return}
   if(t.closest('[data-admok]')){const v=document.getElementById('admci').value;if(!norm(v)){toast('Digite o código');return}
-   if(await hash(v)===HK){LS('fc_admk',norm(v));m.remove();toast('Administração liberada');if(typeof openSys==='function')setTimeout(()=>openSys('adm'),80)}else toast('Código inválido')}});
+   if(await hash(v)===HK){LS('fc_admk',norm(v));LS('fc_admoff',null);m.remove();reg().catch(()=>{});toast('Administração liberada');if(typeof openSys==='function')setTimeout(()=>openSys('adm'),80)}else toast('Código inválido')}});
  m.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='admci'){e.preventDefault();m.querySelector('[data-admok]').click()}if(e.key==='Escape')m.remove()})}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-admcode]'):null;if(!b)return;const d=document.getElementById('fcdr');if(d){d.classList.remove('on');document.body.style.overflow='';setTimeout(()=>d.remove(),200)}setTimeout(codeDlg,120)});
 // ---------- servidor ----------
 async function api(){const c=C();if(!c||!c.on())throw new Error('local');return c.api()}
-async function reg(){const u=me();if(!u)return false;if(LS('fc_admr')===u.uid)return true;
- const a=await api();await a.admReg(u.uid,{c:LS('fc_admk'),email:u.email||'',name:u.name||'',t:Date.now()});LS('fc_admr',u.uid);return true}
+async function reg(){const u=me();if(!u)return false;if(LS('fc_admr')===u.uid){if(LS('fc_admk'))LS('fc_admk',null);return true}
+ const a=await api();
+ // a conta já é administradora no servidor? então só lembra neste aparelho
+ if(a.admGet&&await a.admGet(u.uid).catch(()=>false)){LS('fc_admr',u.uid);LS('fc_admk',null);return true}
+ const k=LS('fc_admk');if(!k)return false;
+ await a.admReg(u.uid,{c:k,email:u.email||'',name:u.name||'',t:Date.now()});LS('fc_admr',u.uid);LS('fc_admk',null);return true}
+// chamado a cada login: registra um código pendente ou recupera a marca de administrador salva na conta
+window.admSync=async()=>{const u=me();if(!u||off(u))return;if(LS('fc_admr')&&LS('fc_admr')!==u.uid)LS('fc_admr',null);
+ const was=LS('fc_admr')===u.uid;try{await reg()}catch(e){}return !was&&LS('fc_admr')===u.uid};
 async function load(force){if(!force&&AS.at&&Date.now()-AS.at<6e4)return;AS.busy=true;paint();
- try{await reg();const a=await api();
+ try{await reg().catch(()=>false);const a=await api();
   const [st,all,den,ban]=await Promise.all([a.admStats().catch(e=>({e})),a.commAll().catch(e=>({e})),a.admDen().catch(()=>[]),a.banList().catch(()=>[])]);
   if(all&&all.e)throw all.e;AS.data={st,all,den,ban};if(window.FCP&&Array.isArray(all))FCP.load(all.map(x=>x.uid)).then(ch=>{if(ch)paint()});if(AS.au)AS.au=auOf(AS.au.uid)||AS.au;AS.err.g='';AS.at=Date.now()}
  catch(e){AS.err.g=String(e&&e.message)==='local'?'local':errTx(e)}AS.busy=false;paint()}
@@ -8772,7 +8783,7 @@ document.addEventListener('click',async e=>{if(typeof SYS==='undefined'||SYS!=='
  if(a==='tab'){AS.tab=d.v;render();return}
  if(a==='ref'){load(true);return}
  if(a==='login'){if(C())C().signIn();return}
- if(a==='out'){LS('fc_admk',null);LS('fc_admr',null);toast('Modo administrador desligado neste aparelho');if(typeof goHub==='function')goHub();return}
+ if(a==='out'){const u=me();LS('fc_admk',null);LS('fc_admr',null);if(u)LS('fc_admoff',u.uid);toast('Modo administrador desligado neste aparelho');if(typeof goHub==='function')goHub();return}
  if(a==='open'){const x=find(d.id);if(x)trans(()=>{AS.det=x;render();window.scrollTo(0,0)},1);return}
  if(a==='au'){const v=auOf(d.uid);if(v)trans(()=>{AS.au=v;AS.det=null;AS.bf=null;render();window.scrollTo(0,0)},1);return}
  if(a==='bf'){AS.bf={why:'',rm:true};render();return}
@@ -10856,6 +10867,7 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   banList:async()=>{const q=await F.getDocs(F.collection(db_,'ban'));return q.docs.map(d=>Object.assign({uid:d.id},d.data()))},
   commAll:async()=>{const q=await F.getDocs(F.collection(db_,'comunidade'));return q.docs.map(d=>Object.assign({id:d.id},d.data()))},
   admReg:(uid,v)=>F.setDoc(F.doc(db_,'adm',uid),v),
+  admGet:async uid=>{const d=await F.getDoc(F.doc(db_,'adm',uid));return d.exists()},
   admDen:async()=>{const s=await F.getDocs(F.collectionGroup(db_,'den'));return s.docs.map(d=>Object.assign({item:d.ref.parent.parent.id,uid:d.id},d.data()))},
   admDenDel:(item,uid)=>F.deleteDoc(F.doc(db_,'comunidade',item,'den',uid)),
   admStats:async()=>{const cnt=async q=>{try{return (await F.getCountFromServer(q)).data().count}catch(e){return null}};
@@ -10962,6 +10974,7 @@ async function start(u){U=u;err='';first=true;set('sync');const api=await fb();
  S.uid=u.uid;sv();
  try{api.putUser(u.uid,Object.assign({name:u.name,email:u.email,last:now()},u.cr?{cr:u.cr}:{})).catch(()=>{})}catch(e){}
  lgAsk(api,u);
+ setTimeout(()=>{try{if(window.admSync)admSync().then(ch=>{if(ch)hubRefresh()}).catch(()=>{})}catch(e){}},0);
  const metaChanged=await pullMeta(api,u.uid).catch(()=>false);
  try{if(xHas()){const m=await api.getMeta(u.uid,'xsys');if(!xOn()&&m&&m.c){await xApply(m.c,true);toast('Sistemas extras da sua conta ativados');return}
   if(xOn()&&!(m&&m.c)){if(localStorage.getItem('fc_xsys_u')===u.uid){try{api.putMeta(u.uid,'xsys',{h:XMAINH,t:now()}).catch(()=>{})}catch(e){}}else{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u');RLOAD(300);return}}
@@ -11060,7 +11073,7 @@ function menu(){if(!U)return;
     if(left.length){try{await api.sugAdd({t:'LGPD',s:'Exclusão de dados',m:'Pedido automático de exclusão: a conta foi excluída pelo app, mas não deu para apagar sozinho: '+left.join(', ')+'. Apague manualmente no Firebase (uid abaixo) em até 15 dias.',c:'',v:typeof fcVer!=='undefined'?fcVer().v:'',a:'',t0:now(),uid,n:'',e:'',r:false})}catch(e){}}
     await api.delUser();
     try{indexedDB.deleteDatabase('fc_chat')}catch(e){}
-    try{Object.keys(localStorage).forEach(k=>{if(/^(fc_pc|fc_chat_rd|fc_admk|fc_admr|fc_xreg_|fc_lgpd_|fc_mesa18_)/.test(k))localStorage.removeItem(k)})}catch(e){}
+    try{Object.keys(localStorage).forEach(k=>{if(/^(fc_pc|fc_chat_rd|fc_admk|fc_admr|fc_admoff|fc_xreg_|fc_lgpd_|fc_mesa18_)/.test(k))localStorage.removeItem(k)})}catch(e){}
     S={last:{},mt:{},q:[],dq:[]};sv();close();toast(left.length?'Conta excluída. O que faltou apagar ('+left.join(', ')+') será apagado pelo responsável em até 15 dias.':'Conta e todos os dados da nuvem apagados')}
    catch(e){XOUT=false;b.disabled=false;b.dataset.arm='';b.textContent='Excluir conta e todos os dados';toast(e&&String(e.code||'').includes('popup')?'É preciso confirmar o login do Google para excluir a conta.':'Não deu para apagar agora. Tente de novo.')}}})}
 // ---------- sugestões: qualquer um envia, só o dono lê ----------

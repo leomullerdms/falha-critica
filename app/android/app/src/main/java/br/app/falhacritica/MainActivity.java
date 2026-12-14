@@ -7,6 +7,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import java.io.ByteArrayInputStream;
@@ -53,6 +54,32 @@ public class MainActivity extends BridgeActivity {
                 return r != null ? r : super.shouldInterceptRequest(view, request);
             }
         });
+        // botão voltar do celular: o site decide (fecha a janela aberta, volta para a tela ou aba anterior);
+        // só na tela inicial o app vai para segundo plano (sem fechar, como o botão de início)
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                voltar();
+            }
+        });
+    }
+
+    private boolean voltando = false;
+
+    private void voltar() {
+        final WebView w = bridge != null ? bridge.getWebView() : null;
+        if (w == null) { moveTaskToBack(true); return; }
+        if (voltando) return; // um toque de cada vez
+        voltando = true;
+        w.evaluateJavascript(
+            "(function(){try{if(typeof window.FC_VOLTAR!=='function')return 'sem';return window.FC_VOLTAR()?'ok':'fim'}catch(e){return 'sem'}})()",
+            res -> {
+                voltando = false;
+                String r = res == null ? "" : res.replace("\"", "");
+                if ("ok".equals(r)) return;
+                if (!"fim".equals(r) && w.canGoBack()) { w.goBack(); return; }
+                moveTaskToBack(true);
+            });
     }
 
     @Override

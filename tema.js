@@ -222,6 +222,7 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
 const APPS=['com','hb','mesa','chat','mapa','perfil','tut','road','adm','doa'],COMG=['com','hb'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
+window.FC_TOPAPP=topApp;window.FC_APPS=APPS;
 // troca de aba da Comunidade sem a transição da tela inteira: só o conteúdo desliza
 let segFrom=null;
 function segGo(id,a,b){const s=SYS().find(x=>x.id===id);if(!s)return;segFrom=a;
@@ -424,7 +425,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else st
 (()=>{
 const D=document,H=D.documentElement;
 if(window.FC_APP)return;
-const APK='baixar/FalhaCritica.apk?v=1.0.1';
+const APK='baixar/FalhaCritica.apk?v=1.0.2';
 const ua=navigator.userAgent||'';
 const AND=/android/i.test(ua),IOS=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
 const IC={
@@ -457,5 +458,72 @@ function upd(){const t=D.querySelector('.top');if(!t)return;const pf=D.getElemen
   b.innerHTML=IC.dl+'<span>Baixar app</span>';b.addEventListener('click',open)}
  if(b.nextElementSibling!==pf)t.insertBefore(b,pf);if(b.hidden)b.hidden=false}
 function start(){upd();setInterval(upd,1500);const t=D.querySelector('.top');if(t)new MutationObserver(()=>upd()).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});setTimeout(deep,600);addEventListener('hashchange',deep)}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();
+
+// ===== Botão voltar do celular (app de Android) =====
+// O app chama window.FC_VOLTAR() quando o botão voltar do sistema é tocado.
+// Ordem: fecha o que estiver aberto por cima (janela, menu, pop-up); depois a ficha ou a tela de dentro;
+// depois volta para a aba anterior; na tela inicial devolve false e o app vai para segundo plano.
+(()=>{
+const D=document;
+const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
+const SKIP=new Set(['fxbar','toast','fcsp','fcdiag','fxpf','fxap']);
+const vis=e=>{if(!e||!e.isConnected||e.hidden)return false;const c=getComputedStyle(e);
+ if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.05||c.pointerEvents==='none')return false;
+ const r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*.35};
+// janelas por cima: filhos diretos do body, fixos, cobrindo boa parte da tela
+function overlays(){return [...D.body.children].filter(e=>{if(SKIP.has(e.id)||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName))return false;
+ const c=getComputedStyle(e);return (c.position==='fixed'||c.position==='absolute')&&vis(e)}).sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0))}
+const sig=e=>[e.isConnected,e.className,e.hidden,e.style.display,e.style.opacity,e.style.visibility,e.childElementCount].join('|');
+const esc=t=>{const o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true,cancelable:true};try{(t||D).dispatchEvent(new KeyboardEvent('keydown',o))}catch(e){}};
+const XB='[data-fxap="x"],[data-e="close"],[aria-label^="Fechar"],[title^="Fechar"],[aria-label^="Sair"],[title^="Sair"],[aria-label^="Voltar"],[data-x],[data-close],.pgh button';
+const XT=/^\s*(✕|✖|×|x|fechar|voltar|cancelar|sair|‹|←)\s*$/i;
+function closeTop(o){const s0=sig(o),done=()=>sig(o)!==s0||!vis(o);
+ // 1) botão de fechar da própria janela
+ let b=[...o.querySelectorAll(XB)].find(vis2);
+ if(!b)b=[...o.querySelectorAll('button,[role="button"]')].find(x=>XT.test(x.textContent||'')&&vis2(x));
+ if(b&&vis2(b)){b.click();if(done())return true}
+ // 2) tecla Esc (muitas janelas fecham com ela)
+ esc(D.activeElement&&o.contains(D.activeElement)?D.activeElement:o);if(done())return true;
+ // 3) toque no fundo escuro
+ try{o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}catch(e){}if(done())return true;
+ return false}
+const vis2=e=>{if(!e||e.disabled)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
+// histórico das abas de cima (Fichas, Chat, Mesas...): voltar leva para a aba anterior
+let TABS=[null],BUSY=0;
+const depth=()=>history.state&&history.state.fx?+history.state.d||0:0;
+// título da tela principal de cada sistema (o primeiro que aparece quando ele abre)
+let LAST,TOPT={};
+const ttl=()=>{const t=D.getElementById('ttl');return t?t.textContent.trim():''};
+const isTop=()=>{const s=G('SYS');if(s==null)return true;const A=window.FC_APPS||[];if(A.includes(s))return window.FC_TOPAPP?!!FC_TOPAPP():true;return depth()<=1&&(TOPT[s]==null||ttl()===TOPT[s])};
+function track(){const s=G('SYS');const k=s==null?null:s;
+ if(k!==LAST){LAST=k;if(k!=null&&!(window.FC_APPS||[]).includes(k))TOPT[k]=ttl()}
+ if(BUSY)return;
+ if(k===null){TABS=[null];return}
+ if(!isTop())return;
+ if(TABS[TABS.length-1]!==k){const i=TABS.indexOf(k);if(i>0)TABS=TABS.slice(0,i+1);else TABS.push(k);if(TABS.length>30)TABS.splice(1,1)}}
+function goTab(k){BUSY=1;setTimeout(()=>{BUSY=0;track()},900);
+ if(k==null){if(depth()>=1)history.back();else{const g=G('goHub');if(g)g()}return}
+ const o=G('openSys');if(o)o(k)}
+window.FC_VOLTAR=function(){
+ try{
+  // 1) janela, menu ou pop-up aberto por cima
+  const ov=overlays();if(ov.length){if(closeTop(ov[ov.length-1]))return true}
+  const s=G('SYS');
+  // 2) ficha aberta, pop-up contado no histórico ou tela de dentro do Mestre
+  if(s!=null&&depth()>=2){history.back();return true}
+  // 3) tela de dentro de Chat, Mesas, Comunidade...: o botão ‹ do topo
+  const bk=D.getElementById('bk');
+  if(s!=null&&!isTop()&&bk&&!bk.hidden&&vis2(bk)){bk.click();return true}
+  // 4) aba anterior
+  if(s!=null){if(TABS[TABS.length-1]===s)TABS.pop();const p=TABS.length?TABS[TABS.length-1]:null;goTab(p);return true}
+  // 5) tela inicial: rolou para baixo? volta ao topo primeiro
+  if(window.scrollY>200){window.scrollTo({top:0,behavior:'smooth'});return true}
+  return false
+ }catch(e){return false}
+};
+function start(){const a=D.getElementById('app');if(a)new MutationObserver(()=>setTimeout(track,0)).observe(a,{childList:true});
+ const t=D.getElementById('ttl');if(t)new MutationObserver(()=>setTimeout(track,0)).observe(t,{childList:true,characterData:true,subtree:true});track()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();

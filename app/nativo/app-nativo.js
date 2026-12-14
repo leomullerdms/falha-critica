@@ -28,6 +28,16 @@ var desde=0;setInterval(function(){try{var el=document.getElementById('cldst');v
  d.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d==='x'){d.remove();desde=Date.now()+600000}else{try{navigator.clipboard.writeText(info);b.textContent='Copiado!'}catch(x){d.querySelector('textarea').select()}}})}catch(e){}},5000);
 // liga a conta e a nuvem (Firebase) também dentro do app
 try{localStorage.setItem('fc_cloud_force','1')}catch(e){}
+if(!cap&&window.fcDesktop){
+ // PC: o login com Google abre no navegador do computador e volta para o app sozinho
+ window.FC_NATIVE_LOGIN=async function(){
+  var d=document.createElement('div');d.id='fclogin';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(3,7,15,.78);font:15px/1.45 system-ui,Segoe UI,sans-serif;color:#e9eef6';
+  d.innerHTML='<div style="max-width:380px;margin:16px;padding:24px;border:1px solid #2f3f5c;border-radius:18px;background:#121b2c;text-align:center"><b style="font-size:18px">Continue no navegador</b><p style="color:#8d9ab0;margin:8px 0 18px">Abrimos o login do Google no seu navegador. Entre com a sua conta lá e o app continua sozinho.</p><button type="button" style="padding:11px 18px;border:1px solid #2f3f5c;border-radius:12px;background:transparent;color:#e9eef6;cursor:pointer">Cancelar</button></div>';
+  d.querySelector('button').onclick=function(){window.fcDesktop.cancelarLogin()};
+  document.body.appendChild(d);
+  try{return await window.fcDesktop.login()}finally{d.remove()}};
+}
 if(cap){
  // Android: login com Google pela tela nativa do celular; o token entra no mesmo Firebase do site
  var FA=function(){return window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication};

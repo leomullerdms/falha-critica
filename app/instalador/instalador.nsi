@@ -5,7 +5,7 @@ ManifestDPIAware true
 !include "MUI2.nsh"
 !define NOME "Falha Crítica"
 !define EXE "FalhaCritica.exe"
-!define VERSAO "1.0.0"
+!define VERSAO "1.0.1"
 !define CHAVE "Software\Microsoft\Windows\CurrentVersion\Uninstall\br.app.falhacritica"
 Name "${NOME}"
 OutFile "..\dist\FalhaCritica-Instalador-${VERSAO}.exe"

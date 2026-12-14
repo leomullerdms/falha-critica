@@ -2,7 +2,10 @@
 // O conteúdo vem do falhacritica.app.br (sempre atualizado) e fica guardado no PC; sem internet,
 // o app abre a última versão guardada ou a cópia que veio no instalador (pasta www).
 // A página roda em http://localhost, que o Firebase já aceita, então login e dados são os mesmos do site.
-const {app,BrowserWindow,protocol,net,shell,Menu}=require('electron');
+const {app,BrowserWindow,protocol,net,shell,Menu,ipcMain}=require('electron');
+const login=require('./login.js');
+// mesma configuração do Firebase do site
+const FIREBASE={apiKey:"AIzaSyCLkGhTGPV0MkTUl175v1Hk7ClVHMSrbaY",authDomain:"falha-critica-2f785.firebaseapp.com",projectId:"falha-critica-2f785"};
 const fs=require('fs'),path=require('path');
 const {ajustar}=require('../nativo/ajustes.js');
 
@@ -47,7 +50,7 @@ const interno=u=>u.startsWith('http://localhost/')||u==='http://localhost';
 function janela(){
  const st=path.join(app.getPath('userData'),'janela.json');let b={width:1280,height:820};try{Object.assign(b,JSON.parse(fs.readFileSync(st,'utf8')))}catch(e){}
  const w=new BrowserWindow({...b,minWidth:360,minHeight:520,title:'Falha Crítica',icon:ICONE,backgroundColor:'#0a101c',autoHideMenuBar:true,show:false,
-  webPreferences:{contextIsolation:true,sandbox:true,spellcheck:true}});
+  webPreferences:{contextIsolation:true,sandbox:true,spellcheck:true,preload:path.join(__dirname,'preload.js')}});
  if(b.max)w.maximize();
  w.once('ready-to-show',()=>w.show());
  const salvar=()=>{try{fs.writeFileSync(st,JSON.stringify({...w.getNormalBounds(),max:w.isMaximized()}))}catch(e){}};
@@ -68,6 +71,8 @@ else{
   CACHE=path.join(app.getPath('userData'),'site');
   Menu.setApplicationMenu(null);
   protocol.handle('http',servir);
+  ipcMain.handle('fc-login',async()=>{const t=await login.entrar(FIREBASE,u=>shell.openExternal(u));const w=BrowserWindow.getAllWindows()[0];if(w){if(w.isMinimized())w.restore();w.show();w.focus()}return t});
+  ipcMain.handle('fc-login-cancelar',()=>login.cancelar());
   janela();
   app.on('activate',()=>{if(!BrowserWindow.getAllWindows().length)janela()})});
  app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()});

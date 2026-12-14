@@ -273,7 +273,7 @@ const PFS=['perfil','tut','doa'];
 const mkIc=()=>{const t=D.createElement('span');t.innerHTML=IC.user;return t.firstChild};
 function updPf(){const t=D.querySelector('.top');if(!t)return;let b=D.getElementById('fxpf');
  const on=H.classList.contains('fxb')&&SYS().some(s=>s.id==='perfil');
- if(!on){if(b)b.hidden=true;return}
+ if(!on){if(b&&!b.hidden)b.hidden=true;return}
  if(!b){b=D.createElement('button');b.type='button';b.id='fxpf';b.setAttribute('aria-label','Perfil');b.title='Perfil';b.appendChild(mkIc());lastPh=null;
   b.addEventListener('click',()=>{if(G('SYS')!=='perfil'&&G('openSys'))G('openSys')('perfil')});t.appendChild(b)}
  else if(b.parentNode!==t||b.nextElementSibling)t.appendChild(b);
@@ -452,10 +452,10 @@ window.fcBaixarApp=open;
 const deep=()=>{if(/^#baixar$/i.test(location.hash||'')){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}open()}};
 function upd(){const t=D.querySelector('.top');if(!t)return;const pf=D.getElementById('fxpf');let b=D.getElementById('fxap');
  const on=pf&&!pf.hidden;
- if(!on){if(b)b.hidden=true;return}
+ if(!on){if(b&&!b.hidden)b.hidden=true;return}
  if(!b){b=D.createElement('button');b.type='button';b.id='fxap';b.title='Baixar o app para Android';b.setAttribute('aria-label','Baixar o app');
   b.innerHTML=IC.dl+'<span>Baixar app</span>';b.addEventListener('click',open)}
- if(b.nextElementSibling!==pf)t.insertBefore(b,pf);b.hidden=false}
+ if(b.nextElementSibling!==pf)t.insertBefore(b,pf);if(b.hidden)b.hidden=false}
 function start(){upd();setInterval(upd,1500);const t=D.querySelector('.top');if(t)new MutationObserver(()=>upd()).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});setTimeout(deep,600);addEventListener('hashchange',deep)}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();

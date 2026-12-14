@@ -432,7 +432,7 @@ const IC={
  pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>',
  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5S14.6 18.7 12 21.5C9.4 18.7 8.1 15.5 8.1 12S9.4 5.3 12 2.5z"/></svg>'};
 const CARDS={
- pc:{nm:'Falha Crítica para PC',sub:'Windows 10 e 11 · instalador de 125 MB',bt:'Baixar para Windows',url:ARQ.pc,aqui:WIN,
+ pc:{nm:'Falha Crítica para PC',sub:'Windows 10 e 11 · instalador de 120 MB',bt:'Baixar para Windows',url:ARQ.pc,aqui:WIN,
   st:['Abra o arquivo <b>FalhaCritica-Instalador.exe</b> que foi baixado.','Se aparecer “O Windows protegeu o computador”, clique em <b>Mais informações › Executar assim mesmo</b>.','Pronto: o app ganha atalho na área de trabalho e no menu Iniciar.']},
  and:{nm:'Falha Crítica para Android',sub:'Android 8 ou mais novo · 19 MB',bt:'Baixar para Android',url:ARQ.and,aqui:AND,
   st:['Abra o arquivo <b>FalhaCritica.apk</b> que foi baixado.','Se o celular pedir, permita <b>instalar apps desta fonte</b>.','Toque em <b>Instalar</b>. O app aparece junto dos outros, com o ícone do dragão.']}};

@@ -7628,7 +7628,7 @@ document.head.append(st);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAGE=30,MAXP=500,MAXD=2000;
 const GICO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1M7.6 14.4 12 21.5l4.4-7.1"/></svg>';
-{const st=document.createElement('style');st.textContent='.fchpw{margin:6px 4px 4px;font-size:12.5px;line-height:1.35;color:var(--mut)}';document.head.append(st)}
+{const st=document.createElement('style');st.textContent='.fchshb{display:inline-flex;vertical-align:middle;align-items:center;gap:6px;margin:8px 0 2px;padding:8px 12px;border-radius:10px;border:1.5px solid currentColor;background:rgba(255,255,255,.08);color:inherit;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.fchshb:active{opacity:.8}.fchshr{border-color:var(--red)!important}.fchpw{margin:6px 4px 4px;font-size:12.5px;line-height:1.35;color:var(--mut)}';document.head.append(st)}
 const DEMO=()=>window.FC_CHATDEMO||null;
 const C=()=>window.FCCOMM||null;
 const me=()=>{const d=DEMO();if(d)return d.user();try{return C()&&C().user()}catch(e){return null}};
@@ -7799,6 +7799,8 @@ async function bg(){const u=me();if(!u||!online()||bgBusy)return;if(UN.dms&&UN.g
 const app=()=>document.getElementById('app');
 window.chatHome=()=>{const u=me();ST._u=u?u.uid:'';if(ST.pendG){const g=ST.pendG;ST.pendG=null;openGrp(g);start();return}render();start()};
 // abre o grupo de uma mesa direto (vindo da aba Mesas)
+// manda um texto pronto (ex.: o código de uma ficha) para uma conversa privada: abre o Privado e a pessoa escolhe a conversa
+window.chatShareTo=t=>{ST.share=String(t||'').slice(0,MAXD);stop('dm');ST.dm=null;ST.prof=null;ST.v='dms';ST.sel='';if(typeof openSys==='function')openSys('chat')};
 window.chatOpenGrp=gid=>{ST.pendG=gid;if(typeof openSys==='function')openSys('chat')};
 // publica a chave deste aparelho (a aba Mesas chama ao entrar numa mesa, para o grupo já poder cifrar para você)
 window.fcChatKey=async()=>{const u=me();if(!u||!online()||!SUB)return;try{const a=await api();await publishKey(a,u.uid)}catch(e){}};
@@ -7867,13 +7869,17 @@ const dayL=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);if(
 // mensagens novas entram com animação: guarda quando cada uma apareceu (F.anT) e quais já estavam na tela (F.shown).
 // A primeira carga e as antigas carregadas ao rolar para cima não animam.
 const ANIM=360;
+// mensagem com um envio (ficha ou homebrew): botão para abrir direto
+const shrH=t=>{if(!window.shareRecv)return '';const x=String(t||''),m=x.match(/#receber=([A-Za-z0-9]{12})(?![A-Za-z0-9])/)||x.match(/C[óo]digo:\s*([A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4})(?![A-Za-z0-9])/);
+ return m?`
+<button type="button" class="fchshb" data-chu="shopen" data-c="${E(m[1])}">📜 ${/\bficha\b/i.test(x)?'Abrir a ficha':'Abrir o que foi enviado'}</button>`:''};
 function msgsH(F,kind){const u=me(),L=sorted(F);let h='',pd='',pu='',pt=0;const first=!F.shown;F.shown=F.shown||new Set();F.anT=F.anT||{};const tn=Date.now();
  h+=F.more?`<div class="fchtop">${F.olderBusy?'Carregando mensagens anteriores…':'Role para cima para ver as anteriores'}</div>`:`<div class="fchtop">${kind==='pub'?'Começo do chat público':'Começo da conversa'}${kind==='dm'?`<br><span>🔒 As mensagens são protegidas com criptografia de ponta a ponta. ${ST.dm&&ST.dm.g?'Só as pessoas da mesa conseguem ler.':'Só vocês dois conseguem ler.'}</span>`:''}</div>`;
  if(!L.length)h+=`<p class="mut fchem">${kind==='pub'?'Ninguém falou nada ainda. Diga oi!':ST.dm&&ST.dm.g?'A mesa fechou! Diga oi para o grupo e combinem a primeira sessão.':'Mande uma mensagem para pedir para conversar.'}</p>`;
  L.forEach(m=>{const t=m.t||Date.now(),dk=dayK(t);if(dk!==pd){h+=`<div class="fchday"><span>${E(dayL(t))}</span></div>`;pd=dk;pu=''}
   const GR=kind==='dm'&&ST.dm&&ST.dm.g;const mine=u&&(kind==='pub'?m.u:m.f)===u.uid,who=kind==='pub'?m.u:m.f,grp=who===pu&&t-pt<5*60000;pu=who;pt=t;
   const txt=kind==='pub'?censor(m.x):m.x==null?null:m.x;
-  const body=txt==null?`<i class="fchlock">${m.e==='old'?'🔒 Mensagem enviada antes deste aparelho entrar no chat':m.e==='dec'?'🔒 Não deu para abrir esta mensagem':'Abrindo…'}</i>`:E(txt);
+  const body=txt==null?`<i class="fchlock">${m.e==='old'?'🔒 Mensagem enviada antes deste aparelho entrar no chat':m.e==='dec'?'🔒 Não deu para abrir esta mensagem':'Abrindo…'}</i>`:E(txt)+shrH(txt);
   const nm=GR&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(who)}" style="color:${E((window.FCP&&FCP.get(who)||{}).cor||'var(--red)')}">${nameH(who,'alguém')}${tagH(who)}</button>`:kind==='pub'&&!mine&&!grp?`<button type="button" class="fchwho" data-chu="who" data-u="${E(m.u)}" style="color:${E((window.FCP&&FCP.get(m.u)||{}).cor||'var(--red)')}">${apGet(m.u)?`${E(apGet(m.u))} <small class="fchnk">@${E(m.n||'alguém')}</small>`:'@'+E(m.n||'alguém')}${tagH(m.u)}</button>`:'';
   const av=GR&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav" data-chu="who" data-u="${E(who)}" role="button" aria-label="Ver perfil">${window.FCP?FCP.av(who,FCP.get(who),30):''}</span>`):kind==='pub'&&!mine?(grp?'<span class="fchav"></span>':`<span class="fchav" data-chu="who" data-u="${E(m.u)}" role="button" aria-label="Ver perfil">${window.FCP?FCP.av(m.u,FCP.get(m.u)||{nk:m.n},30):''}</span>`):'';
   const can=kind==='pub'&&(mine||isAdm());
@@ -7890,7 +7896,7 @@ function grpsH(){const u=me(),r=RD(),G=ST.grps&&ST.grps.L||[];if(!G.length||!u)r
   const when=g.t?E(dayK(g.t)===dayK(Date.now())?hm(g.t):dayL(g.t)):'';
   return `<button type="button" class="fchd fchg${nw?' nw':''}" data-chu="ogrp" data-g="${E(g.id)}"><span class="fchgav" aria-hidden="true">${GICO}</span><span class="fchdn"><b>${E(g.n||'Grupo da mesa')}</b><small>${(g.u||[]).length} pessoas · ${g.lu===u.uid?'Você: ':''}🔒 Mensagem protegida</small></span><span class="fchdt">${when}${nw?'<i class="fchdot">•</i>':''}</span></button>`}).join('')}
 function dmsH(){const D=ST.dms,u=me(),r=RD();
- let h=`<form class="fchnew2" data-chu="newdm"><span aria-hidden="true">@</span><input id="fchnk" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="21" placeholder="nickname da pessoa" aria-label="Nickname da pessoa"><button type="submit" class="btn r">Conversar</button></form>`;
+ let h=(ST.share?`<div class="fchneed fchshr"><span>📜 <b>Para quem mandar a ficha?</b> Toque numa conversa ou digite o nickname. A mensagem já vai pronta, é só enviar.</span><button type="button" class="btn" data-chu="shx">Cancelar</button></div>`:'')+`<form class="fchnew2" data-chu="newdm"><span aria-hidden="true">@</span><input id="fchnk" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="21" placeholder="nickname da pessoa" aria-label="Nickname da pessoa"><button type="submit" class="btn r">Conversar</button></form>`;
  if(!myNick())h+=`<div class="fchneed"><span>Escolha um nickname no seu perfil para que as pessoas encontrem você.</span><button type="button" class="btn" data-chu="perfil">Escolher nickname</button></div>`;
  if(!D||D.st==='load')return h+'<p class="mut fchem">Carregando…</p>';
  if(D.st==='err')return h+`<p class="mut fchem">${E(D.err)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-chu="retry">Tentar de novo</button></div>`;
@@ -7966,13 +7972,13 @@ async function older(){const F=ST.v==='pub'?ST.pub:ST.dm&&ST.dm.F;if(!F||F.st!==
  catch(e){toast('Não deu para carregar as mensagens anteriores')}
  F.olderBusy=false;paintList('older')}
 
-async function openDm(peer){const u=me();if(!u)return;stop('dm');const cid=cidOf(u.uid,peer);
+async function openDm(peer){const u=me();if(!u)return;stop('dm');const cid=cidOf(u.uid,peer);if(ST.share){ST.draft[cid]=ST.share;ST.share=null}
  ST.dm={peer,cid,F:null,nokey:false,s:curStateFor(cid)};ST.v='dm';ST.sel='';render();
  try{const a=await api();const ds=await devsOf(a,peer,true);if(ST.dm&&ST.dm.cid===cid&&!ds.length){ST.dm.nokey=true}
   if(window.FCP&&!FCP.get(peer))await FCP.load([peer]);watchDm(a,u);if(ST.v==='dm')render()}
  catch(e){if(ST.dm){ST.dm.F=feed();ST.dm.F.st='err';ST.dm.F.err=errTx(e)}render()}}
 
-async function openGrp(gid){const u=me();if(!u)return;stop('dm');
+async function openGrp(gid){const u=me();if(!u)return;stop('dm');if(ST.share){ST.draft['grp_'+gid]=ST.share;ST.share=null}
  ST.dm={g:1,gid,cid:'grp_'+gid,peer:null,F:null,nokey:false,s:'ok'};ST.v='dm';ST.sel='';render();
  try{const a=await api();const g=grpOf(gid);if(window.FCP&&g)await FCP.load(g.u||[]);watchDm(a,u);if(ST.v==='dm')render()}
  catch(e){if(ST.dm){ST.dm.F=feed();ST.dm.F.st='err';ST.dm.F.err=errTx(e)}render()}}
@@ -8019,6 +8025,8 @@ document.addEventListener('click',e=>{if(!onChat())return;const b=e.target&&e.ta
  if(a==='retry'){if(ST.v==='pub'){ST.pub=null;stop('pub')}else if(ST.v==='dms'){ST.dms=null;stop('dms')}else if(ST.dm){if(ST.dm.g){const g=ST.dm.gid;stop('dm');openGrp(g);return}const p=ST.dm.peer;stop('dm');openDm(p);return}render();start();return}
  if(a==='perfil'){stopAll();if(typeof openSys==='function')openSys('perfil');return}
  if(a==='open'){openDm(b.dataset.u);return}
+ if(a==='shopen'){e.stopPropagation();if(window.shareRecv)shareRecv(b.dataset.c);return}
+ if(a==='shx'){ST.share=null;render();return}
  if(a==='ogrp'){openGrp(b.dataset.g);return}
  if(a==='gmesa'&&ST.dm&&ST.dm.g){const g=ST.dm.gid;stopAll();if(window.mesaOpen)mesaOpen(g);return}
  if(['acc','rec','blk','unblk'].includes(a)&&ST.dm){const D=ST.dm,u=me();if(!u)return;
@@ -8425,7 +8433,8 @@ document.head.append(st);
 })();
 // ===== MESAS (fim) =====
 // ===== ENVIAR PARA ALGUÉM (início) =====
-// Compartilha um homebrew (ou uma ficha guardada na Biblioteca) direto com outra pessoa, sem passar pela Comunidade.
+// Compartilha um homebrew, uma ficha guardada na Biblioteca ou a ficha aberta (botão no topo da ficha) direto com outra pessoa,
+// sem passar pela Comunidade. Dá para mandar o código/link por qualquer app ou direto numa conversa do Chat.
 // Gera um código de 12 caracteres e um link (#receber=CODIGO). O pacote viaja pelos mesmos servidores da mesa online,
 // criptografado com uma chave tirada do código, e fica disponível por 24 horas para quantas pessoas tiverem o código.
 // Quem recebe guarda na própria Biblioteca. Tópico: x/s (pacote retido).
@@ -8459,6 +8468,29 @@ const closeM=()=>{const m=document.getElementById('shw');if(m)m.remove();documen
 function pkgOf(h){const o=JSON.parse(JSON.stringify(h));delete o.u;
  if(h.k==='ficha'){const ids=(h.x&&h.x.hb)||[];return {k:'share',v:1,t:'ficha',sis:h.sis,n:h.n,d:h.d||'',au:h.au||'',x:h.x,hb:ids.map(id=>window.fcHB&&fcHB.get(id)).filter(Boolean)}}
  return {k:'share',v:1,t:'hb',sis:h.sis,n:h.n,d:h.d||'',item:o}}
+// ficha da lista (a que está aberta): vai uma cópia, com os homebrews que ela usa
+const myAu=()=>{try{const u=window.FCCOMM&&FCCOMM.user();const p=u&&window.FCP&&FCP.get(u.uid);return p&&p.nk?'@'+p.nk:''}catch(e){return ''}};
+function fichaPkg(c,foto){const f=JSON.parse(JSON.stringify(c));if(!foto)delete f.foto;delete f.hbu;
+ const ids=new Set((f.hbx||[]).map(x=>x&&x.id).filter(Boolean));['it','wp','inv'].forEach(k=>(f[k]||[]).forEach(i=>{if(i&&i.hb)ids.add(i.hb)}));
+ const hb=[...ids].map(id=>window.fcHB&&fcHB.get(id)).filter(Boolean).map(h=>{const o=JSON.parse(JSON.stringify(h));delete o.u;return o});
+ const sis=c.sis||'t20';return {k:'share',v:1,t:'ficha',sis,n:c.nome||'Ficha sem nome',d:'',au:myAu(),x:{f,hb:hb.map(h=>h.id)},hb}}
+window.shareSendFicha=id=>{const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===id);if(!c){toast('Não encontrei a ficha');return}
+ const o=ld(),key='f:'+id;let code=Object.keys(o).find(k=>o[k].id===key&&Date.now()<o[k].exp);
+ let pk=fichaPkg(c,true),js=JSON.stringify(pk),semFoto=false;if(js.length>900000&&c.foto){pk=fichaPkg(c,false);js=JSON.stringify(pk);semFoto=true}
+ if(js.length>900000){toast('A ficha é grande demais para enviar assim');return}
+ // sempre manda a versão atual da ficha; se já havia um código ativo para ela, o mesmo código passa a ter a versão nova
+ if(!code)code=gen();pk.exp=Date.now()+TTL;o[code]={n:pk.n,exp:pk.exp,id:key};sv(o);
+ try{const r=room(code);r.pubX('x/s',pk,true);setTimeout(()=>{try{r.close()}catch(e){}},8000)}catch(e){toast('Não deu para preparar o envio agora');return}
+ if(semFoto)toast('Foto grande demais: a ficha vai sem a foto');
+ showCode(code,o[code],'ficha')};
+// botão do topo da ficha: enviar direto ou publicar na Comunidade
+window.shareFichaChoose=id=>{const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===id);if(!c)return;const S=c.sis||'t20';
+ const com=window.comPublish&&window.comCan&&comCan(S);
+ if(!com){shareSendFicha(id);return}
+ const m=modal('Compartilhar ficha',`<p class="mut"><b>${E(c.nome||'Ficha sem nome')}</b></p>
+ <button type="button" class="hbpick shp" data-shc="direct"><b>Enviar para alguém</b><span>Manda uma cópia da ficha direto para uma pessoa, por código, link ou pelo Chat. Não aparece para mais ninguém.</span></button>
+ <button type="button" class="hbpick shp" data-shc="com"><b>Publicar na Comunidade</b><span>Fica aberta para todo mundo baixar, com o seu nome.</span></button>`);
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-shc]');if(!b)return;const a=b.dataset.shc;closeM();if(a==='direct')shareSendFicha(id);else comPublish('ficha',id)})};
 window.shareSend=id=>{const h=window.fcHB&&fcHB.get(id);if(!h)return;
  const o=ld();const prev=Object.keys(o).find(c=>o[c].id===id&&Date.now()<o[c].exp);
  if(prev){showCode(prev,o[prev]);return}
@@ -8466,13 +8498,14 @@ window.shareSend=id=>{const h=window.fcHB&&fcHB.get(id);if(!h)return;
  const code=gen();o[code]={n:h.n,exp:pk.exp,id};sv(o);
  try{const r=room(code);r.pubX('x/s',pk,true);setTimeout(()=>{try{r.close()}catch(e){}},8000)}catch(e){toast('Não deu para preparar o envio agora');return}
  showCode(code,o[code])};
-function showCode(code,info){const L=canLink()?link(code):'';const left=Math.max(1,Math.round((info.exp-Date.now())/3600e3));
- const m=modal('Enviar para alguém',`<p class="mut">Mande este código (ou o link) para quem você quiser. A pessoa abre a Biblioteca, toca em <b>Receber</b> e digita o código. Vale por ${left} hora${left>1?'s':''}, para quantas pessoas tiverem o código.</p>
+function showCode(code,info,kind){const L=canLink()?link(code):'';const left=Math.max(1,Math.round((info.exp-Date.now())/3600e3));const fi=kind==='ficha'||/^f:/.test(info.id||'');const chat=!!window.chatShareTo;
+ const m=modal(fi?'Enviar ficha':'Enviar para alguém',`<p class="mut">${fi?`Mande para quem você quiser. ${chat?'Pelo <b>Chat</b>, a pessoa só toca na mensagem para abrir. ':''}Por outro app, ela abre o link ou vai na Biblioteca, toca em <b>Receber</b> e digita o código. Ela recebe uma cópia da ficha como está agora (o que você mudar depois não chega). Vale por ${left} hora${left>1?'s':''}.`:`Mande este código (ou o link) para quem você quiser. A pessoa abre a Biblioteca, toca em <b>Receber</b> e digita o código. Vale por ${left} hora${left>1?'s':''}, para quantas pessoas tiverem o código.`}</p>
  <div class="shcode" aria-label="Código">${E(fmt(code))}</div><p class="mut shn"><b>${E(info.n)}</b></p>
- <div class="hbsave">${navigator.share?'<button type="button" class="btn r" data-sha="native">Compartilhar…</button>':''}<button type="button" class="btn${navigator.share?'':' r'}" data-sha="copy">${L?'Copiar link':'Copiar código'}</button>${L?'<button type="button" class="btn" data-sha="ccode">Copiar só o código</button>':''}<button type="button" class="btn hbdel" data-sha="stop">Parar de compartilhar</button></div>`);
+ <div class="hbsave">${chat?'<button type="button" class="btn r" data-sha="chat">Mandar pelo Chat</button>':''}${navigator.share?`<button type="button" class="btn${chat?'':' r'}" data-sha="native">Compartilhar…</button>`:''}<button type="button" class="btn${navigator.share||chat?'':' r'}" data-sha="copy">${L?'Copiar link':'Copiar código'}</button>${L?'<button type="button" class="btn" data-sha="ccode">Copiar só o código</button>':''}<button type="button" class="btn hbdel" data-sha="stop">Parar de compartilhar</button></div>`);
  m.addEventListener('click',async e=>{const b=e.target.closest('[data-sha]');if(!b)return;const a=b.dataset.sha;
   const txt=`${info.n} — Falha Crítica\nCódigo: ${fmt(code)}${L?'\n'+L:''}`;
   if(a==='native'){try{await navigator.share({title:info.n,text:txt})}catch(x){}return}
+  if(a==='chat'){closeM();chatShareTo(`${fi?'Te mandei a ficha':'Te mandei'} “${info.n}” pelo Falha Crítica.\nCódigo: ${fmt(code)}${L?'\n'+L:''}`);return}
   if(a==='copy'){toast(await copy(L||fmt(code))?(L?'Link copiado':'Código copiado'):'Não deu para copiar');return}
   if(a==='ccode'){toast(await copy(fmt(code))?'Código copiado':'Não deu para copiar');return}
   if(a==='stop'){const o=ld();delete o[code];sv(o);clear(code);closeM();toast('Compartilhamento encerrado')}})}
@@ -8485,7 +8518,7 @@ window.shareChoose=id=>{const h=window.fcHB&&fcHB.get(id);if(!h)return;
 // ---------- receber ----------
 window.shareRecv=code=>{const body=`<p class="mut">Digite o código que a pessoa mandou.</p><div class="hbg"><div class="hbwide"><input id="shin" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" value="${E(code?fmt(code):'')}"></div></div><div class="hbsave"><button type="button" class="btn r" data-shr="go">Procurar</button></div><div id="shres"></div>`;
  const m=modal('Receber de alguém',body);const go=()=>find((document.getElementById('shin')||{}).value);
- m.addEventListener('click',e=>{const b=e.target.closest('[data-shr]');if(b&&b.dataset.shr==='go')go();const k=e.target.closest('[data-shk]');if(k)keep()});
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-shr]');if(b&&b.dataset.shr==='go')go();const k=e.target.closest('[data-shk]');if(k)keep(k.dataset.shk==='use')});
  m.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='shin')go()});
  if(code)go()};
 function find(code){const out=document.getElementById('shres');if(!out)return;if(!ok(code)){out.innerHTML='<p class="mut shm">O código tem 12 letras e números, como XXXX-XXXX-XXXX.</p>';return}
@@ -8497,10 +8530,13 @@ function got(o){RR.got=o;clearTimeout(RR.t);const out=document.getElementById('s
  const on=(()=>{try{return SYSTEMS.map(s=>s.id)}catch(e){return Object.keys(SN)}})();
  if(!on.includes(o.sis)){out.innerHTML=`<p class="mut shm">Isso é de ${E(SN[o.sis]||o.sis)}, que não está disponível neste app.</p>`;return}
  const it=o.t==='ficha'?{k:'ficha'}:o.item||{};
- out.innerHTML=`<div class="hbpv shpv"><b>${E(o.n)}</b><div class="mut">${E(SN[o.sis])} · ${E(KN[it.k]||'')}</div>${o.d?`<p>${E(o.d)}</p>`:''}${it.fx&&it.fx.length&&window.fcHB?`<ul class="hbfx">${it.fx.map(f=>`<li>${E(fcHB.txt(o.sis,f))}</li>`).join('')}</ul>`:''}</div>
- <div class="hbsave"><button type="button" class="btn r" data-shk="1">Guardar na Biblioteca</button></div>`}
-function keep(){const o=RR&&RR.got;if(!o||!window.fcHB)return;const src='sh:'+RR.code;let n=0;
+ const ff=o.t==='ficha'&&o.x&&o.x.f||null,bits=ff&&window.comFSum?(()=>{try{return comFSum(o.sis,ff).filter(Boolean)}catch(e){return []}})():[];
+ out.innerHTML=`<div class="hbpv shpv">${ff&&ff.foto?`<img class="cmft" src="${E(ff.foto)}" alt="">`:''}<b>${E(o.n)}</b><div class="mut">${E(SN[o.sis])} · ${E(KN[it.k]||'')}${o.au?' · de '+E(o.au):''}</div>${bits.map(b=>`<div class="mut">${E(b)}</div>`).join('')}${o.d?`<p>${E(o.d)}</p>`:''}${it.fx&&it.fx.length&&window.fcHB?`<ul class="hbfx">${it.fx.map(f=>`<li>${E(fcHB.txt(o.sis,f))}</li>`).join('')}</ul>`:''}${(o.hb||[]).length?`<p class="mut">Vem com ${o.hb.length} homebrew${o.hb.length>1?'s':''} que a ficha usa.</p>`:''}</div>
+ <div class="hbsave">${ff?'<button type="button" class="btn r" data-shk="use">Usar como ficha minha</button><button type="button" class="btn" data-shk="1">Só guardar na Biblioteca</button>':'<button type="button" class="btn r" data-shk="1">Guardar na Biblioteca</button>'}</div>${ff?'<p class="mut">Usar cria uma cópia na sua lista de fichas. A cópia também fica guardada na Biblioteca.</p>':''}`}
+function keep(use){const o=RR&&RR.got;if(!o||!window.fcHB)return;const src='sh:'+RR.code;let n=0;
  if(o.t==='ficha'){fcHB.addMany(o.hb||[],src);n=fcHB.addFicha(o.sis,o.n,o.d,o.au,o.x,src)}else n=fcHB.addMany([o.item],src,true);
+ if(use&&o.t==='ficha'&&o.x&&o.x.f&&typeof db!=='undefined'){const f=JSON.parse(JSON.stringify(o.x.f));f.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);if(!f.sis&&o.sis!=='t20')f.sis=o.sis;delete f.hbu;db.unshift(f);try{save()}catch(e){}
+  closeM();toast('Ficha criada na sua lista de '+SN[o.sis]);try{if(typeof SYS!=='undefined'&&SYS==='hb'&&window.hbHome)hbHome(true)}catch(e){}return}
  closeM();toast(n?'Guardado na Biblioteca, em '+SN[o.sis]:'Isso já está na sua Biblioteca');
  try{if(typeof SYS!=='undefined'&&SYS==='hb'&&window.hbHome)hbHome(true)}catch(e){}}
 // link direto: …#receber=XXXXXXXXXXXX
@@ -16792,12 +16828,12 @@ window.fcRollHist=k=>window.fcHist('mesa');
  document.addEventListener('fcadv',()=>{const b=document.getElementById('fcadv');if(b)paint(b)});
  const go=()=>{upd();const app=document.getElementById('app');if(app)new MutationObserver(upd).observe(app,{childList:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
-// compartilhar a ficha aberta na Comunidade (botão no topo, só dentro de uma ficha)
-(()=>{const mk=()=>{const top=document.querySelector('.top');if(!top)return null;let b=document.getElementById('fcshr');if(b)return b;b=document.createElement('button');b.id='fcshr';b.type='button';b.hidden=true;b.setAttribute('aria-label','Compartilhar esta ficha na Comunidade');b.title='Compartilhar na Comunidade';
+// compartilhar a ficha aberta: direto com alguém ou na Comunidade (botão no topo, só dentro de uma ficha)
+(()=>{const mk=()=>{const top=document.querySelector('.top');if(!top)return null;let b=document.getElementById('fcshr');if(b)return b;b=document.createElement('button');b.id='fcshr';b.type='button';b.hidden=true;b.setAttribute('aria-label','Compartilhar esta ficha');b.title='Compartilhar ficha';
   b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  b.addEventListener('click',()=>{const f=sheetNow();if(!f||!window.comPublish)return;comPublish('ficha',f.id)});
+  b.addEventListener('click',()=>{const f=sheetNow();if(!f)return;if(window.shareFichaChoose)shareFichaChoose(f.id);else if(window.comPublish)comPublish('ficha',f.id)});
   const a=document.getElementById('fcadv');if(a&&a.parentNode===top)top.insertBefore(b,a);else{const h=document.getElementById('fchb');if(h&&h.parentNode===top)top.insertBefore(b,h);else top.append(b)}return b};
- const upd=()=>{const b=mk();if(!b)return;const S=typeof SYS!=='undefined'?SYS:'';b.hidden=!(sheetNow()&&window.comPublish&&window.comCan&&comCan(S))};
+ const upd=()=>{const b=mk();if(!b)return;const S=typeof SYS!=='undefined'?SYS:'';b.hidden=!(sheetNow()&&(window.shareFichaChoose||window.comPublish&&window.comCan&&comCan(S)))};
  const go=()=>{setTimeout(upd,0);const app=document.getElementById('app');if(app)new MutationObserver(upd).observe(app,{childList:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 function refresh(k){document.querySelectorAll(`.frl[data-frk="${k}"]`).forEach(el=>{el.innerHTML=listH(k)})}

@@ -4171,7 +4171,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fx="ecst"]');if(b&&typeof openFt!=='undefined')openFt.delete('ch#fm-ecst')},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('fxh')){e.preventDefault();const h=e.target.closest('.fxc');if(h)ftTog(h)}});
 document.addEventListener('click',e=>{const m=e.target.closest('.mais');if(!m)return;let d=m.previousElementSibling;if(d&&d.classList.contains('fp'))d=d.previousElementSibling;if(!d||!d.classList.contains('fd'))return;const o=d.classList.toggle('open');m.textContent=o?'ler menos':'ler mais';const k=d.dataset.nm;if(k){o?openFt.add(k):openFt.delete(k)}});
-function sheet(){if(cur.cls)syncLv();eqSync();pvSync();
+function sheet(){if(!cur)return;if(cur.cls)syncLv();eqSync();pvSync();
  $('#ttl').textContent=cur.nome||'Nova ficha';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar às fichas');
  const n=$('#nav');n.hidden=false;const FO=fOn();
  if(FO&&!fView){n.classList.add('fvnav');n.innerHTML=`<div class="fvtop"><button class="on" aria-current="page">Forma animal</button><button data-fview="1">Ficha normal</button></div>`;$('#app').innerHTML=fSheet();prettyFt($('#app'));calc();return}
@@ -15631,7 +15631,7 @@ function zClick(e){if(typeof SYS==='undefined'||SYS!=='dnd')return;const t=e.tar
  if(a==='pu'){const max=R.pact.n,v=+d.v,left=max-c.pu;c.pu=cl(v<left?max-v:max-v-1,0,max);save();zRender();return}
  if(a==='prep'){const i=c.prep.indexOf(d.id);if(i<0)c.prep.push(d.id);else c.prep.splice(i,1);save();zRender();return}
  if(a==='spdel'){e.preventDefault();c.sp=c.sp.filter(x=>x!==d.id);c.prep=c.prep.filter(x=>x!==d.id);save();zRender();return}
- if(a==='cast'){const s=D().SP[d.id];if(!s)return;let lvl;if(d.l==='p'){if(c.pu>=R.pact.n)return;c.pu++;lvl=R.pact.lv}else{lvl=+d.l;if(c.su[lvl-1]>=R.slots[lvl-1])return;c.su[lvl-1]++}save();zRender();
+ if(a==='cast'){const s=D().SP[d.id];if(!s)return;let lvl;if(d.l==='p'){if(c.pu>=R.pact.n){toast('Sem espaços de pacto');return}c.pu++;lvl=R.pact.lv}else{lvl=+d.l;if(c.su[lvl-1]>=R.slots[lvl-1]){toast('Sem espaços de magia de '+ord(lvl)+' círculo');return}c.su[lvl-1]++}save();zRender();
   const dm=spDmg(s,lvl,R.nv),hl=spHeal(s,lvl);
   if(hl){zDmg(s.n+' (cura)',hl.replace(/\+\s*MOD/i,(R.cast[0]&&R.m[R.cast[0].ab]>=0?'+':'')+(R.cast[0]?R.m[R.cast[0].ab]:0)))}
   else if(dm&&s.at){if(window.fcAtk)fcAtk({t:s.n+' ('+ord(lvl)+')',n:1,b:R.cast[0]?R.cast[0].at:R.pb,mg:20,cm:'mult',mu:2,dmg:dice(dm)||dm,dt:'Dano'})}
@@ -16059,13 +16059,14 @@ function jClick(e){if(typeof SYS==='undefined'||SYS!=='ij')return;const t=e.targ
    if(extra){jDmg(ab.n,extra,v+' PM gastos');return}
    if(rl){jDmg(ab.n,rl,v+' PM gastos');return}
    toast(ab.n+': '+v+' PM gastos'+(ev?' · '+ev:''))};
-  if(ab.pm==='x'){const mx=Math.min(R.lim,R.cur.pm);
+  if(ab.pm==='x'){const mx=Math.min(R.lim,R.cur.pm);if(mx<=0){toast('PM insuficientes');return}
    if(ab.dado){const md2=esc1(ab.max,lv)||1;const m2=Math.min(mx,md2);jAsk(ab.n,'Quantos PM (cada um vale 1'+ab.dado+', máx. '+m2+')?',m2,v=>{if(!v)return;fin(v,v+ab.dado)},{tx:ab.t,v:Math.min(m2,1),ok:'Usar'});return}
    if(ab.bon){const b=esc1(ab.bon,lv);jAsk(ab.n,'Quantos PM (cada um dá +'+b+')?',mx,v=>{if(!v)return;fin(v);toast(ab.n+': +'+(v*b)+' para distribuir em ataque e dano')},{tx:ab.t,v:1,ok:'Usar'});return}
    jAsk(ab.n,'Quantos PM?',mx,v=>{if(!v)return;fin(v)},{tx:ab.t,v:2,ok:'Usar'});return}
   if(ab.pm>R.cur.pm){toast('PM insuficientes');return}
   fin(ab.pm||0);return}
  if(a==='talpm'){const T=D().T[d.n];if(!T)return;const v=n0(T.pm);if(v>0&&/^\d+$/.test(T.pm.trim())){if(v>R.cur.pm){toast('PM insuficientes');return}spend(c,R,v);save();jRender();toast(T.n+': '+v+' PM gastos');return}
+  if(Math.min(R.lim,R.cur.pm)<=0){toast('PM insuficientes');return}
   jAsk(T.n,'Quantos PM?',Math.min(R.lim,R.cur.pm),v=>{if(!v)return;spend(c,R,v);save();jRender();toast(T.n+': '+v+' PM gastos')},{tx:T.t,v:1,ok:'Usar'});return}
  if(a==='atk'){const w=c.wp[+d.i];if(!w)return;const {b,dmb}=wAtk(c,R,w);const cr=critOf(w.cr);let mg=cr.mg;if(c.raca==='vanara')mg--;const ex=dice(w.dn);const dm=ex?ex+(dmb?(dmb>0?'+':'')+dmb:''):'';
   if(window.fcAtk){fcAtk({t:w.n||'Ataque',n:1,b,mg,cm:'mult',mu:cr.mu,dmg:dm,dt:'Dano'+(w.ty?' ('+w.ty+')':'')});return}toast((w.n||'Ataque')+' '+sg(b));return}
@@ -16379,7 +16380,7 @@ function uClick(e){if(typeof SYS==='undefined'||SYS!=='fu')return;const t=e.targ
  if(a==='act'){const K=CLS(d.c);const s=K&&K.sk.find(z=>z.n===d.n);if(!s)return;const v=SL(c,s.n),A=s.act;
   if(A.fp){if(c.fp<A.fp){toast('Sem Pontos de Fabula');return}c.fp-=A.fp;save();uRender();toast(s.n+': 1 Ponto de Fabula gasto');if(SL(c,'Espírito Indomável'))indom(c,R);return}
   if(A.rec){Object.entries(A.rec).forEach(([k,m])=>setR(c,uCalc(c),k,uCalc(c)[k]+m*v));save();uRender();toast(s.n+': '+Object.entries(A.rec).map(([k,m])=>'+'+m*v+' '+(k==='hp'?'PV':k==='mp'?'PM':'PI')).join(', '));return}
-  if(A.k==='var'){const mx=Math.min(A.mx*v,R.mp);uAsk(s.n,'Quantos PM (de '+A.st+' em '+A.st+', até '+(A.mx*v)+')?',mx,x=>{if(!x)return;setR(c,R,'mp',R.mp-x);save();uRender();toast(s.n+': −'+x+' PM'+(A.st>1?' ('+Math.floor(x/A.st)+' efeito'+(Math.floor(x/A.st)>1?'s':'')+')':''))},{tx:s.t,v:A.st,st:A.st,ok:'Usar'});return}
+  if(A.k==='var'){const mx=Math.min(A.mx*v,R.mp);if(mx<=0){toast('PM insuficientes');return}uAsk(s.n,'Quantos PM (de '+A.st+' em '+A.st+', até '+(A.mx*v)+')?',mx,x=>{if(!x)return;setR(c,R,'mp',R.mp-x);save();uRender();toast(s.n+': −'+x+' PM'+(A.st>1?' ('+Math.floor(x/A.st)+' efeito'+(Math.floor(x/A.st)>1?'s':'')+')':''))},{tx:s.t,v:A.st,st:A.st,ok:'Usar'});return}
   if(A.k==='sombra'){const f=R.cur.mig,r=uRnd(f);if(r>=R.hp){setR(c,R,'hp',R.hp-r);save();uRender();if(window.fcRoll)fcRoll({t:s.n,d:[{f,v:r}],b:0,tot:r,sub:'−'+r+' PV',note:'Seus PV chegaram a 0: sem ataque.',tone:'fail',sys:'fu'});return}
    setR(c,R,'hp',R.hp-r);save();uRender();const w=c.wp.find(x=>x.eq)||c.wp[0];const R2=uCalc(c);
    if(w){uCheck(c,R2,s.n+' ('+(w.n||'arma')+')',w.a1,w.a2,n0(w.b)+SL(c,'Maestria Corpo a Corpo')+c.x.pre,{dm:n0(w.dm)+v+r,tp:'sombrio',note:'Perdeu '+r+' PV no d'+f+'; dano extra '+(v+r)})}return}

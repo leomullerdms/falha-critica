@@ -414,3 +414,74 @@ function start(){const ap=D.getElementById('app'),t=D.getElementById('ttl');
  lastScr=scrKey();run()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();
+// ===== App para celular e para PC (o mesmo site instalado como aplicativo) =====
+// Uma base só: o app de celular e o app de PC são este mesmo site instalado pelo navegador (PWA),
+// então usam o mesmo Firebase, a mesma conta, as mesmas fichas, mesas e chat.
+// Botão "Baixar app" no topo (só fora do app) abre uma janela com o passo a passo de cada aparelho.
+(()=>{
+const D=document,H=D.documentElement;
+// garante o manifesto também na versão com código (que tem a própria página)
+try{if(!D.querySelector('link[rel="manifest"]')){const l=D.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';D.head.appendChild(l)}}catch(e){}
+const ua=navigator.userAgent||'';
+const IOS=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
+const AND=/android/i.test(ua);
+const MOB=IOS||AND||/mobile/i.test(ua);
+const CHR=/chrome|chromium|crios|edg\//i.test(ua)&&!/opr\/|samsungbrowser/i.test(ua);
+const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true}catch(e){return false}};
+const mark=()=>{H.classList.toggle('fc-app',isApp());H.classList.toggle('fc-app-m',isApp()&&MOB);H.classList.toggle('fc-app-pc',isApp()&&!MOB)};
+mark();try{matchMedia('(display-mode: standalone)').addEventListener('change',()=>{mark();upd()})}catch(e){}
+let ev=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;upd();refresh()});
+addEventListener('appinstalled',()=>{ev=null;upd();refresh();try{if(typeof window.toast==='function')window.toast('App instalado! Procure o Falha Crítica nos seus aplicativos.')}catch(x){}});
+const IC={
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>',
+ cel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>',
+ pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>',
+ web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5S14.6 18.7 12 21.5C9.4 18.7 8.1 15.5 8.1 12S9.4 5.3 12 2.5z"/></svg>',
+ shr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'};
+// passo a passo de cada aparelho
+function passos(k){
+ if(k==='cel'){
+  if(IOS)return['No Safari, toque em <b>Compartilhar</b> '+IC.shr.replace('<svg','<svg class="fxap-in"')+' na barra do navegador.','Escolha <b>Adicionar à Tela de Início</b>.','Toque em <b>Adicionar</b>. O ícone do Falha Crítica aparece junto dos outros apps.'];
+  if(AND&&ev)return null;
+  if(AND)return['Abra o menu do navegador (os <b>três pontinhos</b>).','Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.','Confirme. O Falha Crítica aparece na gaveta de apps.'];
+  return['No celular, abra <b>falhacritica.app.br</b> no Chrome (Android) ou no Safari (iPhone).','Toque em <b>Baixar app</b> no topo da tela.','Siga os passos que aparecem para o seu celular.'];
+ }
+ if(!MOB&&ev)return null;
+ if(!MOB&&CHR)return['Na barra de endereço, clique no ícone de <b>instalar</b> (um monitor com uma seta), à direita.','Ou abra o menu <b>⋮</b> e escolha <b>Transmitir, salvar e compartilhar › Instalar página como app</b>.','Clique em <b>Instalar</b>. O app ganha atalho na área de trabalho e no menu Iniciar.'];
+ return['No computador, abra <b>falhacritica.app.br</b> no <b>Google Chrome</b> ou no <b>Microsoft Edge</b>.','Clique em <b>Baixar app</b> no topo da tela e depois em <b>Instalar no PC</b>.','O app ganha atalho na área de trabalho e no menu Iniciar.'];
+}
+const aqui=k=>k==='cel'?MOB:!MOB;
+function card(k){
+ const nm={cel:'App para celular',pc:'App para PC'}[k],sub={cel:'Android e iPhone. Fica na tela inicial, abre em tela cheia, sem barra do navegador.',pc:'Windows, Mac e Linux. Abre numa janela própria, com atalho na área de trabalho e no menu Iniciar.'}[k];
+ const p=passos(k),here=aqui(k);
+ const btn=here&&ev?`<button type="button" class="fxap-go" data-fxap="inst">${IC.dl}${k==='cel'?'Instalar no celular':'Instalar no PC'}</button>`:'';
+ const inst=here&&isApp();
+ return `<section class="fxap-c${here?' on':''}"><div class="fxap-ch"><span class="fxap-ic">${IC[k]}</span><span><b>${nm}</b>${here?'<i>Este aparelho</i>':''}<small>${sub}</small></span></div>`+
+  (inst?`<p class="fxap-ok">${IC.ok}Você já está usando o app.</p>`:btn+(p?`<ol class="fxap-st">${p.map(x=>`<li>${x}</li>`).join('')}</ol>`:''))+`</section>`}
+function body(){
+ const ord=MOB?['cel','pc']:['pc','cel'];
+ return `<div class="fxap-hero"><img src="img/app/icon-192.png" alt="" width="72" height="72"><div><b>Falha Crítica em três versões</b><p>O site, o app para celular e o app para PC são a mesma coisa: entre com a mesma conta Google e as suas fichas, mesas, chat e mapas aparecem iguais em todos.</p></div></div>`+
+  `<section class="fxap-c fxap-web"><div class="fxap-ch"><span class="fxap-ic">${IC.web}</span><span><b>Site</b><small>falhacritica.app.br, em qualquer navegador. Não precisa instalar nada.</small></span></div></section>`+
+  ord.map(card).join('')+`<p class="fxap-ft">Os apps se atualizam sozinhos junto com o site e não ocupam quase nada de espaço.</p>`}
+function refresh(){const b=D.querySelector('#fxapw .fxap-b');if(b)b.innerHTML=body()}
+function close(){const w=D.getElementById('fxapw');if(!w)return;w.classList.remove('on');D.body.style.overflow='';setTimeout(()=>w.remove(),200)}
+function open(){let w=D.getElementById('fxapw');if(w)w.remove();w=D.createElement('div');w.id='fxapw';
+ w.innerHTML=`<div class="fxap-p" role="dialog" aria-modal="true" aria-label="Baixar o app"><div class="fxap-h"><b>Baixar o app</b><button type="button" data-fxap="x" aria-label="Fechar">✕</button></div><div class="fxap-b">${body()}</div></div>`;
+ D.body.appendChild(w);D.body.style.overflow='hidden';requestAnimationFrame(()=>w.classList.add('on'));
+ w.addEventListener('click',async e=>{if(e.target===w)return close();const b=e.target.closest('[data-fxap]');if(!b)return;const a=b.dataset.fxap;
+  if(a==='x')close();
+  else if(a==='inst'&&ev){const x=ev;try{await x.prompt();const r=await x.userChoice;if(r&&r.outcome==='accepted'){ev=null;close()}}catch(er){}}});
+ D.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();D.removeEventListener('keydown',k)}})}
+window.fcAppInstall=open;
+// botão no topo, ao lado do perfil (só nas telas em que o perfil aparece e só fora do app instalado)
+function upd(){const t=D.querySelector('.top');if(!t)return;const pf=D.getElementById('fxpf');let b=D.getElementById('fxap');
+ const on=!isApp()&&pf&&!pf.hidden;
+ if(!on){if(b)b.hidden=true;return}
+ if(!b){b=D.createElement('button');b.type='button';b.id='fxap';b.title='Baixar o app para celular ou PC';b.setAttribute('aria-label','Baixar o app');
+  b.innerHTML=IC.dl+'<span>Baixar app</span>';b.addEventListener('click',open)}
+ if(b.nextElementSibling!==pf)t.insertBefore(b,pf);b.hidden=false}
+function start(){upd();setInterval(upd,1500);const t=D.querySelector('.top');if(t)new MutationObserver(()=>upd()).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();

@@ -10773,6 +10773,9 @@ let unsubM=null;
 const devc=()=>{try{return localStorage.getItem('fc_dev')||''}catch(e){return ''}};
 // campanhas do mestre vindas de outro aparelho da mesma conta (se o módulo do mestre ainda não carregou, guarda para ele)
 const gmIn=d=>{try{if(window.gmMergeRemote)window.gmMergeRemote(d);else window.FC_GMR=d}catch(e){}};
+// promessa com prazo: nada do Firebase pode segurar a sincronização para sempre
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>{const e=new Error('fc/timeout');e.code='fc/timeout';r(e)},ms))]);
+let SGEN=0,BOOTP=null;
 let U=null,ST='off',LP=null,unsub=null,lastRaw=null,first=true,busy=false,flushT=null,err='',deferred={};
 const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
 const now=()=>Date.now();
@@ -10803,6 +10806,8 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   putMeta:(uid,k,v)=>F.setDoc(F.doc(db_,'users',uid,'meta',k),v),
   watchMeta:(uid,k,cb,ecb)=>F.onSnapshot(F.doc(db_,'users',uid,'meta',k),d=>cb(d.exists()?d.data():null,d.metadata.hasPendingWrites),ecb),
   getMeta:async(uid,k)=>{const d=await F.getDoc(F.doc(db_,'users',uid,'meta',k));return d.exists()?d.data():null},
+  // reabre a conexão do Firestore (quando ela trava logo depois do login no app)
+  net:async()=>{try{await F.disableNetwork(db_)}catch(e){}try{await F.enableNetwork(db_)}catch(e){}},
   putUser:(uid,v)=>F.setDoc(F.doc(db_,'users',uid),v,{merge:true}),
   wipe:async uid=>{for(const sub of ['fichas','meta']){const s=await F.getDocs(F.collection(db_,'users',uid,sub));let b=F.writeBatch(db_),n=0;for(const d of s.docs){b.delete(d.ref);if(++n>=400){await b.commit();b=F.writeBatch(db_);n=0}}if(n)await b.commit()}await F.deleteDoc(F.doc(db_,'users',uid))},
   // controle do código (só o dono escreve; regras no Firebase)
@@ -10940,19 +10945,19 @@ async function flush(){if(!U||busy||first)return;if(!S.q.length&&!S.dq.length&&!
  if(navigator.onLine===false){set('offline');return}
  busy=true;set('sync');const api=await fb();const uid=U.uid;
  try{
-  while(S.q.length&&U&&U.uid===uid){const id=S.q[0],c=db.find(x=>x.id===id);if(c){const d=JSON.stringify(c);if(d.length>950000){toast('A ficha “'+(c.nome||'sem nome')+'” é grande demais para a nuvem');S.q.shift();continue}await api.put(uid,id,{d,t:S.mt[id]||now(),n:(c.nome||'').slice(0,80),sis:c.sis||'t20'})}S.q.shift();sv()}
-  while(S.dq.length&&U&&U.uid===uid){const id=S.dq[0];await api.put(uid,id,{del:true,t:S.mt[id]||now()});S.dq.shift();sv()}
+  while(S.q.length&&U&&U.uid===uid){const id=S.q[0],c=db.find(x=>x.id===id);if(c){const d=JSON.stringify(c);if(d.length>950000){toast('A ficha “'+(c.nome||'sem nome')+'” é grande demais para a nuvem');S.q.shift();continue}await tmo(api.put(uid,id,{d,t:S.mt[id]||now(),n:(c.nome||'').slice(0,80),sis:c.sis||'t20'}),20000)}S.q.shift();sv()}
+  while(S.dq.length&&U&&U.uid===uid){const id=S.dq[0];await tmo(api.put(uid,id,{del:true,t:S.mt[id]||now()}),20000);S.dq.shift();sv()}
   await pushMeta(api,uid);
   set('ok')}
- catch(e){set(navigator.onLine===false?'offline':'err');setTimeout(()=>flushSoon(0),8000)}
+ catch(e){if(e&&e.code==='fc/timeout'&&api.net)api.net();set(navigator.onLine===false?'offline':'err');setTimeout(()=>flushSoon(0),8000)}
  finally{busy=false}}
 // campanhas do mestre e vínculos de mesa: um documento cada, sem as fichas completas dos jogadores
 const metaRaw=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const gmSlim=r=>{try{const o=JSON.parse(r);(o.camps||[]).forEach(c=>{Object.values(c.pl||{}).forEach(p=>{if(p&&p.s)delete p.s})});return JSON.stringify(o)}catch(e){return r}};
-async function pushMeta(api,uid){for(const k of ['fc_gm','fc_links','fc_hb','fc_chat_ap']){const r=metaRaw(k);if(metaEmpty(k,r))continue;const h=hsh(r);if(S['m_'+k]===h)continue;const d=k==='fc_gm'?gmSlim(r):r;if(d.length>950000){S['m_'+k]=h;continue}await api.putMeta(uid,k,k==='fc_gm'?{d,t:now(),dv:devc()}:{d,t:now()});S['m_'+k]=h;sv()}}
+async function pushMeta(api,uid){for(const k of ['fc_gm','fc_links','fc_hb','fc_chat_ap']){const r=metaRaw(k);if(metaEmpty(k,r))continue;const h=hsh(r);if(S['m_'+k]===h)continue;const d=k==='fc_gm'?gmSlim(r):r;if(d.length>950000){S['m_'+k]=h;continue}await tmo(api.putMeta(uid,k,k==='fc_gm'?{d,t:now(),dv:devc()}:{d,t:now()}),20000);S['m_'+k]=h;sv()}}
 const metaDirty=()=>['fc_gm','fc_links','fc_hb','fc_chat_ap'].some(k=>{const r=metaRaw(k);return !metaEmpty(k,r)&&S['m_'+k]!==hsh(r)});
 const metaEmpty=(k,r)=>{if(!r)return true;try{const o=JSON.parse(r);return k==='fc_gm'?!(o&&o.camps&&o.camps.length):!(o&&Object.keys(o).length)}catch(e){return true}};
-async function pullMeta(api,uid){let changed=false;for(const k of ['fc_gm','fc_links','fc_hb','fc_chat_ap']){try{const m=await api.getMeta(uid,k);if(!m||!m.d||metaEmpty(k,m.d))continue;const loc=metaRaw(k);
+async function pullMeta(api,uid){let changed=false;for(const k of ['fc_gm','fc_links','fc_hb','fc_chat_ap']){try{const m=await tmo(api.getMeta(uid,k),8000);if(!m||!m.d||metaEmpty(k,m.d))continue;const loc=metaRaw(k);
   // apelidos do chat: junta os dois lados (o deste aparelho vence), sem recarregar a página
   if(k==='fc_chat_ap'){if(loc!==m.d){try{const o=Object.assign(JSON.parse(m.d)||{},loc?JSON.parse(loc):{});localStorage.setItem(k,JSON.stringify(o));if(window.chatApRefresh)chatApRefresh()}catch(e){}}continue}
   if(metaEmpty(k,loc)&&loc!==m.d){localStorage.setItem(k,m.d);S['m_'+k]=hsh(m.d);changed=true}
@@ -10969,17 +10974,18 @@ function applyRemote(list){let touched=false,hubDirty=false;
   S.last[id]=hsh(JSON.stringify(c));S.mt[id]=t;S.q=S.q.filter(x=>x!==id);touched=true});
  if(touched){save();lastRaw=raw();sv();if(hubDirty||typeof SYS!=='undefined'&&SYS===null)hubRefresh()}}
 function applyDeferred(){const ids=Object.keys(deferred);if(!ids.length)return;if(typeof cur!=='undefined'&&cur&&ids.includes(cur.id))return;const L=ids.map(id=>({id,v:deferred[id]}));deferred={};L.forEach(x=>{S.mt[x.id]=0});applyRemote(L)}
-async function start(u){U=u;err='';first=true;set('sync');const api=await fb();
+async function start(u){const g0=++SGEN;U=u;err='';first=true;set('sync');const api=await fb();
  if(S.uid&&S.uid!==u.uid){S.last={};S.mt={};S.q=[];S.dq=[]}
  S.uid=u.uid;sv();
  try{api.putUser(u.uid,Object.assign({name:u.name,email:u.email,last:now()},u.cr?{cr:u.cr}:{})).catch(()=>{})}catch(e){}
  lgAsk(api,u);
  setTimeout(()=>{try{if(window.admSync)admSync().then(ch=>{if(ch)hubRefresh()}).catch(()=>{})}catch(e){}},0);
- const metaChanged=await pullMeta(api,u.uid).catch(()=>false);
- try{if(xHas()){const m=await api.getMeta(u.uid,'xsys');if(!xOn()&&m&&m.c){await xApply(m.c,true);toast('Sistemas extras da sua conta ativados');return}
+ const metaChanged=await tmo(pullMeta(api,u.uid),10000).catch(e=>{if(e&&e.code==='fc/timeout'&&api.net)api.net();return false});
+ try{if(xHas()){const m=await tmo(api.getMeta(u.uid,'xsys'),8000);if(!xOn()&&m&&m.c){await xApply(m.c,true);toast('Sistemas extras da sua conta ativados');return}
   if(xOn()&&!(m&&m.c)){if(localStorage.getItem('fc_xsys_u')===u.uid){try{api.putMeta(u.uid,'xsys',{h:XMAINH,t:now()}).catch(()=>{})}catch(e){}}else{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u');RLOAD(300);return}}
   if(xOn()&&m&&m.c){localStorage.setItem('fc_xsys_u',u.uid);let o={};try{o=JSON.parse(localStorage.getItem('fc_xsys'))||{}}catch(e){}if(!o.xk&&!sessionStorage.getItem('fc_xk_try')){sessionStorage.setItem('fc_xk_try','1');await xApply(m.c,true);return}}}}catch(e){}
- try{if(xOn()){const m=await api.getMeta(u.uid,'xsys');const code=(m&&m.c)||'';const why=await xBlocked(api,code);if(why){xDrop(why);return}xRegister(api,code)}}catch(e){}
+ try{if(xOn()){const m=await tmo(api.getMeta(u.uid,'xsys'),8000);const code=(m&&m.c)||'';const why=await tmo(xBlocked(api,code),8000);if(why){xDrop(why);return}xRegister(api,code)}}catch(e){}
+ if(g0!==SGEN||!U||U.uid!==u.uid)return; // outro início (ou saída) aconteceu enquanto este esperava
  if(unsub)try{unsub()}catch(e){}
  if(unsubM)try{unsubM()}catch(e){}unsubM=null;
  // aba do mestre ao vivo: o que outro aparelho da conta salvar entra aqui em segundos
@@ -10996,8 +11002,11 @@ async function start(u){U=u;err='';first=true;set('sync');const api=await fb();
    if(metaChanged){let rl=0;try{rl=+sessionStorage.getItem('fc_cld_rl')||0}catch(e){}if(now()-rl>60000){try{sessionStorage.setItem('fc_cld_rl',now())}catch(e){}toast('Suas campanhas foram restauradas');RLOAD(900)}}
    return}
   applyRemote(changes)},e=>{set('err')});
+ // se as fichas da nuvem não chegarem, reabre a conexão; se nem assim, começa de novo (no app, recarrega, como fechar e abrir)
+ const alive=()=>!got&&g0===SGEN&&U&&U.uid===u.uid;
+ setTimeout(async()=>{if(!alive())return;if(api.net)await api.net();setTimeout(()=>{if(!alive())return;if(window.FC_APP)RLOAD(0);else start(u)},10000)},12000);
  paint();hubRefresh()}
-function stop(){U=null;if(unsubM)try{unsubM()}catch(e){}unsubM=null;if(xOn()&&XOUT){XOUT=false;try{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u')}catch(e){}RLOAD(300)}if(unsub)try{unsub()}catch(e){}unsub=null;first=true;set('off');hubRefresh()}
+function stop(){SGEN++;U=null;if(unsubM)try{unsubM()}catch(e){}unsubM=null;if(xOn()&&XOUT){XOUT=false;try{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u')}catch(e){}RLOAD(300)}if(unsub)try{unsub()}catch(e){}unsub=null;first=true;set('off');hubRefresh()}
 // ---------- LGPD: aviso e consentimento no primeiro login (e de novo quando a política mudar) ----------
 const LGV='2026-12-08';
 async function lgAsk(api,u){const k='fc_lgpd_'+u.uid;try{if(localStorage.getItem(k)===LGV)return}catch(e){}
@@ -11125,7 +11134,8 @@ async function xPanel(byCode){if(!isAdm()&&!byCode)return;const api=await fb();
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-cld]'):null;if(!b)return;if(b.dataset.cld==='in')signIn();else if(b.dataset.cld==='menu')menu()});
 // ---------- início ----------
 if(ON()){
- const boot=()=>fb().then(api=>api.onUser(u=>{if(u)start(u);else stop()})).catch(()=>{if(S.uid){set('offline')}});
+ // um ouvinte de login só (antes, tocar em Entrar antes do pré-carregamento ligava dois e a sincronização começava duas vezes)
+ const boot=()=>BOOTP||(BOOTP=fb().then(api=>{api.onUser(u=>{if(u)start(u);else stop()})}).catch(()=>{BOOTP=null;if(S.uid){set('offline')}}));
  // só baixa o SDK de cara se a pessoa já entrou antes neste aparelho
  if(S.uid||window.FC_FBMOCK)boot();
  else if(xOn()&&!localStorage.getItem('fc_xsys_u')){try{localStorage.removeItem('fc_xsys')}catch(e){}RLOAD(0)}

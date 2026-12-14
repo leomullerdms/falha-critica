@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path');
 const {ajustar}=require('../nativo/ajustes.js');
 const SITE=path.resolve(__dirname,'..','..'),WWW=path.resolve(__dirname,'..','www');
-const FORA=new Set(['.git','.github','app','apps-script','CNAME','robots.txt','sitemap.xml','node_modules']);
+const FORA=new Set(['.git','.github','app','baixar','apps-script','CNAME','robots.txt','sitemap.xml','node_modules']);
 const fora=n=>FORA.has(n)||/^google.*\.html$/.test(n)||/\.rules$/.test(n);
 fs.rmSync(WWW,{recursive:true,force:true});fs.mkdirSync(WWW,{recursive:true});
 for(const n of fs.readdirSync(SITE)){if(fora(n))continue;fs.cpSync(path.join(SITE,n),path.join(WWW,n),{recursive:true})}

@@ -416,35 +416,29 @@ function start(){const ap=D.getElementById('app'),t=D.getElementById('ttl');
  lastScr=scrKey();run()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();
-// ===== Download dos apps (PC e Android) =====
-// Botão "Baixar app" no topo, ao lado do perfil, abre a tela de download com o instalador do Windows e o APK do Android.
-// Os arquivos ficam na versão mais nova publicada em Releases do GitHub (links fixos, sempre a última versão).
+// ===== Download do app (Android) =====
+// Botão "Baixar app" no topo, ao lado do perfil, abre a tela de download do app de Android.
+// O APK fica no próprio site (baixar/FalhaCritica.apk) e baixa direto daqui, sem passar pelo GitHub.
+// Ao trocar o APK, suba o ?v= abaixo para ninguém baixar a cópia antiga guardada no navegador.
 // Dentro dos próprios apps o botão não aparece.
 (()=>{
 const D=document,H=D.documentElement;
 if(window.FC_APP)return;
-const REL='https://github.com/leomullerdms/falha-critica/releases/latest/download/';
-const ARQ={pc:REL+'FalhaCritica-Instalador.exe',and:REL+'FalhaCritica.apk'};
+const APK='baixar/FalhaCritica.apk?v=1.0.1';
 const ua=navigator.userAgent||'';
 const AND=/android/i.test(ua),IOS=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
-const WIN=/windows/i.test(ua)&&!AND;
 const IC={
  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>',
  and:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>',
- pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>',
  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5S14.6 18.7 12 21.5C9.4 18.7 8.1 15.5 8.1 12S9.4 5.3 12 2.5z"/></svg>'};
-const CARDS={
- pc:{nm:'Falha Crítica para PC',sub:'Windows 10 e 11 · instalador de 120 MB',bt:'Baixar para Windows',url:ARQ.pc,aqui:WIN,
-  st:['Abra o arquivo <b>FalhaCritica-Instalador.exe</b> que foi baixado.','Se aparecer “O Windows protegeu o computador”, clique em <b>Mais informações › Executar assim mesmo</b>.','Pronto: o app ganha atalho na área de trabalho e no menu Iniciar.']},
- and:{nm:'Falha Crítica para Android',sub:'Android 8 ou mais novo · 19 MB',bt:'Baixar para Android',url:ARQ.and,aqui:AND,
-  st:['Abra o arquivo <b>FalhaCritica.apk</b> que foi baixado.','Se o celular pedir, permita <b>instalar apps desta fonte</b>.','Toque em <b>Instalar</b>. O app aparece junto dos outros, com o ícone do dragão.']}};
-function card(k){const c=CARDS[k];
- return `<section class="fxap-c${c.aqui?' on':''}"><div class="fxap-ch"><span class="fxap-ic">${IC[k]}</span><span><b>${c.nm}</b>${c.aqui?'<i>Este aparelho</i>':''}<small>${c.sub}</small></span></div>`+
-  `<a class="fxap-go" href="${c.url}" rel="noopener" download>${IC.dl}${c.bt}</a><ol class="fxap-st">${c.st.map(x=>`<li>${x}</li>`).join('')}</ol></section>`}
+const ST=['Abra o arquivo <b>FalhaCritica.apk</b> que foi baixado.','Se o celular pedir, permita <b>instalar apps desta fonte</b>.','Toque em <b>Instalar</b>. O app aparece junto dos outros, com o ícone do dragão.'];
+function card(){
+ return `<section class="fxap-c${AND?' on':''}"><div class="fxap-ch"><span class="fxap-ic">${IC.and}</span><span><b>Falha Crítica para Android</b>${AND?'<i>Este aparelho</i>':''}<small>Android 8 ou mais novo · 19 MB</small></span></div>`+
+  `<a class="fxap-go" href="${APK}" type="application/vnd.android.package-archive" download="FalhaCritica.apk">${IC.dl}Baixar para Android</a><ol class="fxap-st">${ST.map(x=>`<li>${x}</li>`).join('')}</ol>`+
+  (AND||IOS?'':`<p class="fxap-ft">Está no computador? Abra <b>falhacritica.app.br/#baixar</b> no navegador do celular para baixar direto nele.</p>`)+`</section>`}
 function body(){
- const ord=AND?['and','pc']:['pc','and'];
- return `<div class="fxap-hero"><img src="img/logo.webp" alt="" width="64" height="72"><div><b>Leve o Falha Crítica com você</b><p>Baixe o app para o PC ou para o celular. É a mesma conta do site: entre com o Google e as suas fichas, mesas, chat e mapas aparecem iguais em todos.</p></div></div>`+
-  ord.map(card).join('')+
+ return `<div class="fxap-hero"><img src="img/logo.webp" alt="" width="64" height="72"><div><b>Leve o Falha Crítica no celular</b><p>Baixe o app para Android direto daqui. É a mesma conta do site: entre com o Google e as suas fichas, mesas, chat e mapas aparecem iguais.</p></div></div>`+
+  card()+
   (IOS?`<p class="fxap-ft">No iPhone ainda não tem app. Use o site normalmente pelo Safari.</p>`:'')+
   `<section class="fxap-c fxap-web"><div class="fxap-ch"><span class="fxap-ic">${IC.web}</span><span><b>Site</b><small>falhacritica.app.br continua funcionando em qualquer navegador, sem instalar nada.</small></span></div></section>`}
 function close(){const w=D.getElementById('fxapw');if(!w)return;w.classList.remove('on');D.body.style.overflow='';setTimeout(()=>w.remove(),200)}
@@ -459,7 +453,7 @@ const deep=()=>{if(/^#baixar$/i.test(location.hash||'')){try{history.replaceStat
 function upd(){const t=D.querySelector('.top');if(!t)return;const pf=D.getElementById('fxpf');let b=D.getElementById('fxap');
  const on=pf&&!pf.hidden;
  if(!on){if(b)b.hidden=true;return}
- if(!b){b=D.createElement('button');b.type='button';b.id='fxap';b.title='Baixar o app para PC ou Android';b.setAttribute('aria-label','Baixar o app');
+ if(!b){b=D.createElement('button');b.type='button';b.id='fxap';b.title='Baixar o app para Android';b.setAttribute('aria-label','Baixar o app');
   b.innerHTML=IC.dl+'<span>Baixar app</span>';b.addEventListener('click',open)}
  if(b.nextElementSibling!==pf)t.insertBefore(b,pf);b.hidden=false}
 function start(){upd();setInterval(upd,1500);const t=D.querySelector('.top');if(t)new MutationObserver(()=>upd()).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});setTimeout(deep,600);addEventListener('hashchange',deep)}

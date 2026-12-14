@@ -423,3 +423,15 @@ html.fcx.fxb #fxap:not([hidden])+#fxpf{margin-left:0}
 #fxapw .fxap-ok svg{width:18px;height:18px}
 #fxapw .fxap-ft{margin:12px 2px 0;color:var(--fx-mut,#8d9ab0);font-size:13px;text-align:center}
 @media (max-width:640px){#fxapw{align-items:flex-end;padding:0}#fxapw .fxap-p{width:100%;max-height:92dvh;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}#fxapw .fxap-p{transform:translateY(40px)}}
+
+/* ===== Letras mais legíveis =====
+   A Almendra SC (letra estilizada padrão de Tormenta20, D&D, F&M, Império de Jade e Fabula Ultima) fica só
+   no título da página e nas faixas das caixas. Os outros títulos e os números passam para a Cinzel, que
+   mantém o ar de fantasia e é bem mais fácil de ler. Abas, botões e rótulos pequenos usam a letra comum. */
+html.fcx:not(.hubm):not(.cl):not(.rup):not(.op):root{--display:'Cinzel',Georgia,serif;--orn:'Almendra SC','Cinzel',Georgia,serif}
+.top h1,.box>.lb{font-family:var(--orn,var(--display))}
+html.fcx body{font-variant-numeric:lining-nums}
+html.fcx:not(.rup) nav#nav:not(.gmnav)>button,
+html.fcx:not(.rup):not(.hubm):not(.fxapp) .btn{font-family:var(--text);font-variant:normal;font-weight:700;letter-spacing:.02em}
+html.fcx:not(.rup) nav#nav:not(.gmnav)>button{font-size:14px}
+html.fcx.op :is(.oha,.ohm span,.oskh,.oska,.ocr,.orch>span,.oats>div>span,.oatr>span small,.oskd,.oskb){font-family:var(--text);letter-spacing:.02em}

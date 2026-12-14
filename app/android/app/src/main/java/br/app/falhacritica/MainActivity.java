@@ -34,6 +34,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // o app não usa service worker: apaga o que tiver ficado registrado antes de abrir a página
+        apagar(new File(getDataDir(), "app_webview/Default/Service Worker"));
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         try {
@@ -115,6 +117,14 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {}
         }
         return html;
+    }
+
+    private static void apagar(File f) {
+        try {
+            File[] fs = f.listFiles();
+            if (fs != null) for (File x : fs) apagar(x);
+            f.delete();
+        } catch (Exception ignored) {}
     }
 
     private static byte[] ler(InputStream in) throws java.io.IOException {

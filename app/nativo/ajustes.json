@@ -1,10 +1,40 @@
 {
-  "sobre": "Ajustes feitos no index.html do site quando ele roda dentro do app (PC e Android). Cada item: [procurar, trocar, todas]. Se o site mudar e um item não for encontrado, o app segue sem ele.",
+  "sobre": "Ajustes feitos no index.html do site quando ele roda dentro do app (PC e Android). Cada item: [procurar, trocar, todas]. Se o site mudar e um item não for encontrado, o app segue sem ele. Os mesmos ajustes valem para a versão com código (fxInj), e o app não usa service worker.",
   "itens": [
-    ["<head>", "<head><script src=\"/app-nativo.js\"></script>", false],
-    ["signIn:async()=>{try{await Au.signInWithPopup(auth,prov())}", "signIn:async()=>{if(window.FC_NATIVE_LOGIN){const t=await window.FC_NATIVE_LOGIN();if(!t)return;await Au.signInWithCredential(auth,Au.GoogleAuthProvider.credential(t.idToken,t.accessToken));return}try{await Au.signInWithPopup(auth,prov())}", false],
-    ["signOut:()=>Au.signOut(auth),", "signOut:()=>{try{window.FC_NATIVE_LOGOUT&&window.FC_NATIVE_LOGOUT()}catch(e){}return Au.signOut(auth)},", false],
-    ["location.origin+location.pathname+'#", "'https://falhacritica.app.br/#", true],
-    ["location.href.split('#')[0]", "'https://falhacritica.app.br/'", true]
+    [
+      "<head>",
+      "<head><script src=\"/app-nativo.js\"></script>",
+      false
+    ],
+    [
+      "signIn:async()=>{try{await Au.signInWithPopup(auth,prov())}",
+      "signIn:async()=>{if(window.FC_NATIVE_LOGIN){const t=await window.FC_NATIVE_LOGIN();if(!t)return;await Au.signInWithCredential(auth,Au.GoogleAuthProvider.credential(t.idToken,t.accessToken));return}try{await Au.signInWithPopup(auth,prov())}",
+      false
+    ],
+    [
+      "signOut:()=>Au.signOut(auth),",
+      "signOut:()=>{try{window.FC_NATIVE_LOGOUT&&window.FC_NATIVE_LOGOUT()}catch(e){}return Au.signOut(auth)},",
+      false
+    ],
+    [
+      "location.origin+location.pathname+'#",
+      "'https://falhacritica.app.br/#",
+      true
+    ],
+    [
+      "location.href.split('#')[0]",
+      "'https://falhacritica.app.br/'",
+      true
+    ],
+    [
+      "var SW=('serviceWorker' in navigator)",
+      "var SW=!window.FC_APP&&('serviceWorker' in navigator)",
+      false
+    ],
+    [
+      "function fxInj(t){",
+      "function fxInj(t){try{if(window.FC_AJUSTAR)t=window.FC_AJUSTAR(t)}catch(e){}",
+      false
+    ]
   ]
 }

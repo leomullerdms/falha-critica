@@ -1,0 +1,60 @@
+{
+  "name": "falha-critica-app",
+  "productName": "Falha Crítica",
+  "version": "1.0.0",
+  "description": "Falha Crítica: fichas e ferramentas de RPG",
+  "author": "Falha Crítica",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "site": "node scripts/copiar-site.js",
+    "pc": "npm run site && electron .",
+    "pc:exe": "npm run site && electron-builder --win dir --x64 && makensis -V2 instalador/instalador.nsi",
+    "android:sync": "npm run site && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleRelease"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^9.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "build": {
+    "appId": "br.app.falhacritica",
+    "productName": "Falha Crítica",
+    "executableName": "FalhaCritica",
+    "copyright": "Falha Crítica",
+    "directories": {
+      "output": "dist",
+      "buildResources": "recursos"
+    },
+    "files": [
+      "electron/**",
+      "nativo/**",
+      "recursos/icone.png",
+      "www/**",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "recursos/icone.png",
+      "artifactName": "FalhaCritica-Instalador-${version}.exe"
+    },
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ]
+  }
+}

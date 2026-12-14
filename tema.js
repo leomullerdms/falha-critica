@@ -122,6 +122,8 @@ function svApply(g){const L=svList(),cards=[...g.querySelectorAll(':scope>.card.
  let anchor=nt||hint||g.querySelector(':scope>.hml'),vis=0;
  L.forEach(({s,on})=>{const c=byId(s.id);if(!c)return;c.classList.toggle('fx-off',!on);if(anchor){anchor.after(c);anchor=c}if(on&&(s.img||s.lock))vis++});
  // no PC: a largura dos cards segue quantos estão à mostra (3 ou 2 por linha), como no app
+ // sistemas que ainda vão chegar ("Daqui a pouco") ficam logo depois dos outros sistemas, antes do Mestre
+ {const gm=g.querySelector(':scope>.card.sys.gm');if(gm)g.querySelectorAll(':scope>.card.sys.breve').forEach(c=>gm.before(c))}
  if(vis)g.style.setProperty('--sp',vis%3===0||vis===5?4:6);
  const pen=g.querySelector(':scope>.hml [data-fxsv]');if(pen)pen.classList.toggle('on',n>0)}
 function svOpen(){let m=D.getElementById('fxsv');if(m)m.remove();m=D.createElement('div');m.id='fxsv';

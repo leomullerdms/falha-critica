@@ -1735,6 +1735,7 @@ html.opr .fchero{border-radius:6px;box-shadow:0 0 0 2px var(--yrope),0 10px 24px
 .yac .clst input{width:30px!important;font-size:16px!important}
 .ylbk{display:flex;align-items:center;gap:12px;width:calc(100% - 4px);margin:8px 2px 4px;padding:12px 14px;background:var(--card);border:1.5px solid var(--yrope,var(--line));border-radius:8px;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .ylbk b{display:block;font:700 16px var(--text)}.ylbk small{color:var(--mut);font-size:12.5px}
+.rglbk+.rglbk{margin-top:6px}.rgseg{flex-wrap:wrap}.rgseg button{flex:1 0 auto;padding:10px 10px}.rgfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:6px 0}.rgcnt{margin:6px 0 2px;font-size:12.5px}.rgbi{margin:10px 2px 4px;font-size:13px}html.rgbes .gmw .bsadd,html.rgbes #rgw .bsbk{display:none}
 .ylbki{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);flex:none}
 .gmsy.opr>.crest{background:#0c2233;color:#f6ead0;box-shadow:inset 0 -3px 0 #d4a341;font-size:14px}
 :root.hubm.gms-opr{--red:#a93a2c;--redd:#7e261c;--gtx:#f6ead0;--hbhd:linear-gradient(135deg,#153b56 0%,#0c2233 100%);--hbic:#d4a341}
@@ -4110,7 +4111,7 @@ function calc(){
 function home(){
  SYS='t20';document.documentElement.classList.remove('cl','hubm');const L=db.filter(isT20);
  $('#ttl').textContent='Tormenta20';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar aos sistemas');$('#nav').hidden=true;
- $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" id="nw">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${bkBanner()}`+
+ $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" id="nw">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${window.rgCards?rgCards('t20'):''}${bkBanner()}`+
  (L.length?L.map(c=>`<div class="card" data-open="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([c.raca,c.classe].filter(Boolean).join(' \u00b7 '))||'Sem ra\u00e7a e classe'} \u00b7 N\u00edvel ${c.nivel}</div></div><button class="btn" data-del="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">\u2715</button></div>`).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em \u201cNova ficha\u201d para criar o seu primeiro personagem.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',bkFoot());
 }
@@ -11201,6 +11202,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
+{v:'7.4',d:'15/12/2026',i:['Quadro de Regras na tela de Tormenta20, Clarissima Luceat, A Ruptura, Ordem Paranormal e Feiticeiros & Maldições: raças, classes, origens, poderes, magias, rituais, itens e condições de cada sistema, com busca e filtros.','Bestiário aberto para todos em Tormenta20, Ordem Paranormal e D&D 5e: fica logo abaixo das regras e mostra a ficha das criaturas e as rolagens de ataque, sem precisar de campanha.']},
 {v:'7.3',d:'15/12/2026',i:['Bestiário do Mestre (Tormenta20): entraram as três variantes do troll do livro básico: ghillanin, glacioll e vrakoll.','Busca do bestiário também acha as criaturas pelos nomes antigos do livro, como wyvern, kobolds, dragão ancião, cultista da traição, sacerdote da Tormenta e cavaleiro do Leopardo Negro.','Recruta purista, turba de zumbis, falange, engenho de guerra goblin e as balistas do colosso supremo ganharam ataques que dá para rolar.','Fichas do livro básico sem pedaços de texto soltos (como “Ameaças” e “Capítulo Sete”), e o troll e o gorlogg voltaram a mostrar o tipo.']},
 {v:'7.2',d:'15/12/2026',i:['Novo complemento de Tormenta20: Bestiário de Arton. Ligue em Complementos da campanha.','7 raças novas nas fichas: drigg, elfo-do-gelo, khelk’kar, lâmia, manotauro, salamandra e vampiro (com bênçãos vampíricas).','Golem Desperto ganha os chassis de palha e topiaria.','Poderes novos do Baú Secreto dos Monstros, familiares novos (canifado, grifilho, lagarto-elétrico e vestígios feéricos), itens, materiais e as magias Conjurar Noggs e Megalon.','Bestiário do Mestre com 180 criaturas novas do livro.']},
 {v:'7.1',d:'14/12/2026',i:["D&D 5e: Fúria do Bárbaro com botão Entrar em Fúria, que gasta o uso e soma o dano de Fúria nos ataques com Força. Também entram sozinhos: Aura de Proteção do Paladino nas salvaguardas, Sobrevivente Disciplinado do Monge, Mente Escorregadia do Ladino, Errante do Guardião, Campeão Primitivo e Corpo e Mente no 20º nível, e os estilos de luta Defensivo e Arquearia", "Império de Jade: marque a Arma eleita no ataque e a ficha soma Foco em Arma, Especialização em Arma, Acerto Crítico Aprimorado e Mestre em Arma. Mira Mortal, Visco Rubro e Golpes da Tempestade também entram sozinhos, e as Bênçãos da Família Celestial sobem a CD dos jutsus", "Feiticeiros & Maldições: Aura Maciça na Defesa, Técnicas de Ocultamento em Furtividade, Técnicas de Arremesso e Mestre do Arremesso, Mestre dos Chicotes e Adepto de Briga nos ataques, tudo somado sozinho", "Clarissima Luceat: Mestre das Armas e Golpe de Precisão entram nos ataques, e as habilidades que dependem da vida (Adrenalina Brutal, Adrenalina Insana, Adrenalina Máxima, Sangue Quente, Espírito Indomável e Sangue Frio) ligam sozinhas quando a vida cai"]},
@@ -12997,7 +12999,7 @@ const clStep=(path,val,o={})=>`<div class="st clst"><button type="button" data-c
 function clHome(){SYS='cl';clTheme(true);clc=null;cur=null;CLP&&clPopClose();
  $('#ttl').textContent='Clarissima Luceat';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar aos sistemas');$('#nav').hidden=true;
  const L=db.filter(x=>x.sis==='cl');
- $('#app').innerHTML=`<div class="cltag">✦ Entre o medo e a esperança ✦</div><div class="row" style="margin:10px 2px 6px"><button class="btn r" data-clx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${bkBanner()}`+
+ $('#app').innerHTML=`<div class="cltag">✦ Entre o medo e a esperança ✦</div><div class="row" style="margin:10px 2px 6px"><button class="btn r" data-clx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${window.rgCards?rgCards(SYS):''}${bkBanner()}`+
  (L.length?L.map(c=>{const k=CLC(c.cls);return `<div class="card" data-clx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([c.origem,k?k.n:''].filter(Boolean).join(' · '))||'Sem origem e classe'} · Nível ${clNv(c)}</div></div><button class="btn" data-clx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${CLARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar o seu primeiro personagem.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',bkFoot())}
 function clRender(){const c=clc;if(!c)return;SYS='cl';clTheme(true);
@@ -13464,7 +13466,7 @@ const rKn=c=>c.kl.map(k=>{const d=RC(k.id);return d?d.n:''}).filter(Boolean);
 function rupHome(){SYS='rup';rTheme(true);rc=null;cur=null;RP&&rPopClose();
  $('#ttl').textContent='A Ruptura';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar aos sistemas');$('#nav').hidden=true;
  const L=db.filter(x=>x.sis==='rup');
- $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-rx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${bkBanner()}`+
+ $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-rx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${window.rgCards?rgCards(SYS):''}${bkBanner()}`+
  (L.length?L.map(c=>{const ks=rKn(rupFix(c));return `<div class="card" data-rx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([c.origem,ks.join(' / ')].filter(Boolean).join(' · '))||'Sem origem e classe'} · Nível ${rupLv(c)}</div></div><button class="btn" data-rx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${RARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar o seu primeiro personagem.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',bkFoot())}
 function rRender(){const c=rc;if(!c)return;SYS='rup';rTheme(true);
@@ -14071,7 +14073,7 @@ const oDp=x=>esc(x[0])+' '+(x[0]==='base'?x[1]:sg(x[1]));
 function opHome(){SYS='op';oTheme(true);oc=null;cur=null;OP&&oPopClose();
  $('#ttl').textContent='Paranormal';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar aos sistemas');$('#nav').hidden=true;
  const L=db.filter(x=>x.sis==='op');
- $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-ox="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${bkBanner()}`+
+ $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-ox="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${window.rgCards?rgCards(SYS):''}${bkBanner()}`+
  (L.length?L.map(c=>{opFix(c);const k=OCL(c.cls);return `<div class="card" data-ox="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([c.origem,k&&k.n,c.tri].filter(Boolean).join(' · '))||'Sem origem e classe'} · ${lvTxt(c)}</div></div><button class="del" data-ox="del" data-id="${c.id}" aria-label="Apagar ficha">${OARM===c.id?'Apagar?':'✕'}</button></div>`}).join(''):`<div class="empty"><b>Nenhum agente ainda</b><p class="mut">Crie a ficha do seu agente da Ordo Realitas: origem, classe, NEX, perícias, rituais e equipamento, com tudo calculado.</p></div>`);
  $('#app').insertAdjacentHTML('beforeend',bkFoot())}
 function oRender(){const c=oc;if(!c)return;SYS='op';oTheme(true);
@@ -14744,7 +14746,7 @@ const fFeat=(t,sub)=>{const i=t.indexOf('. ');const n=i>0&&i<60?t.slice(0,i):'';
 function fmHome(){SYS='fm';fTheme(true);fc=null;cur=null;fpkClose();
  $('#ttl').textContent='Feiticeiros & Maldições';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar aos sistemas');$('#nav').hidden=true;
  const L=db.filter(x=>x.sis==='fm');
- $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-fx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${bkBanner()}`+
+ $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-fx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${window.rgCards?rgCards(SYS):''}${bkBanner()}`+
  (L.length?L.map(c=>{fmFix(c);const o=ORI(c.origem),s=SP(c.esp);return `<div class="card" data-fx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([o&&o.n,s&&s.n].filter(Boolean).join(' · '))} · Nível ${c.nv}</div></div><button class="btn" data-fx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${FARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar o seu feiticeiro.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',`<p class="mut" style="margin:14px 4px 0;font-size:12.5px">Baseado no Livro de Regras v2.5.2 de Feiticeiros &amp; Maldições e no modelo de ficha 2.5.</p>`+bkFoot())}
 function fRender(){const c=fc;if(!c)return;SYS='fm';fTheme(true);
@@ -15584,7 +15586,7 @@ const SRD=`<p class="zsrd">Este app usa material do System Reference Document 5.
 function dndHome(){SYS='dnd';zTheme(true);zc=null;ZL.solo=false;zPkClose();
  $('#ttl').textContent='D&D 5e (2024)';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar aos sistemas');$('#nav').hidden=true;
  const L=db.filter(x=>x.sis==='dnd');
- $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-zx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div><button type="button" class="ylbk" data-zx="regras"><span class="ylbki" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 8c-3-2.4-7-3-11-2.4v19c4-.6 8 0 11 2.4 3-2.4 7-3 11-2.4v-19c-4-.6-8 0-11 2.4z"/><path d="M16 8v19"/></g></svg></span><span><b>Regras e magias</b><small>Regras de 2024: combate, conjuração, equipamento, condições, talentos e as ${ZD?ZD.sp.length:338} magias do SRD 5.2, com busca</small></span></button>${bkBanner()}`+
+ $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-zx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div><button type="button" class="ylbk" data-zx="regras"><span class="ylbki" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 8c-3-2.4-7-3-11-2.4v19c4-.6 8 0 11 2.4 3-2.4 7-3 11-2.4v-19c-4-.6-8 0-11 2.4z"/><path d="M16 8v19"/></g></svg></span><span><b>Regras e magias</b><small>Regras de 2024: combate, conjuração, equipamento, condições, talentos e as ${ZD?ZD.sp.length:338} magias do SRD 5.2, com busca</small></span></button>${window.rgCards?rgCards('dnd'):''}${bkBanner()}`+
   (L.length?L.map(c=>{zFix(c);const k=c._c||{};return `<div class="card" data-zx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([k.rn,k.cn].filter(Boolean).join(' · '))||'Nível '+tot(c)}</div></div><button class="btn" data-zx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${ZARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar o seu aventureiro.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',SRD+bkFoot());
  zLoad().catch(()=>{})}
@@ -18046,7 +18048,7 @@ document.addEventListener('click',e=>{
  const g=e.target&&e.target.closest?e.target.closest('[data-gm]'):null;if(!g)return;
  if(e.target.closest('.gmini')&&g.dataset.gm==='cbrow')return;
  const a=g.dataset.gm,d=g.dataset;
- if(/^bs/.test(a)&&window.besClick){const c=camp();if(c&&besClick(c,a,g))return}
+ if(/^bs/.test(a)&&window.besClick){const c=camp()||(window.rgBesCamp&&rgBesCamp());if(c&&besClick(c,a,g))return}
  if(a==='new')newCamp();else if(a==='join')joinCamp();else if(a==='srv')srvOpen();else if(a==='host')hostAsk();else if(a==='opt'&&window.OP_CAMP){const c=camp();if(c)OP_CAMP.act(c,d)}else if(a==='compl'){const c=camp();const cf=c&&c.sy==='op'&&window.OP_CAMP?OP_CAMP.open:window.campCompl;if(c&&cf)cf(c,ok=>{if(ok){gmSaveNow();if(typeof gmPubSoon==='function')gmPubSoon(c);toast('Complementos da campanha salvos')}campRender()})}
  else if(a==='open')campOpen(d.id);
  else if(a==='del'){e.stopPropagation();delCamp(d.id)}
@@ -18571,7 +18573,7 @@ let BIX=null;const N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isD=id=>/^dnd:/.test(String(id||''));
 const data=()=>{const d=window.dndData&&dndData();if(!d)return null;if(!BIX){BIX={};d.mon.forEach(r=>{BIX[r.id]=r;r._k=N(r.n+' '+r.tp)})}return d.mon};
-const need=()=>{if(data())return true;if(window.dndLoad)dndLoad().then(()=>{data();const G=window.GMX;if(G&&G.campRender)G.campRender()}).catch(()=>{});return false};
+const need=()=>{if(data())return true;if(window.dndLoad)dndLoad().then(()=>{data();if(window.rgRefresh&&rgRefresh('dnd'))return;const G=window.GMX;if(G&&G.campRender)G.campRender()}).catch(()=>{});return false};
 const ndV=nd=>nd==='1/8'?.125:nd==='1/4'?.25:nd==='1/2'?.5:+nd;
 const ND_F=[['','Todos'],['0-1','ND até 1'],['2-4','2 a 4'],['5-10','5 a 10'],['11-16','11 a 16'],['17-30','17+']];
 const TIPOS=['Aberração','Besta','Celestial','Constructo','Dragão','Elemental','Fada','Corruptor','Gigante','Humanoide','Monstruosidade','Limo','Planta','Morto-vivo'];
@@ -18760,12 +18762,177 @@ document.addEventListener('input',e=>{if(e.target.id!=='fcq')return;ST.q=e.targe
  document.querySelectorAll('#fcl li').forEach(li=>{li.hidden=!hit(F[+li.dataset.n],li.dataset.n)})});
 })();
 // ===== FALHAS CRÍTICAS (fim) =====
+// ===== REGRAS E BESTIÁRIO NA TELA DE CADA SISTEMA =====
+// Quadro "Regras…" para os sistemas que ainda não tinham (T20, CL, Ruptura, OP, F&M) e, logo abaixo,
+// o Bestiário (T20, OP e D&D) aberto para qualquer pessoa consultar, sem precisar de campanha.
+(()=>{
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const P=t=>String(t||'').split(/\n+/).filter(x=>x.trim()).map(x=>`<p>${E(x)}</p>`).join('');
+const B=(n,t)=>t?`<p><b>${E(n)}.</b> ${E(t)}</p>`:'';
+const L=(n,v)=>v?`<p><b>${E(n)}:</b> ${E(v)}</p>`:'';
+const H5=t=>`<h5 class="zh5">${E(t)}</h5>`;
+const ord=n=>n+'º';
+const ICR='<svg viewBox="0 0 32 32" width="26" height="26"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 8c-3-2.4-7-3-11-2.4v19c4-.6 8 0 11 2.4 3-2.4 7-3 11-2.4v-19c-4-.6-8 0-11 2.4z"/><path d="M16 8v19"/></g></svg>';
+const ICB='<svg viewBox="0 0 32 32" width="26" height="26"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M13 4c0 8-3 16-8 23"/><path d="M20 4c0 8-3 16-8 23"/><path d="M27 4c0 8-3 16-8 23"/></g></svg>';
+const card=(k,ic,t,s)=>`<button type="button" class="ylbk rglbk" data-rgo="${k}"><span class="ylbki" aria-hidden="true">${ic}</span><span><b>${E(t)}</b><small>${E(s)}</small></span></button>`;
+const NOTA='<p class="zsrd">Resumos para consulta na mesa. O livro tem as regras completas.</p>';
+// ---------- Tormenta20 ----------
+const T20B={t20:'Livro básico',ha:'Heróis de Arton',aa:'Ameaças de Arton',ba:'Bestiário de Arton'};
+const bkF={id:'bk',lb:'Livro',opts:()=>[['','Todos os livros']].concat(Object.entries(T20B)),t:(x,v)=>(x.src||'t20')===v};
+const bkS=x=>x.src&&T20B[x.src]?T20B[x.src]:'';
+const t20={
+ t:'Regras, raças, classes e magias',
+ s:()=>`${Object.keys(RACE).length} raças, ${Object.keys(PGTAB()).length-1} classes, ${Object.keys(OGD).length} origens, ${Object.keys(PGD).length} poderes e ${MAG.length} magias`,
+ tabs:[
+  ['rac','Raças',()=>Object.entries(RACE).map(([n,r])=>{const g=k=>{try{return r[k]}catch(e){return null}};const hab=g('hab')||[],ch=g('ch')||[];return {n,src:r.src,s:[r.attr,r.tam,r.desloc&&'desl. '+r.desloc,bkS(r)].filter(Boolean).join(' · '),
+   h:hab.map(h=>B(h[0],h[1])).join('')+(ch.length&&!hab.length?ch.map(c=>{try{return c.type==='hint'?'':`<p>• ${E(c.lb)}</p>`}catch(e){return ''}}).join(''):'')}}),[bkF]],
+  ['cls','Classes',()=>Object.values(PGTAB()).filter(v=>v[2]!=='Raça').map(([tb,,n])=>{const k=CLS[n]||{};const pw=Object.entries(tb||{});
+   return {n,s:k.pvi?`PV ${k.pvi} + Con (+${k.pvn}/nível) · PM ${k.pmn}/nível`:'',k:pw.map(x=>x[0]).join(' '),
+    h:(pw.length?H5('Poderes de '+n):'')+pw.map(([pn,v])=>B(pn,Array.isArray(v)?v[0]:(v&&v.d)||v)).join('')}})],
+  ['ori','Origens',()=>Object.values(OGD).map(o=>{const it=(o.it||[]).map(x=>typeof x==='string'?x:x.c?x.c.join(' ou '):x.t||'').filter(Boolean);const u=PGD[o.uni];
+   return {n:o.n,src:o.src,s:bkS(o),h:L('Itens',it.join(', '))+`<p><b>Benefícios</b> (escolha dois): ${E([o.sk.length?'perícias '+o.sk.join(', '):'',o.pw.length?'poderes '+o.pw.join(', '):''].filter(Boolean).join('; ')||'—')}.</p>`+(u?B('Poder único: '+u.n,u.d):'')}}),[bkF]],
+  ['pod','Poderes',()=>Object.values(PGD).filter(p=>p.c!=='Origem').map(p=>({n:p.n,src:p.src,c:p.c,s:[p.c,p.pre&&'pré-req.: '+p.pre,bkS(p)].filter(Boolean).join(' · '),h:P(p.d)})),
+   [{id:'c',lb:'Tipo',opts:()=>[['','Todos']].concat([...new Set(Object.values(PGD).map(p=>p.c).filter(c=>c!=='Origem'))].map(c=>[c,c])),t:(x,v)=>x.c===v},bkF]],
+  ['mag','Magias',()=>MAG.map(m=>({n:m.n,src:m.src,c:String(m.c),tp:m.t,s:[ord(m.c)+' círculo',{a:'Arcana',d:'Divina',u:'Universal'}[m.t]||'',m.e,bkS(m)].filter(Boolean).join(' · '),k:m.e,
+   h:`<div class="ytcm"><span><small>Execução</small>${E(m.x||'—')}</span><span><small>Alcance</small>${E(m.a||'—')}</span><span><small>Duração</small>${E(m.d||'—')}</span>${(m.tg||[]).map(t=>`<span><small>${E(t[0])}</small>${E(t[1])}</span>`).join('')}${m.r?`<span><small>Resistência</small>${E(m.r)}</span>`:''}</div>`+P(m.tx)+((m.ap||[]).length?H5('Aprimoramentos')+m.ap.map(a=>`<p><b>${a.p?'+'+a.p+' PM':'Truque'}:</b> ${E(a.t)}</p>`).join(''):'')})),
+   [{id:'c',lb:'Círculo',opts:()=>[['','Todos'],['1','1º'],['2','2º'],['3','3º'],['4','4º'],['5','5º']],t:(x,v)=>x.c===v},{id:'tp',lb:'Tipo',opts:()=>[['','Todas'],['a','Arcanas'],['d','Divinas'],['u','Universais']],t:(x,v)=>x.tp===v||(v!=='u'&&x.tp==='u')},bkF]],
+  ['div','Divindades',()=>Object.values(DVD).map(d=>({n:d.n,s:[typeof DVT!=='undefined'&&DVT[d.n],'energia '+N(d.en)].filter(Boolean).join(' · '),
+   h:L('Símbolo',d.sim)+L('Arma preferida',d.arm)+L('Devotos',d.any?'qualquer um':[].concat(d.rs||[],d.cs||[]).join(', '))+L('Crenças e objetivos',d.cren)+L('Obrigações e restrições',d.obr)+L('Poderes concedidos',(d.pw||[]).join(', '))}))]
+ ]};
+// ---------- Clarissima Luceat ----------
+const clCat=k=>{const c=(CLD.cat||[]).find(x=>x.id===k);return c?c.n+' ('+c.mp+' MP)':k};
+const clEsc=k=>{const c=(CLD.escolas||[]).find(x=>x.id===k);return c?c.n:k};
+const cl={
+ t:'Regras, classes e feitiços',
+ s:()=>`${CLD.classes.length} classes, ${CLD.origens.length} origens, ${CLD.magias.length} feitiços e ${CLD.conds.length} condições`,
+ tabs:[
+  ['cls','Classes',()=>CLD.classes.map(k=>({n:k.n,s:`PV ${k.hp[0]} (+${k.hp[1]}/nível) · MP ${k.mp[0]} (+${k.mp[1]}/nível)`,k:[].concat(k.ini||[],k.hab||[]).map(x=>x.n).join(' '),
+   h:P(k.papel)+B('Traço: '+k.trn,k.tr)+H5('Habilidades iniciais')+(k.ini||[]).map(x=>B(x.n+(x.t?' ('+x.t+')':''),x.d)).join('')+H5('Habilidades')+(k.hab||[]).map(x=>B(x.n+(x.t?' ('+x.t+')':''),x.d)).join('')+
+    (k.sub||[]).map(s=>H5(s.n+(s.e?' · '+s.e:''))+(s.f||[]).map(f=>B(f.n,f.d)).join('')).join('')}))],
+  ['ori','Origens',()=>CLD.origens.map(o=>({n:o.n,s:o.h,h:P(o.d)+B(o.h,o.e)}))],
+  ['per','Perícias',()=>CLD.skills.map(a=>({n:a.n,s:'Atributo',k:(a.s||[]).map(x=>x.n).join(' '),h:P(a.d)+(a.s||[]).map(x=>B(x.n,x.d)).join('')}))],
+  ['mag','Feitiços',()=>CLD.magias.map(m=>({n:m.n,c:m.cat,s:[clCat(m.cat),clEsc(m.esc)].join(' · '),h:P(m.d)})),
+   [{id:'c',lb:'Categoria',opts:()=>[['','Todas']].concat((CLD.cat||[]).map(c=>[c.id,c.n])),t:(x,v)=>x.c===v}]],
+  ['cond','Condições',()=>CLD.conds.map(c=>({n:c.n,h:P(c.d)}))],
+  ['itn','Itens',()=>[].concat(CLD.armas.map(a=>({n:a.n,s:'Arma · '+a.dd,h:P(a.e)})),CLD.armaduras.map(a=>({n:a.n,s:'Armadura'+(a.t?' '+a.t:'')+(a.df!=null?' · DEF '+a.df:''),h:P(a.e)})),CLD.escudos.map(a=>({n:a.n,s:'Escudo'+(a.df!=null?' · DEF '+a.df:''),h:P(a.e)})),CLD.itens.map(a=>({n:a.n,s:[a.c,a.p].filter(Boolean).join(' · '),h:P(a.e)})))]
+ ]};
+// ---------- A Ruptura ----------
+const RD=()=>RUPD;
+const rup={
+ t:'Regras, classes e rituais',
+ s:()=>`${RD().classes.length} classes, ${RD().origens.length} origens, ${RD().comp.length} habilidades e ${RD().rit.length} rituais`,
+ tabs:[
+  ['reg','Regras',()=>{const d=RD();return [
+   {n:'Atributos',h:P(d.attr)+d.atr.map(a=>B(a.n+' ('+a.ab+')',a.d)).join('')},
+   {n:'Ações no turno',h:(d.turnos||[]).map(t=>B(t[0],t[1])).join('')},
+   {n:'Carga',h:P(d.carga)},
+   {n:'A Ruptura',h:P(d.rup)},
+   {n:'Truques',h:P(d.truqd)+(d.truques||[]).map(t=>B(t.n,t.d)).join('')},
+   {n:'Glifos (rituais)',h:P(d.glifd)},
+   {n:'Entidades',h:P(d.entd)},
+   ...(d.ents||[]).map(e=>({n:e.n,s:'Entidade',h:(e.q?`<p><i>${E(e.q)}</i></p>`:'')+P(e.d)+((e.ab||[]).length?H5('Habilidades')+e.ab.map(a=>typeof a==='string'?`<p>${E(a)}</p>`:B(a.n,a.d)).join(''):'')})),
+   {n:'Condições',h:Object.entries(d.condd||{}).map(([k,v])=>B(k,v)).join('')}]}],
+  ['cls','Classes',()=>RD().classes.map(k=>({n:k.n,s:`PV ${k.pv[0]} (+${k.pv[1]}/nível) · SAN ${k.san[0]} (+${k.san[1]}/nível)`,k:(k.ab||[]).map(a=>a.n).join(' '),
+   h:L('Proficiências',k.prof)+L('Subclasses',(k.sub||[]).join(', '))+(k.nota?P(k.nota):'')+H5('Habilidades')+(k.ab||[]).map(a=>B(a.n+(a.sub?' ('+a.sub+')':'')+(a.c?' · '+a.c+' '+String(a.ct||'').toUpperCase():''),a.d)).join('')}))],
+  ['ori','Origens',()=>RD().origens.map(o=>({n:o.n,s:o.h,h:P(o.d)+B(o.h,o.e)}))],
+  ['hab','Habilidades',()=>RD().comp.map(c=>({n:c.n,s:[c.pr&&'pré-req.: '+c.pr,c.c?c.c+' '+String(c.ct||'').toUpperCase():''].filter(Boolean).join(' · '),h:P(c.d)}))],
+  ['rit','Rituais',()=>RD().rit.map(r=>({n:r.n,c:String(r.ci),s:[ord(r.ci)+' círculo',r.e].filter(Boolean).join(' · '),
+   h:`<div class="ytcm"><span><small>Execução</small>${E(r.ex||'—')}</span><span><small>Alcance</small>${E(r.al||'—')}</span><span><small>Duração</small>${E(r.du||'—')}</span>${r.av?`<span><small>Alvo/área</small>${E(r.av)}</span>`:''}</div>`+P(r.d)+B('Melhoria',r.mh)})),
+   [{id:'c',lb:'Círculo',opts:()=>[['','Todos']].concat([...new Set(RD().rit.map(r=>String(r.ci)))].sort().map(c=>[c,ord(c)])),t:(x,v)=>x.c===v}]],
+  ['itn','Itens',()=>{const d=RD();return [].concat(d.armas.map(a=>({n:a.n,s:['Arma',a.cat,a.dd].filter(Boolean).join(' · '),h:L('Crítico',a.cr)+L('Alcance',a.al)+L('Tipo',a.tp)})),
+   d.protecao.map(a=>({n:a.n,s:'Proteção · +'+a.df+' DEF',h:P(a.e)})),d.farm.map(a=>({n:a.n,s:a.g,h:P(a.e)})))}]
+ ]};
+// ---------- Ordem Paranormal ----------
+const OE=k=>(OPD.el||{})[k]||k;
+const OSK=k=>{const s=OPD.sk.find(x=>x.id===k);return s?s.n:k};
+const ver=(v,lb)=>v?`<p><b>${lb} (+${v[0]} PE${v[1]?', exige '+E(v[1]):''}):</b> ${E(v[2])}</p>`:'';
+const op={
+ t:'Regras, classes e rituais',
+ s:()=>`${OPD.classes.length} classes, ${OPD.origens.length} origens, ${OPD.ppar.length+OPD.pwg.length} poderes e ${OPD.rit.length} rituais`,
+ tabs:[
+  ['reg','Regras',()=>[
+   {n:'Atributos',h:OPD.atr.map(a=>`<p><b>${E(a.n)}</b> (${E(a.ab)})</p>`).join('')},
+   ...OPD.sk.map(s=>({n:s.n,s:'Perícia · '+(OPD.atr.find(a=>a.id===s.a)||{}).ab,h:P(s.d)})),
+   {n:'Condições',h:OPD.cond.map(c=>B(c.n,c.x)).join('')},
+   {n:'Patentes',h:OPD.pat.map(p=>`<p><b>${E(p.n)}</b> · ${p.pp} PP · crédito ${E(p.cr)} · itens por categoria (I a IV): ${p.lim.join(', ')}</p>`).join('')}]],
+  ['cls','Classes',()=>OPD.classes.map(k=>({n:k.n,s:`PV ${k.pv[0]}+VIG (+${k.pv[1]}) · PE ${k.pe[0]}+PRE (+${k.pe[1]}) · SAN ${k.san[0]} (+${k.san[1]})`,k:[].concat(k.pw||[],k.tri||[]).map(x=>x.n).join(' '),
+   h:L('Proficiências',k.prof)+(k.hab||[]).map(x=>B(x[1]+' (NEX '+x[0]+'%)',x[2])).join('')+H5('Poderes de '+k.n)+(k.pw||[]).map(x=>B(x.n,x.d)).join('')+
+    (k.tri||[]).map(t=>H5('Trilha: '+t.n)+(t.h||[]).map(x=>B(x[1]+' (NEX '+x[0]+'%)',x[2])).join('')).join('')}))],
+  ['ori','Origens',()=>OPD.origens.map(o=>({n:o.n,s:'Perícias: '+(o.sk||[]).map(OSK).join(', '),h:B(o.p,o.d)}))],
+  ['pod','Poderes',()=>[].concat(OPD.pwg.map(p=>({n:p.n,c:'g',s:'Poder geral',h:P(p.d)})),OPD.ppar.map(p=>({n:p.n,c:'p',s:'Paranormal'+(p.el?' · '+OE(p.el):''),h:P(p.d)+B('Afinidade',p.af)}))),
+   [{id:'c',lb:'Tipo',opts:()=>[['','Todos'],['g','Gerais'],['p','Paranormais']],t:(x,v)=>x.c===v}]],
+  ['rit','Rituais',()=>OPD.rit.map(r=>({n:r.n,c:String(r.c),el:r.el,s:[ord(r.c)+' círculo',(r.el||[]).map(OE).join('/')].join(' · '),
+   h:`<div class="ytcm"><span><small>Execução</small>${E(r.ex||'—')}</span><span><small>Alcance</small>${E(r.al||'—')}</span><span><small>Duração</small>${E(r.du||'—')}</span>${r.av&&r.av[0]?`<span><small>${E(r.av[0])}</small>${E(r.av[1])}</span>`:''}${r.re?`<span><small>Resistência</small>${E(r.re)}</span>`:''}</div>`+P(r.ef)+ver(r.dis,'Discente')+ver(r.ver,'Verdadeiro')})),
+   [{id:'c',lb:'Círculo',opts:()=>[['','Todos'],['1','1º'],['2','2º'],['3','3º'],['4','4º']],t:(x,v)=>x.c===v},{id:'el',lb:'Elemento',opts:()=>[['','Todos']].concat(Object.entries(OPD.el||{})),t:(x,v)=>(x.el||[]).includes(v)}]],
+  ['itn','Itens',()=>[].concat(OPD.armas.map(a=>({n:a.n,s:['Arma',a.d,a.cr].filter(Boolean).join(' · '),h:P(a.x)})),OPD.prot.map(a=>({n:a.n,s:'Proteção · +'+a.def+' Defesa',h:P(a.x)})),OPD.ger.map(a=>({n:a.n,s:a.g,h:P(a.x)})),
+   OPD.ams.map(a=>({n:a.n,s:'Item amaldiçoado · '+OE(a.el),h:P(a.x)})),OPD.mal.map(a=>({n:a.n,s:'Maldição · '+OE(a.el),h:P(a.x)})))]
+ ]};
+// ---------- Feiticeiros & Maldições ----------
+const FAPT={au:'Aura',bar:'Barreiras',cl:'Controle e Leitura',dom:'Domínio',er:'Energia Reversa',esp:'Especiais'};
+const fm={
+ t:'Regras, especializações e talentos',
+ s:()=>`${Object.keys(FMD.sp).length} especializações, ${FMD.ori.length} origens, ${FMD.tal.length} talentos e ${FMD.apt.length} aptidões`,
+ tabs:[
+  ['esp','Especializações',()=>Object.values(FMD.sp).map(k=>({n:k.n,s:`PV ${k.pv1} (+${k.dv} ou ${k.pvf}/nível) · ${k.pe} PE/nível`,k:(k.hab||[]).map(x=>x.n).join(' '),
+   h:P(k.d)+L('Treinamentos',k.tr)+L('Multiclasse',k.mc)+H5('Habilidades base')+(k.base||[]).map(x=>B(x.n+' ('+ord(x.lv)+' nível)',x.t)).join('')+H5('Habilidades de '+k.n)+(k.hab||[]).map(x=>B(x.n+(x.lv?' ('+ord(x.lv)+' nível)':''),x.t)).join('')}))],
+  ['ori','Origens',()=>FMD.ori.map(o=>({n:o.n,h:P(o.d)+(o.c||[]).map(x=>`<p>${E(x)}</p>`).join('')}))],
+  ['tal','Talentos',()=>FMD.tal.map(t=>({n:t.n,s:t.r?'pré-req.: '+t.r:'',h:P(t.t)}))],
+  ['apt','Aptidões',()=>FMD.apt.map(t=>({n:t.n,c:t.c,s:[FAPT[t.c]||t.c,t.r&&'pré-req.: '+t.r].filter(Boolean).join(' · '),h:P(t.t)})),
+   [{id:'c',lb:'Grupo',opts:()=>[['','Todos']].concat(Object.entries(FAPT)),t:(x,v)=>x.c===v}]],
+  ['per','Perícias',()=>Object.entries(FMD.per).map(([n,t])=>({n,h:P(t)}))],
+  ['cond','Condições',()=>FMD.cond.map(c=>({n:c.n,s:[c.grp,c.g].filter(Boolean).join(' · '),h:P(c.t)}))]
+ ]};
+const SYS_R={t20,cl,rup,op,fm};
+// ---------- bestiário público ----------
+const BES_S={t20:['Criaturas do livro básico, Ameaças de Arton e Bestiário de Arton'],op:['Ameaças do livro, de Sobrevivendo ao Horror e complementos'],dnd:['334 monstros do SRD, com ficha e rolagens']};
+const pubCamp={t20:()=>({sy:'t20',_pub:1,compl:['ha','aa','ba'],cb:{ord:[]}}),op:()=>({sy:'op',_pub:1,opx:{sah:1,as:OPD.origens.some(x=>x.src==='as')?1:0},cb:{ord:[]}}),dnd:()=>({sy:'dnd',_pub:1,cb:{ord:[]}})};
+const RG={sys:'',m:'reg',tab:'',q:'',f:{},more:0,bc:null};
+const on=()=>!!document.getElementById('rgw');
+window.rgOn=on;
+window.rgBesCamp=()=>on()&&RG.m==='bes'?RG.bc:null;
+window.rgRefresh=sy=>{if(on()&&RG.m==='bes'&&RG.sys===sy){draw();return true}return false};
+// cartões na tela inicial do sistema: regras (só onde ainda não havia) + bestiário (onde houver)
+window.rgCards=sys=>{let h='';const S=SYS_R[sys];if(S){let s='';try{s=S.s()}catch(e){}h+=card('reg',ICR,S.t,s)}
+ if(BES_S[sys]&&window.besTab)h+=card('bes',ICB,'Bestiário',BES_S[sys][0]);return h};
+const tabOf=()=>{const S=SYS_R[RG.sys];return S.tabs.find(t=>t[0]===RG.tab)||S.tabs[0]};
+const items=()=>{const T=tabOf();let A=[];try{A=T[2]()}catch(e){console.error('regras',e)}
+ (T[3]||[]).forEach(f=>{const v=RG.f[T[0]+'.'+f.id];if(v)A=A.filter(x=>f.t(x,v))});
+ const q=N(RG.q).trim();if(q){const ws=q.split(/\s+/);A=A.filter(x=>{const k=x._k||(x._k=N(x.n+' '+(x.s||'')+' '+(x.k||'')));return ws.every(w=>k.includes(w))})}
+ return A};
+const det=x=>`<details class="ydet"><summary><span class="ydn"><b>${E(x.n)}</b>${x.s?`<small>${E(x.s)}</small>`:''}</span></summary><div class="ytx">${x.h||''}</div></details>`;
+const listH=()=>{const A=items(),M=60+RG.more;if(!A.length)return '<p class="mut" style="padding:12px 0">Nada encontrado. Tente outra busca ou tire os filtros.</p>';
+ return `<p class="mut rgcnt">${A.length} ${A.length>1?'itens':'item'}</p>`+A.slice(0,M).map(det).join('')+(A.length>M?`<div class="row"><button type="button" class="btn" data-rgx="more">Mostrar mais (${A.length-M})</button></div>`:'')};
+const regH=()=>{const S=SYS_R[RG.sys],T=tabOf();
+ const tabs=`<div class="yseg rgseg" role="tablist">${S.tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${T[0]===k}" class="${T[0]===k?'on':''}" data-rgx="tab" data-k="${k}">${l}</button>`).join('')}</div>`;
+ const fs=(T[3]||[]).map(f=>{const v=RG.f[T[0]+'.'+f.id]||'';return `<div><label>${E(f.lb)}</label><select data-rgf="${f.id}" aria-label="${E(f.lb)}">${f.opts().map(([k,l])=>`<option value="${E(k)}"${k===v?' selected':''}>${E(l)}</option>`).join('')}</select></div>`}).join('');
+ return `<div class="yliv" id="rgw"><div class="ysrch"><input type="search" id="rgq" value="${E(RG.q)}" placeholder="Buscar em ${E(T[1])}" aria-label="Buscar" enterkeyhint="search" autocomplete="off"></div>${tabs}${fs?`<div class="rgfs">${fs}</div>`:''}<div id="rgl">${listH()}</div>${NOTA}</div>`};
+function draw(){const SN=(SYSTEMS.find(x=>x.id===RG.sys)||{}).nome||'';
+ $('#ttl').textContent=RG.m==='bes'?'Bestiário':'Regras';const bk=$('#bk');bk.hidden=false;bk.setAttribute('aria-label','Voltar para '+SN);$('#nav').hidden=true;
+ document.documentElement.classList.toggle('rgbes',RG.m==='bes');
+ if(RG.m==='bes'){$('#app').innerHTML=`<div id="rgw" class="rgbw"><p class="mut rgbi">Toque numa criatura para ver a ficha e rolar os ataques. Para colocar no combate, use o Bestiário dentro de uma campanha do Mestre.</p>${besTab(RG.bc)}</div>`;try{besBind(RG.bc)}catch(e){}return}
+ $('#app').innerHTML=regH();
+ const q=document.getElementById('rgq');if(q)q.addEventListener('input',()=>{RG.q=q.value;RG.more=0;const l=document.getElementById('rgl');if(l)l.innerHTML=listH()})}
+function rgOpen(sys,m){RG.sys=sys;RG.m=m;RG.more=0;RG.q='';if(m==='bes')RG.bc=pubCamp[sys]();else if(!SYS_R[sys].tabs.some(t=>t[0]===RG.tab))RG.tab=SYS_R[sys].tabs[0][0];
+ trans(()=>{draw();window.scrollTo(0,0)},1)}
+function rgClose(){const s=SYSTEMS.find(x=>x.id===RG.sys);document.documentElement.classList.remove('rgbes');trans(()=>{if(s)s.abrir();window.scrollTo(0,0)},-1)}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+ const o=t.closest('[data-rgo]');if(o){if(SYS)rgOpen(SYS,o.dataset.rgo);return}
+ const x=t.closest('[data-rgx]');if(x&&on()){const a=x.dataset.rgx;
+  if(a==='tab'){if(RG.tab===x.dataset.k)return;RG.tab=x.dataset.k;RG.q='';RG.more=0;draw()}
+  else if(a==='more'){RG.more+=60;const l=document.getElementById('rgl');if(l)l.innerHTML=listH()}}});
+document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||!s.dataset.rgf||!on())return;RG.f[tabOf()[0]+'.'+s.dataset.rgf]=s.value;RG.more=0;const l=document.getElementById('rgl');if(l)l.innerHTML=listH()});
+// voltar (botão do app e do celular): sai das regras/bestiário para a tela do sistema
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('#bk'):null;if(!b||!on())return;if(document.querySelector('.gmw'))return;e.preventDefault();e.stopImmediatePropagation();rgClose()},true);
+new MutationObserver(()=>{if(!on())document.documentElement.classList.remove('rgbes')}).observe(document.getElementById('app'),{childList:true});
+})();
+// ===== REGRAS E BESTIÁRIO NA TELA DE CADA SISTEMA (fim) =====
 // ===== NAVEGAÇÃO (botão voltar do navegador e do celular) =====
 // Cada nível (sistema aberto, ficha aberta, cada pop-up) vira uma entrada no histórico do navegador.
 // Voltar fecha o pop-up de cima; depois a ficha; depois o sistema. Na tela de sistemas, voltar sai do app.
 let HD=0,NAVB=false,NAVT=0;
 const navPops=()=>[...document.body.children].filter(e=>e.firstElementChild&&e.firstElementChild.classList&&e.firstElementChild.classList.contains('pgw'));
-const navSheet=()=>!!cur||!!(window.clSheetOpen&&clSheetOpen())||!!(window.rupSheetOpen&&rupSheetOpen())||!!(window.opSheetOpen&&opSheetOpen())||!!(window.fmSheetOpen&&fmSheetOpen())||!!(window.oprSheetOpen&&oprSheetOpen())||!!(window.dndSheetOpen&&dndSheetOpen())||!!(window.ijSheetOpen&&ijSheetOpen())||!!(window.fuSheetOpen&&fuSheetOpen())||!!(window.rnSheetOpen&&rnSheetOpen());
+const navSheet=()=>!!cur||!!(window.clSheetOpen&&clSheetOpen())||!!(window.rupSheetOpen&&rupSheetOpen())||!!(window.opSheetOpen&&opSheetOpen())||!!(window.fmSheetOpen&&fmSheetOpen())||!!(window.oprSheetOpen&&oprSheetOpen())||!!(window.dndSheetOpen&&dndSheetOpen())||!!(window.ijSheetOpen&&ijSheetOpen())||!!(window.fuSheetOpen&&fuSheetOpen())||!!(window.rnSheetOpen&&rnSheetOpen())||!!(window.rgOn&&rgOn());
 const navDepth=()=>(SYS?1:0)+(navSheet()?1:0)+navPops().length+(window.gmDepth?gmDepth():0);
 function navSync(){
  if(NAVB)return;const d=navDepth();if(d===HD)return;

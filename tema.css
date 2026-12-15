@@ -166,7 +166,7 @@ html.fcx.fxb{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 html.fcx.hubm .card:not(.cover) .ct{font-family:var(--fx-sans)!important;font-variant:normal!important;font-weight:800!important;letter-spacing:-.005em!important}
 html.fcx #fcdr .fcdh b{font:700 19px var(--fx-serif);letter-spacing:.06em;text-transform:uppercase}
 
-/* ---------- telas do app: Comunidade, Biblioteca, Chat, Perfil, Tutorial, Roadmap (html.fxapp) ---------- */
+/* ---------- telas do app: Comunidade, Homebrews, Chat, Perfil, Tutorial, Roadmap (html.fxapp) ---------- */
 html.fxapp:root:root{--red:var(--fx-em);--redd:var(--fx-em2);--hdr:#0f1828;--gtx:#04281c;--gbtn:var(--fx-em)}
 html.fxapp body{font-family:var(--fx-sans)}
 html.fxapp .top{background:rgba(12,19,33,.9)!important;background-image:none!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);clip-path:none!important;margin-bottom:0!important;border-bottom:1px solid var(--fx-line);padding:14px 16px!important;position:sticky;top:0;z-index:20;box-shadow:none}
@@ -199,7 +199,7 @@ html.fxapp input[type=search],html.fxapp .hbw input[type=text]{border:1px solid 
 .fx-seg button.on{color:#03231a}
 .fx-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n));border-radius:12px;background:var(--fx-em);box-shadow:0 8px 18px -10px rgba(16,185,129,.8);transform:translateX(calc(var(--i,0) * (100% + 4px)));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.fx-ind{transition:none}}
-/* com 4 abas (Explorar · Biblioteca · Mesas · Chat) no celular: sem ícones, para os nomes caberem */
+/* com muitas abas no celular: sem ícones, para os nomes caberem */
 @media (max-width:520px){.fx-seg button{gap:0;padding:0 2px;font-size:13.5px}.fx-seg button svg{display:none}}
 
 /* extras do Perfil e Roadmap no rodapé */
@@ -301,6 +301,10 @@ html.fcx.hubm .hml .fx-pen svg{width:19px;height:19px;color:currentColor}
 #app .hubg>.card.sys.fx-off{display:none!important}
 .fx-hidn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 2px 14px;padding:10px 12px 10px 14px;border:1px dashed var(--fx-line2);border-radius:14px;color:var(--fx-mut);font:500 13.5px/1.35 var(--fx-sans)}
 html.pc .hubg>.fx-hidn,html.pc .hubg>.fx-hint{grid-column:1/-1}
+/* seletor Sistemas | Homebrews (na tela inicial e no topo dos Homebrews) */
+html.pc .hubg>.fx-hseg{grid-column:1/-1}
+.hubg>.fx-hseg{margin:28px 0 0;scroll-margin-top:96px}
+html.fcx.hubm .hubg>.fx-hseg+.hml{margin-top:20px!important}
 .fx-hidn button{flex:none;background:none;border:0;color:var(--fx-em2);font:700 14px var(--fx-sans);cursor:pointer;padding:6px 2px}
 #fxsv{position:fixed;inset:0;z-index:200;background:rgba(3,7,15,.7);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
 #fxsv.on{opacity:1}

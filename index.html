@@ -1103,6 +1103,8 @@ html.ro #app button:not(#gmro button):not([data-clx="tab"]){pointer-events:none}
 .gmini{flex:none;width:52px;height:44px;box-sizing:border-box;text-align:center;font:800 20px var(--text);border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0;-moz-appearance:textfield}
 .gmini::-webkit-outer-spin-button,.gmini::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .gmr-m{flex:1;min-width:0}
+.gmfi{flex:none;min-height:38px;padding:0 13px;border:1.5px solid var(--line);border-radius:19px;background:var(--bg);color:var(--ink);font:700 13.5px var(--text);cursor:pointer}
+.gmfi:hover{border-color:var(--red)}
 .gmr-m .ct{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:16px}
 .gmr-m .vb{margin-top:6px;height:18px}
 .gmr-m .vb span{font-size:11.5px;line-height:18px}
@@ -17758,6 +17760,16 @@ const cbPl=(c,x)=>x.pid?c.pl[x.pid]:null;
 const cbData=(c,x)=>{const p=cbPl(c,x);if(p){const m=smOf(p);return {n:m.n||x.n,pv:m.pv[0],max:m.pv[1],pc:true,sis:m.sis,cd:(m.cd||[]).map(y=>y[0])}}return {n:x.n,pv:x.pv,max:x.max,pc:false,sis:c.sy,cd:[]}};
 const HPL=(c,d)=>d.pc?slOf(d.sis).pv:sysOf(c).pv;
 const iniVal=v=>v===''||v==null||!isFinite(+v)?null:Math.floor(+v);
+// ficha da criatura (bestiário ou homebrew) ligada ao combatente: aparece na linha do combate e abre direto
+const cbMiniH=bs=>!bs?'':(/^hb:/.test(bs)&&window.fcHB&&!(window.besHas&&besHas(bs))?fcHB.mini(bs):window.besMini?besMini(bs):'');
+const cbHasFi=x=>!!(x&&x.bs&&!x.pid&&((window.besHas&&besHas(x.bs))||(/^hb:/.test(x.bs)&&window.fcHB&&fcHB.mini(x.bs))));
+function cbFicha(c,x,onEd){if(!c||!x||!x.bs)return;const h=cbMiniH(x.bs);if(!h){toast('A ficha dessa criatura ainda está abrindo, tente de novo');return}
+ const L=sysOf(c).pv,hp=x.max>0?`<div class="gmhp"><b>${esc(x.n)} · ${L} ${x.pv}/${x.max}</b><div class="vb pv"><i style="width:${pct(x.pv,x.max)}%"></i><span></span></div></div>`:'';
+ popOpen('gbfw','Ficha: '+x.n,hp+h.replace('<details class="bsmini','<details open class="bsmini')+(onEd?`<div class="bkbt"><button type="button" data-gmp="ed">Dano, condições e iniciativa</button></div>`:''),a=>{
+  if(a.startsWith('bcas:')){if(window.besOpSv)besOpSv(x.bs,+a.slice(5));return}
+  if(a.startsWith('bca:')){if(window.besAtk)besAtk(x.bs,+a.slice(4));return}
+  if(a==='ed'&&onEd){popClose('gbfw');onEd()}})}
+const fiBtn=(n,attr)=>`<button type="button" class="gmfi" ${attr} aria-label="Ver a ficha de ${esc(n)}">Ficha</button>`;
 function tabCb(c){if(cppOn(c))return cppTab(c);const b=cbFix(c.cb);ordSort(c);const n=b.ord.length;const pp=cppFix(c);
  let h=`<div class="gmcb"><div class="gmcb-r">Rodada <b>${b.rd}</b></div><div class="gmcb-b"><button type="button" class="btn r" data-gm="next"${n?'':' disabled'}>Próximo turno</button>${n>1&&b.vid&&cbEff(c).findIndex(x=>x.id===b.vid)<n-1?'<button type="button" class="btn" data-gm="cbdelay">Adiar vez</button>':''}<button type="button" class="btn" data-gm="cbadd">+ Adicionar</button></div></div>`;
  if(pp){const ne=pp.ord.length,np=Object.keys(c.pl||{}).filter(id=>cppPl(c,id).on).length;h+=`<div class="cpp-card"><div><b>Combate preparado</b><small>${ne} ${ne===1?'inimigo':'inimigos'}${np?' · '+np+(np===1?' jogador':' jogadores'):''}. Os jogadores ainda não veem.</small></div><button type="button" class="btn r" data-cpp="open">Abrir</button></div>`}
@@ -17770,7 +17782,7 @@ function tabCb(c){if(cppOn(c))return cppTab(c);const b=cbFix(c.cb);ordSort(c);co
   h+=`<div class="gmcb2"><button type="button" class="btn" data-gm="cbini">Iniciativas</button>${pp?'':'<button type="button" class="btn" data-cpp="open">Preparar o próximo</button>'}<button type="button" class="btn" data-gm="cbvis">Jogadores veem: ${b.share?'sim':'não'}</button></div><div class="gmcbh"><span>Inic.</span><span>Combatente</span></div>`;
   h+=cbEff(c).map(x=>{const i=b.ord.indexOf(x),dl=cbDl(c,x),d=cbData(c,x),vez=x.id===b.vid,dead=!d.pc&&d.max>0&&d.pv<=0,L=HPL(c,d);
    const cds=[...(d.cd||[]),...(x.cd||[])].filter((q,k,a)=>a.indexOf(q)===k).map(q=>`<span class="gmcd">${esc(q)}${fxShort((x.fx||{})[q])}</span>`).join('');
-   return `<div class="gmr${vez?' vez':''}${dead?' dead':''}${x.hid?' hid':''}" data-gm="cbrow" data-i="${i}" role="button" tabindex="0"><input class="gmini" type="number" inputmode="numeric" enterkeyhint="done" placeholder="—" value="${x.ini==null?'':x.ini}" data-gmi="${i}" aria-label="Iniciativa de ${esc(d.n)}"><div class="gmr-m"><div class="ct">${esc(d.n)}${d.pc?' <span class="gmb-sis">jogador</span>':''}${x.hid?' <span class="gmb-sis">oculto</span>':''}${dl?' <span class="gmb-sis gmb-dl">adiou</span>':''}</div>${d.max>0||d.pc?`<div class="vb pv"><i style="width:${pct(d.pv,d.max)}%"></i><span>${L} ${d.pv}/${d.max}</span></div>`:''}${cds?`<div class="gmcds">${cds}</div>`:''}${x.nt?`<div class="mut">${esc(x.nt)}</div>`:''}</div>${vez?'<span class="gmvez">vez</span>':''}</div>`}).join('');
+   return `<div class="gmr${vez?' vez':''}${dead?' dead':''}${x.hid?' hid':''}" data-gm="cbrow" data-i="${i}" role="button" tabindex="0"><input class="gmini" type="number" inputmode="numeric" enterkeyhint="done" placeholder="—" value="${x.ini==null?'':x.ini}" data-gmi="${i}" aria-label="Iniciativa de ${esc(d.n)}"><div class="gmr-m"><div class="ct">${esc(d.n)}${d.pc?' <span class="gmb-sis">jogador</span>':''}${x.hid?' <span class="gmb-sis">oculto</span>':''}${dl?' <span class="gmb-sis gmb-dl">adiou</span>':''}</div>${d.max>0||d.pc?`<div class="vb pv"><i style="width:${pct(d.pv,d.max)}%"></i><span>${L} ${d.pv}/${d.max}</span></div>`:''}${cds?`<div class="gmcds">${cds}</div>`:''}${x.nt?`<div class="mut">${esc(x.nt)}</div>`:''}</div>${!d.pc&&cbHasFi(x)?fiBtn(d.n,`data-gm="cbfi" data-i="${i}"`):''}${vez?'<span class="gmvez">vez</span>':''}</div>`}).join('');
   h+=`<div class="row" style="margin:14px 2px 6px"><button type="button" class="btn" data-gm="cbend">Encerrar combate</button></div>`}
  return h}
 function cbNext(c){const b=cbFix(c.cb);ordSort(c);if(!b.ord.length)return;let E=cbEff(c),i=E.findIndex(x=>x.id===b.vid),wrap=false,ended=[];
@@ -17875,7 +17887,7 @@ function cbEdit(i){const c=camp();if(!c)return;const b=cbFix(c.cb),x=b.ord[i];if
   const chips=condsOf(c.sy).map(n=>`<button type="button" class="gmch${on.has(n)?' on':''}" data-gmp="cd:${esc(n)}">${esc(n)}${on.has(n)?fxShort((y.fx||{})[n]):''}</button>`).join('');
   return `<div class="g2"><div><label for="gei">Iniciativa</label><input id="gei" class="gmi" type="number" inputmode="numeric" value="${y.ini==null?'':y.ini}" placeholder="—"></div><div class="gmmv"><button type="button" data-gmp="up"${j===0?' disabled':''}>↑ Subir</button><button type="button" data-gmp="dn"${j===b.ord.length-1?' disabled':''}>↓ Descer</button></div></div><div class="mut gmhint">Subir, descer ou mover muda só a posição na ordem; o número da iniciativa fica. Digitar uma iniciativa nova reorganiza pelo número.</div>${b.ord.length>2?`<label for="gea">Mover para depois de…</label><select id="gea" class="gmi"><option value="">Escolha um combatente</option><option value="^">Primeiro da ordem</option>${b.ord.filter(z=>z.id!==y.id).map(z=>`<option value="${esc(z.id)}"${b.ord[j-1]&&b.ord[j-1].id===z.id?' disabled':''}>${esc(cbData(c,z).n)}${z.ini==null?'':' ('+z.ini+')'}</option>`).join('')}</select>`:''}
 ${d.pc?`<div class="bkc"><b>${esc(d.n)}</b><div class="mut">${L} ${d.pv}/${d.max}, vindo da ficha do jogador (ao vivo). Só o jogador altera.</div></div>`:`<label for="gen">Nome</label><input id="gen" class="gmi" value="${esc(y.n)}" autocomplete="off"><div class="gmhp"><b>${L} ${y.pv}/${y.max}</b><div class="vb pv"><i style="width:${pct(y.pv,y.max)}%"></i><span></span></div></div><div class="gmq">${[-10,-5,-1,1,5,10].map(n=>`<button type="button" data-gmp="hp:${n}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div><div class="g2"><div><label for="gev">Dano ou cura (número)</label><input id="gev" class="gmi" type="number" inputmode="numeric" placeholder="0"></div><div><label for="gem">${L} máximo</label><input id="gem" class="gmi" type="number" inputmode="numeric" value="${y.max}"></div></div><div class="gmq"><button type="button" data-gmp="dmg">Aplicar dano</button><button type="button" data-gmp="heal">Aplicar cura</button></div>`}
-${!d.pc&&y.bs?(/^hb:/.test(y.bs)&&window.fcHB&&!(window.besHas&&besHas(y.bs))?fcHB.mini(y.bs):window.besMini?besMini(y.bs):''):''}<label>Condições (${esc(sx.nome)})</label><div class="gmchs">${chips}</div><div class="mut gmhint">Ao tocar numa condição, você diz quantos turnos ela dura e se permite teste para acabar.</div>
+${!d.pc&&y.bs?cbMiniH(y.bs):''}<label>Condições (${esc(sx.nome)})</label><div class="gmchs">${chips}</div><div class="mut gmhint">Ao tocar numa condição, você diz quantos turnos ela dura e se permite teste para acabar.</div>
 <label for="get">Anotação</label><input id="get" class="gmi" value="${esc(y.nt||'')}" placeholder="Ex.: teme fogo, 2 turnos" autocomplete="off">
 <div class="bkbt"><button type="button" data-gmp="vez">${b.vid===y.id?'É o turno dele agora':'Passar a vez para ele'}</button><button type="button" data-gmp="hid">${y.hid?'Mostrar aos jogadores':'Ocultar dos jogadores'}</button><button type="button" data-gmp="rm">Remover do combate</button></div>`};
  popOpen('gcw',cbData(c,x).n,html(),(a)=>{
@@ -17921,7 +17933,7 @@ const cppList=c=>{const p=cppFix(c),L=[];
 const cppOrdH=c=>{const L=cppList(c);if(!L.length)return '<p class="mut">Adicione inimigos ou marque jogadores para ver a ordem.</p>';
  return `<ol class="cpp-o">${L.map(x=>`<li class="${x.k==='p'?'pc':''}${x.ini==null?' sem':''}"><b>${x.ini==null?'—':x.ini}</b><span>${esc(x.n)}</span>${x.k==='p'?'<em>jogador</em>':''}</li>`).join('')}</ol>${L.some(x=>x.ini==null)?'<p class="mut cpp-hint">Quem está sem iniciativa entra no fim da ordem; dá para digitar depois, no combate.</p>':''}`};
 function cppTab(c){const p=cppFix(c),sx=sysOf(c),pids=Object.keys(c.pl||{});
- const en=p.ord.map(x=>`<div class="cpp-e" data-cpid="${esc(x.id)}"><div class="cpp-en"><input class="gmi" value="${esc(x.n)}" data-cpf="n" aria-label="Nome"><div class="cpp-eb"><button type="button" class="cpp-ib" data-cpp="dup" data-id="${esc(x.id)}" title="Duplicar" aria-label="Duplicar ${esc(x.n)}">⧉</button><button type="button" class="cpp-ib" data-cpp="del" data-id="${esc(x.id)}" title="Remover" aria-label="Remover ${esc(x.n)}">✕</button></div></div>
+ const en=p.ord.map(x=>`<div class="cpp-e" data-cpid="${esc(x.id)}"><div class="cpp-en"><input class="gmi" value="${esc(x.n)}" data-cpf="n" aria-label="Nome"><div class="cpp-eb">${cbHasFi(x)?fiBtn(x.n,`data-cpp="fi" data-id="${esc(x.id)}"`):''}<button type="button" class="cpp-ib" data-cpp="dup" data-id="${esc(x.id)}" title="Duplicar" aria-label="Duplicar ${esc(x.n)}">⧉</button><button type="button" class="cpp-ib" data-cpp="del" data-id="${esc(x.id)}" title="Remover" aria-label="Remover ${esc(x.n)}">✕</button></div></div>
 <div class="cpp-g"><label>${esc(sx.pv)}<input class="gmi" type="number" inputmode="numeric" value="${x.max||''}" placeholder="0" data-cpf="pv"></label><label>Bônus inic.<input class="gmi" type="number" inputmode="numeric" value="${x.ib==null?'':x.ib}" placeholder="${cppCan(x)?'+0':'bestiário'}" data-cpf="ib"></label><label>Iniciativa<span class="cpp-iw"><input class="gmi cpp-ini" type="number" inputmode="numeric" value="${x.ini==null?'':x.ini}" placeholder="—" data-cpf="ini">${cppCan(x)?`<button type="button" class="cpp-ib cpp-d" data-cpp="roll" data-id="${esc(x.id)}" title="Rolar d20${x.ib!=null?' '+(x.ib<0?'':'+')+x.ib:''}" aria-label="Rolar iniciativa de ${esc(x.n)}">🎲</button>`:''}</span></label></div></div>`).join('');
  const pl=pids.map(pid=>{const q=cppPl(c,pid),n=smOf(c.pl[pid]).n||'Sem nome';
   const st=q.src==='roll'?`Tirou ${q.r.tot} na ficha · ${cppAgo(q.r.w)}`:q.src==='gm'?(q.r?`Você digitou · na ficha tirou ${q.r.tot}`:'Você digitou'):'Ainda não rolou Iniciativa na ficha';
@@ -17965,6 +17977,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
   const n0=p.ord.length;cppEnemy(p,n,{pv,max:pv,ib,ini:null},q);if(r)p.ord.slice(n0).forEach(cppRollX);gmSave();cppRefresh(c,1);toast(q>1?q+' inimigos preparados':'Inimigo preparado');return}
  if(a==='rollall'){p.ord.forEach(cppRollX);gmSave();cppRefresh(c,1);toast('Iniciativas dos inimigos roladas');return}
  const id=t.dataset.id,x=id&&p.ord.find(y=>y.id===id);
+ if(a==='fi'&&x){cbFicha(c,x);return}
  if(a==='roll'&&x){cppRollX(x);gmSave();cppRefresh(c,1);return}
  if(a==='del'&&x){p.ord=p.ord.filter(y=>y!==x);gmSave();cppRefresh(c,1);return}
  if(a==='dup'&&x){const o=JSON.parse(JSON.stringify(x));delete o.id;const n0=p.ord.length;cppEnemy(p,String(x.n).replace(/\s+\d+$/,''),Object.assign(o,{ini:null}),1);if(x.ib!=null||x.ini!=null)cppRollX(p.ord[n0]);gmSave();cppRefresh(c,1);return}
@@ -18072,6 +18085,7 @@ document.addEventListener('click',e=>{
  else if(a==='cbshare'){const c=camp();if(!c)return;if(!isHost(c)){toast('Só o servidor da campanha controla o que os jogadores veem');return}cbFix(c.cb).share=true;gmSave();gmPub(c);campRender();toast('Os jogadores agora veem o combate')}
  else if(a==='sys'){const k=d.sy;if(SYSX[k])trans(()=>{GMS.sys=k;gmHome();window.scrollTo(0,0)},1)}
  else if(a==='cbrow')cbEdit(+d.i);
+ else if(a==='cbfi'){const c=camp(),i=+d.i,x=c&&cbFix(c.cb).ord[i];if(x)cbFicha(c,x,()=>cbEdit(i))}
  else if(a==='ntnew')ntEdit('');
  else if(a==='ntopen')ntEdit(d.id)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target&&e.target.matches&&e.target.matches('[data-gm][role="button"]')?e.target:null;if(g){e.preventDefault();g.click()}});

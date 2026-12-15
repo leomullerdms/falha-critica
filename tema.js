@@ -540,3 +540,57 @@ function start(){const a=D.getElementById('app');if(a)new MutationObserver(()=>s
  const t=D.getElementById('ttl');if(t)new MutationObserver(()=>setTimeout(track,0)).observe(t,{childList:true,characterData:true,subtree:true});track()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+// ===== App de Android antigo (1.0.0 a 1.0.2): aviso para atualizar =====
+// Essas versões não têm o atualizador por dentro do app (ele veio na 1.0.3, em app-nativo.js: FC_ATUALIZAR).
+// Como o app carrega este arquivo do site, o aviso aparece nelas também: o botão baixa o APK novo pelo navegador do celular.
+(function(){
+const D=document;
+function velho(){return window.FC_APP==='android'&&typeof window.FC_ATUALIZAR!=='function'}
+function checar(){
+ if(!velho()||D.getElementById('fcatu'))return;
+ fetch('/baixar/versao-android.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+  if(!v||!(v.versionCode>=4)||!v.apk||!velho()||D.getElementById('fcatu'))return;
+  const k='fc_atu_depois_'+v.versionCode,pulo=+(localStorage.getItem(k)||0);
+  if(pulo&&Date.now()-pulo<86400000)return; // tocou em "Depois": lembra de novo no dia seguinte
+  const url=/^https:/.test(v.apk)?v.apk:'https://falhacritica.app.br'+(v.apk[0]==='/'?'':'/')+v.apk;
+  const d=D.createElement('div');d.id='fcatu';
+  d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99998;max-width:460px;margin:0 auto;background:#121b2c;color:#e9eef6;border:1px solid #2f3f5c;border-radius:16px;padding:14px 14px 12px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.65);animation:fcatuin .35s ease-out';
+  const mb=v.tamanho?' · '+Math.round(v.tamanho/1048576)+' MB':'';
+  d.innerHTML='<style>@keyframes fcatuin{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}#fcatu button,#fcatu a{font:inherit;cursor:pointer;text-align:center;text-decoration:none}</style>'
+   +'<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#10b981,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px;color:#04281c">&#8681;</div>'
+   +'<div style="flex:1;min-width:0"><b style="font-size:15.5px">Nova versão do app</b><div data-a="t" style="color:#8d9ab0;font-size:13px;margin-top:2px"></div></div></div>'
+   +'<div data-a="n" style="margin:10px 0 0;font-size:13.5px;color:#cbd5e1"></div>'
+   +'<div data-a="m" style="display:none;margin-top:8px;font-size:13px;color:#34d399"></div>'
+   +'<div style="display:flex;gap:8px;margin-top:12px"><a data-d="a" style="flex:1;padding:11px;border-radius:11px;background:#10b981;color:#04281c;font-weight:800">Atualizar</a><button type="button" data-d="x" style="padding:11px 16px;border:1px solid #2f3f5c;border-radius:11px;background:transparent;color:#e9eef6">Depois</button></div>';
+  d.querySelector('[data-a="t"]').textContent='Versão '+(v.versionName||v.versionCode)+mb+' · a sua é mais antiga';
+  d.querySelector('[data-a="n"]').textContent=(v.novidades?v.novidades+' ':'')+'Esta é a última vez que você atualiza pelo navegador.';
+  const a=d.querySelector('[data-d="a"]');a.href=url;a.target='_blank';a.rel='noopener';
+  D.body.appendChild(d);
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;
+   if(b.dataset.d==='x'){try{localStorage.setItem(k,Date.now())}catch(x){}d.remove();return}
+   // o app abre o link no navegador do celular, que baixa o APK
+   const m=d.querySelector('[data-a="m"]');m.style.display='block';
+   m.textContent='O download abre no navegador. Quando terminar, toque no arquivo FalhaCritica.apk e em Atualizar. Se o Android pedir, permita instalar apps do navegador.';
+   a.textContent='Baixar de novo'});
+ }).catch(()=>{});
+}
+// ===== Versão do app no rodapé ("Versão 7.1 · App 1.0.3 · 14/12/2026"), só dentro do app de Android =====
+// 1.0.3 em diante: o atualizador diz a versão instalada. Antes disso o app não informa a versão.
+let APPV=null;
+function appVer(){
+ if(APPV)return Promise.resolve(APPV);
+ if(velho())return Promise.resolve(APPV='1.0.2 ou anterior');
+ try{const p=window.Capacitor.registerPlugin('Atualizador');return p.verificar().then(r=>{APPV=r&&r.versionName||'';try{if(APPV)localStorage.setItem('fc_app_ver',APPV)}catch(e){}return APPV})
+  .catch(()=>{try{return APPV=localStorage.getItem('fc_app_ver')||''}catch(e){return ''}})}catch(e){return Promise.resolve('')}
+}
+function rodape(){
+ if(window.FC_APP!=='android')return;
+ const els=[...D.querySelectorAll('.bkv:not([data-appv])')];if(!els.length)return;
+ appVer().then(v=>{if(!v)return;els.forEach(el=>{if(el.dataset.appv)return;el.dataset.appv='1';const t=el.textContent,i=t.indexOf(' · ');
+  el.textContent=i>=0?t.slice(0,i)+' · App '+v+t.slice(i):t+' · App '+v})});
+}
+let rt=0;new MutationObserver(()=>{if(window.FC_APP!=='android'||rt)return;rt=setTimeout(()=>{rt=0;rodape()},150)}).observe(D.documentElement,{childList:true,subtree:true});
+function ini(){setTimeout(checar,5000);rodape()}
+if(D.readyState==='complete')ini();else addEventListener('load',ini);
+})();

@@ -1,8 +1,0 @@
-{
-  "sobre": "Só para testar a atualização por dentro do app antes de publicar (APK de teste aponta para cá). Apagar antes de juntar.",
-  "versionCode": 5,
-  "versionName": "1.0.3 (versão final)",
-  "apk": "https://raw.githubusercontent.com/leomullerdms/falha-critica/claude/project-thread-ghyg35/baixar/FalhaCritica.apk",
-  "tamanho": 19927225,
-  "novidades": "Teste: ao atualizar, o app de teste é trocado pela versão final 1.0.3 e este aviso some."
-}

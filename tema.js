@@ -544,13 +544,33 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else st
 // ===== App de Android antigo (1.0.0 a 1.0.2): aviso para atualizar =====
 // Essas versões não têm o atualizador por dentro do app (ele veio na 1.0.3, em app-nativo.js: FC_ATUALIZAR).
 // Como o app carrega este arquivo do site, o aviso aparece nelas também: o botão baixa o APK novo pelo navegador do celular.
+// Quando precisa mesmo de APK novo: baixar/versao-android.json diz em "apkMinimo" o versionCode mínimo que o site precisa
+// (só sobe quando muda algo nativo: código Java, app-nativo.js, ajustes.json, plugins). O aviso "Nova versão do app"
+// só aparece se o app instalado for mais antigo que isso. Mudança só no site não pede APK: o aviso leve "Site atualizado" (fim do arquivo) basta.
 (function(){
 const D=document;
 function velho(){return window.FC_APP==='android'&&typeof window.FC_ATUALIZAR!=='function'}
+const minimo=v=>v?(+v.apkMinimo||+v.versionCode||0):0;
+const VELHO=3; // 1.0.0 a 1.0.2 não dizem a versão instalada: contam como a 1.0.2 (versionCode 3)
+const JSONV=()=>fetch('/baixar/versao-android.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+// 1.0.3 em diante: o FC_ATUALIZAR do app (app-nativo.js) mostra o aviso para qualquer APK mais novo.
+// Aqui ele passa a mostrar só quando o instalado é menor que o apkMinimo. Conferência pedida na mão (forcar) mostra qualquer versão nova.
+(function embrulhar(){
+ const orig=window.FC_ATUALIZAR;
+ if(window.FC_APP!=='android'||typeof orig!=='function'||orig.fcMin)return;
+ const nova=function(forcar){
+  if(forcar)return orig(forcar);
+  let p=null;try{p=window.Capacitor.registerPlugin('Atualizador')}catch(e){}
+  if(!p||D.getElementById('fcatu'))return Promise.resolve(null);
+  return Promise.all([p.verificar().catch(()=>null),JSONV()]).then(([r,v])=>{
+   if(!r||!v)return r;
+   if(+r.versionCode>=minimo(v))return Object.assign({},r,{temNova:false,opcional:!!r.temNova}); // APK novo existe, mas não é obrigatório
+   return orig()})};
+ nova.fcMin=1;window.FC_ATUALIZAR=nova})();
 function checar(){
  if(!velho()||D.getElementById('fcatu'))return;
- fetch('/baixar/versao-android.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
-  if(!v||!(v.versionCode>=4)||!v.apk||!velho()||D.getElementById('fcatu'))return;
+ JSONV().then(v=>{
+  if(!v||!(minimo(v)>VELHO)||!v.apk||!velho()||D.getElementById('fcatu'))return;
   const k='fc_atu_depois_'+v.versionCode,pulo=+(localStorage.getItem(k)||0);
   if(pulo&&Date.now()-pulo<86400000)return; // tocou em "Depois": lembra de novo no dia seguinte
   const url=/^https:/.test(v.apk)?v.apk:'https://falhacritica.app.br'+(v.apk[0]==='/'?'':'/')+v.apk;
@@ -592,5 +612,37 @@ function rodape(){
 }
 let rt=0;new MutationObserver(()=>{if(window.FC_APP!=='android'||rt)return;rt=setTimeout(()=>{rt=0;rodape()},150)}).observe(D.documentElement,{childList:true,subtree:true});
 function ini(){setTimeout(checar,5000);rodape()}
+if(D.readyState==='complete')ini();else addEventListener('load',ini);
+})();
+
+// ===== Site atualizado com o app aberto (Android): aviso leve para recarregar, sem APK =====
+// O app já carrega o site do falhacritica.app.br ao abrir; se publicarem algo com o app aberto (ou em segundo plano),
+// aparece "Site atualizado" com o botão Recarregar. O GitHub Pages dá a mesma data (Last-Modified) a todos os arquivos
+// em cada publicação, então basta conferir um arquivo pequeno.
+(function(){
+const D=document,SONDA='https://falhacritica.app.br/robots.txt';
+let base=null,ignorada=0,ult=0;
+const sondar=()=>{ult=Date.now();return fetch(SONDA,{method:'HEAD',cache:'no-store'}).then(r=>r.ok&&Date.parse(r.headers.get('last-modified')||'')||0).catch(()=>0)};
+function conferir(){
+ if(window.FC_APP!=='android'||navigator.onLine===false)return;
+ sondar().then(t=>{if(!t)return;if(base===null){base=t;return}
+  if(t>base&&t!==ignorada&&!D.getElementById('fcrec')&&!D.getElementById('fcatu'))aviso(t)})}
+function aviso(t){
+ const d=D.createElement('div');d.id='fcrec';
+ d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99997;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#121b2c;color:#e9eef6;border:1px solid #2f3f5c;border-left:3px solid #0ea5e9;border-radius:14px;padding:10px 10px 10px 12px;font:13.5px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.55);animation:fcrecin .3s ease-out';
+ d.innerHTML='<style>@keyframes fcrecin{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}#fcrec button{font:inherit;cursor:pointer}</style>'
+  +'<div style="flex:none;font-size:20px;color:#38bdf8">&#8635;</div>'
+  +'<div style="flex:1;min-width:0"><b>Site atualizado</b><div style="color:#8d9ab0;font-size:12.5px">Recarregue para ver as novidades. Não precisa baixar nada.</div></div>'
+  +'<button type="button" data-r="r" style="flex:none;padding:9px 12px;border:0;border-radius:10px;background:#0ea5e9;color:#04202e;font-weight:800">Recarregar</button>'
+  +'<button type="button" data-r="x" aria-label="Fechar" style="flex:none;padding:6px 8px;border:0;background:transparent;color:#8d9ab0;font-size:18px">&#215;</button>';
+ D.body.appendChild(d);
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;
+  if(b.dataset.r==='x'){ignorada=t;d.remove();return}
+  b.disabled=true;b.textContent='Recarregando…';location.reload()});
+}
+function ini(){if(window.FC_APP!=='android')return;setTimeout(conferir,2500);
+ // ao voltar para o app e, com ele aberto, a cada 15 minutos
+ D.addEventListener('visibilitychange',()=>{if(D.visibilityState==='visible'&&Date.now()-ult>120000)conferir()});
+ clearInterval(window.FC_REC_T);window.FC_REC_T=setInterval(()=>{if(D.visibilityState==='visible')conferir()},900000)}
 if(D.readyState==='complete')ini();else addEventListener('load',ini);
 })();

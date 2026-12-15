@@ -16,10 +16,21 @@ usa o que ficou guardado no aparelho e, por último, a cópia que veio no app.
   Sai em `android/app/build/outputs/apk/release/app-release.apk`.
 
 ## Atualizar o app de Android por dentro dele
-O app confere `baixar/versao-android.json` no site ao abrir. Se o `versionCode` de lá for maior que o instalado,
-aparece o aviso "Nova versão do app": ele baixa `baixar/FalhaCritica.apk` e abre o instalador do Android
-(na primeira vez o Android pede para permitir instalar apps do Falha Crítica). Para publicar uma versão nova:
+O app confere `baixar/versao-android.json` no site ao abrir. O aviso "Nova versão do app" (que baixa
+`baixar/FalhaCritica.apk` e abre o instalador do Android) só aparece quando o app instalado é mais antigo que
+o `apkMinimo` de lá, ou seja, quando precisa mesmo de APK novo. Ter um APK mais novo publicado não basta.
+
+**Mudou só o site** (index.html, tema.js, tema.css, fcx.bin...): não precisa de APK nem de mexer no versao-android.json.
+O app já carrega o site do falhacritica.app.br ao abrir; quem estiver com ele aberto vê o aviso leve
+"Site atualizado" com o botão Recarregar (o tema.js confere a data de publicação do site ao voltar para o app
+e a cada 15 minutos).
+
+**Mudou algo nativo** (código Java, `nativo/app-nativo.js`, `nativo/ajustes.json`, plugins, permissões), que só chega com APK novo:
 1. aumentar `versionCode` e `versionName` em `android/app/build.gradle` (e `version` no package.json);
 2. `npm run android:apk` e trocar `baixar/FalhaCritica.apk` (sempre com a mesma assinatura, senão o Android recusa);
-3. atualizar `versionCode`, `versionName`, `tamanho` e `novidades` em `baixar/versao-android.json`.
-Mudanças só no site não precisam de APK novo: o app já carrega o site sempre atualizado.
+3. atualizar `versionCode`, `versionName`, `tamanho` e `novidades` em `baixar/versao-android.json`;
+4. se o site passa a depender da mudança (ou ela é importante para todos), subir `apkMinimo` para o `versionCode` novo.
+   Sem isso o APK fica só na tela de download, sem incomodar quem já tem o app.
+
+Apps 1.0.0 a 1.0.2 não informam a versão: contam como versionCode 3. Com `apkMinimo` 4 eles seguem vendo o aviso
+(baixa pelo navegador) até instalar a 1.0.3, que é a primeira com o atualizador por dentro.

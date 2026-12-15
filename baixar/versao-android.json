@@ -1,7 +1,8 @@
 {
-  "sobre": "Versão mais nova do app de Android. O app instalado confere este arquivo e, se o versionCode daqui for maior que o dele, oferece atualizar por dentro do app (baixa o apk abaixo). Ao publicar um APK novo: aumente versionCode/versionName em app/android/app/build.gradle, troque baixar/FalhaCritica.apk e atualize este arquivo.",
+  "sobre": "Versão mais nova do app de Android. versionCode/versionName/apk: o APK mais novo (o que a tela de download e o atualizador baixam). apkMinimo: o versionCode mínimo que o site precisa; o aviso 'Nova versão do app' só aparece para quem tem um app mais antigo que isso. Mudou só o site (index.html, tema.js etc.)? Não mexa aqui: o app avisa 'Site atualizado' e basta recarregar. Mudou algo nativo (código Java, app-nativo.js, ajustes.json, plugins)? Gere o APK novo, troque baixar/FalhaCritica.apk, atualize versionCode, versionName, tamanho e novidades e, se o site novo depender disso, suba o apkMinimo para o versionCode novo.",
   "versionCode": 4,
   "versionName": "1.0.3",
+  "apkMinimo": 4,
   "apk": "/baixar/FalhaCritica.apk",
   "tamanho": 19927225,
   "novidades": "Agora o app se atualiza por dentro dele, sem precisar voltar ao site."

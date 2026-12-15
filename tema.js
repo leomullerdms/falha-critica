@@ -541,6 +541,14 @@ function start(){const a=D.getElementById('app');if(a)new MutationObserver(()=>s
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();
 
+// ===== App de Android: ponte para os plugins nativos =====
+// No app de verdade não existe window.Capacitor.registerPlugin: ele é do @capacitor/core, que o site não carrega.
+// A ponte nativa do Capacitor só cria window.Capacitor.Plugins.<Nome> (com os métodos já prontos).
+// Sem isto, o app-nativo.js (FC_ATUALIZAR) e o rodapé não acham o plugin Atualizador: não aparece aviso nem a versão do app.
+(function(){try{const C=window.Capacitor;
+ if(C&&typeof C.registerPlugin!=='function')C.registerPlugin=function(n){const p=C.Plugins&&C.Plugins[n];if(!p)throw new Error('Plugin '+n+' indisponível');return p};
+}catch(e){}})();
+
 // ===== App de Android antigo (1.0.0 a 1.0.2): aviso para atualizar =====
 // Essas versões não têm o atualizador por dentro do app (ele veio na 1.0.3, em app-nativo.js: FC_ATUALIZAR).
 // Como o app carrega este arquivo do site, o aviso aparece nelas também: o botão baixa o APK novo pelo navegador do celular.
@@ -560,6 +568,7 @@ const JSONV=()=>fetch('/baixar/versao-android.json?t='+Date.now(),{cache:'no-sto
  if(window.FC_APP!=='android'||typeof orig!=='function'||orig.fcMin)return;
  const nova=function(forcar){
   if(forcar)return orig(forcar);
+  window.FC_ATU_T=Date.now();
   let p=null;try{p=window.Capacitor.registerPlugin('Atualizador')}catch(e){}
   if(!p||D.getElementById('fcatu'))return Promise.resolve(null);
   return Promise.all([p.verificar().catch(()=>null),JSONV()]).then(([r,v])=>{
@@ -611,7 +620,14 @@ function rodape(){
   el.textContent=i>=0?t.slice(0,i)+' · App '+v+t.slice(i):t+' · App '+v})});
 }
 let rt=0;new MutationObserver(()=>{if(window.FC_APP!=='android'||rt)return;rt=setTimeout(()=>{rt=0;rodape()},150)}).observe(D.documentElement,{childList:true,subtree:true});
-function ini(){setTimeout(checar,5000);rodape()}
+// A conferência automática do app-nativo.js (4 s depois de abrir e ao voltar para o app) pode se perder:
+// na versão com código a página é montada de novo por cima (document.open apaga os ouvintes dele).
+// Então o site também confere: 7 s depois de abrir, se ninguém conferiu, e ao voltar para o app, no máximo a cada 6 horas.
+function auto(){if(window.FC_APP!=='android'||velho()||typeof window.FC_ATUALIZAR!=='function')return;
+ const ja=()=>Date.now()-(window.FC_ATU_T||0)<6000;
+ setTimeout(()=>{if(!ja())window.FC_ATUALIZAR()},7000);
+ D.addEventListener('visibilitychange',()=>{if(D.visibilityState==='visible'&&Date.now()-(window.FC_ATU_T||0)>21600000)window.FC_ATUALIZAR()})}
+function ini(){setTimeout(checar,5000);rodape();auto()}
 if(D.readyState==='complete')ini();else addEventListener('load',ini);
 })();
 

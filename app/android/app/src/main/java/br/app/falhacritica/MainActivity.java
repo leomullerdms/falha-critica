@@ -37,6 +37,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // o app não usa service worker: apaga o que tiver ficado registrado antes de abrir a página
         apagar(new File(getDataDir(), "app_webview/Default/Service Worker"));
+        registerPlugin(AtualizadorPlugin.class); // atualizar o app por dentro dele
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         try {

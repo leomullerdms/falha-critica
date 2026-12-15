@@ -1,0 +1,8 @@
+{
+  "sobre": "Versão mais nova do app de Android. O app instalado confere este arquivo e, se o versionCode daqui for maior que o dele, oferece atualizar por dentro do app (baixa o apk abaixo). Ao publicar um APK novo: aumente versionCode/versionName em app/android/app/build.gradle, troque baixar/FalhaCritica.apk e atualize este arquivo.",
+  "versionCode": 4,
+  "versionName": "1.0.3",
+  "apk": "/baixar/FalhaCritica.apk",
+  "tamanho": 19927225,
+  "novidades": "Agora o app se atualiza por dentro dele, sem precisar voltar ao site."
+}

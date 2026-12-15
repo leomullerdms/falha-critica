@@ -14,3 +14,12 @@ usa o que ficou guardado no aparelho e, por último, a cópia que veio no app.
 - Android: Node 24+, Android SDK, `android/app/google-services.json`, `android/keystore.properties` e o `.jks`
   (guardados nos arquivos do projeto, nunca no GitHub). Depois `npm run android:apk`.
   Sai em `android/app/build/outputs/apk/release/app-release.apk`.
+
+## Atualizar o app de Android por dentro dele
+O app confere `baixar/versao-android.json` no site ao abrir. Se o `versionCode` de lá for maior que o instalado,
+aparece o aviso "Nova versão do app": ele baixa `baixar/FalhaCritica.apk` e abre o instalador do Android
+(na primeira vez o Android pede para permitir instalar apps do Falha Crítica). Para publicar uma versão nova:
+1. aumentar `versionCode` e `versionName` em `android/app/build.gradle` (e `version` no package.json);
+2. `npm run android:apk` e trocar `baixar/FalhaCritica.apk` (sempre com a mesma assinatura, senão o Android recusa);
+3. atualizar `versionCode`, `versionName`, `tamanho` e `novidades` em `baixar/versao-android.json`.
+Mudanças só no site não precisam de APK novo: o app já carrega o site sempre atualizado.

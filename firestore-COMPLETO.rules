@@ -84,6 +84,43 @@ service cloud.firestore {
       allow create: if d == 'geral' && request.resource.data.keys().hasOnly(['dev']) && request.resource.data.dev == 1;
       allow update: if d == 'geral' && request.resource.data.keys().hasOnly(['dev']) && request.resource.data.dev == resource.data.dev + 1;
     }
+    // acessos por sistema (cada aparelho soma 1 por dia em cada sistema, e 1 vez na vida; sem identificar ninguém)
+    // leem: o administrador e quem ativou um código de criador daquele sistema (que ainda exista em sisc)
+    function fcJogo(s) {
+      return s in ['t20', 'cl', 'rup', 'fm', 'opr', 'dnd', 'ij', 'rn', 'fu', 'op'];
+    }
+    function sisDono(s) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/sisv/$(request.auth.uid))
+        && get(/databases/$(database)/documents/sisv/$(request.auth.uid)).data.s == s
+        && exists(/databases/$(database)/documents/sisc/$(get(/databases/$(database)/documents/sisv/$(request.auth.uid)).data.h));
+    }
+    match /stats_sis/{s} {
+      allow read: if fcAdm() || sisDono(s);
+      allow create: if fcJogo(s) && request.resource.data.keys().hasOnly(['dev']) && request.resource.data.dev == 1;
+      allow update: if fcJogo(s) && request.resource.data.keys().hasOnly(['dev']) && request.resource.data.dev == resource.data.dev + 1;
+      match /dias/{dia} {
+        allow read: if fcAdm() || sisDono(s);
+        allow create: if fcJogo(s) && dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+        allow update: if fcJogo(s) && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      }
+    }
+    // códigos de criador: o administrador cria e apaga; quem tem o código consegue conferir (o id é o hash do código)
+    match /sisc/{h} {
+      allow get: if true;
+      allow list, write: if fcAdm();
+    }
+    // conta que ativou um código de criador (fica salvo na conta e volta sozinho em outro aparelho)
+    match /sisv/{u} {
+      allow read: if fcAdm() || (request.auth != null && request.auth.uid == u);
+      allow create, update: if request.auth != null && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['h', 's', 'n', 't'])
+        && request.resource.data.h is string
+        && exists(/databases/$(database)/documents/sisc/$(request.resource.data.h))
+        && get(/databases/$(database)/documents/sisc/$(request.resource.data.h)).data.s == request.resource.data.s;
+      allow delete: if fcAdm() || (request.auth != null && request.auth.uid == u);
+    }
     // perfil público e nickname único
     match /nick/{n} {
       allow read: if true;

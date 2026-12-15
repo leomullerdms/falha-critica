@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='111709a79c96',U='fcx.bin?t='+TOK;
+var TOK='994311208567',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -11204,7 +11204,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
-{v:'7.5',d:'15/12/2026',i:['Quadro de Regras na tela de Tormenta20, Clarissima Luceat, A Ruptura, Ordem Paranormal e Feiticeiros & Maldições: raças, classes, origens, poderes, magias, rituais, itens e condições de cada sistema, com busca e filtros.','Bestiário aberto para todos em Tormenta20, Ordem Paranormal e D&D 5e: fica logo abaixo das regras e mostra a ficha das criaturas e as rolagens de ataque, sem precisar de campanha.']},
+{v:'7.5',d:'15/12/2026',i:['Quadro de Regras na tela de Tormenta20, Clarissima Luceat, Ordem Paranormal e Feiticeiros & Maldições: raças, classes, origens, poderes, magias, rituais, itens e condições de cada sistema, com busca e filtros.','Bestiário aberto para todos em Tormenta20, Ordem Paranormal e D&D 5e: fica logo abaixo das regras e mostra a ficha das criaturas e as rolagens de ataque, sem precisar de campanha.']},
 {v:'7.4',d:'15/12/2026',i:['Combate do Mestre: cada criatura do bestiário ganhou o botão Ficha na própria linha do combate (e no combate preparado). Ele abre a ficha completa com os PV atuais e os ataques e resistências para rolar, sem sair do combate.']},
 {v:'7.3',d:'15/12/2026',i:['Bestiário do Mestre (Tormenta20): entraram as três variantes do troll do livro básico: ghillanin, glacioll e vrakoll.','Busca do bestiário também acha as criaturas pelos nomes antigos do livro, como wyvern, kobolds, dragão ancião, cultista da traição, sacerdote da Tormenta e cavaleiro do Leopardo Negro.','Recruta purista, turba de zumbis, falange, engenho de guerra goblin e as balistas do colosso supremo ganharam ataques que dá para rolar.','Fichas do livro básico sem pedaços de texto soltos (como “Ameaças” e “Capítulo Sete”), e o troll e o gorlogg voltaram a mostrar o tipo.']},
 {v:'7.2',d:'15/12/2026',i:['Novo complemento de Tormenta20: Bestiário de Arton. Ligue em Complementos da campanha.','7 raças novas nas fichas: drigg, elfo-do-gelo, khelk’kar, lâmia, manotauro, salamandra e vampiro (com bênçãos vampíricas).','Golem Desperto ganha os chassis de palha e topiaria.','Poderes novos do Baú Secreto dos Monstros, familiares novos (canifado, grifilho, lagarto-elétrico e vestígios feéricos), itens, materiais e as magias Conjurar Noggs e Megalon.','Bestiário do Mestre com 180 criaturas novas do livro.']},

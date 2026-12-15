@@ -9,12 +9,15 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
     namespace = "br.app.falhacritica"
+    buildFeatures { buildConfig = true }
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "br.app.falhacritica"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 3
-        versionName "1.0.2"
+        versionCode 4
+        versionName "1.0.3"
+        // onde o app confere se há versão nova (dá para trocar num APK de teste com -PfonteVersao=...)
+        buildConfigField "String", "FONTE_VERSAO", "\"" + (project.findProperty('fonteVersao') ?: 'https://falhacritica.app.br/baixar/versao-android.json') + "\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

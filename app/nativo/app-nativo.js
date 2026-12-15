@@ -47,6 +47,49 @@ if(cap){
   var c=r&&r.credential;if(!c||!(c.idToken||c.accessToken))return null;
   return {idToken:c.idToken||null,accessToken:c.accessToken||null}};
  window.FC_NATIVE_LOGOUT=function(){var p=FA();if(p)p.signOut().catch(function(){})};
+ // Android: atualizar o app por dentro dele. O site diz qual é a versão mais nova (baixar/versao-android.json);
+ // se for maior que a instalada, aparece um aviso que baixa o APK do site e abre o instalador do Android.
+ var AT=function(){try{return window.Capacitor.registerPlugin('Atualizador')}catch(e){return null}};
+ window.FC_ATUALIZAR=function(forcar){
+  var p=AT();if(!p||document.getElementById('fcatu'))return Promise.resolve(null);
+  return p.verificar().then(function(v){
+   if(!v||!v.temNova)return v;
+   var pulo=+(localStorage.getItem('fc_atu_depois_'+v.novoCode)||0);
+   if(!forcar&&pulo&&Date.now()-pulo<86400000)return v; // tocou em "Depois": lembra de novo no dia seguinte
+   aviso(p,v);return v}).catch(function(){return null})};
+ function aviso(p,v){
+  var d=document.createElement('div');d.id='fcatu';
+  d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99998;max-width:460px;margin:0 auto;background:#121b2c;color:#e9eef6;border:1px solid #2f3f5c;border-radius:16px;padding:14px 14px 12px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.65);animation:fcatuin .35s ease-out';
+  var mb=v.tamanho?' · '+Math.round(v.tamanho/1048576)+' MB':'';
+  d.innerHTML='<style>@keyframes fcatuin{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}#fcatu button{font:inherit;cursor:pointer}</style>'
+   +'<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#10b981,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px;color:#04281c">&#8681;</div>'
+   +'<div style="flex:1;min-width:0"><b style="font-size:15.5px">Nova versão do app</b><div data-a="t" style="color:#8d9ab0;font-size:13px;margin-top:2px"></div></div></div>'
+   +'<div data-a="n" style="margin:10px 0 0;font-size:13.5px;color:#cbd5e1"></div>'
+   +'<div data-a="b" style="display:none;margin-top:12px;height:8px;border-radius:6px;background:#0a101c;overflow:hidden"><div data-a="bp" style="height:100%;width:0;background:linear-gradient(90deg,#10b981,#34d399);transition:width .2s"></div></div>'
+   +'<div data-a="m" style="display:none;margin-top:8px;font-size:13px;color:#cbd5e1"></div>'
+   +'<div data-a="k" style="display:flex;gap:8px;margin-top:12px"><button type="button" data-d="a" style="flex:1;padding:11px;border:0;border-radius:11px;background:#10b981;color:#04281c;font-weight:800">Atualizar</button><button type="button" data-d="x" style="padding:11px 16px;border:1px solid #2f3f5c;border-radius:11px;background:transparent;color:#e9eef6">Depois</button></div>';
+  var q=function(k){return d.querySelector('[data-a="'+k+'"]')};
+  q('t').textContent='Versão '+(v.novoNome||v.novoCode)+mb+' · você tem a '+(v.versionName||v.versionCode);
+  if(v.novidades)q('n').textContent=v.novidades;else q('n').remove();
+  document.body.appendChild(d);
+  var hs=[];var limpar=function(){hs.forEach(function(h){try{h.remove()}catch(e){}});hs=[]};
+  var msg=function(t,cor){var m=q('m');m.style.display='block';m.style.color=cor||'#cbd5e1';m.textContent=t};
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b||b.disabled)return;
+   if(b.dataset.d==='x'){try{localStorage.setItem('fc_atu_depois_'+v.novoCode,Date.now())}catch(x){}limpar();d.remove();return}
+   if(b.dataset.d==='i'){p.instalar().catch(function(){b.dataset.d='a';b.click()});return}
+   b.disabled=true;b.style.opacity='.6';b.textContent='Baixando…';q('b').style.display='block';msg('Baixando a atualização. Pode continuar usando o app.');
+   Promise.all([p.addListener('progresso',function(r){q('bp').style.width=r.pct+'%';b.textContent='Baixando… '+r.pct+'%'}),
+    p.addListener('permissao',function(){msg('O Android vai pedir para permitir instalar apps do Falha Crítica. Ative a opção e volte para o app.','#fbbf24')})]).then(function(x){hs=x});
+   p.atualizar().then(function(){limpar();q('bp').style.width='100%';b.textContent='Instalar';b.dataset.d='i';b.disabled=false;b.style.opacity='1';
+     msg('Confirme no instalador do Android. O app reabre já atualizado. Se fechou sem instalar, toque em Instalar.','#34d399')})
+    .catch(function(err){limpar();b.disabled=false;b.style.opacity='1';b.textContent='Tentar de novo';
+     var perm=err&&(err.code==='PERMISSAO'||err.message==='permissao');
+     msg(perm?'Sem a permissão de instalar apps do Falha Crítica o Android não deixa atualizar. Toque em Tentar de novo e ative a opção.':'Não deu certo ('+((err&&err.message)||'erro')+'). Confira a internet e tente de novo.','#f87171')})});
+ }
+ var iniciar=function(){setTimeout(function(){window.FC_ATUALIZAR()},4000)};
+ if(document.readyState==='complete')iniciar();else addEventListener('load',iniciar);
+ // ao voltar para o app (ficou em segundo plano), confere de novo, no máximo a cada 6 horas
+ var ult=Date.now();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ult>21600000){ult=Date.now();window.FC_ATUALIZAR()}});
 }
 })();
 // barras de rolagem discretas no tema escuro (no PC o Windows mostra barras claras)

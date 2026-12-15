@@ -9525,6 +9525,11 @@ const ED_ROCKS=[['pedra','Pedra',.8],['rochedo','Rochedo',1.6],['cascalho','Pedr
 const ED_PLANTS=[['matagal','Matagal',2],['folhagem','Folhagem',1.2],['samambaia','Samambaia',1.1],['arbustoflorido','Arbusto florido',1.2],['floresdocampo','Flores do campo',1.4],['capim','Capim alto',.9],['matoseco','Mato seco',1],['trepadeira','Trepadeira',1.6],['musgo','Musgo',1.6],['raizes','Raízes',1.8],['juncos','Juncos',1],['lirios','Vitórias-régias',1.2]];
 const ED_PL=new Set(ED_PLANTS.map(q=>q[0]));
 const ED_Z=[[16,12,'Pequeno'],[24,16,'Médio'],[32,22,'Grande']];
+// tamanho personalizado: 8 a 60 quadrados por lado e até 2400 no total. Mapas grandes usam menos pixels por quadrado
+// (no mínimo 40) para a imagem não passar de ~4,2 milhões de pixels e o celular dar conta. Os tamanhos antigos continuam iguais.
+const ED_MIN=8,ED_MAX=60,ED_AREA=2400;
+const edG=(c,r)=>Math.max(40,Math.min(c>28?60:70,Math.floor(Math.sqrt(42e5/(c*r))/10)*10));
+const edZOk=(c,r)=>c>=ED_MIN&&r>=ED_MIN&&c<=ED_MAX&&r<=ED_MAX&&c*r<=ED_AREA;
 const ED={};
 const mixC=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 // ---------- construções: pisos, paredes, portas e móveis (tema medieval) ----------
@@ -10078,7 +10083,7 @@ const b64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length
 async function edOpen(mapId,z,lib){const E=ED,lm=lib!=null;let d=null;const m=!lm&&mapId&&tt(T.c).maps.find(x=>x.id===mapId),L=lm&&lib?lbAll().find(x=>x.id===lib):null;
  if(m&&m.ed){try{d=JSON.parse(await imGet(m.ed)||'null')}catch(e){}}
  if(L){try{d=JSON.parse(await imGet('lbd_'+L.id)||'null')}catch(e){}}
- const c=d?d.c:ED_Z[z][0],r=d?d.r:ED_Z[z][1];Object.assign(E,{on:true,mapId:m?m.id:'',c,r,G:c>28?60:70,SW:c*EQ,SH:r*EQ,tool:'terr',terr:3,size:1.2,rel:1,tree:'carvalho',tgrp:'arv',rock:'pedra',shape:'brush',omode:'one',era:(d&&d.era)||'fan',bmode:'sala',roof:'telha',tpl:'casa',rshape:'ret',wshape:'reta',snap:'grade',pts:[],floor:5,wall:'pedra',door:'porta',furn:'mesa',fth:'med',fmode:'one',selW:null,sel:null,undo:[],dirty:false,grid:true,ptr:new Map(),drag:null,lm,lib:L?L.id:'',nm:L?L.n:m?m.n:'Mapa '+((lm?lbAll():tt(T.c).maps).length+1)});
+ const zz=Array.isArray(z)?z:ED_Z[z||0],c=d?d.c:zz[0],r=d?d.r:zz[1];Object.assign(E,{on:true,mapId:m?m.id:'',c,r,G:(d&&d.g)||edG(c,r),redo:[],SW:c*EQ,SH:r*EQ,tool:'terr',terr:3,size:1.2,rel:1,tree:'carvalho',tgrp:'arv',rock:'pedra',shape:'brush',omode:'one',era:(d&&d.era)||'fan',bmode:'sala',roof:'telha',tpl:'casa',rshape:'ret',wshape:'reta',snap:'grade',pts:[],floor:5,wall:'pedra',door:'porta',furn:'mesa',fth:'med',fmode:'one',selW:null,sel:null,undo:[],dirty:false,grid:true,ptr:new Map(),drag:null,lm,lib:L?L.id:'',nm:L?L.n:m?m.n:'Mapa '+((lm?lbAll():tt(T.c).maps).length+1)});
  E.ter=new Uint8Array(E.SW*E.SH);E.alt=new Uint8Array(E.SW*E.SH);E.rp=new Uint8Array(E.SW*E.SH);E.wd=new Float32Array(E.SW*E.SH);E.obj=[];E.wl=[];E.rm=[];
  if(d){const p=b64d(d.s);for(let i=0;i<p.length&&i<E.ter.length;i++){E.ter[i]=p[i]&7;E.rp[i]=(p[i]>>3)&1;E.alt[i]=d.v>=2?p[i]>>4:Math.min(15,(p[i]>>4)*AS)}if(d.t3){const q=b64d(d.t3);for(let i=0;i<q.length&&i<E.ter.length;i++)E.ter[i]=q[i]}E.obj=d.o||[];E.wl=d.w||[];E.rm=d.rm||[];edWater(0,0,E.SW-1,E.SH-1)}
  edBuild();edRenderAll()}
@@ -10109,7 +10114,7 @@ async function edSave(){const E=ED;if(!T.c)return;edFlush();const btn=document.q
   const pk=new Uint8Array(E.ter.length);for(let i=0;i<pk.length;i++)pk[i]=E.ter[i]|(E.rp[i]<<3)|(E.alt[i]<<4);
   const o2=tt(T.c);let m=E.mapId&&o2.maps.find(x=>x.id===E.mapId);
   if(!m){m={id:uid(),n:E.nm,tok:[],dr:[],fog:{on:0,rev:[]},gon:1,gc:'#000',go:.28};o2.maps.push(m)}
-  const ek=m.ed||('ed_'+m.id);await imPut(ek,JSON.stringify({v:2,era:E.era,c:E.c,r:E.r,s:b64e(pk),t3:b64e(E.ter),o:E.obj,w:E.wl,rm:E.rm}));
+  const ek=m.ed||('ed_'+m.id);await imPut(ek,JSON.stringify({v:2,era:E.era,c:E.c,r:E.r,g:E.G,s:b64e(pk),t3:b64e(E.ter),o:E.obj,w:E.wl,rm:E.rm}));
   const od=new Map((m.dw||[]).map(d=>[d.id,d.o]));Object.assign(m,{img:id,iw:W,ih:H,gs:E.G,gx:0,gy:0,ed:ek},edEnv());(m.dw||[]).forEach(d=>{if(od.get(d.id))d.o=1});o2.cur=m.id;E.dirty=false;edClose();T.sel=null;T.fitted=0;await loadImg();fit();panel('');pub();pubImg(T.c.code,id);toast('Mapa na mesa. Os jogadores já veem.')}
  catch(err){if(btn){btn.disabled=false;btn.textContent='Pôr na mesa'}toast('Não deu para salvar o mapa')}}
 function edClose(){ED.on=false;ED.tk=(ED.tk||0)+1;const ov=document.getElementById('edov');if(ov)ov.remove();const h=document.getElementById('edhost');if(h){h.remove();document.body.style.overflow='';if(!LB.send)lbRender()}}
@@ -10117,7 +10122,7 @@ function edClose(){ED.on=false;ED.tk=(ED.tk||0)+1;const ov=document.getElementBy
 // Os mapas ficam neste aparelho: a lista em localStorage (fc_maplib) e o resto no IndexedDB (fc_tt):
 // lbd_<id> dados do editor, lbv_<id> paredes, portas, luzes e clima para a mesa, lbt_<id> miniatura. A imagem pronta usa a chave img.
 // "Levar ao Tabletop" copia o mapa para uma campanha (m.lib guarda de onde veio; levar de novo atualiza o mesmo mapa).
-const LBK='fc_maplib',LB={send:'',del:''};
+const LBK='fc_maplib',LB={send:'',del:'',cz:null};
 const lbAll=()=>{try{const a=JSON.parse(localStorage.getItem(LBK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id):[]}catch(e){return []}};
 const lbSet=a=>{try{localStorage.setItem(LBK,JSON.stringify(a));return true}catch(e){return false}};
 function edHost(){let h=document.getElementById('edhost');if(!h){h=document.createElement('div');h.id='edhost';h.setAttribute('role','dialog');h.setAttribute('aria-label','Criador de mapas');document.body.append(h);document.body.style.overflow='hidden'}return h}
@@ -10125,7 +10130,7 @@ async function lbSave(go){const E=ED;edFlush();const btn=document.querySelector(
  try{if(E.dirty||!E.lib){E.sel=null;E.selW=null;E.bake=true;edObjsDraw();E.bake=false;const W=E.c*E.G,H=E.r*E.G,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(E.cv,0,0);g.drawImage(E.oc,0,0);edObjsDraw();
   const img=uid(),id=E.lib||uid(),k=Math.min(1,360/W),tc=document.createElement('canvas');tc.width=Math.round(W*k);tc.height=Math.round(H*k);tc.getContext('2d').drawImage(cv,0,0,tc.width,tc.height);
   const pk=new Uint8Array(E.ter.length);for(let i=0;i<pk.length;i++)pk[i]=E.ter[i]|(E.rp[i]<<3)|(E.alt[i]<<4);
-  const ok=(await Promise.all([imPut(img,cv.toDataURL('image/jpeg',.85)),imPut('lbt_'+id,tc.toDataURL('image/jpeg',.72)),imPut('lbd_'+id,JSON.stringify({v:2,era:E.era,c:E.c,r:E.r,s:b64e(pk),t3:b64e(E.ter),o:E.obj,w:E.wl,rm:E.rm})),imPut('lbv_'+id,JSON.stringify(edEnv()))])).every(Boolean);
+  const ok=(await Promise.all([imPut(img,cv.toDataURL('image/jpeg',.85)),imPut('lbt_'+id,tc.toDataURL('image/jpeg',.72)),imPut('lbd_'+id,JSON.stringify({v:2,era:E.era,c:E.c,r:E.r,g:E.G,s:b64e(pk),t3:b64e(E.ter),o:E.obj,w:E.wl,rm:E.rm})),imPut('lbv_'+id,JSON.stringify(edEnv()))])).every(Boolean);
   if(!ok)throw 0;const A=lbAll().filter(x=>x.id!==id);A.unshift({id,n:E.nm,c:E.c,r:E.r,era:E.era,img,iw:W,ih:H,gs:E.G,t:Date.now()});if(!lbSet(A))throw 0;E.lib=id;E.dirty=false}
   if(go){LB.send=E.lib;edClose();lbRender();return}
   if(btn){btn.disabled=false;btn.innerHTML=tx}toast('Mapa salvo neste aparelho')}
@@ -10139,7 +10144,10 @@ async function lbToCamp(id,c){const L=lbAll().find(x=>x.id===id);if(!L||!c)retur
  o.maps.forEach(x=>(x.stl||[]).forEach(q=>{if(q.to&&!o.maps.some(y=>y.id===q.to)){const y=o.maps.find(y=>y.lib===q.to);if(y)q.to=y.id}}));
  o.cur=m.id;return m}
 const lbDate=t=>{try{return new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}catch(e){return ''}};
-const LB_IC={map:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
+const LB_IC={rsz:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><path d="M9 15l6-6M15 9h-4M15 9v4"/></svg>',
+ dup:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+ ren:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>',
+ map:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
  go:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
  ed:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
  del:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
@@ -10152,17 +10160,37 @@ function lbRender(){if(typeof SYS==='undefined'||SYS!=='mapa')return;document.do
   ${cs.length?`<p class="mut">Escolha a campanha. O mapa entra no Tabletop dela com paredes, portas, telhados, luzes e a roda de clima e hora.${(cs.some(c=>(tt(c).maps||[]).some(m=>m.lib===S.id)))?' Onde ele já estiver, é atualizado.':''}</p>
   <div class="lbcl">${cs.map(c=>{const has=(tt(c).maps||[]).some(m=>m.lib===S.id);return `<button type="button" class="lbcp" data-lb="to" data-v="${E(c.id)}"><span><b>${E(c.nome||'Campanha')}</b><small>${has?'Já tem este mapa: atualizar':(tt(c).maps||[]).length+' mapa'+((tt(c).maps||[]).length===1?'':'s')+' no Tabletop'}</small></span>${LB_IC.go}</button>`}).join('')}</div>`
   :`<p class="mut">Você ainda não mestra nenhuma campanha neste aparelho. Crie uma no Mestre e depois volte aqui. O mapa fica salvo.</p><div class="lbrow"><button type="button" class="btn r" data-lb="gm">Abrir o Mestre</button></div>`}</div></div>`}
+ if(LB.cz&&!S){const [c,r]=LB.cz;snd=`<div class="lbsend" role="dialog" aria-modal="true" aria-label="Mapa com tamanho personalizado"><div class="lbsw"><div class="lbsh"><b>Tamanho personalizado</b><button type="button" class="lbx" data-lb="czx" aria-label="Fechar">✕</button></div>
+  <p class="mut">Escolha quantos quadrados o mapa terá de largura e de altura. Cada quadrado vale 1,5 m no jogo.</p>
+  <div class="lbcz">${[[0,'Largura',c],[1,'Altura',r]].map(([i,l,v])=>`<label><span>${l}</span><span class="lbst"><button type="button" data-lb="czs" data-v="${i}" data-d="-1" aria-label="Menos ${l.toLowerCase()}">−</button><input type="number" inputmode="numeric" min="${ED_MIN}" max="${ED_MAX}" value="${v}" data-lbz="${i}" aria-label="${l} em quadrados"><button type="button" data-lb="czs" data-v="${i}" data-d="1" aria-label="Mais ${l.toLowerCase()}">+</button></span></label>`).join('<span class="lbczx">×</span>')}</div>
+  <div class="lbczp"><i id="lbczi"></i></div><p class="mut lbczm" id="lbczm"></p>
+  <div class="lbrow"><button type="button" class="btn r" data-lb="czok" id="lbczok">Criar mapa</button></div></div></div>`}
  app.innerHTML=`<div class="lbw"><header class="lbhd"><p>Monte o mapa com terreno, relevo, construções, móveis e vegetação, nos estilos Fantasia e Distopia. Quando terminar, leve para o Tabletop de uma campanha.</p></header>
- <section class="lbsec"><h3>Novo mapa</h3><div class="lbz">${ED_Z.map((z,i)=>`<button type="button" class="lbzb" data-lb="new" data-v="${i}"><i style="--w:${z[0]};--h:${z[1]}" aria-hidden="true"></i><b>${z[2]}</b><small>${z[0]}×${z[1]} quadrados</small></button>`).join('')}</div></section>
- <section class="lbsec"><h3>Seus mapas${A.length?` <small>${A.length}</small>`:''}</h3>${A.length?`<div class="lbgr">${A.map(x=>`<article class="lbc"><button type="button" class="lbth" data-lb="ed" data-v="${E(x.id)}" aria-label="Abrir ${E(x.n)}"><span data-lbt="${E(x.id)}"></span></button><div class="lbin"><b>${E(x.n)}</b><small>${x.c}×${x.r} · ${x.era==='dis'?'Distopia':'Fantasia'} · ${lbDate(x.t)}</small></div>
-  <div class="lbac">${LB.del===x.id?`<button type="button" class="lbb lbdel" data-lb="del" data-v="${E(x.id)}">${LB_IC.del}Apagar mesmo</button><button type="button" class="lbb" data-lb="nd">Cancelar</button>`:`<button type="button" class="lbb" data-lb="ed" data-v="${E(x.id)}">${LB_IC.ed}Editar</button><button type="button" class="lbb lbgo" data-lb="send" data-v="${E(x.id)}">${LB_IC.go}Levar ao Tabletop</button><button type="button" class="lbb lbic" data-lb="ask" data-v="${E(x.id)}" aria-label="Apagar ${E(x.n)}">${LB_IC.del}</button>`}</div></article>`).join('')}</div>`
+ <section class="lbsec"><h3>Novo mapa</h3><div class="lbz">${ED_Z.map((z,i)=>`<button type="button" class="lbzb" data-lb="new" data-v="${i}"><i style="--w:${z[0]};--h:${z[1]}" aria-hidden="true"></i><b>${z[2]}</b><small>${z[0]}×${z[1]} quadrados</small></button>`).join('')}<button type="button" class="lbzb lbzc" data-lb="cz"><i aria-hidden="true">${LB_IC.rsz}</i><b>Personalizado</b><small>você escolhe</small></button></div></section>
+ <section class="lbsec"><h3>Seus mapas${A.length?` <small>${A.length}</small>`:''}</h3>${A.length?`<div class="lbgr">${A.map(x=>`<article class="lbc"><button type="button" class="lbth" data-lb="ed" data-v="${E(x.id)}" aria-label="Abrir ${E(x.n)}"><span data-lbt="${E(x.id)}"></span></button><div class="lbin"><button type="button" class="lbnm" data-lb="ren" data-v="${E(x.id)}" aria-label="Renomear ${E(x.n)}"><b>${E(x.n)}</b>${LB_IC.ren}</button><small>${x.c}×${x.r} · ${x.era==='dis'?'Distopia':'Fantasia'} · ${lbDate(x.t)}</small></div>
+  <div class="lbac">${LB.del===x.id?`<button type="button" class="lbb lbdel" data-lb="del" data-v="${E(x.id)}">${LB_IC.del}Apagar mesmo</button><button type="button" class="lbb" data-lb="nd">Cancelar</button>`:`<button type="button" class="lbb" data-lb="ed" data-v="${E(x.id)}">${LB_IC.ed}Editar</button><button type="button" class="lbb lbgo" data-lb="send" data-v="${E(x.id)}">${LB_IC.go}Levar ao Tabletop</button><button type="button" class="lbb lbic lbdup" data-lb="dup" data-v="${E(x.id)}" aria-label="Duplicar ${E(x.n)}" title="Duplicar">${LB_IC.dup}</button><button type="button" class="lbb lbic" data-lb="ask" data-v="${E(x.id)}" aria-label="Apagar ${E(x.n)}" title="Apagar">${LB_IC.del}</button>`}</div></article>`).join('')}</div>`
   :`<div class="lbem">${LB_IC.map}<b>Nenhum mapa ainda</b><span>Escolha um tamanho acima para começar.</span></div>`}
  <p class="mut lbnote">Os mapas ficam salvos neste aparelho. Mapas que você envia como imagem continuam indo direto pelo Tabletop da campanha.</p></section></div>${snd}`;
  A.forEach(x=>imGet('lbt_'+x.id).then(s=>{const el=document.querySelector(`[data-lbt="${x.id}"]`);if(el&&s)el.style.backgroundImage=`url(${s})`}))}
-window.mapaHome=()=>{LB.send='';LB.del='';lbRender();window.scrollTo(0,0)};
-window.mapaBack=()=>{if(LB.send){LB.send='';lbRender();return}if(typeof goHub==='function')goHub()};
+// prévia e aviso do tamanho personalizado (atualiza sem redesenhar a tela, para não perder o foco do campo)
+function lbCzUpd(){const v=[...document.querySelectorAll('[data-lbz]')].map(i=>Math.round(+i.value||0));if(v.length<2)return;LB.cz=v;const [c,r]=v,ok=edZOk(c,r),m=document.getElementById('lbczm'),i=document.getElementById('lbczi'),b=document.getElementById('lbczok');
+ if(b)b.disabled=!ok;if(i){const k=Math.min(240/Math.max(c,1),110/Math.max(r,1));i.style.cssText=`width:${Math.max(8,Math.min(ED_MAX,c))*k}px;height:${Math.max(8,Math.min(ED_MAX,r))*k}px;background-size:${k}px ${k}px,${k}px ${k}px,auto`}
+ if(m){m.classList.toggle('lbbad',!ok);m.textContent=ok?`${c}×${r} = ${c*r} quadrados (${(c*1.5).toLocaleString('pt-BR')} m × ${(r*1.5).toLocaleString('pt-BR')} m).`:c*r>ED_AREA&&c<=ED_MAX&&r<=ED_MAX?`Grande demais: ${c*r} quadrados. O limite é ${ED_AREA} (por exemplo 60×40 ou 48×48) para o mapa rodar bem no celular.`:`Use de ${ED_MIN} a ${ED_MAX} quadrados em cada lado.`}}
+document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.lbz!=null)lbCzUpd()});
+// duplicar: copia os dados, a miniatura e a imagem pronta com um id novo
+async function lbDup(id){const A=lbAll(),L=A.find(x=>x.id===id);if(!L)return false;const [d,v,t,im]=await Promise.all(['lbd_'+id,'lbv_'+id,'lbt_'+id,L.img].map(k=>k?imGet(k):null));if(!d||!v)return false;
+ const n=uid(),img=im?uid():L.img,ok=(await Promise.all([imPut('lbd_'+n,d),imPut('lbv_'+n,v),t?imPut('lbt_'+n,t):true,im?imPut(img,im):true])).every(Boolean);if(!ok)return false;
+ const B=lbAll(),i=B.findIndex(x=>x.id===id);B.splice(i<0?0:i,0,{...L,id:n,n:(L.n+' (cópia)').slice(0,40),img,t:Date.now()});return lbSet(B)}
+window.mapaHome=()=>{LB.send='';LB.del='';LB.cz=null;lbRender();window.scrollTo(0,0)};
+window.mapaBack=()=>{if(LB.cz){LB.cz=null;lbRender();return}if(LB.send){LB.send='';lbRender();return}if(typeof goHub==='function')goHub()};
 document.addEventListener('click',async e=>{const b=e.target&&e.target.closest?e.target.closest('[data-lb]'):null;if(!b||typeof SYS==='undefined'||SYS!=='mapa'||document.getElementById('edhost'))return;const a=b.dataset.lb,v=b.dataset.v;
  if(a==='new'){edOpen('',+v,'');return}
+ if(a==='cz'){LB.cz=LB.cz||[20,15];LB.send='';lbRender();lbCzUpd();const f=document.querySelector('[data-lbz="0"]');if(f&&matchMedia('(pointer:fine)').matches)f.select();return}
+ if(a==='czx'){LB.cz=null;lbRender();return}
+ if(a==='czs'){const f=document.querySelector(`[data-lbz="${v}"]`);if(f){f.value=Math.max(ED_MIN,Math.min(ED_MAX,(Math.round(+f.value)||0)+(+b.dataset.d)));lbCzUpd()}return}
+ if(a==='czok'){lbCzUpd();const z=LB.cz;if(!z||!edZOk(z[0],z[1]))return;LB.cz=null;lbRender();edOpen('',[z[0],z[1]],'');return}
+ if(a==='ren'){const L=lbAll().find(x=>x.id===v);if(!L)return;const n=prompt('Nome do mapa',L.n);if(!n||!n.trim())return;const A=lbAll();const x=A.find(q=>q.id===v);if(x){x.n=n.trim().slice(0,40);lbSet(A);lbRender();toast('Mapa renomeado')}return}
+ if(a==='dup'){b.disabled=true;const ok=await lbDup(v);lbRender();toast(ok?'Cópia criada':'Não deu para duplicar o mapa');return}
  if(a==='ed'){edOpen('',0,v);return}
  if(a==='send'){LB.send=v;LB.del='';lbRender();return}
  if(a==='sx'){LB.send='';lbRender();return}
@@ -10181,7 +10209,8 @@ const ED_ICO={build:'<path d="M3 21V9l9-6 9 6v12z M9 21v-7h6v7" fill="none" stro
 function edBuild(){let ov=document.getElementById('edov');if(ov)ov.remove();const E=ED,W=E.c*E.G,H=E.r*E.G;ov=document.createElement('div');ov.id='edov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Editor de mapa');
  ov.innerHTML=`<div class="tttop"><button type="button" class="ttb" data-e="close" aria-label="Sair do editor"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" class="ttnm" data-e="ren"><b>${E_(E.nm)}</b><small>${E.lm?'criador de mapas':'editor de mapa'} · ${E.c}×${E.r}</small></button><span class="ttsp"></span>
-  <button type="button" class="ttpill" data-e="undo" aria-label="Desfazer">↶<span class="edhide"> Desfazer</span></button><button type="button" class="ttpill" data-e="grid" aria-pressed="${E.grid}">Grade</button>${E.lm?`<button type="button" class="ttpill" data-e="save">Salvar</button><button type="button" class="ttpill edsave" data-e="tott"><span class="edhide">Levar ao </span>Tabletop</button>`:`<button type="button" class="ttpill edsave" data-e="save">Pôr na mesa</button>`}</div>
+  <button type="button" class="ttpill" data-e="undo" aria-label="Desfazer" title="Desfazer (Ctrl+Z)">↶<span class="edhide"> Desfazer</span></button><button type="button" class="ttpill" data-e="redo" aria-label="Refazer" title="Refazer (Ctrl+Y)">↷<span class="edhide"> Refazer</span></button>${E.lm?`<button type="button" class="ttpill" data-e="save">Salvar</button><button type="button" class="ttpill edsave" data-e="tott"><span class="edhide">Levar ao </span>Tabletop</button>`:`<button type="button" class="ttpill edsave" data-e="save">Pôr na mesa</button>`}<button type="button" class="ttpill edmore" data-e="more" aria-label="Mais opções do mapa" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button></div>
+ <div class="edmenu" id="edmn" role="menu" hidden><button type="button" role="menuitemcheckbox" data-e="grid" aria-checked="${E.grid}"><span class="edck"></span>Mostrar a grade</button><button type="button" role="menuitem" data-e="ren">Renomear o mapa</button>${E.lm?`<button type="button" role="menuitem" data-e="rsz">Mudar o tamanho <small>${E.c}×${E.r}</small></button>`:''}${edCanDl()?`<button type="button" role="menuitem" data-e="png">Baixar como imagem</button>`:''}</div>
  <div class="ttstage" id="edst"><div class="ttw" id="edw" style="width:${W}px;height:${H}px"><canvas id="edcv" width="${W}" height="${H}"></canvas><canvas id="edoc" width="${W}" height="${H}"></canvas><div id="edgr" style="background-size:${E.G}px ${E.G}px"></div><div id="edbr"></div><div id="edrc" hidden></div><div id="edln" hidden></div><svg id="edsv" aria-hidden="true"></svg></div><div class="ttload" id="edld">Desenhando o chão…</div></div>
  <div class="edopt" id="edopt"></div><div class="ttzoom edzoom"><button type="button" class="ttb" data-e="zout" aria-label="Afastar">−</button><button type="button" class="ttzv" data-e="fit" title="Ver o mapa inteiro">Tudo</button><button type="button" class="ttb" data-e="zin" aria-label="Aproximar">+</button></div>
  <div class="tttools" role="toolbar" aria-label="Ferramentas do editor">${[['move','Mover'],['terr','Terreno'],['rel','Relevo'],['tree','Árvores'],['rock','Detalhes'],['build','Construir'],['furn','Móveis']].map(([k,l])=>`<button type="button" class="ttt" data-e="tool" data-v="${k}" aria-pressed="${E.tool===k}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${ED_ICO[k]}</svg><span>${l}</span></button>`).join('')}</div>`;
@@ -10190,7 +10219,7 @@ function edBuild(){let ov=document.getElementById('edov');if(ov)ov.remove();cons
 const E_=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let ED_IC=null;
 function edOpt(){const E=ED,el=document.getElementById('edopt');if(!el)return;clearTimeout(E.swT);E.swT=setTimeout(()=>{if(!E.on)return;if(E.tool==='terr')edSwatch(E.terr);else if(E.tool==='build'&&E.bmode==='piso')edSwatch(E.floor)},250);document.querySelectorAll('#edov .ttt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===E.tool));
- document.getElementById('edst').dataset.tool=E.tool;const shp=`<div class="edseg"><button type="button" data-e="shape" data-v="brush" aria-pressed="${E.shape==='brush'}">Pincel</button><button type="button" data-e="shape" data-v="rect" aria-pressed="${E.shape==='rect'}">Retângulo</button></div>`,sz=`<label class="edsz"><span>Tamanho</span><input type="range" min=".4" max="4" step=".1" value="${E.size}" data-e="size" aria-label="Tamanho do pincel"></label>`;
+ document.getElementById('edst').dataset.tool=E.tool;const shp=`<div class="edseg"><button type="button" data-e="shape" data-v="brush" aria-pressed="${E.shape==='brush'}">Pincel</button><button type="button" data-e="shape" data-v="rect" aria-pressed="${E.shape==='rect'}">Retângulo</button><button type="button" data-e="shape" data-v="fill" aria-pressed="${E.shape==='fill'}">Balde</button></div>`,sz=`<label class="edsz"><span>Tamanho</span><input type="range" min=".4" max="4" step=".1" value="${E.size}" data-e="size" aria-label="Tamanho do pincel"></label>`;
  if(!ED_IC){ED_IC={};[...ED_TREES,...ED_ROCKS,...ED_PLANTS].forEach(([k,,s])=>ED_IC[k]=edIcon(k==='mistura'?'floresta':k,s))}
  if(E.tool==='furn')Object.keys(FURN).filter(k=>fTheme(k,E.fth)).forEach(k=>{if(!ED_IC[k])ED_IC[k]=edIcon(k)});if(E.tool==='build')Object.keys(ED_DR).forEach(k=>{if(!ED_IC[k])ED_IC[k]=edIcon(k)});
  let h='';
@@ -10198,8 +10227,8 @@ function edOpt(){const E=ED,el=document.getElementById('edopt');if(!el)return;cl
   const wsel=!o&&E.selW;if(wsel)h=`<b class="edtt">Parede de ${E_((ED_W.find(x=>x[0]===wsel.k)||[])[1]||'')}</b>${ED_W.map(([k,n])=>`<button type="button" class="ttcb" data-e="wtype" data-v="${k}" aria-pressed="${wsel.k===k}">${n}</button>`).join('')}${wsel.g&&E.wl.some(w=>w!==wsel&&w.g===wsel.g)?'<button type="button" class="ttcb ttdel" data-e="wdel1">Apagar este trecho</button><button type="button" class="ttcb ttdel" data-e="wdel">Apagar a parede toda</button>':'<button type="button" class="ttcb ttdel" data-e="wdel">Apagar</button>'}`;
   else h=o?`<b class="edtt">${E_(([...ED_TREES,...ED_ROCKS].find(x=>x[0]===o.k)||[])[1]||(FURN[o.k]&&FURN[o.k][0])||(ED_DR[o.k]&&ED_DR[o.k][0])||(o.k==='floresta'?'Carvalho escuro':'Objeto'))}</b><button type="button" class="ttcb" data-e="osz" data-v="-1">Menor</button><button type="button" class="ttcb" data-e="osz" data-v="1">Maior</button><button type="button" class="ttcb" data-e="orot">Girar</button>${ED_LINK.has(o.k)&&(E.lm||T.c)?`<label class="edlnk">Leva para <select data-e="sto"><option value="">nenhum mapa</option>${(E.lm?lbAll().filter(x=>x.id!==E.lib):tt(T.c).maps.filter(x=>x.id!==E.mapId)).map(x=>`<option value="${x.id}"${o.to===x.id?' selected':''}>${E_(x.n)}</option>`).join('')}</select></label>`:''}<button type="button" class="ttcb" data-e="odup">Duplicar</button><button type="button" class="ttcb ttdel" data-e="odel">Apagar</button>`
    :`<span class="edhint">Arraste um objeto ou móvel para mudar de lugar. Toque nele (ou numa parede) para girar, mudar o tamanho ou apagar. Arraste o chão para andar pelo mapa. Ctrl+Z desfaz.</span>`}
- if(E.tool==='terr')h=`<div class="edsw">${ED_T.map(([n,c],i)=>`<button type="button" data-e="terr" data-v="${i}" aria-pressed="${E.terr===i}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>${shp}${E.shape==='brush'?sz:''}`;
- if(E.tool==='rel')h=`<div class="edsw"><button type="button" data-e="rel" data-v="1" aria-pressed="${E.rel===1}"><i class="edup"></i>Subir</button><button type="button" data-e="rel" data-v="-1" aria-pressed="${E.rel===-1}"><i class="eddn"></i>Descer</button><button type="button" data-e="rel" data-v="0" aria-pressed="${E.rel===0}"><i class="edrp"></i>Rampa</button></div>${E.rel===0?`<span class="edhint edsmh">Arraste do nível de baixo até o de cima.</span>${sz}`:shp+(E.shape==='brush'?sz:'')}`;
+ if(E.tool==='terr')h=`<div class="edsw">${ED_T.map(([n,c],i)=>`<button type="button" data-e="terr" data-v="${i}" aria-pressed="${E.terr===i}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>${shp}${E.shape==='brush'?sz:E.shape==='fill'?'<span class="edhint edsmh">Toque numa área: tudo do mesmo chão ligado a ela muda de uma vez.</span>':''}`;
+ if(E.tool==='rel')h=`<div class="edsw"><button type="button" data-e="rel" data-v="1" aria-pressed="${E.rel===1}"><i class="edup"></i>Subir</button><button type="button" data-e="rel" data-v="-1" aria-pressed="${E.rel===-1}"><i class="eddn"></i>Descer</button><button type="button" data-e="rel" data-v="0" aria-pressed="${E.rel===0}"><i class="edrp"></i>Rampa</button></div>${E.rel===0?`<span class="edhint edsmh">Arraste do nível de baixo até o de cima.</span>${sz}`:shp+(E.shape==='brush'?sz:E.shape==='fill'?'<span class="edhint edsmh">Toque numa área: todo o trecho da mesma altura sobe ou desce junto.</span>':'')}`;
  if(E.tool==='tree'||E.tool==='rock'){const L=E.tool==='tree'?(E.tgrp==='veg'?ED_PLANTS:ED_TREES):ED_ROCKS,cur=E.tool==='tree'?E.tree:E.rock;
   h=(E.tool==='tree'?`<div class="edseg">${[['arv','Árvores'],['veg','Vegetação']].map(([k,n])=>`<button type="button" data-e="tgrp" data-v="${k}" aria-pressed="${E.tgrp===k}">${n}</button>`).join('')}</div>`:'')+`<div class="edsw edob">${L.map(([k,n])=>`<button type="button" data-e="pick" data-v="${k}" aria-pressed="${cur===k}"><img src="${ED_IC[k]}" alt="">${n}</button>`).join('')}</div>
   <div class="edseg">${[['one','Um por toque'],['spray','Espalhar'],['erase','Apagar']].map(([k,n])=>`<button type="button" data-e="omode" data-v="${k}" aria-pressed="${E.omode===k}">${n}</button>`).join('')}</div>${E.omode!=='one'?sz:''}`}
@@ -10213,7 +10242,7 @@ function edOpt(){const E=ED,el=document.getElementById('edopt');if(!el)return;cl
    (E.bmode==='sala'?fl+wl+seg('roof',E.roof,E.era==='dis'?[['laje','Laje'],['zinco','Zinco'],['nao','Sem telhado']]:[['telha','Telhas'],['ardosia','Ardósia'],['palha','Palha'],['nao','Sem telhado']])+seg('rshape',E.rshape,[['ret','Retângulo'],['red','Redonda'],['liv','Livre']])+(E.rshape==='liv'?snp+ptb+pth('Toque ponto a ponto para desenhar a sala.'):(E.rshape==='ret'?snp:'')+`<span class="edhint edsmh">${E.rshape==='red'?'Arraste para desenhar a torre ou sala redonda.':'Arraste para desenhar a sala.'}</span>`)
    :E.bmode==='parede'?wl+seg('wshape',E.wshape,[['reta','Reta'],['cont','Contínua'],['mao','À mão']])+(E.wshape==='mao'?'<span class="edhint edsmh">Desenhe a parede com o dedo ou o mouse. As curvas ficam suaves.</span>':snp+(E.wshape==='cont'?ptb+pth('Toque ponto a ponto. Concluir termina a parede.'):'<span class="edhint edsmh">Arraste de um ponto a outro, em qualquer ângulo.</span>'))
    :E.bmode==='modelo'?`<div class="edsw">${Object.entries(ED_TPL).filter(([,q])=>(q.era||'fan')===E.era).map(([k,q])=>`<button type="button" data-e="tpl" data-v="${k}" aria-pressed="${E.tpl===k}"><i class="edtpl">${q.w}×${q.h}</i>${q.n}</button>`).join('')}</div><span class="edhint edsmh">Toque no mapa para colocar. Depois dá para mudar tudo.</span>`
-   :E.bmode==='piso'?fl+seg('shape',E.shape,[['brush','Pincel'],['rect','Retângulo'],['poly','Livre']])+(E.shape==='brush'?sz:E.shape==='poly'?snp+ptb+pth('Toque ponto a ponto para desenhar o piso.'):''):
+   :E.bmode==='piso'?fl+seg('shape',E.shape,[['brush','Pincel'],['rect','Retângulo'],['poly','Livre'],['fill','Balde']])+(E.shape==='brush'?sz:E.shape==='fill'?'<span class="edhint edsmh">Toque numa área: tudo do mesmo chão ligado a ela vira este piso.</span>':E.shape==='poly'?snp+ptb+pth('Toque ponto a ponto para desenhar o piso.'):''):
    `<div class="edsw edob">${Object.entries(ED_DR).filter(([k])=>eraD(k,E.era)).map(([k,[n]])=>`<button type="button" data-e="door" data-v="${k}" aria-pressed="${E.door===k}"><img src="${ED_IC[k]}" alt="">${n}</button>`).join('')}</div><span class="edhint edsmh">Toque perto de uma parede: a porta se encaixa nela.</span>`)}
  if(E.tool==='furn')h=`<div class="edseg">${ED_ERA.map(([k,n])=>`<button type="button" data-e="era" data-v="${k}" aria-pressed="${E.era===k}">${n}</button>`).join('')}</div><div class="edseg edth">${FTHN.filter(q=>q[2]===E.era).map(([k,n])=>`<button type="button" data-e="fth" data-v="${k}" aria-pressed="${E.fth===k}">${n}</button>`).join('')}</div><div class="edsw edob">${Object.entries(FURN).filter(([k])=>fTheme(k,E.fth)).map(([k,[n]])=>`<button type="button" data-e="furn" data-v="${k}" aria-pressed="${E.furn===k}"><img src="${ED_IC[k]}" alt="">${n}</button>`).join('')}</div>
   <div class="edseg">${[['one','Um por toque'],['erase','Apagar']].map(([k,n])=>`<button type="button" data-e="fmode" data-v="${k}" aria-pressed="${E.fmode===k}">${n}</button>`).join('')}</div>${E.fmode==='erase'?sz:''}`;
@@ -10223,9 +10252,13 @@ function edView(){const E=ED,w=document.getElementById('edw');if(!w)return;w.sty
 function edBrush(p){const E=ED,b=document.getElementById('edbr');if(!b)return;if(!p||!(((E.tool==='terr'||E.tool==='rel'||(E.tool==='build'&&E.bmode==='piso'))&&E.shape==='brush'&&!(E.tool==='rel'&&E.rel===0))||((E.tool==='tree'||E.tool==='rock')&&E.omode!=='one')||(E.tool==='furn'&&E.fmode==='erase'))){b.hidden=true;return}const r=E.size*E.G;b.hidden=false;b.style.cssText=`left:${p[0]-r}px;top:${p[1]-r}px;width:${r*2}px;height:${r*2}px`}
 const edW=(cx,cy)=>{const st=document.getElementById('edst').getBoundingClientRect(),v=ED.vp;return [(cx-st.left-v.x)/v.z,(cy-st.top-v.y)/v.z]};
 function edZoom(f,cx,cy){const E=ED,v=E.vp,st=document.getElementById('edst').getBoundingClientRect();const nz=Math.max(.08,Math.min(4,v.z*f)),px=cx-st.left,py=cy-st.top;v.x=px-(px-v.x)*nz/v.z;v.y=py-(py-v.y)*nz/v.z;v.z=nz;edView()}
-function edSnap(kind){const E=ED;if(E.noSnap)return;E.undo.push({k:kind,ter:kind==='t'?E.ter.slice():null,alt:kind==='t'?E.alt.slice():null,rp:kind==='t'?E.rp.slice():null,obj:JSON.stringify(E.obj),wl:JSON.stringify(E.wl),rm:JSON.stringify(E.rm||[]),rc:null});if(E.undo.length>40)E.undo.shift();E.dirty=true}
-function edUndo(){const E=ED;if(E.pts&&E.pts.length){E.pts.pop();edPtsPrev(null);edOpt();return}const u=E.undo.pop();if(!u){toast('Nada para desfazer');return}E.obj=JSON.parse(u.obj);if(u.wl)E.wl=JSON.parse(u.wl);if(u.rm)E.rm=JSON.parse(u.rm);E.sel=null;E.selW=null;
- if(u.ter){E.ter.set(u.ter);E.alt.set(u.alt);E.rp.set(u.rp);const r=u.rc;if(r){const s=EQ/E.G;edWater(Math.floor(r[0]*s)-1,Math.floor(r[1]*s)-1,Math.ceil(r[2]*s)+1,Math.ceil(r[3]*s)+1);edRender(r[0],r[1],r[2],r[3])}}
+const edState=(k,t)=>{const E=ED;return {k,ter:t?E.ter.slice():null,alt:t?E.alt.slice():null,rp:t?E.rp.slice():null,obj:JSON.stringify(E.obj),wl:JSON.stringify(E.wl),rm:JSON.stringify(E.rm||[]),rc:null}};
+function edSnap(kind){const E=ED;if(E.noSnap)return;E.undo.push(edState(kind,kind==='t'));if(E.undo.length>40)E.undo.shift();E.redo=[];E.dirty=true}
+// desfazer guarda o estado atual em "refazer" (e vice-versa); a área redesenhada (rc) vai junto
+function edUndo(){const E=ED;if(E.pts&&E.pts.length){E.pts.pop();edPtsPrev(null);edOpt();return}const u=E.undo.pop();if(!u){toast('Nada para desfazer');return}E.redo=E.redo||[];E.redo.push({...edState(u.k,!!u.ter),rc:u.rc});edApply(u)}
+function edRedo(){const E=ED;const u=E.redo&&E.redo.pop();if(!u){toast('Nada para refazer');return}E.undo.push({...edState(u.k,!!u.ter),rc:u.rc});edApply(u)}
+function edApply(u){const E=ED;E.obj=JSON.parse(u.obj);if(u.wl)E.wl=JSON.parse(u.wl);if(u.rm)E.rm=JSON.parse(u.rm);E.sel=null;E.selW=null;E.dirty=true;
+ if(u.ter){E.ter.set(u.ter);E.alt.set(u.alt);E.rp.set(u.rp);const r=u.rc;if(r){const s=EQ/E.G;edWater(Math.floor(r[0]*s)-1,Math.floor(r[1]*s)-1,Math.ceil(r[2]*s)+1,Math.ceil(r[3]*s)+1);edArea(r)}}
  edObjsDraw();edOpt()}
 // pincel: pinta amostras num círculo
 function edStamp(x,y){const E=ED,G=E.G,rS=E.size*EQ,sx=x/G*EQ-.5,sy=y/G*EQ-.5,x0=Math.max(0,Math.floor(sx-rS)),y0=Math.max(0,Math.floor(sy-rS)),x1=Math.min(E.SW-1,Math.ceil(sx+rS)),y1=Math.min(E.SH-1,Math.ceil(sy+rS));
@@ -10255,16 +10288,25 @@ function edFlush(){const E=ED;if(!E.dq||!E.dq.size)return;for(const key of [...E
 const edHit=(x,y)=>{const E=ED;for(let i=E.obj.length-1;i>=0;i--){const o=E.obj[i],F=FURN[o.k];if(F){const s=o.s||1,c=Math.cos(-(o.r||0)),sn=Math.sin(-(o.r||0)),dx=x-o.x,dy=y-o.y,lx=dx*c-dy*sn,ly=dx*sn+dy*c;if(Math.abs(lx)<=F[1]*E.G*s/2+4&&Math.abs(ly)<=F[2]*E.G*s/2+4)return o;continue}const R=objRad(o,E.G);if((o.x-x)**2+(o.y-y)**2<=R*R*.85)return o}return null};
 const edHitW=(x,y)=>{const E=ED,t=WT(E.G);for(let i=E.wl.length-1;i>=0;i--){if(segD([x,y],E.wl[i].a,E.wl[i].b)[0]<t*.8)return E.wl[i]}return null};
 function edBind(ov){const E=ED,st=document.getElementById('edst');
- ov.addEventListener('input',e=>{if(e.target.dataset.e==='size'){E.size=+e.target.value}});
+ ov.addEventListener('input',e=>{if(e.target.dataset.e==='size'){E.size=+e.target.value}if(e.target.dataset.e==='rszv')edRszUpd()});
  ov.addEventListener('change',e=>{if(e.target.dataset.e!=='sto')return;const o=E.sel&&E.obj.find(x=>x.id===E.sel);if(!o)return;edSnap('o');if(e.target.value)o.to=e.target.value;else delete o.to;toast(e.target.value?'Escada ligada. Na mesa, toque nela para levar o grupo.':'Ligação removida')});
  ov.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.e,o=E.sel&&E.obj.find(x=>x.id===E.sel);
   if(a==='close'){if(E.dirty&&b.dataset.arm!=='1'){b.dataset.arm='1';toast('Toque de novo para sair sem salvar');setTimeout(()=>{b.dataset.arm=''},3000);return}edClose();return}
   if(a==='save')return E.lm?lbSave():edSave();
   if(a==='tott')return lbSave(true);
+  if(a!=='more')edMenu(false);
+  if(a==='more'){edMenu(document.getElementById('edmn').hidden);return}
   if(a==='undo')return edUndo();
-  if(a==='grid'){E.grid=!E.grid;b.setAttribute('aria-pressed',E.grid);edView();return}
-  if(a==='ren'){const n=prompt('Nome do mapa',E.nm);if(n&&n.trim()){E.nm=n.trim().slice(0,40);b.querySelector('b').textContent=E.nm;E.dirty=true}return}
-  if(a==='tool'){E.tool=b.dataset.v;E.pts=[];edSvg('');if(E.tool!=='move')E.sel=null;edObjsDraw();edOpt();return}
+  if(a==='redo')return edRedo();
+  if(a==='grid'){E.grid=!E.grid;b.setAttribute('aria-checked',E.grid);edView();return}
+  if(a==='ren'){const n=prompt('Nome do mapa',E.nm);if(n&&n.trim()){E.nm=n.trim().slice(0,40);const t=document.querySelector('#edov .ttnm b');if(t)t.textContent=E.nm;E.dirty=true}return}
+  if(a==='png')return edExport();
+  if(a==='rsz'){edRszOpen();return}
+  if(a==='rszx'){edRszClose();return}
+  if(a==='rszs'){const i=+b.dataset.v,f=document.querySelector(`#edrsz input[data-i="${i}"]`);if(f){f.value=Math.max(ED_MIN,Math.min(ED_MAX,(+f.value||0)+(+b.dataset.d)));edRszUpd()}return}
+  if(a==='rszm'){E.rszm=b.dataset.v;document.querySelectorAll('#edrsz [data-e=rszm]').forEach(x=>x.setAttribute('aria-pressed',x===b));edRszUpd();return}
+  if(a==='rszok'){const [c,r]=edRszVal();if(!edZOk(c,r))return;edRszClose();if(c===E.c&&r===E.r)return;edResize(c,r,E.rszm==='ctr');return}
+  if(a==='tool'){E.tool=b.dataset.v;if(E.tool!=='build'&&E.shape==='poly')E.shape='brush';E.pts=[];edSvg('');if(E.tool!=='move')E.sel=null;edObjsDraw();edOpt();return}
   if(a==='terr'){E.terr=+b.dataset.v;edOpt();return}
   if(a==='shape'){E.shape=b.dataset.v;edOpt();return}
   if(a==='omode'){E.omode=b.dataset.v;edOpt();return}
@@ -10272,7 +10314,7 @@ function edBind(ov){const E=ED,st=document.getElementById('edst');
   if(a==='fit')return edFit();
   if(a==='rel'){E.rel=+b.dataset.v;edOpt();return}
   if(a==='pick'){if(E.tool==='tree')E.tree=b.dataset.v;else E.rock=b.dataset.v;edOpt();return}
-  if(a==='bmode'){E.bmode=b.dataset.v;E.pts=[];edSvg('');if(E.bmode==='piso'&&E.shape!=='poly'&&E.shape!=='rect')E.shape='brush';edOpt();return}
+  if(a==='bmode'){E.bmode=b.dataset.v;E.pts=[];edSvg('');if(E.bmode==='piso'&&E.shape!=='poly'&&E.shape!=='rect'&&E.shape!=='fill')E.shape='brush';edOpt();return}
   if(a==='roof'){E.roof=b.dataset.v;edOpt();return}
   if(a==='tpl'){E.tpl=b.dataset.v;edOpt();return}
   if(a==='rshape'||a==='wshape'||a==='snap'){E[a]=b.dataset.v;E.pts=[];edSvg('');edOpt();return}
@@ -10299,7 +10341,7 @@ function edBind(ov){const E=ED,st=document.getElementById('edst');
  st.addEventListener('wheel',e=>{e.preventDefault();edZoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false});
  st.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!E.ptr.size){const p=edW(e.clientX,e.clientY);edBrush(p);if(E.pts.length)edPtsPrev(p)}});
  st.addEventListener('pointerleave',()=>{if(!E.ptr.size)edBrush(null)});
- st.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();st.setPointerCapture(e.pointerId);E.ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ st.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();edMenu(false);st.setPointerCapture(e.pointerId);E.ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(E.ptr.size===2){edEnd(true);const [a,b]=[...E.ptr.values()];E.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return}
   if(E.ptr.size>2)return;const p=edW(e.clientX,e.clientY);E.drag={k:'',s:[e.clientX,e.clientY],p,moved:false};
   if(E.tool==='move'){const o=edHit(p[0],p[1]);if(o){E.drag.k='obj';E.drag.o=o;E.drag.off=[o.x-p[0],o.y-p[1]];E.sel=o.id;E.selW=null;edObjsDraw();edOpt()}
@@ -10311,10 +10353,11 @@ function edBind(ov){const E=ED,st=document.getElementById('edst');
   else if(E.tool==='build'&&E.bmode==='porta')E.drag.k='place';
   else if(E.tool==='build'&&E.bmode==='modelo'){E.drag.k='tpl';edTplPrev(p)}
   else if(E.tool==='furn'){if(E.fmode==='one')E.drag.k='place';else{edSnap('o');E.drag.k='erase';edSpray(p);edBrush(p)}}
-  else if(E.tool==='build'){edSnap('t');E.drag.u=E.undo[E.undo.length-1];if(E.shape==='rect'){E.drag.k='rect';edRect(p,p)}else{E.drag.k='paint';E.drag.last=p;edStamp(p[0],p[1]);edBrush(p)}}
+  else if(E.tool==='build'){edSnap('t');E.drag.u=E.undo[E.undo.length-1];if(E.shape==='fill')E.drag.k='fill';else if(E.shape==='rect'){E.drag.k='rect';edRect(p,p)}else{E.drag.k='paint';E.drag.last=p;edStamp(p[0],p[1]);edBrush(p)}}
   else if(E.tool==='terr'||E.tool==='rel'){edSnap('t');E.drag.u=E.undo[E.undo.length-1];
    if(E.tool==='rel'){const i=Math.min(E.SH-1,Math.max(0,Math.floor(p[1]/E.G*EQ)))*E.SW+Math.min(E.SW-1,Math.max(0,Math.floor(p[0]/E.G*EQ)));E.drag.lv=Math.max(0,Math.min(ED_LV,Math.round(E.alt[i]/AS)+E.rel))*AS;E.drag.a0=E.alt[i];E.drag.up=E.rel>0}
    if(E.tool==='rel'&&E.rel===0){E.drag.k='ramp';edRamp(p,p)}
+   else if(E.shape==='fill')E.drag.k='fill';
    else if(E.shape==='rect'){E.drag.k='rect';edRect(p,p)}else{E.drag.k='paint';E.drag.last=p;edStamp(p[0],p[1]);edBrush(p)}}
   else if(E.omode==='one')E.drag.k='place';
   else{edSnap('o');E.drag.k=E.omode;E.drag.last=null;edSpray(p);edBrush(p)}});
@@ -10322,13 +10365,13 @@ function edBind(ov){const E=ED,st=document.getElementById('edst');
   if(E.pinch&&E.ptr.size===2){const [a,b]=[...E.ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];E.vp.x+=c[0]-E.pinch.c[0];E.vp.y+=c[1]-E.pinch.c[1];edZoom(d/E.pinch.d,c[0],c[1]);E.pinch={d,c};return}
   const d=E.drag;if(!d)return;if(Math.hypot(e.clientX-d.s[0],e.clientY-d.s[1])>6)d.moved=true;const p=edW(e.clientX,e.clientY);
   if(d.k==='pan'){E.vp.x=d.v.x+e.clientX-d.s[0];E.vp.y=d.v.y+e.clientY-d.s[1];edView()}
-  else if(d.k==='obj'&&d.moved){if(!d.snap){d.snap=1;E.undo.push({k:'o',obj:JSON.stringify(E.obj.map(x=>x===d.o?{...x}:x))});E.dirty=true}const W=E.c*E.G,H=E.r*E.G;d.o.x=Math.max(0,Math.min(W,p[0]+d.off[0]));d.o.y=Math.max(0,Math.min(H,p[1]+d.off[1]));if(ED_DR[d.o.k])edDoorSnap(d.o);edObjsDraw()}
+  else if(d.k==='obj'&&d.moved){if(!d.snap){d.snap=1;E.undo.push({k:'o',obj:JSON.stringify(E.obj.map(x=>x===d.o?{...x}:x))});E.redo=[];E.dirty=true}const W=E.c*E.G,H=E.r*E.G;d.o.x=Math.max(0,Math.min(W,p[0]+d.off[0]));d.o.y=Math.max(0,Math.min(H,p[1]+d.off[1]));if(ED_DR[d.o.k])edDoorSnap(d.o);edObjsDraw()}
   else if(d.k==='rect')edRect(d.p,p);
   else if(d.k==='sala'){if(E.snap==='grade')edRect(d.p,p,1);else{d.b=p;const a=snapG(E,d.p),b=snapG(E,p);edSvg(`<path class="b" d="${edPath([a,[b[0],a[1]],b,[a[0],b[1]]],1)}"/><path class="a" d="${edPath([a,[b[0],a[1]],b,[a[0],b[1]]],1)}"/>`)}}
   else if(d.k==='tpl')edTplPrev(p);
   else if(d.k==='redo'){d.b=p;const P=edEllPts(d.p,p);edSvg(P?`<path class="b" d="${edPath(P,1)}"/><path class="a" d="${edPath(P,1)}"/>`:'')}
   else if(d.k==='mao'){const l=d.path[d.path.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>E.G*.08){d.path.push(p);edSvg(`<path class="b" d="${edPath(d.path)}"/><path class="a" d="${edPath(d.path)}" style="fill:none;stroke-width:${WT(E.G)}px;stroke:rgba(255,255,255,.5);stroke-dasharray:none"/>`)}}
-  else if(d.k==='pt'){if(d.moved){E.vp.x=d.v.x+e.clientX-d.s[0];E.vp.y=d.v.y+e.clientY-d.s[1];edView()}}
+  else if(d.k==='pt'||d.k==='fill'){if(d.moved){if(!d.v)d.v={...E.vp};E.vp.x=d.v.x+e.clientX-d.s[0];E.vp.y=d.v.y+e.clientY-d.s[1];edView()}}
   else if(d.k==='parede')edWallPrev(d.p,p);
   else if(d.k==='ramp')edRamp(d.p,p);
   else if(d.k==='spray'||d.k==='erase'){edSpray(p);edBrush(p)}
@@ -10337,6 +10380,7 @@ function edBind(ov){const E=ED,st=document.getElementById('edst');
  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
  if(!ED.kb){ED.kb=1;window.addEventListener('resize',()=>{if(ED.on)edView()});
   document.addEventListener('keydown',e=>{if(!ED.on||/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;
+   if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();edRedo();return}
    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();edUndo();return}
    if((e.key==='Delete'||e.key==='Backspace')&&ED.sel){e.preventDefault();edSnap('o');ED.obj=ED.obj.filter(x=>x.id!==ED.sel);ED.sel=null;edObjsDraw();edOpt()}})}}
 function edEnd(cancel){const E=ED,d=E.drag;E.drag=null;if(!d)return;
@@ -10347,7 +10391,8 @@ function edEnd(cancel){const E=ED,d=E.drag;E.drag=null;if(!d)return;
  if(d.k==='mao'){edSvg('');if(!cancel){const P=edFree(d.path);if(P)edWallChain(P,false,1)}}
  if(d.k==='parede'){edWallPrev(null);if(!cancel)edWallDo(d)}
  if(d.k==='ramp'){edRamp(null);if(!cancel)edRampDo(d)}
- if(d.k==='paint'||d.k==='rect'||d.k==='ramp'){if(d.u)d.u.rc=d.rc||null;if(!d.rc)E.undo.pop()}
+ if(d.k==='fill'&&!d.moved&&!cancel)edBucket(d);
+ if(d.k==='paint'||d.k==='rect'||d.k==='ramp'||d.k==='fill'){if(d.u)d.u.rc=d.rc||null;if(!d.rc)E.undo.pop()}
  if((d.k==='spray'||d.k==='erase')&&!d.ch)E.undo.pop();
  if(d.k==='pan'&&!d.moved&&!cancel&&E.sel){E.sel=null;edObjsDraw();edOpt()}
  if(d.k==='place'&&!d.moved&&!cancel){const k=E.tool==='tree'?E.tree:E.tool==='rock'?E.rock:E.tool==='furn'?E.furn:E.door;edSnap('o');
@@ -10435,6 +10480,48 @@ function edRect(a,b,cell){const el=document.getElementById('edrc');if(!el)return
 function edFill(d,cancel){const E=ED;if(cancel||!d.b)return;const m=E.G/EQ,sx0=Math.max(0,Math.floor(Math.min(d.p[0],d.b[0])/m)),sy0=Math.max(0,Math.floor(Math.min(d.p[1],d.b[1])/m)),sx1=Math.min(E.SW-1,Math.ceil(Math.max(d.p[0],d.b[0])/m)-1),sy1=Math.min(E.SH-1,Math.ceil(Math.max(d.p[1],d.b[1])/m)-1);
  let ch=false;for(let y=sy0;y<=sy1;y++)for(let x=sx0;x<=sx1;x++){const i=y*E.SW+x;if(E.tool!=='rel'){const tv=E.tool==='build'?E.floor:E.terr;if(E.ter[i]!==tv){E.ter[i]=tv;ch=true}}else if(E.alt[i]!==d.lv||E.rp[i]){E.alt[i]=d.lv;E.rp[i]=0;ch=true}}
  if(!ch)return;edWater(sx0,sy0,sx1,sy1);d.rc=[(sx0-1)*m-E.G*.5,(sy0-1)*m-E.G*.5,(sx1+2)*m+E.G*.5,(sy1+2)*m+E.G*.5];edRender(...d.rc)}
+// balde: muda de uma vez todo o trecho ligado ao ponto tocado que tem o mesmo chão (ou a mesma altura, no Relevo)
+function edBucket(d){const E=ED,m=E.G/EQ,SW=E.SW,SH=E.SH,x=Math.floor(d.p[0]/m),y=Math.floor(d.p[1]/m);if(x<0||y<0||x>=SW||y>=SH)return;
+ const rel=E.tool==='rel',A=rel?E.alt:E.ter,s=y*SW+x,v0=A[s],tv=rel?d.lv:(E.tool==='build'?E.floor:E.terr);if(v0===tv&&!(rel&&E.rp[s]))return;
+ const seen=new Uint8Array(SW*SH),st=[s];seen[s]=1;let x0=x,y0=y,x1=x,y1=y;
+ const go=j=>{if(!seen[j]&&A[j]===v0){seen[j]=1;st.push(j)}};
+ while(st.length){const i=st.pop(),ix=i%SW,iy=(i-ix)/SW;A[i]=tv;if(rel)E.rp[i]=0;if(ix<x0)x0=ix;if(ix>x1)x1=ix;if(iy<y0)y0=iy;if(iy>y1)y1=iy;
+  if(ix>0)go(i-1);if(ix<SW-1)go(i+1);if(iy>0)go(i-SW);if(iy<SH-1)go(i+SW)}
+ edWater(x0,y0,x1,y1);d.rc=[(x0-1)*m-E.G*.5,(y0-1)*m-E.G*.5,(x1+2)*m+E.G*.5,(y1+2)*m+E.G*.5];edArea(d.rc)}
+// redesenha uma área: pequena em blocos (sem travar o toque); grande de uma vez, em faixas, como ao abrir o mapa
+function edArea(r){const E=ED,W=E.c*E.G,H=E.r*E.G,a=(Math.min(W,r[2])-Math.max(0,r[0]))*(Math.min(H,r[3])-Math.max(0,r[1]));if(a>W*H*.35)edRenderAll();else edQueue(r[0],r[1],r[2],r[3])}
+// menu "…" do editor: grade, nome, tamanho e baixar a imagem
+function edMenu(on){const mn=document.getElementById('edmn'),b=document.querySelector('#edov [data-e=more]');if(!mn)return;mn.hidden=!on;if(b)b.setAttribute('aria-expanded',!!on)}
+// no app de Android o WebView não baixa arquivos; lá o botão some
+const edCanDl=()=>!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+function edImage(grid){const E=ED;edFlush();E.sel=null;E.selW=null;E.bake=true;edObjsDraw();E.bake=false;const G=E.G,W=E.c*G,H=E.r*G,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(E.cv,0,0);g.drawImage(E.oc,0,0);edObjsDraw();
+ if(grid){g.fillStyle='rgba(0,0,0,.28)';for(let x=0;x<=W;x+=G)g.fillRect(Math.min(W-1,x),0,1,H);for(let y=0;y<=H;y+=G)g.fillRect(0,Math.min(H-1,y),W,1)}return cv}
+function edExport(){const E=ED;let cv;try{cv=edImage(E.grid)}catch(e){toast('Não deu para gerar a imagem');return}
+ const nm=(E.nm||'mapa').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'mapa';
+ cv.toBlob(b=>{if(!b){toast('Não deu para gerar a imagem');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm+'.jpg';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(E.grid?'Imagem baixada, com a grade':'Imagem baixada, sem a grade')},'image/jpeg',.92)}
+// mudar o tamanho de um mapa pronto (só no Criador de mapas): cresce ou corta à direita e embaixo, ou igual em todos os lados
+const edRszVal=()=>[...document.querySelectorAll('#edrsz input[data-e=rszv]')].map(i=>Math.round(+i.value||0));
+function edRszOpen(){const E=ED;E.rszm=E.rszm||'br';edRszClose();const w=document.createElement('div');w.id='edrsz';w.className='edsheet';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Mudar o tamanho do mapa');
+ const fld=(i,l,v)=>`<label class="edrf"><span>${l}</span><span class="edst"><button type="button" data-e="rszs" data-v="${i}" data-d="-1" aria-label="Menos">−</button><input type="number" inputmode="numeric" min="${ED_MIN}" max="${ED_MAX}" value="${v}" data-e="rszv" data-i="${i}"><button type="button" data-e="rszs" data-v="${i}" data-d="1" aria-label="Mais">+</button></span></label>`;
+ w.innerHTML=`<div class="edshw"><div class="edshh"><b>Tamanho do mapa</b><button type="button" class="edshx" data-e="rszx" aria-label="Fechar">✕</button></div>
+  <div class="edrr">${fld(0,'Largura',E.c)}<span class="edrx">×</span>${fld(1,'Altura',E.r)}</div>
+  <div class="edseg edrm">${[['br','Direita e embaixo'],['ctr','Todos os lados']].map(([k,n])=>`<button type="button" data-e="rszm" data-v="${k}" aria-pressed="${E.rszm===k}">${n}</button>`).join('')}</div>
+  <p class="edrinfo" id="edrinf"></p><button type="button" class="edrok" data-e="rszok">Aplicar</button></div>`;
+ document.getElementById('edov').append(w);edRszUpd()}
+function edRszClose(){const w=document.getElementById('edrsz');if(w)w.remove()}
+function edRszUpd(){const E=ED,[c,r]=edRszVal(),el=document.getElementById('edrinf'),ok=document.querySelector('#edrsz [data-e=rszok]');if(!el)return;const good=edZOk(c,r);if(ok)ok.disabled=!good||(c===E.c&&r===E.r);
+ if(!good){el.className='edrinfo edrbad';el.textContent=c*r>ED_AREA&&c<=ED_MAX&&r<=ED_MAX?`Grande demais: ${c*r} quadrados. O limite é ${ED_AREA} (por exemplo 60×40 ou 48×48) para o mapa rodar bem no celular.`:`Use de ${ED_MIN} a ${ED_MAX} quadrados em cada lado.`;return}
+ const cut=c<E.c||r<E.r,ctr=E.rszm==='ctr';el.className='edrinfo';
+ el.textContent=(c===E.c&&r===E.r)?'Mude a largura ou a altura.':`${c}×${r} = ${c*r} quadrados. ${cut?(ctr?'O que ficar fora, nas bordas, é cortado.':'O que ficar fora, à direita e embaixo, é cortado.'):(ctr?'Os quadrados novos entram nas bordas, em volta do que já existe.':'Os quadrados novos entram à direita e embaixo.')} Depois disso não dá para desfazer o que veio antes.`}
+function edResize(nc,nr,ctr){const E=ED;edFlush();const G0=E.G,G=edG(nc,nr),k=G/G0,ox=ctr?Math.floor((nc-E.c)/2):0,oy=ctr?Math.floor((nr-E.r)/2):0,SW=nc*EQ,SH=nr*EQ;
+ const ter=new Uint8Array(SW*SH),alt=new Uint8Array(SW*SH),rp=new Uint8Array(SW*SH);
+ for(let y=0;y<SH;y++){const sy=y-oy*EQ;if(sy<0||sy>=E.SH)continue;for(let x=0;x<SW;x++){const sx=x-ox*EQ;if(sx<0||sx>=E.SW)continue;const i=y*SW+x,j=sy*E.SW+sx;ter[i]=E.ter[j];alt[i]=E.alt[j];rp[i]=E.rp[j]}}
+ const W=nc*G,H=nr*G,P=q=>[Math.round((q[0]+ox*G0)*k*100)/100,Math.round((q[1]+oy*G0)*k*100)/100],inn=q=>q[0]>=-.5&&q[1]>=-.5&&q[0]<=W+.5&&q[1]<=H+.5;let lost=0;
+ E.obj=E.obj.filter(o=>{const q=P([o.x,o.y]);if(!inn(q)){lost++;return false}o.x=q[0];o.y=q[1];return true});
+ E.wl=E.wl.filter(w=>{const a=P(w.a),b=P(w.b);if(!inn(a)||!inn(b)){lost++;return false}w.a=a;w.b=b;return true});
+ E.rm=(E.rm||[]).filter(q=>{const p=q.p.map(P);if(!p.every(inn))return false;q.p=p.map(v=>[Math.round(v[0]),Math.round(v[1])]);return true});
+ Object.assign(E,{c:nc,r:nr,G,SW,SH,ter,alt,rp,wd:new Float32Array(SW*SH),undo:[],redo:[],sel:null,selW:null,pts:[],dirty:true,sw:{}});
+ edWater(0,0,SW-1,SH-1);edBuild();edRenderAll();toast(`Mapa agora com ${nc}×${nr} quadrados${lost?`. ${lost} ${lost>1?'itens ficaram':'item ficou'} de fora e ${lost>1?'saíram':'saiu'}`:''}. Salve para guardar.`)}
 // ---------- clima, hora e luzes ----------
 // O mestre escolhe o clima e a hora na roda (botão Clima). Vale para todos na mesa, ao vivo.
 // Nos mapas feitos no editor, o clima usa o ambiente (m.env): a neve não cobre a água e acumula nas copas,
@@ -10725,7 +10812,7 @@ const st=document.createElement('style');st.textContent=`
 #edhost{position:fixed;inset:0;z-index:210;background:#16181d;color:#eef0f4;font-family:Inter,system-ui,sans-serif;touch-action:none}
 .lbw{padding:4px 0 34px}.lbhd p{margin:2px 2px 14px;color:var(--mut);line-height:1.5}
 .lbsec{margin:0 0 22px}.lbsec h3{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:17px}.lbsec h3 small{font-size:12px;font-weight:600;color:var(--mut);background:rgba(255,255,255,.07);border-radius:999px;padding:2px 8px}
-.lbz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lbz{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .lbzb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px 14px;border-radius:16px;border:1px solid rgba(148,163,184,.22);background:linear-gradient(160deg,rgba(16,185,129,.10),rgba(15,23,42,.6));color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
 .lbzb:hover{border-color:rgba(52,211,153,.6)}.lbzb:active{transform:scale(.97)}
 .lbzb i{display:block;width:calc(var(--w)*2.1px);height:calc(var(--h)*2.1px);max-width:100%;border-radius:5px;background:linear-gradient(135deg,#4f8f43,#3e7a35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);background-image:linear-gradient(rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(135deg,#4f8f43,#3e7a35);background-size:8.4px 8.4px,8.4px 8.4px,auto}
@@ -10746,7 +10833,14 @@ const st=document.createElement('style');st.textContent=`
 .lbcl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .lbcp{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.22);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:left;cursor:pointer}.lbcp:hover{border-color:rgba(52,211,153,.6)}.lbcp span{flex:1}.lbcp b{display:block}.lbcp small{color:var(--mut);font-size:12px}.lbcp svg{color:#34d399}
 .lbrow{display:flex;gap:8px;margin-top:12px}
-@media (max-width:560px){.lbz{gap:8px}.lbzb{padding:12px 4px}.lbzb i{width:calc(var(--w)*1.5px);height:calc(var(--h)*1.5px);background-size:6px 6px,6px 6px,auto}.lbgr{grid-template-columns:1fr}}
+.lbzc i{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;color:#34d399;line-height:0}.lbzc{border-style:dashed}
+.lbnm{display:flex;align-items:center;gap:6px;max-width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}.lbnm b{min-width:0}.lbnm svg{flex:none;color:var(--mut);opacity:.8}.lbnm:hover svg{color:#34d399;opacity:1}
+.lbcz{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:14px 0 6px}.lbcz label{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:13px;color:var(--mut);font-weight:600}.lbczx{font-size:20px;color:var(--mut);padding-bottom:10px}
+.lbst{display:flex;align-items:center;border:1px solid rgba(148,163,184,.3);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03)}.lbst button{width:40px;height:44px;border:0;background:rgba(255,255,255,.05);color:inherit;font:600 20px Inter,system-ui,sans-serif;cursor:pointer}.lbst button:active{background:rgba(52,211,153,.25)}
+.lbst input{width:56px;height:44px;border:0;background:none;color:inherit;text-align:center;font:700 18px Inter,system-ui,sans-serif;-moz-appearance:textfield;appearance:textfield}.lbst input::-webkit-inner-spin-button,.lbst input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.lbst input:focus{outline:2px solid #34d399;outline-offset:-2px}
+.lbczp{display:flex;align-items:center;justify-content:center;height:124px;margin-top:8px}.lbczp i{display:block;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);background-image:linear-gradient(rgba(0,0,0,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.2) 1px,transparent 1px),linear-gradient(135deg,#4f8f43,#3e7a35);transition:width .15s,height .15s}
+.lbczm{text-align:center;margin:8px 0 0;font-size:13px}.lbczm.lbbad{color:#fca5a5}#lbczok{flex:1}#lbczok:disabled{opacity:.45;cursor:default}
+@media (max-width:560px){.lbz{grid-template-columns:repeat(2,1fr)}.lbz{gap:8px}.lbzb{padding:12px 4px}.lbzb i{width:calc(var(--w)*1.5px);height:calc(var(--h)*1.5px);background-size:6px 6px,6px 6px,auto}.lbgr{grid-template-columns:1fr}}
 #edov{position:absolute;inset:0;z-index:20;background:#15171c;display:flex;flex-direction:column;touch-action:none}
 #edov .ttstage{flex:1;position:relative;overflow:hidden;touch-action:none}#edw{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 6px 30px rgba(0,0,0,.5)}
 #edw canvas{position:absolute;inset:0}#edgr{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(0,0,0,.28) var(--lw,1px),transparent var(--lw,1px)),linear-gradient(to bottom,rgba(0,0,0,.28) var(--lw,1px),transparent var(--lw,1px))}#edgr[hidden],#edbr[hidden]{display:none}
@@ -10767,6 +10861,17 @@ const st=document.createElement('style');st.textContent=`
 #edsv{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}#edsv .a{fill:rgba(226,83,59,.18);stroke:#fff;stroke-width:3;stroke-dasharray:10 7}#edsv .b{fill:none;stroke:rgba(0,0,0,.45);stroke-width:6}#edsv circle{fill:#e2533b;stroke:#fff;stroke-width:3}#edsv circle.f{fill:#fff;stroke:#e2533b}
 #edrc{position:absolute;border:2px dashed #fff;background:rgba(226,83,59,.18);box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}#edrc[hidden]{display:none}
 .edzoom{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 72px);bottom:auto!important;z-index:3}
+#edov .edmore{padding-left:10px;padding-right:10px;display:inline-flex;align-items:center}
+.edmenu{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 62px);z-index:6;min-width:230px;background:#252932;border:1px solid #3a3f4b;border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.5);display:flex;flex-direction:column}.edmenu[hidden]{display:none}
+.edmenu button{display:flex;align-items:center;gap:10px;border:0;background:none;color:#eef0f4;font:600 14px Inter,system-ui,sans-serif;padding:11px 12px;border-radius:10px;cursor:pointer;text-align:left}.edmenu button:hover{background:#353a45}.edmenu small{margin-left:auto;color:#9aa1ad;font-weight:600}
+.edck{width:18px;height:18px;border-radius:5px;border:2px solid #9aa1ad;flex:none;position:relative}[aria-checked=true]>.edck{background:#e2533b;border-color:#e2533b}[aria-checked=true]>.edck::after{content:'';position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.edsheet{position:absolute;inset:0;z-index:8;background:rgba(5,7,12,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px}@media (min-width:700px){.edsheet{align-items:center}}
+.edshw{width:min(440px,100%);background:#1f232b;border:1px solid #3a3f4b;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:12px}
+.edshh{display:flex;align-items:center}.edshh b{flex:1;font-size:16px}.edshx{width:36px;height:36px;border-radius:10px;border:0;background:#2a2e37;color:#eef0f4;cursor:pointer}
+.edrr{display:flex;align-items:flex-end;justify-content:center;gap:10px}.edrx{font-size:20px;color:#9aa1ad;padding-bottom:10px}.edrf{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 13px Inter,system-ui,sans-serif;color:#c7ccd6}
+.edst{display:flex;border:1px solid #3a3f4b;border-radius:12px;overflow:hidden}.edst button{width:40px;height:44px;border:0;background:#2a2e37;color:#fff;font:600 20px Inter,system-ui,sans-serif;cursor:pointer}.edst input{width:56px;height:44px;border:0;background:#1b1e25;color:#fff;text-align:center;font:700 18px Inter,system-ui,sans-serif;appearance:textfield;-moz-appearance:textfield}.edst input::-webkit-inner-spin-button,.edst input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.edrm{align-self:center}.edrinfo{margin:0;color:#c7ccd6;font-size:13px;line-height:1.45;text-align:center}.edrbad{color:#fca5a5}
+.edrok{border:0;border-radius:12px;background:#e2533b;color:#fff;font:700 15px Inter,system-ui,sans-serif;padding:12px;cursor:pointer}.edrok:disabled{opacity:.45;cursor:default}
 @media (max-width:560px){.edhide{display:none}.edopt{bottom:calc(env(safe-area-inset-bottom) + 80px)}}
 #ttpan input[type=range]{width:100%;accent-color:#e2533b}#ttpan input:not([type]){flex:1;min-width:0;background:#2a2e37;border:1px solid #3a3f4b;border-radius:10px;color:#fff;padding:10px 12px;font:500 15px Inter,system-ui,sans-serif}
 .ttrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ttrow .btn{flex:1}

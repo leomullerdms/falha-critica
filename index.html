@@ -8723,7 +8723,8 @@ function codeDlg(){let m=document.getElementById('admdlg');if(m)m.remove();m=doc
  document.body.append(m);
  m.addEventListener('click',async e=>{const t=e.target;if(t===m||t.closest('[data-admx]')){m.remove();return}
   if(t.closest('[data-admok]')){const v=document.getElementById('admci').value;if(!norm(v)){toast('Digite o código');return}
-   if(await hash(v)===HK){LS('fc_admk',norm(v));LS('fc_admoff',null);m.remove();reg().catch(()=>{});toast('Administração liberada');if(typeof openSys==='function')setTimeout(()=>openSys('adm'),80)}else toast('Código inválido')}});
+   if(await hash(v)===HK){LS('fc_admk',norm(v));LS('fc_admoff',null);m.remove();reg().catch(()=>{});toast('Administração liberada');if(typeof openSys==='function')setTimeout(()=>openSys('adm'),80);return}
+   const ok=t.closest('[data-admok]');ok.disabled=true;const r=await sisTry(norm(v)).catch(()=>false);ok.disabled=false;if(r===true)m.remove();else if(r===false)toast('Código inválido')}});
  m.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='admci'){e.preventDefault();m.querySelector('[data-admok]').click()}if(e.key==='Escape')m.remove()})}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-admcode]'):null;if(!b)return;const d=document.getElementById('fcdr');if(d){d.classList.remove('on');document.body.style.overflow='';setTimeout(()=>d.remove(),200)}setTimeout(codeDlg,120)});
 // ---------- servidor ----------
@@ -8734,21 +8735,48 @@ async function reg(){const u=me();if(!u)return false;if(LS('fc_admr')===u.uid){i
  if(a.admGet&&await a.admGet(u.uid).catch(()=>false)){LS('fc_admr',u.uid);LS('fc_admk',null);return true}
  const k=LS('fc_admk');if(!k)return false;
  await a.admReg(u.uid,{c:k,email:u.email||'',name:u.name||'',t:Date.now()});LS('fc_admr',u.uid);LS('fc_admk',null);return true}
+// ---------- código de criador: mostra só os dados de um sistema ----------
+// sisc/{hash} = código que o administrador gerou para um sistema; sisv/{uid} = conta que ativou o código (fica salvo na conta).
+// fc_sisr = {u,s,h} neste aparelho; fc_sisk = código digitado antes de entrar com Google.
+const shash=async c=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fcsis|'+norm(c)));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)};
+const sisR=()=>{try{return JSON.parse(LS('fc_sisr')||'null')}catch(e){return null}};
+const sisHas=()=>{const u=me(),r=sisR();return !!(u&&r&&r.u===u.uid&&r.s)};
+window.sisOn=()=>sisHas()||!!LS('fc_sisk');
+const sisView=()=>!admUnlocked()&&window.sisOn();
+const games=()=>(window.FC_GAMES||[]).filter(id=>typeof SYSTEMS!=='undefined'&&SYSTEMS.some(x=>x.id===id));
+const sysOf=s=>{try{return SYSTEMS.find(x=>x.id===s)||null}catch(e){return null}};
+const sysNm=s=>{const x=sysOf(s);return x?x.nome:s};
+window.admLabel=()=>{if(!sisView())return 'Administração';const r=sisR();return r&&r.s?'Dados de '+sysNm(r.s):'Dados do sistema'};
+window.admSub=()=>sisView()?'Quantas pessoas abriram o sistema':'Visitas, contas e revisão da comunidade';
+const sisSave=(u,s,h)=>LS('fc_sisr',JSON.stringify({u:u.uid,s,h}));
+async function sisTry(c){let a;try{a=await api()}catch(e){return false}const h=await shash(c);let d=null;try{d=await a.sisCodeGet(h)}catch(e){toast(errTx(e));return 'x'}
+ if(!d||!d.s)return false;const u=me();
+ if(!u){LS('fc_sisk',c);toast('Código aceito. Entre com a sua conta Google para ver os dados.');setTimeout(()=>openSys('adm'),80);return true}
+ try{await a.sisReg(u.uid,{h,s:d.s,n:u.name||'',t:Date.now()})}catch(e){toast(errTx(e));return 'x'}
+ sisSave(u,d.s,h);LS('fc_sisk',null);AS.sx={};toast('Dados de '+sysNm(d.s)+' liberados');setTimeout(()=>openSys('adm'),80);return true}
+// a cada login: registra o código pendente, ou confere na conta se o código ainda vale (o administrador pode apagar)
+async function sisSync(){const u=me();if(!u)return false;const was=sisHas();let a;try{a=await api()}catch(e){return false}
+ const k=LS('fc_sisk');
+ if(k){try{const h=await shash(k);const d=await a.sisCodeGet(h);if(d&&d.s){await a.sisReg(u.uid,{h,s:d.s,n:u.name||'',t:Date.now()});sisSave(u,d.s,h)}LS('fc_sisk',null)}catch(e){}}
+ else{try{const m=await a.sisMe(u.uid);const d=m&&m.h?await a.sisCodeGet(m.h):null;if(m&&d&&d.s===m.s)sisSave(u,m.s,m.h);else if(sisR())LS('fc_sisr',null)}catch(e){}}
+ return was!==sisHas()}
 // chamado a cada login: registra um código pendente ou recupera a marca de administrador salva na conta
-window.admSync=async()=>{const u=me();if(!u||off(u))return;if(LS('fc_admr')&&LS('fc_admr')!==u.uid)LS('fc_admr',null);
- const was=LS('fc_admr')===u.uid;try{await reg()}catch(e){}return !was&&LS('fc_admr')===u.uid};
-async function load(force){if(!force&&AS.at&&Date.now()-AS.at<6e4)return;AS.busy=true;paint();
+window.admSync=async()=>{const u=me();if(!u)return;let ch=false;try{ch=await sisSync()}catch(e){}if(off(u))return ch;if(LS('fc_admr')&&LS('fc_admr')!==u.uid)LS('fc_admr',null);
+ const was=LS('fc_admr')===u.uid;try{await reg()}catch(e){}return ch||(!was&&LS('fc_admr')===u.uid)};
+async function load(force){if(sisView()){if(!sisHas())await sisSync().catch(()=>{});const r=sisR();if(sisHas())sisLoad(r.s,force);else paint();return}
+ if(AS.tab==='sis')sisAll(force);
+ if(!force&&AS.at&&Date.now()-AS.at<6e4)return;AS.busy=true;paint();
  try{await reg().catch(()=>false);const a=await api();
   const [st,all,den,ban]=await Promise.all([a.admStats().catch(e=>({e})),a.commAll().catch(e=>({e})),a.admDen().catch(()=>[]),a.banList().catch(()=>[])]);
   if(all&&all.e)throw all.e;AS.data={st,all,den,ban};if(window.FCP&&Array.isArray(all))FCP.load(all.map(x=>x.uid)).then(ch=>{if(ch)paint()});if(AS.au)AS.au=auOf(AS.au.uid)||AS.au;AS.err.g='';AS.at=Date.now()}
  catch(e){AS.err.g=String(e&&e.message)==='local'?'local':errTx(e)}AS.busy=false;paint()}
 // ---------- telas ----------
-window.admHome=()=>{AS.det=null;AS.au=null;render();load()};
-window.admBack=()=>{if(AS.det&&AS.au){trans(()=>{AS.det=null;render();window.scrollTo(0,0)},-1);return}if(AS.au){trans(()=>{AS.au=null;AS.bf=null;render();window.scrollTo(0,0)},-1);return}if(AS.det){trans(()=>{AS.det=null;render();window.scrollTo(0,0)},-1);return}if(typeof goHub==='function')goHub()};
+window.admHome=()=>{AS.det=null;AS.au=null;AS.sd=null;render();load()};
+window.admBack=()=>{if(AS.sd&&!sisView()){trans(()=>{AS.sd=null;render();window.scrollTo(0,0)},-1);return}if(AS.det&&AS.au){trans(()=>{AS.det=null;render();window.scrollTo(0,0)},-1);return}if(AS.au){trans(()=>{AS.au=null;AS.bf=null;render();window.scrollTo(0,0)},-1);return}if(AS.det){trans(()=>{AS.det=null;render();window.scrollTo(0,0)},-1);return}if(typeof goHub==='function')goHub()};
 function render(){if(typeof SYS==='undefined'||SYS!=='adm')return;document.documentElement.classList.remove('cl','rup','op','hubm');
- const T=document.getElementById('ttl');if(T)T.textContent=AS.det?'Publicação':AS.au?'Autor':'Administração';
+ const sv=sisView(),T=document.getElementById('ttl');if(T)T.textContent=sv?'Dados do sistema':AS.sd?sysNm(AS.sd):AS.det?'Publicação':AS.au?'Autor':'Administração';
  const bk=document.getElementById('bk');if(bk)bk.hidden=false;const nav=document.getElementById('nav');if(nav)nav.hidden=true;
- app().innerHTML=AS.det?detH():AS.au?auH():homeH()}
+ app().innerHTML=sv?sisHomeH():AS.sd?`<div class="hbw adm">${sisPanelH(AS.sd,true)}</div>`:AS.det?detH():AS.au?auH():homeH()}
 const paint=()=>{if(typeof SYS!=='undefined'&&SYS==='adm')render()};
 const pend=()=>((AS.data.all||[]).filter(x=>!x.rv)).sort((a,b)=>(b.u||0)-(a.u||0));
 const denG=()=>{const g={};(AS.data.den||[]).forEach(d=>{(g[d.item]=g[d.item]||[]).push(d)});return Object.entries(g).map(([id,L])=>({id,L:L.sort((a,b)=>(b.t||0)-(a.t||0)),x:(AS.data.all||[]).find(y=>y.id===id)}))};
@@ -8757,8 +8785,8 @@ function homeH(){const u=me();
  if(!u)return `<div class="hbw"><div class="admhd"><span class="admsh" aria-hidden="true">${shield}</span><div><b>Painel do administrador</b><small>Entre com a sua conta Google para continuar.</small></div></div><div class="row"><button type="button" class="btn r" data-adu="login">Entrar com Google</button></div></div>`;
  const np=pend().length,nd=denG().length;
  return `<div class="hbw adm"><div class="admhd"><span class="admsh" aria-hidden="true">${shield}</span><div><b>Painel do administrador</b><small>${E(u.email||u.name||'')}</small></div><button type="button" class="admrf" data-adu="ref" aria-label="Atualizar"${AS.busy?' disabled':''}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="${AS.busy?'spin':''}"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
- <div class="cmtabs" role="tablist">${[['geral','Geral',0],['rev','Revisar',np],['den','Denúncias',nd],['mod','Moderação',0]].map(([k,l,n])=>`<button type="button" role="tab" data-adu="tab" data-v="${k}" aria-selected="${AS.tab===k}">${l}${n?`<i class="admbd">${n}</i>`:''}</button>`).join('')}</div>
- ${AS.err.g?`<p class="mut hbem">${E(AS.err.g)}</p><div class="row"><button type="button" class="btn" data-adu="ref">Tentar de novo</button></div>`:!AS.at?'<p class="mut hbem">Carregando…</p>':AS.tab==='geral'?geralH():AS.tab==='rev'?revH():AS.tab==='den'?denH():modH()}</div>`}
+ <div class="cmtabs" role="tablist">${[['geral','Geral',0],['sis','Sistemas',0],['rev','Revisar',np],['den','Denúncias',nd],['mod','Moderação',0]].map(([k,l,n])=>`<button type="button" role="tab" data-adu="tab" data-v="${k}" aria-selected="${AS.tab===k}">${l}${n?`<i class="admbd">${n}</i>`:''}</button>`).join('')}</div>
+ ${AS.err.g?`<p class="mut hbem">${E(AS.err.g)}</p><div class="row"><button type="button" class="btn" data-adu="ref">Tentar de novo</button></div>`:AS.tab==='sis'?sisTabH():!AS.at?'<p class="mut hbem">Carregando…</p>':AS.tab==='geral'?geralH():AS.tab==='rev'?revH():AS.tab==='den'?denH():modH()}</div>`}
 const shield='<svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3.5 26 7.5v8c0 6.4-4.3 10.8-10 13-5.7-2.2-10-6.6-10-13v-8z"/><path d="m11.5 16 3.2 3.2 6-6.4"/></g></svg>';
 const tile=(n,l,s)=>`<div class="admt"><b>${nf(n)}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`;
 function geralH(){const S=AS.data.st||{},all=AS.data.all||[],vis=(S.vis||[]),mx=Math.max(1,...vis.map(v=>v.n||0)),today=vis.length?vis[vis.length-1].n:null;
@@ -8775,6 +8803,57 @@ function geralH(){const S=AS.data.st||{},all=AS.data.all||[],vis=(S.vis||[]),mx=
  ${tau.length?`<h3 class="admh">Quem mais publica</h3><ol class="admol">${tau.map(a=>`<li><span>${E(a.n||'alguém')}<small>${nf(a.d)} downloads no total</small></span><b>${a.c}</b></li>`).join('')}</ol>`:''}
  <p class="mut admft">${miss?'Alguns números aparecem como “—” até as regras novas serem coladas no Firebase. ':''}Visitas contam cada aparelho uma vez por dia; contas são quem entrou com Google. Atualizado ${E(ago(AS.at))}.</p>
  <div class="row"><button type="button" class="btn" data-adu="out">Sair do modo administrador</button></div>`}
+// ---------- dados por sistema ----------
+const dayK=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const lastDays=n=>[...Array(n)].map((_,i)=>dayK(Date.now()-(n-1-i)*864e5));
+const sumN=L=>L.some(v=>v.n==null)&&L.every(v=>v.n==null)?null:L.reduce((a,v)=>a+(v.n||0),0);
+AS.sx={};AS.sr=null;AS.sd=null;
+async function sisLoad(s,force){const X=AS.sx[s];if(!force&&X&&X.at&&Date.now()-X.at<6e4){paint();return}AS.sx[s]=Object.assign({},X||{},{busy:true});paint();
+ try{const a=await api();const r=await a.sisDays(s,lastDays(30));const ok=r.dev!=null||r.vis.some(v=>v.n!=null);AS.sx[s]={dev:r.dev,vis:r.vis,at:Date.now(),err:ok?'':'O servidor recusou. Confira se as regras novas foram coladas no Firebase.'}}
+ catch(e){AS.sx[s]={err:String(e&&e.message)==='local'?'O painel funciona no site do app, com internet.':errTx(e),at:Date.now()}}paint()}
+async function sisAll(force){if(!force&&AS.sr&&AS.sr.at&&Date.now()-AS.sr.at<6e4){paint();return}AS.sr=Object.assign({},AS.sr||{},{busy:true});paint();
+ try{const a=await api(),D=lastDays(7);
+  const [rows,codes,users]=await Promise.all([Promise.all(games().map(async s=>{const [r,f]=await Promise.all([a.sisDays(s,D),a.sisFichas(s)]);return {s,dev:r.dev,vis:r.vis,today:r.vis[r.vis.length-1].n,s7:sumN(r.vis),fichas:f}})),a.sisCodes().catch(()=>null),a.sisUsers().catch(()=>null)]);
+  AS.sr={rows,codes,users,at:Date.now()}}
+ catch(e){AS.sr={err:String(e&&e.message)==='local'?'O painel funciona no site do app, com internet.':errTx(e),at:Date.now()}}paint()}
+const chartH=(vis,lab)=>{const mx=Math.max(1,...vis.map(v=>v.n||0));return `<div class="admch" role="img" aria-label="${E(lab)}">${vis.map((v,i)=>`<div class="admbar" title="${E(v.d.split('-').reverse().slice(0,2).join('/'))}: ${v.n==null?'—':v.n}"><i style="height:${v.n?Math.max(4,Math.round(v.n/mx*100)):0}%"></i><span>${v.n||''}</span><small>${i%2?'':E(v.d.slice(8))}</small></div>`).join('')}</div>`};
+const crestS=s=>{const x=sysOf(s);return `<em class="admsy" aria-hidden="true">${E(x?x.sigla:s.toUpperCase())}</em>`};
+const chartI='<svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27h22"/><path d="M9 23v-7M15 23V9M21 23v-10M27 23V5" transform="translate(-1 0)"/></g></svg>';
+const SISFT='Só números: ninguém é identificado. Cada aparelho conta uma vez por dia em cada sistema. A contagem começou em 15/12/2026.';
+function sisPanelH(s,adm){const X=AS.sx[s];
+ if(!X||(!X.at&&X.busy))return '<p class="mut hbem">Carregando…</p>';
+ if(X.err&&!X.vis)return `<p class="mut hbem">${E(X.err)}</p><div class="row"><button type="button" class="btn" data-adu="sref">Tentar de novo</button></div>`;
+ const v=X.vis||[],today=v.length?v[v.length-1].n:null,s7=sumN(v.slice(-7)),s30=sumN(v);
+ const row=adm&&AS.sr&&AS.sr.rows?AS.sr.rows.find(r=>r.s===s):null;
+ return `${adm?`<div class="admsyh">${crestS(s)}<div><b>${E(sysNm(s))}</b><small>O mesmo painel que o criador do sistema vê com o código</small></div></div>`:''}
+ <section class="admbig"><div><b>${nf(X.dev)}</b><span>pessoas já abriram o sistema</span></div><small>${today?'+'+nf(today)+' hoje':''}</small></section>
+ <div class="admg">${tile(today,'pessoas hoje','aparelhos')}${tile(s7,'acessos','últimos 7 dias')}${tile(s30,'acessos','últimos 30 dias')}</div>
+ ${row?`<div class="admg admg1">${tile(row.fichas,'fichas','salvas na nuvem')}</div>`:''}
+ <h3 class="admh">Pessoas por dia</h3>${chartH(v.slice(-14),'Pessoas por dia nos últimos 14 dias')}
+ <p class="mut admft">${E(SISFT)} Atualizado ${E(ago(X.at))}.</p>`}
+function sisHomeH(){const u=me(),r=sisR(),s=r&&r.s;
+ const hd=(t,sm,rf)=>`<div class="admhd"><span class="admsh" aria-hidden="true">${chartI}</span><div><b>${E(t)}</b><small>${E(sm)}</small></div>${rf?`<button type="button" class="admrf" data-adu="sref" aria-label="Atualizar"${AS.sx[s]&&AS.sx[s].busy?' disabled':''}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="${AS.sx[s]&&AS.sx[s].busy?'spin':''}"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}</div>`;
+ if(!u)return `<div class="hbw adm">${hd('Dados do sistema','Entre com a sua conta Google para continuar.')}<div class="row"><button type="button" class="btn r" data-adu="login">Entrar com Google</button></div></div>`;
+ if(!sisHas())return `<div class="hbw adm">${hd('Dados do sistema','Conferindo o código…')}<p class="mut hbem">Se demorar, confira a internet.</p></div>`;
+ return `<div class="hbw adm">${hd(sysNm(s),'Painel do criador do sistema',1)}${sisPanelH(s,false)}
+ <div class="row"><button type="button" class="btn" data-adu="sout">Tirar o código desta conta</button></div></div>`}
+const genCode=s=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8)),p=[...r].map(x=>A[x%A.length]).join('');const x=sysOf(s);return String(x?x.sigla:s).toUpperCase().replace(/[^A-Z0-9]/g,'')+'-'+p.slice(0,4)+'-'+p.slice(4)};
+function sisTabH(){const R=AS.sr;
+ if(!R||(!R.at&&R.busy))return '<p class="mut hbem">Carregando…</p>';
+ if(R.err)return `<p class="mut hbem">${E(R.err)}</p><div class="row"><button type="button" class="btn" data-adu="ref">Tentar de novo</button></div>`;
+ const rows=R.rows||[],use=[...rows].sort((a,b)=>(b.s7||0)-(a.s7||0)||(b.dev||0)-(a.dev||0)),fic=[...rows].sort((a,b)=>(b.fichas||0)-(a.fichas||0));
+ const mu=Math.max(1,...rows.map(r=>r.s7||0)),mf=Math.max(1,...rows.map(r=>r.fichas||0));
+ const top=use[0]&&use[0].s7?use[0]:null,topF=fic[0]&&fic[0].fichas?fic[0]:null,noIdx=rows.length&&rows.every(r=>r.fichas==null);
+ const li=(r,v,m,sm)=>`<li role="button" tabindex="0" data-adu="sis" data-s="${E(r.s)}">${crestS(r.s)}<span>${E(sysNm(r.s))}<small>${sm}</small><i class="admpb" aria-hidden="true"><i style="width:${v?Math.max(3,Math.round(v/m*100)):0}%"></i></i></span><b>${v==null?'—':nf(v)}</b></li>`;
+ const C=R.codes,U=R.users||[];
+ return `<div class="admg admg2"><div class="admt admt2"><span>Mais usado</span><b>${top?E(sysNm(top.s)):'—'}</b><small>${top?nf(top.s7)+' acessos em 7 dias':'Ainda sem acessos contados'}</small></div><div class="admt admt2"><span>Mais fichas</span><b>${topF?E(sysNm(topF.s)):'—'}</b><small>${topF?nf(topF.fichas)+' fichas na nuvem':noIdx?'Falta criar o índice no Firebase':'Nenhuma ficha ainda'}</small></div></div>
+ <h3 class="admh">Mais usados <small class="mut">acessos nos últimos 7 dias</small></h3><ol class="admol admrk">${use.map(r=>li(r,r.s7,mu,`hoje ${r.today==null?'—':nf(r.today)} · ${r.dev==null?'—':nf(r.dev)} pessoas no total`)).join('')}</ol>
+ <h3 class="admh">Mais fichas <small class="mut">salvas na nuvem</small></h3><ol class="admol admrk">${fic.map(r=>li(r,r.fichas,mf,r.fichas==null?'sem o índice do Firebase':'fichas de quem entrou com Google')).join('')}</ol>
+ <h3 class="admh">Códigos de criador</h3><p class="mut admtx">Quem ativa um desses códigos em “Tenho um código de acesso” vê só os números do sistema dele (o mesmo painel que abre ao tocar num sistema acima), sem nada da administração.</p>
+ ${C==null?'<p class="mut admtx">Não deu para ler os códigos. Confira se as regras novas foram coladas no Firebase.</p>':C.length?C.sort((a,b)=>(b.t||0)-(a.t||0)).map(c=>{const who=U.filter(u=>u.h===c.h);return `<section class="box admcd">${crestS(c.s)}<div><b>${E(sysNm(c.s))}</b>${c.n?`<small>${E(c.n)}</small>`:''}<code>${E(c.c||'')}</code><small>${who.length?'Ativado por '+who.map(u=>E(u.n||'uma conta')).join(', '):'Ninguém ativou ainda'}</small></div><div class="admcdb"><button type="button" class="btn" data-adu="scopy" data-c="${E(c.c||'')}">Copiar</button><button type="button" class="btn hbdel" data-adu="sdel" data-h="${E(c.h)}">Apagar</button></div></section>`}).join(''):'<p class="mut admtx">Nenhum código criado.</p>'}
+ <section class="box admgen"><b>Novo código</b><label for="admsis">Sistema</label><select id="admsis">${games().map(s=>`<option value="${E(s)}"${s==='cl'?' selected':''}>${E(sysNm(s))}</option>`).join('')}</select>
+ <label for="admsisn">Para quem</label><input id="admsisn" maxlength="60" placeholder="Ex.: criador do Clarissima"><button type="button" class="btn r" data-adu="sgen" style="width:100%;margin-top:10px">Gerar código</button></section>
+ <p class="mut admft">${E(SISFT)}${noIdx?' As fichas por sistema aparecem depois que o índice “fichas · sis” for criado no Firebase.':''} Atualizado ${E(ago(R.at))}.</p>`}
 const rowH=x=>{const n=N();return `<div class="card hbcard admrow" role="button" tabindex="0" data-adu="open" data-id="${E(x.id)}"><div class="crest hbi cm-${E(x.k)}" aria-hidden="true">${n.ICON[x.k]||'✦'}</div><div><div class="ct">${E(x.n)}</div><div class="mut">${E((n.SN[x.sis]||['',''])[1])} · ${E(n.KN[x.k]||'')} · por ${E(x.au||'alguém')} · ${E(ago(x.u||x.c))}</div></div><span class="go" aria-hidden="true">›</span></div>
  <div class="admqa"><button type="button" class="btn r" data-adu="ok" data-id="${E(x.id)}">✓ Aprovar</button><button type="button" class="btn hbdel" data-adu="rej" data-id="${E(x.id)}">Rejeitar</button></div>`};
 function revH(){const L=pend();if(!L.length)return '<div class="admempty"><b>Tudo revisado</b><p class="mut">Quando alguém publicar, aparece aqui com a marca “Não revisado”.</p></div>';
@@ -8814,8 +8893,17 @@ async function rmPosts(ap,P){for(const x of P){await ap.commDel(x.id);for(const 
 // ---------- ações ----------
 const find=id=>(AS.data.all||[]).find(x=>x.id===id);
 document.addEventListener('click',async e=>{if(typeof SYS==='undefined'||SYS!=='adm')return;const b=e.target&&e.target.closest?e.target.closest('[data-adu]'):null;if(!b)return;const d=b.dataset,a=d.adu;
- if(a==='tab'){AS.tab=d.v;render();return}
+ if(a==='tab'){AS.tab=d.v;render();if(d.v==='sis')sisAll();return}
  if(a==='ref'){load(true);return}
+ if(a==='sref'){if(sisView()){const r=sisR();if(r)sisLoad(r.s,true)}else if(AS.sd)sisLoad(AS.sd,true);return}
+ if(a==='sis'){const s=d.s;trans(()=>{AS.sd=s;render();window.scrollTo(0,0)},1);sisLoad(s);return}
+ if(a==='scopy'){try{await navigator.clipboard.writeText(d.c);toast('Código copiado')}catch(err){toast('Código: '+d.c)}return}
+ if(a==='sgen'){const s=(document.getElementById('admsis')||{}).value,n=((document.getElementById('admsisn')||{}).value||'').trim().slice(0,60);if(!s)return;b.disabled=true;
+  try{const ap=await api(),c=genCode(s),h=await shash(c),v={s,c,n,t:Date.now()};await ap.sisCodePut(h,v);AS.sr.codes=(AS.sr.codes||[]).concat([Object.assign({h},v)]);render();try{await navigator.clipboard.writeText(c)}catch(err){}toast('Código criado e copiado: '+c)}catch(err){b.disabled=false;toast(errTx(err))}return}
+ if(a==='sdel'){if(d.arm!=='1'){const o=b.textContent;b.dataset.arm='1';b.textContent='Toque de novo';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return}
+  b.disabled=true;try{const ap=await api();await ap.sisCodeDel(d.h);for(const u of (AS.sr.users||[]).filter(u=>u.h===d.h))await ap.sisUnreg(u.uid).catch(()=>{});AS.sr.codes=(AS.sr.codes||[]).filter(c=>c.h!==d.h);AS.sr.users=(AS.sr.users||[]).filter(u=>u.h!==d.h);toast('Código apagado: quem usava perde o acesso');render()}catch(err){b.disabled=false;toast(errTx(err))}return}
+ if(a==='sout'){if(d.arm!=='1'){const o=b.textContent;b.dataset.arm='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return}
+  const u=me();b.disabled=true;try{const ap=await api();if(u)await ap.sisUnreg(u.uid)}catch(err){}LS('fc_sisr',null);LS('fc_sisk',null);toast('Código tirado desta conta');if(typeof goHub==='function')goHub();return}
  if(a==='login'){if(C())C().signIn();return}
  if(a==='out'){const u=me();LS('fc_admk',null);LS('fc_admr',null);if(u)LS('fc_admoff',u.uid);toast('Modo administrador desligado neste aparelho');if(typeof goHub==='function')goHub();return}
  if(a==='open'){const x=find(d.id);if(x)trans(()=>{AS.det=x;render();window.scrollTo(0,0)},1);return}
@@ -8838,7 +8926,7 @@ document.addEventListener('click',async e=>{if(typeof SYS==='undefined'||SYS!=='
    for(const dd of (AS.data.den||[]).filter(y=>y.item===x.id))await ap.admDenDel(x.id,dd.uid).catch(()=>{});AS.data.den=(AS.data.den||[]).filter(y=>y.item!==x.id);
    toast(x.rv?'Removido da comunidade':'Rejeitado: saiu da comunidade');if(window.comDirty)comDirty();if(AS.au)AS.au=auOf(AS.au.uid)||Object.assign({},AS.au,{P:[]});if(AS.det)trans(()=>{AS.det=null;render()},-1);else render()}catch(err){b.disabled=false;toast(errTx(err))}return}
  if(a==='ign'){b.disabled=true;try{const ap=await api();for(const dd of (AS.data.den||[]).filter(y=>y.item===d.id))await ap.admDenDel(d.id,dd.uid);AS.data.den=AS.data.den.filter(y=>y.item!==d.id);toast('Denúncias descartadas');render()}catch(err){b.disabled=false;toast(errTx(err))}return}});
-document.addEventListener('keydown',e=>{if(typeof SYS==='undefined'||SYS!=='adm')return;const t=e.target;if(t&&t.matches&&t.matches('.admrow,.admau[role=button]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
+document.addEventListener('keydown',e=>{if(typeof SYS==='undefined'||SYS!=='adm')return;const t=e.target;if(t&&t.matches&&t.matches('.admrow,.admau[role=button],.admrk li')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 // entrou com Google enquanto estava no painel
 setInterval(()=>{if(typeof SYS==='undefined'||SYS!=='adm')return;const u=me(),k=u?u.uid:'';if(AS._u!==k){AS._u=k;AS.at=0;render();if(u)load(true)}},1500);
 const st=document.createElement('style');st.textContent=`
@@ -8867,6 +8955,16 @@ const st=document.createElement('style');st.textContent=`
 .admbanbtn{background:#9b1c1c!important;border-color:#9b1c1c!important}
 .admlk{background:none;border:0;padding:0;color:var(--red);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .admden{margin-bottom:12px}.admdh{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}.admdm{margin:6px 0;padding:8px 10px;background:rgba(0,0,0,.04);border-radius:8px;line-height:1.4}.admdm small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.admsy{font-style:normal;flex:none;min-width:38px;height:38px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:var(--red);color:#fff;font:800 12px Inter,system-ui,sans-serif;letter-spacing:.02em}
+.admrk li{cursor:pointer}.admrk li::before{align-self:center}.admrk li span{display:flex;flex-direction:column}.admpb{display:block;height:6px;border-radius:99px;background:rgba(127,127,127,.18);margin-top:6px;overflow:hidden}.admpb i{display:block;height:100%;background:var(--red);border-radius:99px}
+.admrk li:hover{background:rgba(127,127,127,.06)}.admh small{font-weight:500;font-size:12.5px;margin-left:4px}
+.admg2{grid-template-columns:1fr 1fr}.admt2 b{font-size:18px;margin:2px 0}.admt2>span{color:var(--mut)}.admg1{grid-template-columns:1fr}
+.admsyh{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.admsyh b{display:block;font-size:19px}.admsyh small{display:block;color:var(--mut)}
+.admcd{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap}.admcd>div:not(.admcdb){flex:1;min-width:160px}.admcd b{display:block}.admcd small{display:block;color:var(--mut);font-size:12.5px}.admcd code{display:inline-block;margin:6px 0;padding:4px 8px;border:1.5px dashed var(--line);border-radius:8px;font:800 16px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;user-select:all}
+.admcdb{display:flex;gap:8px;width:100%}.admcdb .btn{flex:1;min-height:40px}
+.adm .cmtabs{overflow-x:auto;scrollbar-width:none}.adm .cmtabs::-webkit-scrollbar{display:none}.adm .cmtabs button{flex:1 0 auto}
+@media (max-width:440px){.adm .cmtabs{gap:4px}.adm .cmtabs button{font-size:12.5px;padding:0 6px}}
+.admgen label{display:block;font-weight:700;margin:10px 0 4px}.admgen select,.admgen input{width:100%}
 @media (prefers-reduced-motion:reduce){.admrf .spin{animation:none}}`;
 document.head.append(st);
 })();
@@ -10752,7 +10850,7 @@ const SYSTEMS=[
  {id:'chat',nome:'Chat',sigla:'CHAT',menu:1,beta:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5A3.5 3.5 0 0 1 8.5 5h11A3.5 3.5 0 0 1 23 8.5v6a3.5 3.5 0 0 1-3.5 3.5H12l-5 4v-4.3A3.5 3.5 0 0 1 5 14.5z"/><path d="M26.5 12.5a3 3 0 0 1 .5 1.7v5.3a3.5 3.5 0 0 1-2 3.2V27l-4.5-3.5H15"/></g></svg>',sub:'Converse com todo mundo ou em privado',nc:1,conta:()=>0,abrir:()=>chatHome()},
  {id:'tut',nome:'Tutorial',sigla:'TUT',menu:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M13.5 12.2v7.6l6.5-3.8z" fill="currentColor"/></g></svg>',sub:'Vídeos ensinando a usar o app',nc:1,conta:()=>0,abrir:()=>tutHome()},
  {id:'road',nome:'Roadmap',sigla:'MAP',menu:1,ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3z"/><path d="M12 5v19M20 8v19"/></g></svg>',sub:'O que vem por aí no app',nc:1,conta:()=>0,abrir:()=>roadHome()},
- {id:'adm',nome:'Administração',sigla:'ADM',menu:1,hid:()=>!(window.admUnlocked&&admUnlocked()),ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3.5 26 7.5v8c0 6.4-4.3 10.8-10 13-5.7-2.2-10-6.6-10-13v-8z"/><path d="m11.5 16 3.2 3.2 6-6.4"/></g></svg>',sub:'Visitas, contas e revisão da comunidade',nc:1,conta:()=>0,abrir:()=>admHome()},
+ {id:'adm',get nome(){return window.admLabel?admLabel():'Administração'},sigla:'ADM',menu:1,hid:()=>!((window.admUnlocked&&admUnlocked())||(window.sisOn&&sisOn())),ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3.5 26 7.5v8c0 6.4-4.3 10.8-10 13-5.7-2.2-10-6.6-10-13v-8z"/><path d="m11.5 16 3.2 3.2 6-6.4"/></g></svg>',get sub(){return window.admSub?admSub():'Visitas, contas e revisão da comunidade'},nc:1,conta:()=>0,abrir:()=>admHome()},
  {id:'gm',nome:'Mestre',sigla:'GM',ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9 12 6v19l-9 3z"/><path d="M12 6l8 3v19l-8-3"/><path d="M20 9l9-3v19l-9 3"/></g><path d="M16 12.2 19.3 18H12.7z" fill="currentColor"/></svg>',sub:'Campanhas, jogadores ao vivo e combate',img:'',cls:'gm',un:['campanha','campanhas'],conta:()=>window.gmData?gmData.count():0,abrir:()=>gmHome()}
 ];
 if(window.FC_ONLY){const k=SYSTEMS.filter(s=>window.FC_ONLY.includes(s.id));SYSTEMS.length=0;SYSTEMS.push(...k)}
@@ -10775,7 +10873,7 @@ function hub(){
  window.scrollTo(0,0);
 }
 const goHub=()=>trans(hub,-1);
-function openSys(id){const s=SYSTEMS.find(x=>x.id===id);if(!s||s.lock)return;trans(()=>{SYS=id;cur=null;window.scrollTo(0,0);s.abrir()},1)}
+function openSys(id){const s=SYSTEMS.find(x=>x.id===id);if(!s||s.lock)return;try{if(window.fcSisVisit)fcSisVisit(id)}catch(e){}trans(()=>{SYS=id;cur=null;window.scrollTo(0,0);s.abrir()},1)}
 document.addEventListener('click',e=>{const l=e.target&&e.target.closest?e.target.closest('[data-lock]'):null;if(l){toast('Este sistema está bloqueado por enquanto');return}{const so=e.target&&e.target.closest?e.target.closest('[data-soon]'):null;if(so){toast('Este sistema chega daqui a pouco');return}}const c=e.target&&e.target.closest?e.target.closest('[data-sys]'):null;if(c)openSys(c.dataset.sys)});
 document.addEventListener('keydown',e=>{const c=e.target&&e.target.matches&&e.target.matches('[data-sys]')?e.target:null;if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSys(c.dataset.sys)}});
 // ===== SISTEMAS (fim) =====
@@ -10912,6 +11010,18 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   admGet:async uid=>{const d=await F.getDoc(F.doc(db_,'adm',uid));return d.exists()},
   admDen:async()=>{const s=await F.getDocs(F.collectionGroup(db_,'den'));return s.docs.map(d=>Object.assign({item:d.ref.parent.parent.id,uid:d.id},d.data()))},
   admDenDel:(item,uid)=>F.deleteDoc(F.doc(db_,'comunidade',item,'den',uid)),
+  // dados por sistema: contadores anônimos (stats_sis/{sis}.dev e stats_sis/{sis}/dias/{dia}.n) e códigos de criador (sisc/{hash} e sisv/{uid})
+  sisDays:async(s,days)=>{let dev=null;try{const g=await F.getDoc(F.doc(db_,'stats_sis',s));dev=g.exists()?g.data().dev||0:0}catch(e){}
+   const vis=await Promise.all(days.map(async d=>{try{const x=await F.getDoc(F.doc(db_,'stats_sis',s,'dias',d));return {d,n:x.exists()?x.data().n||0:0}}catch(e){return {d,n:null}}}));return {s,dev,vis}},
+  sisFichas:async s=>{try{return (await F.getCountFromServer(F.query(F.collectionGroup(db_,'fichas'),F.where('sis','==',s)))).data().count}catch(e){return null}},
+  sisCodeGet:async h=>{const d=await F.getDoc(F.doc(db_,'sisc',h));return d.exists()?d.data():null},
+  sisCodes:async()=>{const s=await F.getDocs(F.collection(db_,'sisc'));return s.docs.map(d=>Object.assign({h:d.id},d.data()))},
+  sisCodePut:(h,v)=>F.setDoc(F.doc(db_,'sisc',h),v),
+  sisCodeDel:h=>F.deleteDoc(F.doc(db_,'sisc',h)),
+  sisReg:(uid,v)=>F.setDoc(F.doc(db_,'sisv',uid),v),
+  sisMe:async uid=>{const d=await F.getDoc(F.doc(db_,'sisv',uid));return d.exists()?d.data():null},
+  sisUsers:async()=>{const s=await F.getDocs(F.collection(db_,'sisv'));return s.docs.map(d=>Object.assign({uid:d.id},d.data()))},
+  sisUnreg:uid=>F.deleteDoc(F.doc(db_,'sisv',uid)),
   admStats:async()=>{const cnt=async q=>{try{return (await F.getCountFromServer(q)).data().count}catch(e){return null}};
    const Us=F.collection(db_,'users'),t=Date.now(),D=864e5,ge=(k,v)=>F.query(Us,F.where(k,'>=',v));
    const days=[...Array(14)].map((_,i)=>{const d=new Date(t-(13-i)*D);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});
@@ -10940,6 +11050,7 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
    await delQ('sugestões enviadas',F.query(F.collection(db_,'sug'),F.where('uid','==',uid)));
    await del1('registro do código de acesso',F.doc(db_,'xsys','config','users',uid));
    await del1('registro de administrador',F.doc(db_,'adm',uid));
+   await del1('registro do código de criador',F.doc(db_,'sisv',uid));
    return [...left]},
   // LGPD: cópia dos dados da conta guardados na nuvem (portabilidade)
   exportAll:async uid=>{const o={};const g=async(k,f)=>{try{o[k]=await f()}catch(e){o[k]='não foi possível ler agora'}};const dd=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -11196,6 +11307,17 @@ setTimeout(()=>{try{if(!ON())return;const d=new Date(),day=d.getFullYear()+'-'+S
  const P='projects/'+CFG.projectId+'/databases/(default)/documents/',inc=(doc,f)=>({transform:{document:P+doc,fieldTransforms:[{fieldPath:f,increment:{integerValue:'1'}}]}});
  const w=[inc('stats_dias/'+day,'n')];if(firstDev)w.push(inc('stats/geral','dev'));
  fetch('https://firestore.googleapis.com/v1/'+P.replace(/\/documents\/$/,'/documents')+':commit?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:w})}).then(r=>{if(r.ok)ok()}).catch(()=>{})}catch(e){}},5000);
+// acessos por sistema: cada aparelho conta 1 vez por dia em cada sistema (stats_sis/{sis}/dias/{dia}.n) e 1 vez na vida (stats_sis/{sis}.dev).
+// Só números: não grava conta, nome nem aparelho.
+window.FC_GAMES=['t20','cl','rup','fm','opr','dnd','ij','rn','fu','op'];
+const VSB={};
+window.fcSisVisit=s=>{try{if(!ON()||!FC_GAMES.includes(s)||VSB[s])return;const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ let L={};try{L=JSON.parse(localStorage.getItem('fc_vsis')||'{}')||{}}catch(e){}if(L[s]===day)return;const firstDev=!L[s];VSB[s]=1;
+ const ok=()=>{try{const M=JSON.parse(localStorage.getItem('fc_vsis')||'{}')||{};M[s]=day;localStorage.setItem('fc_vsis',JSON.stringify(M))}catch(e){}},fin=()=>{delete VSB[s]};
+ if(window.FC_FBMOCK){if(FC_FBMOCK.sisVisit)Promise.resolve(FC_FBMOCK.sisVisit(s,day,firstDev)).then(ok).catch(()=>{}).then(fin);else fin();return}
+ const P='projects/'+CFG.projectId+'/databases/(default)/documents/',inc=(doc,f)=>({transform:{document:P+doc,fieldTransforms:[{fieldPath:f,increment:{integerValue:'1'}}]}});
+ const w=[inc('stats_sis/'+s+'/dias/'+day,'n')];if(firstDev)w.push(inc('stats_sis/'+s,'dev'));
+ fetch('https://firestore.googleapis.com/v1/'+P.replace(/\/documents\/$/,'/documents')+':commit?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:w})}).then(r=>{if(r.ok)ok()}).catch(()=>{}).then(fin)}catch(e){}};
 })();
 // ===== CONTA E NUVEM (fim) =====
 // ===== LOGO OFICIAL (dragão e d20, arte de @eu.juliamaria.p) =====

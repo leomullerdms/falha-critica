@@ -2132,7 +2132,8 @@ const FCM=(()=>{
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
  const T={cl:'clHome',rup:'rupHome',op:'opHome',fm:'fmHome',opr:'oprHome',dnd:'dndHome',ij:'ijHome',fu:'fuHome',rn:'rnHome',tut:'tutHome',bes:'FC_BES',besop:'FC_BESOP'};
  const has=id=>!!V[id];
- const ready=id=>!id||!V[id]||!!OK[id]||!!(T[id]&&window[T[id]]);
+ const EL={bes:'fcbes',besop:'fcbesop'}; // bestiário ainda embutido como <script type="application/json">
+ const ready=id=>!id||!V[id]||!!OK[id]||!!(T[id]&&window[T[id]])||!!(EL[id]&&document.getElementById(EL[id]));
  const url=id=>'m/'+id+'.js?v='+V[id];
  const abs=u=>new URL(u,location.href).href;
  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');

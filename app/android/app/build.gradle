@@ -14,8 +14,8 @@ android {
     defaultConfig {
         applicationId "br.app.falhacritica"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 4
-        versionName "1.0.3"
+        versionCode 5
+        versionName "1.0.4"
         // onde o app confere se há versão nova (dá para trocar num APK de teste com -PfonteVersao=...)
         buildConfigField "String", "FONTE_VERSAO", "\"" + (project.findProperty('fonteVersao') ?: 'https://falhacritica.app.br/baixar/versao-android.json') + "\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

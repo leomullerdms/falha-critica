@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='16f71aab793b',U='fcx.bin?t='+TOK;
+var TOK='60cad8ee3264',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -1158,6 +1158,33 @@ html.hubm .card.sys.gm .go{margin-left:auto;font-size:26px;color:var(--hbic)}
 .gmsv .mut{font-size:13px;margin-top:3px;line-height:1.4}
 .gmsv.host{border-color:#2f9e5e;background:color-mix(in srgb,#2f9e5e 9%,var(--card))}
 .gmsv .bkbt{margin:8px 0 0}
+/* agenda da próxima sessão */
+.agbx.on{border-color:color-mix(in srgb,var(--red) 55%,var(--line));background:color-mix(in srgb,var(--red) 6%,var(--card))}
+.agc{display:flex;gap:12px;align-items:flex-start}
+.agc-i{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--red);color:#fff}
+.agc-m{display:flex;flex-direction:column;gap:1px;min-width:0}
+.agc-m small{font:700 11px var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.agc-m b{font:700 16px var(--text);color:var(--ink)}
+.agc-f{font:700 14px var(--text);color:var(--red);font-variant-numeric:tabular-nums}
+.agc-n{margin-top:4px;font-size:13.5px;line-height:1.4;color:var(--ink);opacity:.85}
+.ag3{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}
+.ag3 button{min-width:0}
+.agl{display:flex;align-items:center;gap:5px;margin-top:3px;font:600 12.5px var(--text);color:var(--red)}
+.agl svg{width:15px;height:15px}
+.agnt{margin-top:8px;font-size:12.5px}
+.mesar small.agrow{display:flex;align-items:center;gap:5px;margin-top:2px;color:var(--red);font-weight:600}
+.agrow svg{flex:0 0 auto;width:14px;height:14px}
+.agrow span{overflow:hidden;text-overflow:ellipsis}
+.gmw a.agbtn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;margin-bottom:8px}
+#agbar{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:70;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px 16px;border:0;border-radius:16px;background:#1f6f54;color:#fff;font:inherit;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer}
+.agbar-i{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.agbar-t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+#agbar b{font-size:19px}
+#agbar .agbar-t>span{font-size:14px;font-weight:600;opacity:.95}
+#agbar small{font-size:12.5px;opacity:.85;font-variant-numeric:tabular-nums}
+#agbar>i{font-style:normal;opacity:.7}
+#agbar.ag-in{animation:ytIn .45s cubic-bezier(.2,1.6,.4,1) both}
+@media (prefers-reduced-motion:reduce){#agbar.ag-in{animation:none}}
 
 /* ===== escolha do sistema e cores por sistema ===== */
 .gmsyp{margin:4px 4px 10px;line-height:1.4;font-size:14px}
@@ -11593,7 +11620,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
-{v:'7.13',d:'16/12/2026',i:['Ficha para imprimir ou salvar em PDF: dentro da ficha, toque em Compartilhar e escolha Imprimir ou salvar em PDF. Abre uma folha branca no tamanho A4 com o nome, a foto e todas as abas da ficha, pronta para a mesa presencial. Campo vazio vira linha para escrever à mão. Dá para tirar abas da folha e escolher se vão os textos completos dos poderes. No app de Android, abra o site pelo navegador para imprimir. Vale para todos os sistemas.','Diário da campanha: o mestre ganhou a aba Diário na campanha. Depois de cada sessão, ele escreve o número, a data, um título e o resumo do que aconteceu, e pode publicar na hora ou guardar como rascunho (só ele vê). Os jogadores leem tudo numa linha do tempo pelo novo botão Diário da campanha, logo abaixo da Mesa online na ficha, que avisa quando há sessão nova. Quem entra depois na campanha recebe o diário inteiro. Vale para todos os sistemas.','Lixeira de fichas: ficha apagada não some mais na hora. Logo depois de apagar aparece o botão Desfazer, e a ficha fica 30 dias na Lixeira (no fim da lista de fichas), de onde volta com um toque em Restaurar. Depois de 30 dias ela some sozinha. A lixeira fica no aparelho onde a ficha foi apagada. Vale para todos os sistemas.','Busca e ordem na lista de fichas: com 3 fichas ou mais num sistema, aparece um campo para buscar por nome, raça ou classe (sem ligar para acento) e a escolha da ordem: última edição, nome (A a Z), mais novas ou mais antigas. A ordem escolhida fica guardada. Vale para todos os sistemas.']},
+{v:'7.13',d:'16/12/2026',i:['Agenda da próxima sessão: na aba Jogadores da campanha, o mestre marca o dia e a hora da próxima sessão, com um recado opcional. Os jogadores veem a data e a contagem regressiva na Mesa online da ficha, mesmo que o mestre esteja offline, e recebem um aviso na véspera e uma hora antes. O botão Pôr na agenda leva a sessão para o Google Agenda ou para a agenda do celular.','App de Android 1.0.4: a agenda da sessão chega como notificação do celular na véspera e uma hora antes, mesmo com o app fechado e sem internet.','Ficha para imprimir ou salvar em PDF: dentro da ficha, toque em Compartilhar e escolha Imprimir ou salvar em PDF. Abre uma folha branca no tamanho A4 com o nome, a foto e todas as abas da ficha, pronta para a mesa presencial. Campo vazio vira linha para escrever à mão. Dá para tirar abas da folha e escolher se vão os textos completos dos poderes. No app de Android, abra o site pelo navegador para imprimir. Vale para todos os sistemas.','Diário da campanha: o mestre ganhou a aba Diário na campanha. Depois de cada sessão, ele escreve o número, a data, um título e o resumo do que aconteceu, e pode publicar na hora ou guardar como rascunho (só ele vê). Os jogadores leem tudo numa linha do tempo pelo novo botão Diário da campanha, logo abaixo da Mesa online na ficha, que avisa quando há sessão nova. Quem entra depois na campanha recebe o diário inteiro. Vale para todos os sistemas.','Lixeira de fichas: ficha apagada não some mais na hora. Logo depois de apagar aparece o botão Desfazer, e a ficha fica 30 dias na Lixeira (no fim da lista de fichas), de onde volta com um toque em Restaurar. Depois de 30 dias ela some sozinha. A lixeira fica no aparelho onde a ficha foi apagada. Vale para todos os sistemas.','Busca e ordem na lista de fichas: com 3 fichas ou mais num sistema, aparece um campo para buscar por nome, raça ou classe (sem ligar para acento) e a escolha da ordem: última edição, nome (A a Z), mais novas ou mais antigas. A ordem escolhida fica guardada. Vale para todos os sistemas.']},
 {v:'7.9',d:'15/12/2026',i:['Ficha privada: dentro da ficha, o novo botão de cadeado (no topo) deixa a ficha privada. Ligada, o mestre e os outros jogadores da campanha veem só o nome do personagem e o seu, sem a ficha, os PV ou qualquer outro dado. Dá para ligar e desligar quando quiser, também pela janela Mesa online.']},
 {v:'7.8',d:'15/12/2026',i:['Correção: Ponto de Inspiração. Quem usa a versão com código (onde a regra já vem ligada na ficha de Tormenta20) não aparece mais para o mestre como “Precisa ter a regra”. A ficha avisa o mestre sozinha que o jogador tem a regra, sem precisar abrir a aba Perícias.']},
 {v:'7.7',d:'15/12/2026',i:['Criador de mapas: novo tamanho Personalizado. Escolha a largura e a altura, de 8 a 60 quadrados de cada lado (até 2400 quadrados, como 60×40). Mapas já feitos também mudam de tamanho pelo botão ⋯, crescendo ou encolhendo à direita e embaixo ou igual em todos os lados.','Criador de mapas: ferramenta Balde em Terreno, Relevo e Piso, que troca de uma vez toda a área ligada com o mesmo chão, e botão Refazer ao lado do Desfazer (Ctrl+Y no computador).','Criador de mapas: Baixar como imagem (no site e no app de PC), e os mapas da lista agora podem ser duplicados e renomeados.']},
@@ -17725,12 +17752,13 @@ function onGM(k,o){
   if(o.h&&o.h!==DEV){
    if(isHost(c)){if(o.ha&&!c.ha)gmPubSoon(c);else if((c.ha&&!o.ha)||(o.ht||0)>(c.hts||0)){c.host=o.h;c.hn=o.hn||'';c.hts=o.ht||0;c.ha=0;gmSaveNow();wakeOff();roomSync();toast('Outro aparelho virou o servidor da campanha “'+c.nome+'”');if(GMS.camp===c.id)campRender()}else gmPubSoon(c)}
    else if(c.host!==o.h||c.hn!==(o.hn||'')){c.host=o.h;c.hn=o.hn||'';c.hts=o.ht||0;gmSave();if(GMS.camp===c.id&&!GMS.view&&tabOn('jg'))campRender()}
-   if(!isHost(c)){if(Array.isArray(o.rm))c.ban=o.rm;if(o.n)c.nome=o.n}}});
+   if(!isHost(c)){if(Array.isArray(o.rm))c.ban=o.rm;if(o.n)c.nome=o.n;if('ag' in o&&JSON.stringify(c.ag||null)!==JSON.stringify(o.ag||null)){c.ag=o.ag||null;gmSave();agSync();if(GMS.camp===c.id&&!GMS.view&&tabOn('jg'))campRender()}}}});
  linksBy(k).forEach(id=>{const lk=LK[id];
-  if(Array.isArray(o.rm)&&o.rm.includes(lk.pid)){const nm=(sheetBy(id)||{}).nome||'A ficha';delete LK[id];lkSave();roomSync();toast(nm+' foi removida da campanha pelo mestre');return}
+  if(Array.isArray(o.rm)&&o.rm.includes(lk.pid)){const nm=(sheetBy(id)||{}).nome||'A ficha';delete LK[id];lkSave();roomSync();agSync();toast(nm+' foi removida da campanha pelo mestre');return}
   if(lk.cn!==o.n||lk.gmn!==o.m||(lk.sy||'')!==(o.sy||'')){lk.cn=o.n||'';lk.gmn=o.m||'';lk.sy=o.sy||'';lkSave()}
   if('ba' in o&&JSON.stringify(lk.ba||null)!==JSON.stringify(o.ba||null)){lk.ba=o.ba||null;lkSave();try{window.baseRefreshPlayer&&baseRefreshPlayer(lk.ba,lk.cn,id)}catch(e){}}
-  if('ba' in o)try{bzSyncP(id,o.ba)}catch(e){}});
+  if('ba' in o)try{bzSyncP(id,o.ba)}catch(e){}
+  if('ag' in o&&JSON.stringify(lk.ag||null)!==JSON.stringify(o.ag||null)){lk.ag=o.ag||null;lkSave();setTimeout(agCheck,800);agSync()}});
  const had=!!CBS[k];
  if('cb' in o)CBS[k]=o.cb||null;
  if('cb' in o&&had&&!o.cb){delete LASTV[k];linksBy(k).forEach(id=>{try{window.efOnEnd&&efOnEnd(sheetBy(id))}catch(e){}})}
@@ -17770,6 +17798,7 @@ function gmPub(c,only){if(c.pend||!isHost(c))return;
  // servidor assumido sozinho (ninguém respondeu) e sem combate: não manda "sem combate", para nunca apagar o combate de um servidor de verdade que só estava reconectando
  if(!(c.ha&&!(c.cb&&c.cb.ord&&c.cb.ord.length)))o.cb=cbShare(c);
  o.ba=baseOn(c)?baseShare(c):null;
+ if(!(c.ha&&!agOk(c.ag)))o.ag=agOk(c.ag)?{t:+c.ag.t,nt:c.ag.nt||''}:null;
  roomFor(c.code).pubGM(o,only)}
 let pubT=0;const gmPubSoon=c=>{clearTimeout(pubT);pubT=setTimeout(()=>gmPub(c),500)};
 // ---------- janelas (pop-ups) ----------
@@ -17793,8 +17822,103 @@ function mesaTxt(c){const lk=LK[c.id];if(!lk)return {t:'Entrar numa campanha do 
  return {t,on:n>0,cb:!!cb,me:!!cb&&cb.v===lk.pid}}
 const mesaBase=c=>{const lk=LK[c.id];if(!lk||!lk.ba||!window.baseCard)return '';const bc=baseCard(lk.ba);if(!bc)return '';
  return `<button type="button" class="mesab" data-mbase="${esc(c.id)}"><span class="mesab-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M9 20v-6h6v6"/></svg></span><span class="mst"><b>${esc(bc.t)}</b><small>${esc(bc.s)} · toque para ver</small></span><i aria-hidden="true">›</i></button>`};
+// ===== AGENDA DA PRÓXIMA SESSÃO (o mestre marca; jogadores veem a contagem e recebem aviso na véspera) =====
+const agOk=a=>!!(a&&+a.t>0),agVivo=a=>agOk(a)&&+a.t>Date.now()-4*36e5;
+const agDia=t=>{const d=new Date(+t),h=new Date();h.setHours(0,0,0,0);const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-h)/864e5);return n===0?'hoje':n===1?'amanhã':n===-1?'ontem':''};
+const agHora=t=>new Date(+t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const agFmt=t=>{const r=agDia(t),d=new Date(+t);return (r?r[0].toUpperCase()+r.slice(1)+', '+d.toLocaleDateString('pt-BR',{weekday:'long'}):d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,x=>x.toUpperCase()))+' às '+agHora(t)};
+const agCurto=t=>{const r=agDia(t),d=new Date(+t);return (r||d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.,',','))+' às '+agHora(t)};
+function agFalta(t){const ms=+t-Date.now();if(ms<=0)return ms>-4*36e5?'A sessão começou!':'A sessão já passou';
+ const s=Math.floor(ms/1e3),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+ if(d)return 'Faltam '+d+(d>1?' dias':' dia')+(h?' e '+h+' h':'');
+ if(h)return 'Faltam '+h+' h'+(m?' e '+m+' min':'');
+ return 'Faltam '+(m?m+' min e ':'')+x+' s'}
+// contagem que se atualiza sozinha: qualquer elemento com data-agt="<horário>"
+setInterval(()=>{document.querySelectorAll('[data-agt]').forEach(el=>{const v=agFalta(+el.dataset.agt);if(el.textContent!==v)el.textContent=v})},1000);
+const AGI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>';
+const agCard=(a,btns)=>`<div class="agc"><span class="agc-i">${AGI}</span><div class="agc-m"><small>Próxima sessão</small><b>${esc(agFmt(a.t))}</b><span class="agc-f" data-agt="${+a.t}">${esc(agFalta(a.t))}</span>${a.nt?`<div class="agc-n">${esc(a.nt)}</div>`:''}</div></div>${btns||''}`;
+// mestre: caixa na aba Jogadores
+function agBox(c){const a=c.ag;
+ if(!agVivo(a))return `<div class="gmsv agbx"><b>Próxima sessão</b><div class="mut">${agOk(a)?'A sessão marcada já passou. ':''}Marque o dia e a hora: os jogadores veem a contagem regressiva na Mesa online e recebem um aviso na véspera.</div><div class="bkbt"><button type="button" class="go" data-gm="ag">Marcar a próxima sessão</button></div></div>`;
+ return `<div class="gmsv agbx on">${agCard(a)}<div class="bkbt ag3"><button type="button" data-gm="ag">Mudar</button><button type="button" data-gm="agcal">Pôr na agenda</button><button type="button" data-gm="agx">Desmarcar</button></div></div>`}
+const agPad=n=>String(n).padStart(2,'0'),agYmd=d=>d.getFullYear()+'-'+agPad(d.getMonth()+1)+'-'+agPad(d.getDate());
+function agEdit(c){const old=c.ag;let d;
+ if(agOk(old)){d=new Date(+old.t);while(d.getTime()<Date.now())d.setDate(d.getDate()+7)}
+ else{d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(20,0,0,0)}
+ popOpen('agw','Próxima sessão',`<p class="mut">Os jogadores da campanha veem a data e a contagem regressiva na Mesa online da ficha e recebem um aviso na véspera e uma hora antes.</p>
+<div class="g2"><div><label for="agd">Dia</label><input id="agd" class="gmi" type="date" value="${agYmd(d)}" min="${agYmd(new Date())}"></div><div><label for="agh">Hora</label><input id="agh" class="gmi" type="time" value="${agPad(d.getHours())}:${agPad(d.getMinutes())}"></div></div>
+<label for="agn">Recado para os jogadores (opcional)</label><input id="agn" class="gmi" maxlength="120" placeholder="Ex.: no Discord, tragam as fichas atualizadas" value="${esc(agOk(old)?old.nt||'':'')}" autocomplete="off">
+<div class="bkbt"><button type="button" class="go" data-gmp="ok">${agVivo(old)?'Salvar a nova data':'Marcar sessão'}</button></div>`,act=>{
+  if(act!=='ok')return;const dv=(document.getElementById('agd')||{}).value,hv=(document.getElementById('agh')||{}).value||'20:00';
+  const t=dv?new Date(dv+'T'+hv).getTime():NaN;
+  if(!(t>0)){toast('Escolha o dia da sessão');return}
+  if(t<Date.now()-6e4){toast('Esse horário já passou');return}
+  c.ag={t,nt:((document.getElementById('agn')||{}).value||'').trim().slice(0,120)};gmSaveNow();gmPub(c);agVisto(FC.norm(c.code),t);agSync();popClose('agw');
+  toast(c.pl&&Object.keys(c.pl).length?'Sessão marcada. Os jogadores já recebem a data':'Sessão marcada');if(GMS.camp===c.id)campRender()})}
+function agDel(c){popOpen('agdw','Desmarcar a sessão',`<div class="bkc"><b>Desmarcar a sessão de ${esc(agCurto(c.ag.t))}?</b><div class="mut">A data some da Mesa online dos jogadores e ninguém recebe o aviso.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Desmarcar</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
+  if(a!=='ok')return;c.ag=null;gmSaveNow();gmPub(c);agSync();popClose('agdw');toast('Sessão desmarcada');if(GMS.camp===c.id)campRender()})}
+// pôr na agenda do celular ou do computador: Google Agenda ou arquivo .ics (iPhone, Outlook, Samsung), os dois com lembrete na véspera
+const agUtc=t=>new Date(+t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+const agIcsTxt=s=>String(s||'').replace(/[\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+function agCal(a,cn){if(!agOk(a))return;const t0=+a.t,t1=t0+4*36e5,tit='Sessão de RPG: '+(cn||'Campanha'),det=(a.nt?a.nt+'\n\n':'')+'Falha Crítica: '+location.origin+'/';
+ const g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(tit)+'&dates='+agUtc(t0)+'/'+agUtc(t1)+'&details='+encodeURIComponent(det);
+ popOpen('agcw','Pôr na agenda',`<p class="mut">A agenda do aparelho avisa você na véspera e uma hora antes, mesmo com o app fechado.</p><div class="bkbt"><a class="btn r agbtn" href="${esc(g)}" target="_blank" rel="noopener">Google Agenda</a><button type="button" data-gmp="ics">Baixar arquivo de agenda (.ics)</button></div><p class="mut">O arquivo abre no iPhone, no Outlook e na agenda da maioria dos celulares.</p>`,act=>{
+  if(act!=='ics')return;
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Falha Critica//Agenda//PT','BEGIN:VEVENT','UID:'+t0+'-'+Math.abs([...(cn||'')].reduce((h,ch)=>h*31+ch.charCodeAt(0)|0,7))+'@falhacritica','DTSTAMP:'+agUtc(Date.now()),'DTSTART:'+agUtc(t0),'DTEND:'+agUtc(t1),'SUMMARY:'+agIcsTxt(tit),'DESCRIPTION:'+agIcsTxt(det),
+   'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+agIcsTxt('Amanhã: '+tit),'END:VALARM','BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:'+agIcsTxt('Em 1 hora: '+tit),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const fn='sessao-'+((cn||'campanha').normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'campanha')+'.ics';
+  (async()=>{try{if(window.claude&&claude.use){const D=await claude.use('downloads');if(D){await D.save({filename:fn,data:ics});popClose('agcw');return}}}catch(e){}
+   try{const f=new File([ics],fn,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[f],title:tit});popClose('agcw');return}}catch(e){if(e&&e.name==='AbortError')return}
+   try{const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));el.download=fn;document.body.append(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove()},1500);popClose('agcw');toast('Arquivo baixado. Abra para pôr na agenda')}catch(e){toast('Não consegui baixar o arquivo')}})()})}
+// jogador: cartão na janela Mesa online
+const agNotOk=()=>'Notification' in window&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+function agPHtml(lk){if(!lk||!agVivo(lk.ag))return '';
+ const nb=agNotOk()&&Notification.permission==='default'?'<button type="button" data-gmp="agnot">Receber como notificação</button>':'';
+ return `<div class="bkc agbx on">${agCard(lk.ag)}${agLN()?'<div class="mut agnt">O celular avisa na véspera e 1 h antes, mesmo com o app fechado.</div>':''}<div class="bkbt"><button type="button" data-gmp="agcal">Pôr na minha agenda</button>${nb}</div></div>`}
+// app de Android (1.0.4 em diante): notificações do próprio celular na véspera e 1 h antes, que chegam com o app fechado e sem internet
+const K_AGN='fc_agn';
+const agLN=()=>{try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;if(C.isPluginAvailable&&!C.isPluginAvailable('LocalNotifications'))return null;return (C.Plugins&&C.Plugins.LocalNotifications)||null}catch(e){return null}};
+const agId=x=>{let h=7;for(const ch of x)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h%2000000000)+1};
+let agST=0;const agSync=()=>{clearTimeout(agST);agST=setTimeout(agSyncNow,1500)};
+async function agSyncNow(){const N=agLN();if(!N)return;
+ try{const now=Date.now(),L=[],seen=new Set();
+  Object.keys(LK).forEach(id=>{const lk=LK[id];if(lk&&agOk(lk.ag))L.push([FC.norm(lk.code),lk.cn,lk.ag])});
+  GM.camps.forEach(c=>{if(agOk(c.ag))L.push([FC.norm(c.code),c.nome,c.ag])});
+  const want=[];
+  L.forEach(([k,cn,a])=>{const t=+a.t;if(seen.has(k+'|'+t))return;seen.add(k+'|'+t);
+   [['v',t-864e5,'Amanhã tem sessão!','Amanhã às '+agHora(t)],['h',t-36e5,'A sessão começa em 1 hora','Às '+agHora(t)]].forEach(([st,at,tit,quando])=>{
+    if(at<=now+3e4)return;want.push({id:agId(k+'|'+t+'|'+st),title:tit,body:(cn||'Campanha')+' · '+quando+(a.nt?'\n'+a.nt:''),largeBody:(cn||'Campanha')+' · '+quando+(a.nt?'\n'+a.nt:''),schedule:{at:new Date(at),allowWhileIdle:true},smallIcon:'ic_stat_fc',iconColor:'#c9403d',extra:{fcag:1}})})});
+  const old=rdJ(K_AGN,{ids:[]}).ids||[],nids=want.map(x=>x.id),fora=old.filter(i=>!nids.includes(i));
+  if(fora.length)await N.cancel({notifications:fora.map(id=>({id}))});
+  if(want.length){let p=await N.checkPermissions();if(p&&p.display==='prompt'||p&&p.display==='prompt-with-rationale')p=await N.requestPermissions();
+   if(!p||p.display!=='granted'){localStorage.setItem(K_AGN,JSON.stringify({ids:[]}));return}
+   await N.schedule({notifications:want})}
+  localStorage.setItem(K_AGN,JSON.stringify({ids:nids}))}catch(e){try{console.warn('agenda: notificação',e&&e.message||e)}catch(x){}}}
+setTimeout(agSync,5000);
+// aviso na véspera (até 24 h antes) e 1 h antes, uma vez cada, enquanto o app estiver aberto
+const K_AGV='fc_agv';
+// quem acabou de marcar não precisa ser avisado da etapa em que já está
+function agVisto(k,t){const f=+t-Date.now();if(f<=0||f>864e5)return;const V=rdJ(K_AGV,{});V[k+'|'+t]=f<=36e5?'h':'v';try{localStorage.setItem(K_AGV,JSON.stringify(V))}catch(e){}}
+function agAviso(cn,t,st){const r=agDia(t),tit=st==='h'?'A sessão começa já já!':r==='hoje'?'Hoje tem sessão!':'Amanhã tem sessão!',sub=(cn||'Campanha')+' · '+(r?r+' ':'')+'às '+agHora(t);
+ let el=document.getElementById('agbar');if(!el){el=document.createElement('button');el.id='agbar';el.type='button';el.addEventListener('click',()=>el.remove());document.body.append(el)}
+ el.innerHTML=`<span class="agbar-i">${AGI}</span><span class="agbar-t"><b>${esc(tit)}</b><span>${esc(sub)}</span><small data-agt="${+t}">${esc(agFalta(t))}</small></span><i aria-hidden="true">✕</i>`;el.classList.remove('ag-in');void el.offsetWidth;el.classList.add('ag-in');
+ clearTimeout(agAviso.t);agAviso.t=setTimeout(()=>{const e=document.getElementById('agbar');if(e)e.remove()},15000);
+ try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ if(agNotOk()&&Notification.permission==='granted'){const o={body:sub,icon:'img/apple-touch.png',tag:'fcag'+t};
+  (navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration():Promise.resolve(null)).then(r=>{if(r&&r.showNotification)return r.showNotification(tit,o);new Notification(tit,o)}).catch(()=>{try{new Notification(tit,o)}catch(e){}})}}
+function agCheck(){if(RO)return;const now=Date.now(),L=[],V=rdJ(K_AGV,{});
+ Object.keys(LK).forEach(id=>{const lk=LK[id];if(lk&&agOk(lk.ag))L.push([FC.norm(lk.code),lk.cn,+lk.ag.t])});
+ GM.camps.forEach(c=>{if(agOk(c.ag))L.push([FC.norm(c.code),c.nome,+c.ag.t])});
+ let ch=false,show=null;const seen=new Set();
+ L.forEach(([k,cn,t])=>{const key=k+'|'+t;if(seen.has(key))return;seen.add(key);const f=t-now;if(f<=0||f>864e5)return;
+  const st=f<=36e5?'h':'v';if(V[key]===st||(V[key]==='h'))return;V[key]=st;ch=true;if(!show||t<show[1])show=[cn,t,st]});
+ Object.keys(V).forEach(key=>{if(+key.split('|')[1]<now-864e5){delete V[key];ch=true}});
+ if(ch)try{localStorage.setItem(K_AGV,JSON.stringify(V))}catch(e){}
+ if(show)agAviso(...show);
+ if(Object.keys(LK).length)try{mesaRefresh()}catch(e){}}
+setInterval(agCheck,30000);setTimeout(agCheck,4000);
 const mesaRow=c=>{if(RO||!c||!c.id)return '';const m=mesaTxt(c);
- return `<button type="button" class="mesar${LK[c.id]?' lk':''}${m.on?' on':''}${m.cb?' cb':''}${m.me?' me':''}" data-mesa="${esc(c.id)}"><span class="msd" aria-hidden="true"></span><span class="mst"><b>${m.cb?'Combate em andamento':'Mesa online'}</b><small>${esc(m.t)}</small></span><i aria-hidden="true">›</i></button>`+mesaBase(c)+mesaDia(c)};
+ return `<button type="button" class="mesar${LK[c.id]?' lk':''}${m.on?' on':''}${m.cb?' cb':''}${m.me?' me':''}" data-mesa="${esc(c.id)}"><span class="msd" aria-hidden="true"></span><span class="mst"><b>${m.cb?'Combate em andamento':'Mesa online'}</b><small>${esc(m.t)}</small>${!m.cb&&LK[c.id]&&agVivo(LK[c.id].ag)?`<small class="agrow">${AGI}<span>Próxima sessão: ${esc(agCurto(LK[c.id].ag.t))}</span></small>`:''}</span><i aria-hidden="true">›</i></button>`+mesaBase(c)+mesaDia(c)};
 function mesaRefresh(){const b=document.querySelector('.mesar');if(!b||RO)return;const c=sheetBy(b.dataset.mesa);if(!c)return;const t=document.createElement('div');t.innerHTML=mesaRow(c);const ns=[...t.children];if(!ns.length)return;let o=b.nextElementSibling;while(o&&o.classList.contains('mesab')){const nx=o.nextElementSibling;o.remove();o=nx}b.replaceWith(...ns)}
 const bar=(a,m,l)=>`<div class="vb pv"><i style="width:${pct(a,m)}%"></i><span>${l} ${a}/${m}</span></div>`;
 // jogador: o combate que o mestre liberou
@@ -17835,7 +17959,7 @@ function mesaHtml(){const c=sheetBy(MS.sid);if(!c)return '';const lk=LK[c.id];
  const con=n?`conectado (${n} de ${tot} servidores)`:'sem conexão com os servidores'+(blocked(e)?'.'+NETHINT:'');
  let h='';
  if(MS.conf)return `<div class="bkc"><b>Sair da campanha “${esc(lk.cn||'sem nome')}”?</b><div class="mut">O mestre deixa de ver este personagem. A ficha continua com você, sem nenhuma alteração.</div><div class="bkbt"><button type="button" class="go" data-gmp="leave2">Sair da campanha</button><button type="button" data-gmp="cancel">Cancelar</button></div></div>`;
- if(found){h+=cbPHtml(FC.norm(lk.code),lk,c)+sysWarn(lk,c);const ms=mestreSt(FC.norm(lk.code),e);h+=`<div class="bkc"><b>${esc(lk.cn)}</b><div class="mut">${lk.gmn?'Mestre: '+esc(lk.gmn)+(ms?' ('+ms+')':'')+' · ':ms?'Mestre '+ms+' · ':''}${con}</div></div>`;const dk=FC.norm(lk.code),dn=drL(dk).length,dv=drNew(dk);if(dn)h+=`<button type="button" class="btn msdr" data-gmp="dia">Ler o diário da campanha (${dn}${dn>1?' sessões':' sessão'}${dv?', '+dv+(dv>1?' novas':' nova'):''})</button>`}
+ if(found){h+=cbPHtml(FC.norm(lk.code),lk,c)+sysWarn(lk,c);const ms=mestreSt(FC.norm(lk.code),e);h+=`<div class="bkc"><b>${esc(lk.cn)}</b><div class="mut">${lk.gmn?'Mestre: '+esc(lk.gmn)+(ms?' ('+ms+')':'')+' · ':ms?'Mestre '+ms+' · ':''}${con}</div></div>`+agPHtml(lk);const dk=FC.norm(lk.code),dn=drL(dk).length,dv=drNew(dk);if(dn)h+=`<button type="button" class="btn msdr" data-gmp="dia">Ler o diário da campanha (${dn}${dn>1?' sessões':' sessão'}${dv?', '+dv+(dv>1?' novas':' nova'):''})</button>`}
  else if(waiting)h+=`<div class="bkc"><b>Procurando a campanha…</b><div class="mut">${con}. Isso leva alguns segundos.</div></div>`;
  else h+=`<div class="bkc"><b>Ainda não encontrei essa campanha</b><div class="mut">${n?'Confira o código com o mestre e veja se ele abriu a campanha no app dele.':'Sem conexão com os servidores. Verifique a internet; a ficha será enviada assim que conectar.'}</div><div class="bkbt"><button type="button" class="go" data-gmp="retry">Tentar de novo</button><button type="button" data-gmp="leave2">Desfazer e trocar o código</button></div></div>`;
  h+=`<div class="hb"><div>Código: <b>${esc(FC.norm(lk.code).replace(/(.{4})(?=.)/g,'$1-'))}</b></div><div>Última ficha enviada: <b>${esc(ago(lk.sent))}</b></div><div>Seu nome na mesa: <b>${esc(lk.jn||c.jogador||'—')}</b></div></div>`;
@@ -17866,7 +17990,9 @@ function mesaOpen(sid){MS.sid=sid;MS.conf=false;MSH=mesaHtml();
   else if(a==='retry'){const lk=LK[c.id];lk.t=Date.now();lkSave();const e=RM.get(FC.norm(lk.code));if(e)e.room.poke();pushOne(c.id,true);mesaPopRender(true);clearTimeout(msT);msT=setTimeout(mesaPopRender,8300)}
   else if(a==='leave'){MS.conf=true;mesaPopRender(true)}
   else if(a==='cancel'){MS.conf=false;mesaPopRender(true)}
-  else if(a==='leave2'){const lk=LK[c.id];if(lk){roomFor(lk.code).clearP(lk.pid);delete LK[c.id];delete LAST[c.id];lkSave();roomSync()}MS.conf=false;mesaPopRender(true);mesaRefresh();toast('Você saiu da campanha')}
+  else if(a==='leave2'){const lk=LK[c.id];if(lk){roomFor(lk.code).clearP(lk.pid);delete LK[c.id];delete LAST[c.id];lkSave();roomSync();agSync()}MS.conf=false;mesaPopRender(true);mesaRefresh();toast('Você saiu da campanha')}
+  else if(a==='agcal'){const lk=LK[c.id];if(lk)agCal(lk.ag,lk.cn)}
+  else if(a==='agnot'){try{Notification.requestPermission().then(p=>{toast(p==='granted'?'Pronto: o aviso também chega como notificação':'As notificações ficaram bloqueadas neste navegador');mesaPopRender(true)})}catch(e){}}
   else if(a==='srv')srvOpen()})}
 // ---------- conexão (servidor próprio, avançado) ----------
 function srvOpen(){
@@ -17897,7 +18023,7 @@ function gmHome(){gedStop();wakeOff();SYS='gm';GMS.camp=null;GMS.view=null;ROset
  $('#ttl').textContent='Mestre · '+sx.sg;$('#bk').setAttribute('aria-label','Voltar à escolha do sistema');
  const L=GM.camps.filter(c=>c.sy===GMS.sys);
  $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-gm="new">+ Nova campanha</button><button class="btn" data-gm="join">Já tenho um código</button></div>`+
- (L.length?L.map(c=>{const n=Object.keys(c.pl).length;return `<div class="card" role="button" tabindex="0" data-gm="open" data-id="${esc(c.id)}"><div class="crest" aria-hidden="true">${esc(ini1(c.nome))}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${n?n+(n>1?' jogadores':' jogador'):'Nenhum jogador ainda'} · ${c.pend?'procurando…':isHost(c)?'servidor neste aparelho':'servidor em outro aparelho'}</div></div><button class="btn" data-gm="del" data-id="${esc(c.id)}" aria-label="Apagar campanha" style="min-width:38px;padding:0">✕</button></div>`}).join(''):`<div class="empty"><div class="big">Nenhuma campanha de ${esc(sx.nome)}</div><p>Crie uma campanha, passe o código para os jogadores e acompanhe as fichas de todo mundo ao vivo.</p></div>`)+
+ (L.length?L.map(c=>{const n=Object.keys(c.pl).length;return `<div class="card" role="button" tabindex="0" data-gm="open" data-id="${esc(c.id)}"><div class="crest" aria-hidden="true">${esc(ini1(c.nome))}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${n?n+(n>1?' jogadores':' jogador'):'Nenhum jogador ainda'} · ${c.pend?'procurando…':isHost(c)?'servidor neste aparelho':'servidor em outro aparelho'}</div>${agVivo(c.ag)?`<div class="agl">${AGI} Próxima sessão: ${esc(agCurto(c.ag.t))}</div>`:''}</div><button class="btn" data-gm="del" data-id="${esc(c.id)}" aria-label="Apagar campanha" style="min-width:38px;padding:0">✕</button></div>`}).join(''):`<div class="empty"><div class="big">Nenhuma campanha de ${esc(sx.nome)}</div><p>Crie uma campanha, passe o código para os jogadores e acompanhe as fichas de todo mundo ao vivo.</p></div>`)+
  `<div class="row" style="margin:18px 2px 6px"><button class="btn" data-gm="srv">Conexão (avançado)</button></div>`;
  try{$('#app').insertAdjacentHTML('beforeend',bkFoot())}catch(e){}
  window.scrollTo(0,0)}
@@ -17918,7 +18044,7 @@ function joinCamp(){popOpen('gjw','Abrir campanha com código',`<p class="mut">U
   setTimeout(()=>claim(0),9000)})}
 function delCamp(id){const c=GM.camps.find(x=>x.id===id);if(!c)return;
  popOpen('gdw','Apagar campanha',`<div class="bkc"><b>Apagar “${esc(c.nome)}”?</b><div class="mut">As anotações, o combate e as fichas guardadas dos jogadores somem deste aparelho. As fichas dos jogadores não são afetadas.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Apagar campanha</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
-  if(a!=='ok')return;GM.camps=GM.camps.filter(x=>x.id!==id);(GM.gone||(GM.gone={}))[id]=Date.now();gmSaveNow();popClose('gdw');roomSync();gmHome()})}
+  if(a!=='ok')return;GM.camps=GM.camps.filter(x=>x.id!==id);(GM.gone||(GM.gone={}))[id]=Date.now();gmSaveNow();agSync();popClose('gdw');roomSync();gmHome()})}
 // ---------- mestre: dentro da campanha ----------
 const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Bestiário'],['ba','Base'],['qd','Quadro'],['rl','Rolagens'],['dr','Diário'],['nt','Notas']];
 const baseOn=c=>!!(c&&(c.sy||'t20')==='t20'&&c.base&&c.base.on&&Array.isArray(c.base.cm)&&window.baseTab&&(c.compl||[]).includes('ha')&&((c.regras||{}).ha||[]).includes('base'));
@@ -18088,7 +18214,7 @@ function tabJg(c){
  const ids=Object.keys(c.pl).sort((a,b)=>{const A=c.pl[a],B=c.pl[b];return (isOn(B)-isOn(A))||(smOf(A).n||'').localeCompare(smOf(B).n||'','pt-BR')});
  const s=stTxt(c);
  let h=`<div class="gmk"><div class="gmk-l">Código da campanha · ${esc(sysOf(c).nome)}</div><div class="gmk-c">${esc(fmtCode(c.code))}</div><div class="gmk-b"><button type="button" class="btn r" data-gm="invite">${navigator.share?'Compartilhar convite':'Copiar convite'}</button><button type="button" class="btn" data-gm="code">Copiar código</button></div><div class="gmk-s ${s.on?'on':'off'}" id="gmst">${esc(s.t)}</div></div>`;
- h+=hostBox(c);
+ h+=hostBox(c)+agBox(c);
  h+=`<button type="button" class="mdsend" data-gm="media"><span class="mdsend-i" aria-hidden="true">${MDICO}</span><span><b>Enviar imagem ou documento</b><small>Abre na hora na tela dos jogadores</small></span></button><div class="gmh"><b>Jogadores</b><span>${ids.length?ids.length+(ids.length>1?' fichas':' ficha'):''}</span></div><div id="gmlist">${listHtml(c,ids)}</div>`;
  return h}
 function grpHtml(c,ids){if(!ids.length)return '';const M=ids.map(id=>({id,m:smOf(c.pl[id]),on:isOn(c.pl[id])}));const L=slOf(c.sy||M[0].m.sis);
@@ -18563,6 +18689,7 @@ document.addEventListener('click',e=>{
  else if(a==='open')campOpen(d.id);
  else if(a==='del'){e.stopPropagation();delCamp(d.id)}
  else if(a==='invite')invite(true);
+ else if(a==='ag'){const c=camp();if(c)agEdit(c)}else if(a==='agx'){const c=camp();if(c&&agOk(c.ag))agDel(c)}else if(a==='agcal'){const c=camp();if(c)agCal(c.ag,c.nome)}
  else if(a==='media')mdOpen();
  else if(a==='code'){copyTxt(fmtCode((camp()||{}).code||'')).then(ok=>toast(ok?'Código copiado':'Não consegui copiar'))}
  else if(a==='view')viewOpen(d.pid);

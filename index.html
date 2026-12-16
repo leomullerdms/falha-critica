@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='131232c09c6c',U='fcx.bin?t='+TOK;
+var TOK='9bf15553363b',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -4071,7 +4071,12 @@ const SK=[["atletismo","Atletismo","for",""],["luta","Luta","for",""],
 const $=s=>document.querySelector(s);
 const load=()=>{try{return JSON.parse(localStorage.getItem('t20fichas')||'[]')}catch(e){return[]}};
 let db=load(),cur=null,tab='geral';
-const save=()=>{try{localStorage.setItem('t20fichas',JSON.stringify(db))}catch(e){}try{bkTick()}catch(e){}try{mesaTick()}catch(e){}};
+// data da última edição de cada ficha (para ordenar a lista): compara cada ficha com a versão salva antes
+const FCED={c:null,m:null};window.fcEdGet=id=>{if(!FCED.m){try{FCED.m=JSON.parse(localStorage.getItem('fcFichaEd')||'{}')||{}}catch(e){FCED.m={}}}return FCED.m[id]||0};
+function fcEdStamp(L){const P=L.map(x=>{const j=JSON.stringify(x);return j===undefined?'null':j});try{fcEdGet('');if(!FCED.c){FCED.c=new Map();load().forEach(x=>{if(x&&x.id)FCED.c.set(x.id,JSON.stringify(x))})}
+ const now=Date.now(),ids=new Set();let ch=0;L.forEach((x,i)=>{if(!x||!x.id)return;ids.add(x.id);if(FCED.c.get(x.id)!==P[i]){FCED.m[x.id]=now;FCED.c.set(x.id,P[i]);ch=1}});
+ Object.keys(FCED.m).forEach(k=>{if(!ids.has(k)){delete FCED.m[k];ch=1}});if(ch)localStorage.setItem('fcFichaEd',JSON.stringify(FCED.m))}catch(e){}return '['+P.join(',')+']'}
+const save=()=>{try{localStorage.setItem('t20fichas',fcEdStamp(db))}catch(e){}try{bkTick()}catch(e){}try{mesaTick()}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],cur);
 const set=(p,v)=>{const a=p.split('.');let o=cur;while(a.length>1){const k=a.shift();o=o[k]??={}}o[a[0]]=v};
@@ -5593,6 +5598,47 @@ html.ro .fcfa .fcfb{display:none}
 document.head.append(st);
 })();
 // ===== FOTO DO PERSONAGEM (fim) =====
+// ===== BUSCA E ORDEM NA LISTA DE FICHAS =====
+// Com 3 fichas ou mais no sistema, aparece um campo de busca e a ordem (última edição, nome, mais novas, mais antigas).
+// A data da última edição vem de fcEdStamp (chamado pelo save); fichas sem data usam a data de criação (o id começa com Date.now()).
+(()=>{const MIN=3,KO='fcFichaOrd';
+const all=()=>{try{return typeof db!=='undefined'&&Array.isArray(db)?db:[]}catch(e){return[]}};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const born=id=>{const m=/^(\d{13})/.exec(String(id||''));return m?+m[1]:0};
+const edAt=id=>(window.fcEdGet&&fcEdGet(id))||born(id);
+const ORD=[['ed','Última edição'],['nome','Nome (A a Z)'],['nova','Mais novas'],['velha','Mais antigas']];
+let Q={};const getO=()=>{try{const v=localStorage.getItem(KO);return ORD.some(o=>o[0]===v)?v:'ed'}catch(e){return 'ed'}};
+const idOf=c=>c.dataset.open||c.dataset.id||'';
+const cards=app=>[...app.querySelectorAll(':scope > .card')].filter(c=>{const id=idOf(c);return id&&all().some(x=>x&&x.id===id)});
+const key=()=>{try{return typeof SYS!=='undefined'?SYS:''}catch(e){return ''}};
+function apply(app){const L=cards(app);if(!L.length)return;const bar=app.querySelector('.fclb');const q=norm(Q[key()]||''),o=getO(),by=new Map(all().map(x=>[x&&x.id,x]));
+ const nm=c=>{const x=by.get(idOf(c));return norm(x&&x.nome)};
+ const S=L.slice();const cmp={ed:(a,b)=>edAt(idOf(b))-edAt(idOf(a)),nome:(a,b)=>(nm(a)||'￿').localeCompare(nm(b)||'￿','pt'),nova:(a,b)=>born(idOf(b))-born(idOf(a)),velha:(a,b)=>born(idOf(a))-born(idOf(b))}[o];
+ S.sort((a,b)=>cmp(a,b)||L.indexOf(a)-L.indexOf(b));
+ let anchor=bar;S.forEach(c=>{if(anchor.nextElementSibling!==c)anchor.after(c);anchor=c});
+ let n=0;S.forEach(c=>{const hit=!q||norm(c.textContent).includes(q);c.hidden=!hit;if(hit)n++});
+ let em=app.querySelector('.fclbe');if(q&&!n){if(!em){em=document.createElement('div');em.className='fclbe mut';anchor.after(em)}em.textContent='Nenhuma ficha com “'+(Q[key()]||'').trim()+'”.'}else if(em)em.remove();
+ const ct=bar.querySelector('.fclbn');if(ct)ct.textContent=q?n+' de '+L.length:''}
+function mount(){const app=document.getElementById('app');if(!app)return;const L=cards(app);let bar=app.querySelector(':scope > .fclb');
+ if(L.length<MIN){if(bar){bar.remove();Q[key()]=''}return}
+ if(bar)return;
+ bar=document.createElement('div');bar.className='fclb';bar.setAttribute('role','search');
+ const o=getO();bar.innerHTML=`<label class="fclbq"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></g></svg><input type="search" class="fclbi" placeholder="Buscar ficha por nome, classe…" aria-label="Buscar ficha" autocomplete="off" enterkeyhint="search"></label><label class="fclbo"><span>Ordem</span><select class="fclbs" aria-label="Ordem das fichas">${ORD.map(([k,t])=>`<option value="${k}"${k===o?' selected':''}>${t}</option>`).join('')}</select></label><span class="fclbn mut" aria-live="polite"></span>`;
+ L[0].before(bar);const inp=bar.querySelector('.fclbi');inp.value=Q[key()]||'';
+ inp.addEventListener('input',e=>{e.stopPropagation();Q[key()]=inp.value;apply(app)});
+ inp.addEventListener('keydown',e=>{if(e.key==='Escape'&&inp.value){inp.value='';Q[key()]='';apply(app)}});
+ const sel=bar.querySelector('.fclbs');sel.addEventListener('change',e=>{e.stopPropagation();try{localStorage.setItem(KO,sel.value)}catch(x){}apply(app)});
+ apply(app)}
+let busy=0;const run=()=>{if(busy)return;busy=1;try{mount()}catch(e){}busy=0};
+const go=()=>{const app=document.getElementById('app');if(!app)return;run();new MutationObserver(run).observe(app,{childList:true})};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+const st=document.createElement('style');st.textContent=`.fclb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 2px 4px}
+.fclbq{flex:1 1 220px;display:flex;align-items:center;gap:8px;min-width:0;color:var(--mut)}.fclbq input{flex:1;min-width:0;font-size:16px}
+.fclbo{display:flex;align-items:center;gap:8px;flex:0 1 auto;font-size:13px;color:var(--mut)}.fclbo select{width:auto;font-size:15px;padding-right:4px;color:var(--ink)}
+#app > .card[hidden]{display:none!important}.fclbn{flex:0 0 auto;font-size:12.5px;margin-left:auto}.fclbe{margin:18px 4px;text-align:center}
+@media(max-width:520px){.fclbq{flex-basis:100%}.fclbn{margin-left:auto}}`;document.head.append(st);
+})();
+// ===== BUSCA E ORDEM NA LISTA DE FICHAS (fim) =====
 // "Sem limites": por ficha, libera atributos e perícias além das regras (NPCs, regras da casa)
 window.slimSw=(on,attr)=>`<button type="button" class="slimsw${on?' on':''}" ${attr} role="switch" aria-checked="${on?'true':'false'}"><span class="slimk" aria-hidden="true"><i></i></span><span class="slimt"><b>Sem limites</b><small>${on?'Atributos e perícias livres, sem contar pontos nem limites.':'Libera atributos e perícias além das regras. Bom para NPCs ou regra da casa.'}</small></span></button>`;
 // Regra da casa "Dado de recursos" do Tormenta20: um dado para cada munição do inventário.
@@ -11480,6 +11526,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
+{v:'7.10',d:'16/12/2026',i:['Busca e ordem na lista de fichas: com 3 fichas ou mais num sistema, aparece um campo para buscar por nome, raça ou classe (sem ligar para acento) e a escolha da ordem: última edição, nome (A a Z), mais novas ou mais antigas. A ordem escolhida fica guardada. Vale para todos os sistemas.']},
 {v:'7.9',d:'15/12/2026',i:['Ficha privada: dentro da ficha, o novo botão de cadeado (no topo) deixa a ficha privada. Ligada, o mestre e os outros jogadores da campanha veem só o nome do personagem e o seu, sem a ficha, os PV ou qualquer outro dado. Dá para ligar e desligar quando quiser, também pela janela Mesa online.']},
 {v:'7.8',d:'15/12/2026',i:['Correção: Ponto de Inspiração. Quem usa a versão com código (onde a regra já vem ligada na ficha de Tormenta20) não aparece mais para o mestre como “Precisa ter a regra”. A ficha avisa o mestre sozinha que o jogador tem a regra, sem precisar abrir a aba Perícias.']},
 {v:'7.7',d:'15/12/2026',i:['Criador de mapas: novo tamanho Personalizado. Escolha a largura e a altura, de 8 a 60 quadrados de cada lado (até 2400 quadrados, como 60×40). Mapas já feitos também mudam de tamanho pelo botão ⋯, crescendo ou encolhendo à direita e embaixo ou igual em todos os lados.','Criador de mapas: ferramenta Balde em Terreno, Relevo e Piso, que troca de uma vez toda a área ligada com o mesmo chão, e botão Refazer ao lado do Desfazer (Ctrl+Y no computador).','Criador de mapas: Baixar como imagem (no site e no app de PC), e os mapas da lista agora podem ser duplicados e renomeados.']},

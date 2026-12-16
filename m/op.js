@@ -64,12 +64,12 @@ function opCalc(c){const R={},k=OCL(c.cls),o=OOR(c.origem);R.k=k;R.o=o;R.sob=isS
  const ups=R.sob?(R.n>=3?1:0):[20,50,80,95].filter(v=>R.nexp>=v).length;R.ptTot=(R.sob?3:4)+ups+(AK.some(a=>c.at[a]===0)?1:0);R.ptUsed=AK.reduce((s,a)=>s+c.at[a]-1,0)+AK.filter(a=>c.at[a]===0).length;R.ups=ups;
  const V=R.atb.vig,I=R.atb.int,F=R.atb.for,A=R.at.agi;const P=fhas('rac')?I:R.atb.pre;
  // recursos
- const trans=c.pw.filter(p=>p.n==='Transcender').length;R.trans=trans;
+ const trans=c.pw.filter(p=>p.n==='Transcender').length;R.transMax=R.niv?[25,35,50,60,75,90].filter(v=>R.px>=v).length:0;R.trans=trans;R.transX=Math.min(trans,R.transMax);const transC=trans-R.transX;
  R.max={pv:0,pe:0,san:0};
  R.semsan=!!OCF.semsan;
  if(k&&R.sob){R.max.pv=k.pv[0]+V+(n-1)*k.pv[1];R.max.pe=k.pe[0]+P+(n-1)*k.pe[1];R.max.san=k.san[0]+(n-1)*k.san[1];if(R.semsan)R.max.pe=k.pd[0]+P+(n-1)*k.pd[1]}
  else if(k){R.max.pv=k.pv[0]+V+(n-1)*(k.pv[1]+V);R.max.pe=k.pe[0]+P+(n-1)*(k.pe[1]+P);
-  let san=k.san[0];if(o&&o.sanmeia)san=Math.floor(san/2);R.max.san=san+(n-1)*k.san[1]-(R.niv?0:trans*k.san[1]);
+  let san=k.san[0];if(o&&o.sanmeia)san=Math.floor(san/2);R.max.san=san+(n-1)*k.san[1]-transC*k.san[1];
   if(R.semsan){const pd={comb:[6,3],esp:[8,4],ocu:[10,5]}[k.id]||[6,3];R.max.pe=pd[0]+P+(n-1)*(pd[1]+P)}}
  const nn=R.sob?0:n;
  if(o&&o.pvnex)R.max.pv+=nn;if(o&&o.sannex&&!R.semsan)R.max.san+=nn;if(o&&o.pv)R.max.pv+=o.pv;
@@ -193,7 +193,7 @@ function opCalc(c){const R={},k=OCL(c.cls),o=OOR(c.origem);R.k=k;R.o=o;R.sob=isS
  R.limRit=R.lim+(R.ta.some(x=>x.n==='Presença Poderosa')?P:0);
  // poderes de classe
  R.pwSlots=R.sob?0:(OCF.modular?NX.filter(v=>v>=10&&v<=R.nexp).length:[15,30,45,60,75,90].filter(v=>R.nexp>=v).length)+(R.nexp>=50?1:0);
- R.pwUsed=c.pw.filter(p=>(p.t==='c'||p.t==='v')&&!(R.niv&&p.n==='Transcender')).length;R.transMax=R.niv?[25,35,50,60,75,90].filter(v=>R.px>=v).length:0;
+ R.pwUsed=c.pw.filter(p=>p.t==='c'||p.t==='v').length-R.transX;
  R.el={co:0,en:0,mo:0,sa:0,me:0};c.pw.forEach(p=>{const nm=p.p||p.n,d=OPP(nm);if(!d)return;const e=d.el||p.el;if(e&&R.el[e]!==undefined)R.el[e]++});
  // dano extra fixo
  R.dmgcc=(o&&o.dmgcc||0)+(hasPw(c,'Ninja Urbano')?2:0);R.dmgfg=(o&&o.dmgfg||0)+(hasPw(c,'Balística Avançada')?2:0);R.dmgds=hasPw(c,'Ninja Urbano')?2:0;
@@ -257,7 +257,7 @@ function oResBoxes(c,R){const k=R.k;let h='';
  if(k){const bar=(r,lb)=>{const m=R.max[r],v=R.cur[r];return `<div class="ores ${r}"><label><span>${lb}</span><b>máx ${m}</b></label><div class="st clst"><button type="button" data-ox="res" data-r="${r}" data-cld="-1" aria-label="Perder 1 de ${lb}">−</button><input type="number" inputmode="numeric" data-ores="${r}" value="${v}" aria-label="${lb} atual"><button type="button" data-ox="res" data-r="${r}" data-cld="1" aria-label="Recuperar 1 de ${lb}">+</button></div><div class="rbar ${r}"><i style="width:${m?Math.round(v/m*100):0}%"></i></div><div class="rtmp">Temporários: <b>${c.tmp[r]}</b><button type="button" class="btn" data-ox="tmp" data-r="${r}" data-cld="1" aria-label="Mais 1 temporário">+1</button>${c.tmp[r]?`<button type="button" class="btn" data-ox="tmp" data-r="${r}" data-cld="-1" aria-label="Menos 1 temporário">−1</button>`:''}</div></div>`};
   h+=oBox(R.semsan?'Vida e determinação':'Vida, esforço e sanidade',`<div class="rres ores3">${bar('pv','Pontos de Vida')}${R.semsan?bar('pe','Determinação (PD)'):bar('pe','Pontos de Esforço')+bar('san','Sanidade')}</div>
   <div class="clbt"><button type="button" class="btn" data-ox="pop" data-t="int">Interlúdio</button><button type="button" class="btn r" data-ox="full">Recuperar tudo</button></div>
-  ${R.trans&&!R.niv?`<div class="mut clmt">Transcender ${R.trans}×: −${R.trans*k.san[1]} de Sanidade máxima.</div>`:''}
+  ${R.trans-R.transX?`<div class="mut clmt">Transcender ${R.trans-R.transX}×${R.niv?' (por nível)':''}: −${(R.trans-R.transX)*k.san[1]} de Sanidade máxima.</div>`:''}
   <details class="rpgd"><summary>Ajustes</summary><div class="row">${[['pv','PV'],['pe','PE'],['san','SAN'],['lim','PE/rod.']].map(([id,ab])=>`<div><label>${ab}</label><input type="number" inputmode="numeric" data-ok="x.${id}" data-on="i" value="${c.x[id]}"></div>`).join('')}</div><div class="mut clmt">Soma (ou subtrai) do valor calculado.</div></details>`)}
  h+=oBox('Defesa',`<div class="cldf"><div><label>Defesa</label><div class="clbig">${R.df}</div><div class="mut clmt">${R.dfp.map(oDp).join(' · ')}</div></div><div><label>Proteção</label><div class="mut clmt">${R.prot.length?R.prot.map(p=>esc(p.n)).join(', '):'nenhuma vestida'}${R.rd?' · RD '+R.rd+' a balístico, corte, impacto e perfuração':''}</div>${R.resb?`<div class="mut clmt">+${R.resb} em testes de resistência</div>`:''}${R.rdx.map(x=>`<div class="mut clmt">${esc(x)}</div>`).join('')}</div></div>
   <div class="row"><div><label>Resistências</label><input data-ok="res" value="${esc(c.res)}" placeholder="Ex.: Sangue 10, mental 3"></div></div>
@@ -383,8 +383,8 @@ function oPod(c,R){const k=R.k,o=R.o;let h='';
    else if(p.t==='o'){const pp=OPP(p.n);d=pp?pp.d:'';sub='Traços do Outro Lado'+(pp&&pp.el?' · '+ELN[pp.el]:'')+(p.x?' · '+esc(p.x):'')}
    else{const pd=pwDefAll(p.n);d=pd?pd.d:'';const xx=p.n==='Foco em Perícia'&&SKM[p.x]?SKM[p.x].n:p.x;sub=(pd&&D.pwg.includes(pd)?'Poder geral':pd&&pd.ger&&!k.pw.includes(pd)?'Poder geral':'Poder de '+esc(k.n))+(xx?' · '+esc(xx):'')}
    return pwCard('p',nm,sub,d,`<button type="button" class="clx" data-ox="rm" data-t="pw" data-id="${i}" aria-label="Remover">${OARM==='pw:'+i?'?':'✕'}</button>`)}).join('');
-  if(!R.sob||c.pw.length)h+=oBox('Poderes',`<div class="mut clmt">Poderes de classe: <b style="color:${L<0?'var(--bad,var(--red))':'inherit'}">${R.pwUsed} de ${R.pwSlots}</b> <span class="fold">(${R.niv?'níveis 3, 6, 9, 12, 15 e 18':'NEX 15, 30, 45, 60, 75 e 90%'}${R.nexp>=50?' + versatilidade':''})</span></div>${R.niv?`<div class="mut clmt">Transcender por exposição: <b>${R.trans} de ${R.transMax}</b> <span class="fold">(um a cada alteração por NEX: 25, 35, 50, 60, 75 e 90%; não conta como poder de classe nem tira Sanidade)</span></div>`:''}${list||'<div class="mut clmt">Nenhum poder escolhido.</div>'}
-   <div class="clbt"><button type="button" class="btn${L>0?' r':''}" data-ox="pop" data-t="pw">+ Poder de classe</button>${R.niv&&R.trans<R.transMax?'<button type="button" class="btn r" data-ox="pop" data-t="par" data-src="t">+ Transcender</button>':''}${o&&o.n==='Cultista Arrependido'&&!c.pw.some(p=>p.t==='o')?'<button type="button" class="btn r" data-ox="pop" data-t="par" data-src="o">+ Traços do Outro Lado</button>':''}</div>`);
+  if(!R.sob||c.pw.length)h+=oBox('Poderes',`<div class="mut clmt">Poderes de classe: <b style="color:${L<0?'var(--bad,var(--red))':'inherit'}">${R.pwUsed} de ${R.pwSlots}</b> <span class="fold">(${R.niv?'níveis 3, 6, 9, 12, 15 e 18':'NEX 15, 30, 45, 60, 75 e 90%'}${R.nexp>=50?' + versatilidade':''})</span></div>${R.niv?`<div class="mut clmt">Transcender por exposição: <b>${R.transX} de ${R.transMax}</b> <span class="fold">(um a cada alteração por NEX: 25, 35, 50, 60, 75 e 90%; não conta como poder de classe nem tira Sanidade; Transcender escolhido em + Poder de classe usa os níveis, como sempre)</span></div>`:''}${list||'<div class="mut clmt">Nenhum poder escolhido.</div>'}
+   <div class="clbt"><button type="button" class="btn${L>0?' r':''}" data-ox="pop" data-t="pw">+ Poder de classe</button>${R.niv&&R.transX<R.transMax?'<button type="button" class="btn r" data-ox="pop" data-t="par" data-src="t">+ Transcender</button>':''}${o&&o.n==='Cultista Arrependido'&&!c.pw.some(p=>p.t==='o')?'<button type="button" class="btn r" data-ox="pop" data-t="par" data-src="o">+ Traços do Outro Lado</button>':''}</div>`);
   if(R.prog)h+=oAlt(c,R);
   if(R.px>=50)h+=oBox('Afinidade',`<div class="row">${oPick('Elemento',c.af?ELN[c.af]:'','af','Escolher elemento')}</div><div class="mut clmt fold">Em NEX 50% você se conecta a um elemento; na próxima vez que transcender, ganha afinidade: dispensa componentes desse elemento, +2 dados contra efeitos dele (−2 contra o opressor) e pode escolher poderes dele uma segunda vez.</div>`);
  }else h+=oBox('Poderes','<div class="mut clmt">Escolha a classe na aba Geral para ver habilidades, trilhas e poderes.</div>');

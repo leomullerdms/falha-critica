@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='b101ced8dad1',U='fcx.bin?t='+TOK;
+var TOK='cdef2c7f1773',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -2173,7 +2173,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'81fda4795d',cl:'e5e85ec89a',dnd:'252d3f10ae',fm:'7a22cabdd5',fu:'23371441f2',ij:'3d4fc1f1ba',op:'4f44c4c8f0',opr:'e59ea6456b',rn:'0bd4767471',rup:'20ee65b087',tut:'1f3f68256f'};
+const FCM_V={bes:'925ce19e3f',besop:'81fda4795d',cl:'e5e85ec89a',dnd:'252d3f10ae',fm:'7a22cabdd5',fu:'23371441f2',ij:'3d4fc1f1ba',op:'b4a48c4f97',opr:'e59ea6456b',rn:'0bd4767471',rup:'20ee65b087',tut:'1f3f68256f'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)

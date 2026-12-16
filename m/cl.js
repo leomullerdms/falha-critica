@@ -427,7 +427,7 @@ function clClick(e){if(SYS!=='cl')return;const b=e.target&&e.target.closest?e.ta
   clRoll3(it.n+(o.lb?' ('+o.lb+')':''),o.b,o.zero,x.ok?o.dmg:null);return}
  if(a==='new'){trans(()=>{clc=clNovo();db.unshift(clc);save();CLT='geral';clRender()},1);return}
  if(a==='open'){const id=d.id;trans(()=>{const f=db.find(x=>x.id===id);if(!f)return;clc=clFix(f);CLT='geral';CLARM='';clRender()},1);return}
- if(a==='del'){if(CLARM===d.id){bkSnap(true,'antes de apagar');db=db.filter(x=>x.id!==d.id);CLARM='';save();clHome()}else{CLARM=d.id;clHome();setTimeout(()=>{if(CLARM===d.id&&!clc){CLARM='';if(SYS==='cl'&&!clc)clHome()}},3000)}return}
+ if(a==='del'){if(CLARM===d.id){fcTrash(d.id);CLARM='';save();clHome()}else{CLARM=d.id;clHome();setTimeout(()=>{if(CLARM===d.id&&!clc){CLARM='';if(SYS==='cl'&&!clc)clHome()}},3000)}return}
  if(!c)return;
  if(a==='tab'){if(d.k===CLT)return;const ks=CLTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(CLT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{CLT=nt;CLARM='';clRender();window.scrollTo(0,0)},dir,TR_ABA);return}
  if(a==='st'){const p=d.p.split('.'),dl=+d.cld;const R=clCalc(c);

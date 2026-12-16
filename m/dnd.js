@@ -341,7 +341,7 @@ const dndBack=()=>{if(ZPK){zPkClose();return}
 function zClick(e){if(typeof SYS==='undefined'||SYS!=='dnd')return;const t=e.target.closest('[data-zx]');if(!t)return;const a=t.dataset.zx,d=t.dataset,c=zc;
  if(a==='new'){trans(()=>{zc=zFix(zNovo());db.unshift(zc);save();ZT='geral';zRender()},1);return}
  if(a==='open'){if(e.target.closest('[data-zx="del"]'))return;const id=d.id;trans(()=>{const f=db.find(x=>x.id===id);if(!f)return;zc=zFix(f);ZT='geral';ZARM='';zRender()},1);return}
- if(a==='del'){e.stopPropagation();if(ZARM===d.id){bkSnap(true,'antes de apagar');db=db.filter(x=>x.id!==d.id);ZARM='';save();dndHome()}else{ZARM=d.id;dndHome();setTimeout(()=>{if(ZARM===d.id&&!zc){ZARM='';if(SYS==='dnd'&&!zc&&!ZL.solo)dndHome()}},3000)}return}
+ if(a==='del'){e.stopPropagation();if(ZARM===d.id){fcTrash(d.id);ZARM='';save();dndHome()}else{ZARM=d.id;dndHome();setTimeout(()=>{if(ZARM===d.id&&!zc){ZARM='';if(SYS==='dnd'&&!zc&&!ZL.solo)dndHome()}},3000)}return}
  if(a==='regras'){trans(()=>{ZL.solo=true;ZL.c=-1;ZL.s=-1;ZL.q='';zRender()},1);return}
  if(a==='retry'){ZERR='';zRender();return}
  if(a==='lm'){ZL.mode=d.m;ZL.c=-1;ZL.s=-1;zRender();return}

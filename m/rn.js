@@ -317,7 +317,7 @@ const restRes=(c,R,kinds)=>{R.res.forEach(r=>{if(kinds.includes(r.rec))delete c.
 function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.target.closest('[data-rnx]');if(!t)return;const a=t.dataset.rnx,d=t.dataset,c=nc;
  if(a==='new'){trans(()=>{nc=nFix(nNovo());db.unshift(nc);save();NT='geral';nRender()},1);return}
  if(a==='open'){if(e.target.closest('[data-rnx="del"]'))return;const id=d.id;trans(()=>{const f=db.find(x=>x.id===id);if(!f)return;nc=nFix(f);NT='geral';NARM='';nRender()},1);return}
- if(a==='del'){e.stopPropagation();if(NARM===d.id){if(typeof bkSnap==='function')bkSnap(true,'antes de apagar');db=db.filter(x=>x.id!==d.id);NARM='';save();rnHome()}else{NARM=d.id;rnHome();setTimeout(()=>{if(NARM===d.id&&!nc){NARM='';if(SYS==='rn'&&!nc&&!NL.solo)rnHome()}},3000)}return}
+ if(a==='del'){e.stopPropagation();if(NARM===d.id){fcTrash(d.id);NARM='';save();rnHome()}else{NARM=d.id;rnHome();setTimeout(()=>{if(NARM===d.id&&!nc){NARM='';if(SYS==='rn'&&!nc&&!NL.solo)rnHome()}},3000)}return}
  if(a==='regras'){trans(()=>{NL.solo=true;nRender()},1);return}
  if(a==='retry'){NERR='';nRender();return}
  if(a==='lm'){NL.mode=d.m;nRender();return}

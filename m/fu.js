@@ -240,7 +240,7 @@ const indom=(c,R)=>{const v=SL(c,'Espírito Indomável');if(!v)return;uPk({t:'Es
 function uClick(e){if(typeof SYS==='undefined'||SYS!=='fu')return;const t=e.target.closest('[data-ux]');if(!t)return;const a=t.dataset.ux,d=t.dataset,c=uc;
  if(a==='new'){trans(()=>{uc=uFix(uNovo());db.unshift(uc);save();UT='geral';uRender()},1);return}
  if(a==='open'){if(e.target.closest('[data-ux="del"]'))return;const id=d.id;trans(()=>{const f=db.find(x=>x.id===id);if(!f)return;uc=uFix(f);UT='geral';UARM='';uRender()},1);return}
- if(a==='del'){e.stopPropagation();if(UARM===d.id){if(typeof bkSnap==='function')bkSnap(true,'antes de apagar');db=db.filter(x=>x.id!==d.id);UARM='';save();fuHome()}else{UARM=d.id;fuHome();setTimeout(()=>{if(UARM===d.id&&!uc){UARM='';if(SYS==='fu'&&!uc&&!UL.solo)fuHome()}},3000)}return}
+ if(a==='del'){e.stopPropagation();if(UARM===d.id){fcTrash(d.id);UARM='';save();fuHome()}else{UARM=d.id;fuHome();setTimeout(()=>{if(UARM===d.id&&!uc){UARM='';if(SYS==='fu'&&!uc&&!UL.solo)fuHome()}},3000)}return}
  if(a==='regras'){trans(()=>{UL.solo=true;uRender()},1);return}
  if(a==='retry'){UERR='';uRender();return}
  if(a==='lm'){UL.mode=d.m;uRender();return}

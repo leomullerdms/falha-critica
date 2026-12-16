@@ -369,7 +369,7 @@ const ijBack=()=>{if(JPK){jPkClose();if(jc)jRender();return}
 function jClick(e){if(typeof SYS==='undefined'||SYS!=='ij')return;const t=e.target.closest('[data-jx]');if(!t)return;const a=t.dataset.jx,d=t.dataset,c=jc;
  if(a==='new'){trans(()=>{jc=jFix(jNovo());db.unshift(jc);save();JT='geral';jRender()},1);return}
  if(a==='open'){if(e.target.closest('[data-jx="del"]'))return;const id=d.id;trans(()=>{const f=db.find(x=>x.id===id);if(!f)return;jc=jFix(f);JT='geral';JARM='';jRender()},1);return}
- if(a==='del'){e.stopPropagation();if(JARM===d.id){if(typeof bkSnap==='function')bkSnap(true,'antes de apagar');db=db.filter(x=>x.id!==d.id);JARM='';save();ijHome()}else{JARM=d.id;ijHome();setTimeout(()=>{if(JARM===d.id&&!jc){JARM='';if(SYS==='ij'&&!jc&&!JL.solo)ijHome()}},3000)}return}
+ if(a==='del'){e.stopPropagation();if(JARM===d.id){fcTrash(d.id);JARM='';save();ijHome()}else{JARM=d.id;ijHome();setTimeout(()=>{if(JARM===d.id&&!jc){JARM='';if(SYS==='ij'&&!jc&&!JL.solo)ijHome()}},3000)}return}
  if(a==='regras'){trans(()=>{JL.solo=true;JL.q='';jRender()},1);return}
  if(a==='retry'){JERR='';jRender();return}
  if(a==='lm'){JL.mode=d.m;jRender();return}

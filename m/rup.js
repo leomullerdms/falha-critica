@@ -449,7 +449,7 @@ function rClick(e){if(SYS!=='rup')return;const b=e.target&&e.target.closest?e.ta
   const dx=dd?dd+(db?(db>0?'+':'')+db:'')+(hd.length?'+'+hd.join('+'):''):null,hm=H('mg'),hu=H('mu');
   rTest(c,R,it.n,(RUPD.sk.find(g=>g.s.some(y=>y.id===sk))||{a:'for'}).a,(R.sk[sk]?R.sk[sk].t:0)+H('atk'),dx,cr||hm||hu?{mg:(+mg||20)-hm,mu:(+mu||2)+hu}:null);return}
  if(a==='open'){const id=d.id;trans(()=>{const f=db.find(x=>x.id===id);if(!f)return;rc=rupFix(f);RT='geral';RARM='';rRender()},1);return}
- if(a==='del'){if(RARM===d.id){bkSnap(true,'antes de apagar');db=db.filter(x=>x.id!==d.id);RARM='';save();rupHome()}else{RARM=d.id;rupHome();setTimeout(()=>{if(RARM===d.id&&!rc){RARM='';if(SYS==='rup'&&!rc)rupHome()}},3000)}return}
+ if(a==='del'){if(RARM===d.id){fcTrash(d.id);RARM='';save();rupHome()}else{RARM=d.id;rupHome();setTimeout(()=>{if(RARM===d.id&&!rc){RARM='';if(SYS==='rup'&&!rc)rupHome()}},3000)}return}
  if(!c)return;
  if(a==='tab'&&window.pcWinOn&&pcWinOn()&&window.pcOpenPanel){pcOpenPanel(d.k);return}
  if(a==='tab'){if(d.k===RT)return;const ks=RTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(RT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{RT=nt;RARM='';rRender();window.scrollTo(0,0)},dir,TR_ABA);return}

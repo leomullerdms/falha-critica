@@ -1151,6 +1151,7 @@ html.hubm .card.sys.gm .go{margin-left:auto;font-size:26px;color:var(--hbic)}
 .ag3 button{min-width:0}
 .agl{display:flex;align-items:center;gap:5px;margin-top:3px;font:600 12.5px var(--text);color:var(--red)}
 .agl svg{width:15px;height:15px}
+.agnt{margin-top:8px;font-size:12.5px}
 .mesar small.agrow{display:flex;align-items:center;gap:5px;margin-top:2px;color:var(--red);font-weight:600}
 .agrow svg{flex:0 0 auto;width:14px;height:14px}
 .agrow span{overflow:hidden;text-overflow:ellipsis}
@@ -17636,13 +17637,13 @@ function onGM(k,o){
   if(o.h&&o.h!==DEV){
    if(isHost(c)){if(o.ha&&!c.ha)gmPubSoon(c);else if((c.ha&&!o.ha)||(o.ht||0)>(c.hts||0)){c.host=o.h;c.hn=o.hn||'';c.hts=o.ht||0;c.ha=0;gmSaveNow();wakeOff();roomSync();toast('Outro aparelho virou o servidor da campanha “'+c.nome+'”');if(GMS.camp===c.id)campRender()}else gmPubSoon(c)}
    else if(c.host!==o.h||c.hn!==(o.hn||'')){c.host=o.h;c.hn=o.hn||'';c.hts=o.ht||0;gmSave();if(GMS.camp===c.id&&!GMS.view&&tabOn('jg'))campRender()}
-   if(!isHost(c)){if(Array.isArray(o.rm))c.ban=o.rm;if(o.n)c.nome=o.n;if('ag' in o&&JSON.stringify(c.ag||null)!==JSON.stringify(o.ag||null)){c.ag=o.ag||null;gmSave();if(GMS.camp===c.id&&!GMS.view&&tabOn('jg'))campRender()}}}});
+   if(!isHost(c)){if(Array.isArray(o.rm))c.ban=o.rm;if(o.n)c.nome=o.n;if('ag' in o&&JSON.stringify(c.ag||null)!==JSON.stringify(o.ag||null)){c.ag=o.ag||null;gmSave();agSync();if(GMS.camp===c.id&&!GMS.view&&tabOn('jg'))campRender()}}}});
  linksBy(k).forEach(id=>{const lk=LK[id];
-  if(Array.isArray(o.rm)&&o.rm.includes(lk.pid)){const nm=(sheetBy(id)||{}).nome||'A ficha';delete LK[id];lkSave();roomSync();toast(nm+' foi removida da campanha pelo mestre');return}
+  if(Array.isArray(o.rm)&&o.rm.includes(lk.pid)){const nm=(sheetBy(id)||{}).nome||'A ficha';delete LK[id];lkSave();roomSync();agSync();toast(nm+' foi removida da campanha pelo mestre');return}
   if(lk.cn!==o.n||lk.gmn!==o.m||(lk.sy||'')!==(o.sy||'')){lk.cn=o.n||'';lk.gmn=o.m||'';lk.sy=o.sy||'';lkSave()}
   if('ba' in o&&JSON.stringify(lk.ba||null)!==JSON.stringify(o.ba||null)){lk.ba=o.ba||null;lkSave();try{window.baseRefreshPlayer&&baseRefreshPlayer(lk.ba,lk.cn,id)}catch(e){}}
   if('ba' in o)try{bzSyncP(id,o.ba)}catch(e){}
-  if('ag' in o&&JSON.stringify(lk.ag||null)!==JSON.stringify(o.ag||null)){lk.ag=o.ag||null;lkSave();setTimeout(agCheck,800)}});
+  if('ag' in o&&JSON.stringify(lk.ag||null)!==JSON.stringify(o.ag||null)){lk.ag=o.ag||null;lkSave();setTimeout(agCheck,800);agSync()}});
  const had=!!CBS[k];
  if('cb' in o)CBS[k]=o.cb||null;
  if('cb' in o&&had&&!o.cb){delete LASTV[k];linksBy(k).forEach(id=>{try{window.efOnEnd&&efOnEnd(sheetBy(id))}catch(e){}})}
@@ -17737,10 +17738,10 @@ function agEdit(c){const old=c.ag;let d;
   const t=dv?new Date(dv+'T'+hv).getTime():NaN;
   if(!(t>0)){toast('Escolha o dia da sessão');return}
   if(t<Date.now()-6e4){toast('Esse horário já passou');return}
-  c.ag={t,nt:((document.getElementById('agn')||{}).value||'').trim().slice(0,120)};gmSaveNow();gmPub(c);agVisto(FC.norm(c.code),t);popClose('agw');
+  c.ag={t,nt:((document.getElementById('agn')||{}).value||'').trim().slice(0,120)};gmSaveNow();gmPub(c);agVisto(FC.norm(c.code),t);agSync();popClose('agw');
   toast(c.pl&&Object.keys(c.pl).length?'Sessão marcada. Os jogadores já recebem a data':'Sessão marcada');if(GMS.camp===c.id)campRender()})}
 function agDel(c){popOpen('agdw','Desmarcar a sessão',`<div class="bkc"><b>Desmarcar a sessão de ${esc(agCurto(c.ag.t))}?</b><div class="mut">A data some da Mesa online dos jogadores e ninguém recebe o aviso.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Desmarcar</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
-  if(a!=='ok')return;c.ag=null;gmSaveNow();gmPub(c);popClose('agdw');toast('Sessão desmarcada');if(GMS.camp===c.id)campRender()})}
+  if(a!=='ok')return;c.ag=null;gmSaveNow();gmPub(c);agSync();popClose('agdw');toast('Sessão desmarcada');if(GMS.camp===c.id)campRender()})}
 // pôr na agenda do celular ou do computador: Google Agenda ou arquivo .ics (iPhone, Outlook, Samsung), os dois com lembrete na véspera
 const agUtc=t=>new Date(+t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
 const agIcsTxt=s=>String(s||'').replace(/[\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
@@ -17758,7 +17759,27 @@ function agCal(a,cn){if(!agOk(a))return;const t0=+a.t,t1=t0+4*36e5,tit='Sessão 
 const agNotOk=()=>'Notification' in window&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 function agPHtml(lk){if(!lk||!agVivo(lk.ag))return '';
  const nb=agNotOk()&&Notification.permission==='default'?'<button type="button" data-gmp="agnot">Receber como notificação</button>':'';
- return `<div class="bkc agbx on">${agCard(lk.ag)}<div class="bkbt"><button type="button" data-gmp="agcal">Pôr na minha agenda</button>${nb}</div></div>`}
+ return `<div class="bkc agbx on">${agCard(lk.ag)}${agLN()?'<div class="mut agnt">O celular avisa na véspera e 1 h antes, mesmo com o app fechado.</div>':''}<div class="bkbt"><button type="button" data-gmp="agcal">Pôr na minha agenda</button>${nb}</div></div>`}
+// app de Android (1.0.4 em diante): notificações do próprio celular na véspera e 1 h antes, que chegam com o app fechado e sem internet
+const K_AGN='fc_agn';
+const agLN=()=>{try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;if(C.isPluginAvailable&&!C.isPluginAvailable('LocalNotifications'))return null;return (C.Plugins&&C.Plugins.LocalNotifications)||null}catch(e){return null}};
+const agId=x=>{let h=7;for(const ch of x)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h%2000000000)+1};
+let agST=0;const agSync=()=>{clearTimeout(agST);agST=setTimeout(agSyncNow,1500)};
+async function agSyncNow(){const N=agLN();if(!N)return;
+ try{const now=Date.now(),L=[],seen=new Set();
+  Object.keys(LK).forEach(id=>{const lk=LK[id];if(lk&&agOk(lk.ag))L.push([FC.norm(lk.code),lk.cn,lk.ag])});
+  GM.camps.forEach(c=>{if(agOk(c.ag))L.push([FC.norm(c.code),c.nome,c.ag])});
+  const want=[];
+  L.forEach(([k,cn,a])=>{const t=+a.t;if(seen.has(k+'|'+t))return;seen.add(k+'|'+t);
+   [['v',t-864e5,'Amanhã tem sessão!','Amanhã às '+agHora(t)],['h',t-36e5,'A sessão começa em 1 hora','Às '+agHora(t)]].forEach(([st,at,tit,quando])=>{
+    if(at<=now+3e4)return;want.push({id:agId(k+'|'+t+'|'+st),title:tit,body:(cn||'Campanha')+' · '+quando+(a.nt?'\n'+a.nt:''),largeBody:(cn||'Campanha')+' · '+quando+(a.nt?'\n'+a.nt:''),schedule:{at:new Date(at),allowWhileIdle:true},smallIcon:'ic_stat_fc',iconColor:'#c9403d',extra:{fcag:1}})})});
+  const old=rdJ(K_AGN,{ids:[]}).ids||[],nids=want.map(x=>x.id),fora=old.filter(i=>!nids.includes(i));
+  if(fora.length)await N.cancel({notifications:fora.map(id=>({id}))});
+  if(want.length){let p=await N.checkPermissions();if(p&&p.display==='prompt'||p&&p.display==='prompt-with-rationale')p=await N.requestPermissions();
+   if(!p||p.display!=='granted'){localStorage.setItem(K_AGN,JSON.stringify({ids:[]}));return}
+   await N.schedule({notifications:want})}
+  localStorage.setItem(K_AGN,JSON.stringify({ids:nids}))}catch(e){try{console.warn('agenda: notificação',e&&e.message||e)}catch(x){}}}
+setTimeout(agSync,5000);
 // aviso na véspera (até 24 h antes) e 1 h antes, uma vez cada, enquanto o app estiver aberto
 const K_AGV='fc_agv';
 // quem acabou de marcar não precisa ser avisado da etapa em que já está
@@ -17853,7 +17874,7 @@ function mesaOpen(sid){MS.sid=sid;MS.conf=false;MSH=mesaHtml();
   else if(a==='retry'){const lk=LK[c.id];lk.t=Date.now();lkSave();const e=RM.get(FC.norm(lk.code));if(e)e.room.poke();pushOne(c.id,true);mesaPopRender(true);clearTimeout(msT);msT=setTimeout(mesaPopRender,8300)}
   else if(a==='leave'){MS.conf=true;mesaPopRender(true)}
   else if(a==='cancel'){MS.conf=false;mesaPopRender(true)}
-  else if(a==='leave2'){const lk=LK[c.id];if(lk){roomFor(lk.code).clearP(lk.pid);delete LK[c.id];delete LAST[c.id];lkSave();roomSync()}MS.conf=false;mesaPopRender(true);mesaRefresh();toast('Você saiu da campanha')}
+  else if(a==='leave2'){const lk=LK[c.id];if(lk){roomFor(lk.code).clearP(lk.pid);delete LK[c.id];delete LAST[c.id];lkSave();roomSync();agSync()}MS.conf=false;mesaPopRender(true);mesaRefresh();toast('Você saiu da campanha')}
   else if(a==='agcal'){const lk=LK[c.id];if(lk)agCal(lk.ag,lk.cn)}
   else if(a==='agnot'){try{Notification.requestPermission().then(p=>{toast(p==='granted'?'Pronto: o aviso também chega como notificação':'As notificações ficaram bloqueadas neste navegador');mesaPopRender(true)})}catch(e){}}
   else if(a==='srv')srvOpen()})}
@@ -17907,7 +17928,7 @@ function joinCamp(){popOpen('gjw','Abrir campanha com código',`<p class="mut">U
   setTimeout(()=>claim(0),9000)})}
 function delCamp(id){const c=GM.camps.find(x=>x.id===id);if(!c)return;
  popOpen('gdw','Apagar campanha',`<div class="bkc"><b>Apagar “${esc(c.nome)}”?</b><div class="mut">As anotações, o combate e as fichas guardadas dos jogadores somem deste aparelho. As fichas dos jogadores não são afetadas.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Apagar campanha</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
-  if(a!=='ok')return;GM.camps=GM.camps.filter(x=>x.id!==id);(GM.gone||(GM.gone={}))[id]=Date.now();gmSaveNow();popClose('gdw');roomSync();gmHome()})}
+  if(a!=='ok')return;GM.camps=GM.camps.filter(x=>x.id!==id);(GM.gone||(GM.gone={}))[id]=Date.now();gmSaveNow();agSync();popClose('gdw');roomSync();gmHome()})}
 // ---------- mestre: dentro da campanha ----------
 const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Bestiário'],['ba','Base'],['qd','Quadro'],['rl','Rolagens'],['nt','Notas']];
 const baseOn=c=>!!(c&&(c.sy||'t20')==='t20'&&c.base&&c.base.on&&Array.isArray(c.base.cm)&&window.baseTab&&(c.compl||[]).includes('ha')&&((c.regras||{}).ha||[]).includes('base'));

@@ -182,7 +182,6 @@ function opCalc(c){const R={},k=OCL(c.cls),o=OOR(c.origem);R.k=k;R.o=o;R.sob=isS
   pw('Iniciativa Aprimorada',5,tf('ini')&&s.id==='iniciativa');
   pw('Gatuno',5,tf('gatuno')&&['atletismo','crime'].includes(s.id));
   pw('Envolto em Mistério',0,false);
-  pw('resistência',R.resb,R.resb&&['fortitude','reflexos','vontade'].includes(s.id));
   pw('Especialista em Proteção Leve',2,R.leve&&fhas('xleve')&&s.id==='reflexos');
   if(hasPw(c,'Sangue de Ferro')&&cntPw(c,'Sangue de Ferro')>1&&s.id==='fortitude')parts.push(['Sangue de Ferro',5]);
   if(s.c&&R.pesada)parts.push(['proteção pesada',-5]);
@@ -318,7 +317,7 @@ function oCom(c,R){const k=R.k;let h='';
  h+=oBox('Ataques',(hasPw(c,'Artista Marcial')?oAtkRow(c,R,oUnarmed(R),'u'):'')+(ws.length?ws.map(([it,i])=>oAtkRow(c,R,it,i)).join(''):hasPw(c,'Artista Marcial')?'':'<div class="mut clmt">Nenhuma arma. Adicione na aba Itens.</div>')+(k&&k.esp?(()=>{const cur=k.esp.filter(e=>R.nexp>=e[0]).pop();return cur&&k.id==='comb'?`<div class="mut clmt">Ataque Especial agora: <b>${esc(cur[1])}</b></div>`:''})():''));
  h+=oCondBox(c,R);
  const fo=sk('fortitude'),re=sk('reflexos');
- h+=oBox('Reações',`<div class="ocre"><div><b>Esquiva</b><span>${re.g?`Defesa ${R.df+re.b-(R.resb||0)} contra um ataque`:'Precisa de treino em Reflexos'}</span></div><div><b>Bloqueio</b><span>${fo.g?`RD ${fo.b+(R.tn('Casca Grossa')?R.atb.vig:0)} contra um ataque corpo a corpo${R.tn('Casca Grossa')?' (com Vigor)':''}`:'Precisa de treino em Fortitude'}</span></div></div><div class="mut clmt fold">Esquiva soma Reflexos na Defesa e Bloqueio dá RD igual a Fortitude, contra um ataque. Bônus em testes de resistência não entram nessa Defesa. Cada uma gasta sua reação.</div>`);
+ h+=oBox('Reações',`<div class="ocre"><div><b>Esquiva</b><span>${re.g?`Defesa ${R.df+re.b} contra um ataque`:'Precisa de treino em Reflexos'}</span></div><div><b>Bloqueio</b><span>${fo.g?`RD ${fo.b+(R.tn('Casca Grossa')?R.atb.vig:0)} contra um ataque corpo a corpo${R.tn('Casca Grossa')?' (com Vigor)':''}`:'Precisa de treino em Fortitude'}</span></div></div><div class="mut clmt fold">Esquiva soma Reflexos na Defesa e Bloqueio dá RD igual a Fortitude, contra um ataque. Cada uma gasta sua reação.</div>`);
  if(R.togs.length)h+=oBox('Efeitos ativos',`<div class="oescg otc">${R.togs.map(t=>`<button type="button" class="oescb${R.tog[t[0]]?' on':''}" data-ox="tog" data-k="${t[0]}" data-pe="${t[3]}" aria-pressed="${!!R.tog[t[0]]}">${esc(t[1])}${t[3]&&!R.tog[t[0]]?' ('+t[3]+' PE)':''}</button>`).join('')}</div>${R.togs.map(t=>`<div class="mut clmt"><b>${esc(t[1])}:</b> ${esc(t[2])}</div>`).join('')}`);
  h+=oBox('Testes rápidos',`<div class="ocsk">${OCSK.map(([id,n])=>{const x=sk(id);return `<button type="button" data-ox="rsk" data-s="${id}"><span>${n}</span><b>${diceTxt(x.dice)} ${sg(x.b)}</b></button>`}).join('')}</div><div class="mut clmt">Toque para rolar.</div>`);
  h+=oTriCom(c,R);

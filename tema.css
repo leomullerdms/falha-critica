@@ -779,3 +779,6 @@ html.fxh-off #fxfhd .fxh-sh{display:inline-flex;align-items:center;gap:7px;paddi
 #fxfhd .fxh-t{padding-right:92px}#fxfhd .fxh-x{white-space:nowrap}
 @media (max-width:900px){#fxfhd .fxh-t{padding-right:30px}}
 @media (min-width:901px){html:not(.fxh-min) #fxfhd.fxh-on .fxh-t{padding-right:0}html:not(.fxh-min) #fxfhd.fxh-on .fxh-hd{position:static;margin:8px 0 0 6px;vertical-align:top}}
+/* botão do criador de fichas: só no Início e em Minhas fichas, para não ficar na frente de campos e botões das outras telas (chat, ficha, mestre…) */
+#fxcf{display:none!important}
+html.fxhub:is([data-fxv="inicio"],[data-fxv="fichas"],:not([data-fxv])) #fxcf{display:inline-flex!important}

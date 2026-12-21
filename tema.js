@@ -282,7 +282,7 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
  // só com Início, Minhas fichas, Sistemas, Mesas e Mestre (o resto fica no menu das três barrinhas)
  const it=(k,l,i,o)=>`<button type="button" data-fxb="${k}"${o&&o.pc?' class="fx-pco"':''}>${i}<span>${l}</span>${o&&o.bt?'<em class="fx-bt">Beta</em>':''}${k==='ch'?'<i class="fx-nb" aria-hidden="true" hidden></i>':''}</button>`;
  bar.innerHTML=`<div class="fx-brand" aria-hidden="true"><b>Falha<br>Crítica</b></div>`+
-  [['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['b','Biblioteca',IC.book],['c','Comunidade',IC.users,{pc:1}],['t','Ferramentas',IC.tool]]
+  [['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['b','Biblioteca',IC.book],['c','Comunidade',IC.users,{pc:1}],hasS('chat')&&['ch','Chat',IC.chat],['t','Ferramentas',IC.tool]]
   .filter(Boolean).map(([k,l,i,o])=>it(k,l,i,o)).join('')+
   `<div class="fx-bfoot">${hasS('perfil')?it('pf','Configurações',IC.gear):''}${hasS('road')?`<button type="button" class="fx-pco fx-sobre" data-fxo="road">${IC.info}<span>Sobre o Falha Crítica</span></button>`:''}</div>`;
  D.body.appendChild(bar);chatBadge(G('fcChatUnread')?G('fcChatUnread')():0,true);
@@ -330,7 +330,7 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
 
 // ---------- telas do app (Comunidade, Homebrews, Chat, Perfil, Tutorial, Roadmap) ----------
 // Os Homebrews (id 'hb') moram na aba Sistemas, num seletor Sistemas | Homebrews; a Comunidade fica só com o Explorar.
-const APPS=['com','hb','mesa','chat','mapa','perfil','tut','road','adm','doa'],COMG=['com','mesa','chat'];
+const APPS=['com','hb','mesa','chat','mapa','perfil','tut','road','adm','doa'],COMG=['com','mesa'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 window.FC_TOPAPP=topApp;window.FC_APPS=APPS;
@@ -353,7 +353,7 @@ function sysSeg(ix){if(!SYS().some(x=>x.id==='hb'))return null;const sg=D.create
   fxView='bib';H.dataset.fxv='bib';try{sessionStorage.setItem('fx_view','bib')}catch(e){}const gh=G('goHub');if(!gh){sysFrom=null;return}gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(()=>{const h=D.querySelector('#app .fx-hseg');if(h)h.scrollIntoView({block:'start'});updBar()},60);else if(++t<30)setTimeout(w,80)};w()});
  return sg}
 function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.includes(sys));if(!topApp())return;const ap=D.getElementById('app');if(!ap||!ap.firstElementChild)return;
- if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['mesa','Mesas',IC.mesa],['chat','Chat',IC.chat]].filter(([id])=>SYS().some(x=>x.id===id));
+ if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['mesa','Mesas',IC.mesa]].filter(([id])=>SYS().some(x=>x.id===id));
   if(it.length>1){const sg=D.createElement('div');sg.className='fx-seg';sg.setAttribute('role','tablist');sg.setAttribute('aria-label','Comunidade');
    const ix=it.findIndex(([id])=>id===sys);sg.style.setProperty('--n',it.length);
    sg.innerHTML=`<span class="fx-ind" aria-hidden="true"></span>`+it.map(([id,l,i])=>`<button type="button" role="tab" aria-selected="${id===sys}" class="${id===sys?'on':''}" data-fxseg="${id}">${i}${l}</button>`).join('');
@@ -414,7 +414,7 @@ function updTop(){const t=D.querySelector('.top');if(!t)return;const on=H.classL
  const bl=mkTopBtn('fxbl',IC.bell+'<i class="fx-nb" hidden></i>','Mensagens do chat',()=>{if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')});
  const ref=D.getElementById('fxap')||D.getElementById('fxpf');
  if(on&&ref&&ref.parentNode===t){if(bl.nextElementSibling!==ref)t.insertBefore(bl,ref);if(sr.nextElementSibling!==bl)t.insertBefore(sr,bl)}
- sr.hidden=!on;bl.hidden=!on||!hasCh;bellSet(bellN);
+ sr.hidden=!on;bl.hidden=true;bellSet(bellN);
  const mn=mkTopBtn('fxmn',IC.menu,'Abrir menu',openDrawer);if(mn.parentNode!==t||t.firstElementChild!==mn)t.insertBefore(mn,t.firstElementChild);mn.hidden=!H.classList.contains('fxhub')}
 function bellSet(n){bellN=Math.max(0,n|0);const b=D.getElementById('fxbl'),i=b&&b.querySelector('.fx-nb');if(!i)return;i.textContent=bellN>99?'99+':String(bellN);i.hidden=!bellN;
  b.setAttribute('aria-label',bellN?`Mensagens do chat, ${bellN} não ${bellN>1?'lidas':'lida'}`:'Mensagens do chat')}

@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='1babe637da38',U='fcx.bin?t='+TOK;
+var TOK='fe55fa224282',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -2216,7 +2216,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'e5e85ec89a',dnd:'252d3f10ae',fm:'7a22cabdd5',fu:'23371441f2',ij:'3d4fc1f1ba',op:'f755846421',opr:'e59ea6456b',rn:'96c97eb341',rup:'20ee65b087',tut:'1f3f68256f',vm:'69f5192178'};
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'e5e85ec89a',dnd:'1cb9ad5b1e',fm:'7a22cabdd5',fu:'23371441f2',ij:'3d4fc1f1ba',op:'f755846421',opr:'e59ea6456b',rn:'96c97eb341',rup:'20ee65b087',tut:'1f3f68256f',vm:'69f5192178'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -7894,7 +7894,7 @@ function fSum(sis,f){if(!FCM.ready(sis)&&!fSum['w'+sis]){fSum['w'+sis]=1;FCM.nee
   else if(sis==='op'){const k=(OPD.classes||[]).find(c=>c.id===f.cls);L.push([k&&k.n,f.tri,f.origem].filter(Boolean).join(' · '));L.push(f.cls==='sob'?'Estágio '+(f.nex||1):'NEX '+lv+'%')}
   else if(sis==='fm'){const sp=(FMD.sp||{})[f.esp];L.push(sp?sp.n:'');L.push('Nível '+(f.nv||1))}
   else if(sis==='rup'){const k=(f.kl||[])[0],d=k&&(RUPD.classes||[]).find(c=>c.id===k.id);L.push([d&&d.n,f.origem].filter(Boolean).join(' · '));L.push('Nível '+(lv||1))}
-  else if(sis==='dnd'){const D=window.dndData&&dndData();if(!D&&window.dndLoad&&!fSum.dl){fSum.dl=1;dndLoad().then(()=>{try{if(typeof SYS!=='undefined'&&SYS==='com')render();else if(SYS==='hb'&&window.hbHome)hbHome(true)}catch(e){}}).catch(()=>{})}const cl=(f.cls||[]).map(k=>{const d=D&&D.cls&&D.cls.find(x=>x.id===k.id);return (d?d.n:k.id)+' '+(k.nv||1)}).join(' / ');const r=D&&D.rac&&D.rac.find(x=>x.id===f.raca);L.push([r&&r.n,cl].filter(Boolean).join(' · '));L.push('Nível '+((f.cls||[]).reduce((a,k)=>a+(+k.nv||0),0)||1))}
+  else if(sis==='dnd'){const de=f.ed==='2014'?'14':'24';const D=window.dndData&&dndData(de);if(!D&&window.dndLoad&&!fSum['dl'+de]){fSum['dl'+de]=1;dndLoad(de).then(()=>{try{if(typeof SYS!=='undefined'&&SYS==='com')render();else if(SYS==='hb'&&window.hbHome)hbHome(true)}catch(e){}}).catch(()=>{})}const cl=(f.cls||[]).map(k=>{const d=D&&D.cls&&D.cls.find(x=>x.id===k.id);return (d?d.n:k.id)+' '+(k.nv||1)}).join(' / ');const r=D&&D.rac&&D.rac.find(x=>x.id===f.raca);L.push([r&&r.n,cl].filter(Boolean).join(' · '));L.push('Nível '+((f.cls||[]).reduce((a,k)=>a+(+k.nv||0),0)||1))}
   else if(sis==='cl'){const k=(CLD.classes||[]).find(c=>c.id===f.cls);L.push(k?k.n:'');L.push('Nível '+(lv||1))}
   else if((sis==='ij'||sis==='fu'||sis==='rn'||sis==='vm')&&window[sis+'Sum']){const q=window[sis+'Sum'](JSON.parse(JSON.stringify(f)));L.push([q.r,q.k].filter(Boolean).join(' · '));L.push('Nível '+(q.nv||1))}}catch(e){}
  return L.filter(Boolean)}
@@ -11169,7 +11169,7 @@ const SYSTEMS=[
  {id:'rup',nome:'A Ruptura',sigla:'RUP',sub:'Investigação, Ruptura e sobrevivência',img:typeof IMG_RUP==='string'?IMG_RUP:'',conta:()=>db.filter(c=>c.sis==='rup').length,abrir:()=>rupHome()},
  {id:'fm',nome:'Feiticeiros & Maldições',sigla:'F&M',sub:'Energia amaldiçoada, técnicas e exorcismo',img:typeof IMG_FM==='string'?IMG_FM:'',conta:()=>db.filter(c=>c.sis==='fm').length,abrir:()=>fmHome()},
  {id:'opr',nome:'OP RPG',sigla:'OPR',sub:'Piratas, Akuma no Mi e Haki · livro em desenvolvimento',img:typeof IMG_OPR==='string'?IMG_OPR:'',conta:()=>db.filter(c=>c.sis==='opr').length,abrir:()=>oprHome()},
- {id:'dnd',nome:'D&D 5e',sigla:'D&D',sub:'Regras de 2024: espécies, classes, magias e monstros do SRD',img:typeof IMG_DND==='string'?IMG_DND:'',conta:()=>db.filter(c=>c.sis==='dnd').length,abrir:()=>dndHome()},
+ {id:'dnd',nome:'D&D 5e',sigla:'D&D',sub:'Regras de 2024 ou de 2014: classes, magias e monstros do SRD',img:typeof IMG_DND==='string'?IMG_DND:'',conta:()=>db.filter(c=>c.sis==='dnd').length,abrir:()=>dndHome()},
  {id:'ij',nome:'Império de Jade',sigla:'IJ',sub:'Samurais, ninjas, jutsus e Honra',img:typeof IMG_IJ==='string'?IMG_IJ:'',conta:()=>db.filter(c=>c.sis==='ij').length,abrir:()=>ijHome()},
  {id:'vm',nome:'Vampiro: A Máscara',sigla:'VAM',sub:'5ª edição: clãs, disciplinas, Fome e Humanidade',img:typeof IMG_VM==='string'?IMG_VM:'',conta:()=>db.filter(c=>c.sis==='vm').length,abrir:()=>vmHome()},
  {id:'rn',nome:'Runarcana',sigla:'RN',sub:'RPG gratuito de Runeterra: runas, pulsos e mana',img:typeof IMG_RN==='string'?IMG_RN:'',conta:()=>db.filter(c=>c.sis==='rn').length,abrir:()=>rnHome()},
@@ -11685,7 +11685,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
-{v:'7.13',d:'16/12/2026',i:['Ordem Paranormal: chegou o Arquivos Secretos #11. Na ficha, a nova origem Gaudério Abutre. Na campanha, ligue os Arquivos Secretos e escolha as regras de Mestrando nas Estradas: viagens com encontros aleatórios e acidentes, contador de perseguição, dado de caçada, rituais em testes estendidos e os aliados da missão Carcaças Vermelhas.','Novo sistema: Vampiro: A Máscara (5ª edição). Ficha com clãs, Atributos e Habilidades em bolinhas, Vitalidade e Força de Vontade com dano superficial e agravado, Fome com dados vermelhos nas rolagens, Checagem de Sangue, Humanidade com Máculas e teste de Remorso, Potência de Sangue, Disciplinas com os poderes do Livro Básico, tipo de predador, vantagens, Convicções e Pilares. Também funciona no Mestre e na mesa online.','Correção: Runarcana. Na aba Runas, cada Runa escolhida agora tem um ✕ ao lado do nome para tirá-la da ficha. O espaço fica livre para escolher outra Runa, e as Maestrias e os usos dela são zerados.','Ordem Paranormal: na Patente da ficha, agora dá para escolher a patente direto na lista, e os pontos de prestígio vão para o mínimo dela. Também dá para digitar os pontos de prestígio no campo, em vez de só tocar em + e −, e a patente muda sozinha conforme os pontos.','Correção: Ordem Paranormal com a regra Separar nível e NEX (Sobrevivendo ao Horror). Os poderes paranormais voltam a contar pelo nível: o Transcender pode ser escolhido nos poderes de classe do nível e tira Sanidade como na regra normal. Os Transcender ganhos pela exposição ao paranormal (NEX 25, 35, 50, 60, 75 e 90%) continuam como bônus, sem custo de Sanidade.','Site mais rápido no celular: a página principal ficou com quase metade do tamanho, e a tela inicial abre em cerca de 6,6 s no 4G fraco (antes, 10,9 s). Cada sistema, os bestiários do Mestre e o Tutorial agora só são baixados quando você usa, e os sistemas em que você já tem fichas vão chegando sozinhos logo depois que o site abre. Na primeira vez que você abre um sistema aparece "Carregando…" por um instante. Depois ele fica guardado no aparelho e abre até sem internet.','Agenda da próxima sessão: na aba Jogadores da campanha, o mestre marca o dia e a hora da próxima sessão, com um recado opcional. Os jogadores veem a data e a contagem regressiva na Mesa online da ficha, mesmo que o mestre esteja offline, e recebem um aviso na véspera e uma hora antes. O botão Pôr na agenda leva a sessão para o Google Agenda ou para a agenda do celular.','App de Android 1.0.4: a agenda da sessão chega como notificação do celular na véspera e uma hora antes, mesmo com o app fechado e sem internet.','Ficha para imprimir ou salvar em PDF: dentro da ficha, toque em Compartilhar e escolha Imprimir ou salvar em PDF. Abre uma folha branca no tamanho A4 com o nome, a foto e todas as abas da ficha, pronta para a mesa presencial. Campo vazio vira linha para escrever à mão. Dá para tirar abas da folha e escolher se vão os textos completos dos poderes. No app de Android, abra o site pelo navegador para imprimir. Vale para todos os sistemas.','Diário da campanha: o mestre ganhou a aba Diário na campanha. Depois de cada sessão, ele escreve o número, a data, um título e o resumo do que aconteceu, e pode publicar na hora ou guardar como rascunho (só ele vê). Os jogadores leem tudo numa linha do tempo pelo novo botão Diário da campanha, logo abaixo da Mesa online na ficha, que avisa quando há sessão nova. Quem entra depois na campanha recebe o diário inteiro. Vale para todos os sistemas.','Lixeira de fichas: ficha apagada não some mais na hora. Logo depois de apagar aparece o botão Desfazer, e a ficha fica 30 dias na Lixeira (no fim da lista de fichas), de onde volta com um toque em Restaurar. Depois de 30 dias ela some sozinha. A lixeira fica no aparelho onde a ficha foi apagada. Vale para todos os sistemas.','Busca e ordem na lista de fichas: com 3 fichas ou mais num sistema, aparece um campo para buscar por nome, raça ou classe (sem ligar para acento) e a escolha da ordem: última edição, nome (A a Z), mais novas ou mais antigas. A ordem escolhida fica guardada. Vale para todos os sistemas.']},
+{v:'7.13',d:'16/12/2026',i:['D&D 5e: agora dá para jogar com as regras de 2024 ou de 2014. Ao criar a ficha, escolha a versão (a de 2014 tem raças, classes, magias e regras próprias). No Mestre, a campanha também escolhe a versão e só aceita fichas da mesma, e o Bestiário mostra os monstros da versão dela: são 341 monstros novos das regras de 2024 e 334 de 2014.','Ordem Paranormal: chegou o Arquivos Secretos #11. Na ficha, a nova origem Gaudério Abutre. Na campanha, ligue os Arquivos Secretos e escolha as regras de Mestrando nas Estradas: viagens com encontros aleatórios e acidentes, contador de perseguição, dado de caçada, rituais em testes estendidos e os aliados da missão Carcaças Vermelhas.','Novo sistema: Vampiro: A Máscara (5ª edição). Ficha com clãs, Atributos e Habilidades em bolinhas, Vitalidade e Força de Vontade com dano superficial e agravado, Fome com dados vermelhos nas rolagens, Checagem de Sangue, Humanidade com Máculas e teste de Remorso, Potência de Sangue, Disciplinas com os poderes do Livro Básico, tipo de predador, vantagens, Convicções e Pilares. Também funciona no Mestre e na mesa online.','Correção: Runarcana. Na aba Runas, cada Runa escolhida agora tem um ✕ ao lado do nome para tirá-la da ficha. O espaço fica livre para escolher outra Runa, e as Maestrias e os usos dela são zerados.','Ordem Paranormal: na Patente da ficha, agora dá para escolher a patente direto na lista, e os pontos de prestígio vão para o mínimo dela. Também dá para digitar os pontos de prestígio no campo, em vez de só tocar em + e −, e a patente muda sozinha conforme os pontos.','Correção: Ordem Paranormal com a regra Separar nível e NEX (Sobrevivendo ao Horror). Os poderes paranormais voltam a contar pelo nível: o Transcender pode ser escolhido nos poderes de classe do nível e tira Sanidade como na regra normal. Os Transcender ganhos pela exposição ao paranormal (NEX 25, 35, 50, 60, 75 e 90%) continuam como bônus, sem custo de Sanidade.','Site mais rápido no celular: a página principal ficou com quase metade do tamanho, e a tela inicial abre em cerca de 6,6 s no 4G fraco (antes, 10,9 s). Cada sistema, os bestiários do Mestre e o Tutorial agora só são baixados quando você usa, e os sistemas em que você já tem fichas vão chegando sozinhos logo depois que o site abre. Na primeira vez que você abre um sistema aparece "Carregando…" por um instante. Depois ele fica guardado no aparelho e abre até sem internet.','Agenda da próxima sessão: na aba Jogadores da campanha, o mestre marca o dia e a hora da próxima sessão, com um recado opcional. Os jogadores veem a data e a contagem regressiva na Mesa online da ficha, mesmo que o mestre esteja offline, e recebem um aviso na véspera e uma hora antes. O botão Pôr na agenda leva a sessão para o Google Agenda ou para a agenda do celular.','App de Android 1.0.4: a agenda da sessão chega como notificação do celular na véspera e uma hora antes, mesmo com o app fechado e sem internet.','Ficha para imprimir ou salvar em PDF: dentro da ficha, toque em Compartilhar e escolha Imprimir ou salvar em PDF. Abre uma folha branca no tamanho A4 com o nome, a foto e todas as abas da ficha, pronta para a mesa presencial. Campo vazio vira linha para escrever à mão. Dá para tirar abas da folha e escolher se vão os textos completos dos poderes. No app de Android, abra o site pelo navegador para imprimir. Vale para todos os sistemas.','Diário da campanha: o mestre ganhou a aba Diário na campanha. Depois de cada sessão, ele escreve o número, a data, um título e o resumo do que aconteceu, e pode publicar na hora ou guardar como rascunho (só ele vê). Os jogadores leem tudo numa linha do tempo pelo novo botão Diário da campanha, logo abaixo da Mesa online na ficha, que avisa quando há sessão nova. Quem entra depois na campanha recebe o diário inteiro. Vale para todos os sistemas.','Lixeira de fichas: ficha apagada não some mais na hora. Logo depois de apagar aparece o botão Desfazer, e a ficha fica 30 dias na Lixeira (no fim da lista de fichas), de onde volta com um toque em Restaurar. Depois de 30 dias ela some sozinha. A lixeira fica no aparelho onde a ficha foi apagada. Vale para todos os sistemas.','Busca e ordem na lista de fichas: com 3 fichas ou mais num sistema, aparece um campo para buscar por nome, raça ou classe (sem ligar para acento) e a escolha da ordem: última edição, nome (A a Z), mais novas ou mais antigas. A ordem escolhida fica guardada. Vale para todos os sistemas.']},
 {v:'7.9',d:'15/12/2026',i:['Ficha privada: dentro da ficha, o novo botão de cadeado (no topo) deixa a ficha privada. Ligada, o mestre e os outros jogadores da campanha veem só o nome do personagem e o seu, sem a ficha, os PV ou qualquer outro dado. Dá para ligar e desligar quando quiser, também pela janela Mesa online.']},
 {v:'7.8',d:'15/12/2026',i:['Correção: Ponto de Inspiração. Quem usa a versão com código (onde a regra já vem ligada na ficha de Tormenta20) não aparece mais para o mestre como “Precisa ter a regra”. A ficha avisa o mestre sozinha que o jogador tem a regra, sem precisar abrir a aba Perícias.']},
 {v:'7.7',d:'15/12/2026',i:['Criador de mapas: novo tamanho Personalizado. Escolha a largura e a altura, de 8 a 60 quadrados de cada lado (até 2400 quadrados, como 60×40). Mapas já feitos também mudam de tamanho pelo botão ⋯, crescendo ou encolhendo à direita e embaixo ou igual em todos os lados.','Criador de mapas: ferramenta Balde em Terreno, Relevo e Piso, que troca de uma vez toda a área ligada com o mesmo chão, e botão Refazer ao lado do Desfazer (Ctrl+Y no computador).','Criador de mapas: Baixar como imagem (no site e no app de PC), e os mapas da lista agora podem ser duplicados e renomeados.']},
@@ -13348,7 +13348,9 @@ document.addEventListener('click',e=>{const a=e.target&&e.target.closest?e.targe
 const OPR_Z='';window.OPR_V='09583886c3';
 // (parte "OP RPG" em m/opr.js, baixada só quando usada)
 // D&D 5e (regras de 2024): conteúdo aberto do SRD 5.2 (e monstros do SRD 5.1), da Wizards of the Coast, licença CC-BY-4.0, recriado em português. Compactado (gzip/base64), lido sob demanda por dnd.js.
-const DND_Z='';window.DND_V='a9791bcfe5';
+const DND_Z='';window.DND_V='8062cb66ba';
+// D&D 5e (regras de 2014): SRD 5.1, da Wizards of the Coast, licença CC-BY-4.0, recriado em português. Lido sob demanda por dnd.js.
+const DND14_Z='';window.DND14_V='f4fc6d03fd';
 // (parte "D&D 5e" em m/dnd.js, baixada só quando usada)
 const IJ_Z='';window.IJ_V='baa3d7393a';
 // (parte "Império de Jade" em m/ij.js, baixada só quando usada)
@@ -13511,6 +13513,8 @@ const SL={t20:{pv:'PV',pm:'PM',df:'Defesa',b:'T20',n:'Tormenta20'},cl:{pv:'HP',p
 const slOf=s=>SL[s]||SL.t20;
 const sisId=c=>c&&c.sis==='vm'?'vm':c&&c.sis==='rn'?'rn':c&&c.sis==='ij'?'ij':c&&c.sis==='fu'?'fu':c&&c.sis==='dnd'?'dnd':c&&c.sis==='opr'?'opr':c&&c.sis==='fm'?'fm':c&&c.sis==='cl'?'cl':c&&c.sis==='rup'?'rup':c&&c.sis==='op'?'op':'t20';
 const sysOf=c=>SYSX[c&&c.sy]||SYSX.t20;
+// D&D: a campanha usa as regras de 2024 (padrão) ou de 2014 (c.ed). Fichas de outra versão não entram.
+const edCamp=c=>c&&c.ed==='2014'?'2014':'2024',edSheet=x=>x&&x.ed==='2014'?'2014':'2024',edN=c=>c&&c.sy==='dnd'?' '+edCamp(c):'';
 const condsOf=sy=>{const x=SYSX[sy]||SYSX.t20;return typeof x.cond==='function'?x.cond():x.cond};
 function newCb(){return {rd:1,vid:'',ord:[],v2:1,share:true,si:true,ah:'x',ch:'n',sc:true,nt:false}}
 function cbFix(b){if(!b.v2){b.v2=1;b.share=true;b.si=true;b.ah='x';b.ch='n';b.sc=true;b.nt=false}
@@ -13633,7 +13637,7 @@ function pushOne(id,force,only){const lk=LK[id],c=sheetBy(id);if(!lk||!c)return;
  if(!force&&LAST[id]===s)return;
  let x=JSON.parse(s),sm=null;
  // ficha privada: a campanha recebe só o nome do personagem e do jogador; nada da ficha sai deste aparelho
- if(c.priv){const S=sisId(x);x={sis:S,nome:x.nome||'',jogador:x.jogador||'',priv:1};sm={sis:S,n:x.nome,jg:x.jogador,r:'',k:'',nv:0,pv:[0,0,0],pm:[0,0,0],priv:1}}
+ if(c.priv){const S=sisId(x);x={sis:S,nome:x.nome||'',jogador:x.jogador||'',priv:1,ed:c.ed||undefined};sm={sis:S,n:x.nome,jg:x.jogador,r:'',k:'',nv:0,pv:[0,0,0],pm:[0,0,0],priv:1}}
  else try{sm=summary(x)}catch(e){}
  // Ponto de Inspiração: avisa o mestre que este jogador tem a regra (baixada ou já ligada na versão com código), sem depender de abrir a aba Perícias
  try{if(!x.priv&&(x.sis||'t20')==='t20'&&!x.inspR&&window.fcInsp&&fcInsp.on()){x.inspR=1;c.inspR=1}}catch(e){}
@@ -13650,6 +13654,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 function onGM(k,o){
  if(!o)return;
  campsBy(k).forEach(c=>{
+  if(o.ed&&!isHost(c)&&c.ed!==o.ed){c.ed=o.ed;gmSave();if(GMS.camp===c.id&&!GMS.view&&!c.pend)campRender()}
   if(c.pend&&o.n){c.nome=o.n;c.mestre=o.m||'';c.pend=false;c.host='';if(SYSX[o.sy])c.sy=o.sy;gmSave();if(GMS.camp===c.id){campRender();toast('Campanha de '+sysOf(c).nome)}}
   else if(o.sy&&SYSX[o.sy]&&c.sy!==o.sy&&!isHost(c)){c.sy=o.sy;gmSave();if(GMS.camp===c.id&&!GMS.view)campRender()}
   if(o.h&&o.h!==DEV){
@@ -13658,7 +13663,8 @@ function onGM(k,o){
    if(!isHost(c)){if(Array.isArray(o.rm))c.ban=o.rm;if(o.n)c.nome=o.n;if('ag' in o&&JSON.stringify(c.ag||null)!==JSON.stringify(o.ag||null)){c.ag=o.ag||null;gmSave();agSync();if(GMS.camp===c.id&&!GMS.view&&tabOn('jg'))campRender()}}}});
  linksBy(k).forEach(id=>{const lk=LK[id];
   if(Array.isArray(o.rm)&&o.rm.includes(lk.pid)){const nm=(sheetBy(id)||{}).nome||'A ficha';delete LK[id];lkSave();roomSync();agSync();toast(nm+' foi removida da campanha pelo mestre');return}
-  if(lk.cn!==o.n||lk.gmn!==o.m||(lk.sy||'')!==(o.sy||'')){lk.cn=o.n||'';lk.gmn=o.m||'';lk.sy=o.sy||'';lkSave()}
+  {const sh=sheetBy(id);if(o.sy==='dnd'&&o.ed&&sh&&sh.sis==='dnd'&&edSheet(sh)!==o.ed){delete LK[id];lkSave();roomSync();agSync();edBlock(sh,o);return}}
+  if(lk.cn!==o.n||lk.gmn!==o.m||(lk.sy||'')!==(o.sy||'')||(lk.ed||'')!==(o.ed||'')){lk.cn=o.n||'';lk.gmn=o.m||'';lk.sy=o.sy||'';lk.ed=o.ed||'';lkSave()}
   if('ba' in o&&JSON.stringify(lk.ba||null)!==JSON.stringify(o.ba||null)){lk.ba=o.ba||null;lkSave();try{window.baseRefreshPlayer&&baseRefreshPlayer(lk.ba,lk.cn,id)}catch(e){}}
   if('ba' in o)try{bzSyncP(id,o.ba)}catch(e){}
   if('ag' in o&&JSON.stringify(lk.ag||null)!==JSON.stringify(o.ag||null)){lk.ag=o.ag||null;lkSave();setTimeout(agCheck,800);agSync()}});
@@ -13669,9 +13675,14 @@ function onGM(k,o){
  if(cb&&cb.v){const mine=linksBy(k).find(id=>LK[id].pid===cb.v);const key=cb.rd+'|'+cb.v;if(mine&&LASTV[k]!==key){LASTV[k]=key;turnAlert(k,key,mine);try{window.efOnTurn&&efOnTurn(sheetBy(mine),k+':'+key)}catch(e){}}else if(!mine){LASTV[k]=key;turnOff(k)}}else turnOff(k)
  playerWake();
  mesaRefresh();mesaPopRender();pillSync()}
+// a ficha de D&D de outra versão saiu sozinha da campanha (o jogador vê o aviso no aparelho dele)
+function edBlock(sh,o){const t=`“${sh.nome||'Esta ficha'}” é uma ficha de D&D ${edSheet(sh)}, e a campanha “${o.n||''}” usa as regras de D&D ${o.ed}. Por isso ela não entrou. Crie uma ficha de D&D ${o.ed} para jogar nessa campanha.`;
+ try{popOpen('edw','Versão diferente do D&D',`<p>${esc(t)}</p><div class="bkbt"><button type="button" class="go" data-gmp="ok">Entendi</button></div>`,()=>popClose('edw'))}catch(e){toast(t)}
+ try{mesaRefresh();mesaPopRender()}catch(e){}}
 function onP(k,pid,o){
  if(!o||!o.s)return;
  campsBy(k).forEach(c=>{if((c.ban||[]).includes(pid))return;
+  if(c.sy==='dnd'&&o.s.sis==='dnd'&&edSheet(o.s)!==edCamp(c)){if(c.pl[pid]){delete c.pl[pid];gmSave();if(GMS.camp===c.id)listSoon(1)}return}
   const pl=c.pl[pid]||(c.pl[pid]={});pl.s=o.s;pl.sm=o.sm||pl.sm||null;pl.t=o.t;pl.jn=o.jn||'';pl.seen=Date.now();gmSave();
   if(GMS.camp===c.id){if(GMS.view===pid)viewSoon();else listSoon()}})}
 function onHB(k,pid){if(pid==='gm'){GMSEEN[k]=Date.now();mesaRefresh();mesaPopRender();return}campsBy(k).forEach(c=>{const pl=c.pl[pid];if(!pl)return;pl.seen=Date.now();if(GMS.camp===c.id&&!GMS.view)listSoon()})}
@@ -13697,7 +13708,7 @@ function cbShare(c){const b=cbFix(c.cb);if(!b.share||!b.ord.length)return null;
   return r});
  return {rd:b.rd,v:cur1&&!cur1.hid&&cur1.pid?cur1.pid:'',vn:cur1&&!cur1.hid?cbData(c,cur1).n:'',hv:cur1&&cur1.hid?1:0,ord}}
 function gmPub(c,only){if(c.pend||!isHost(c))return;
- const o={n:c.nome,m:c.mestre||'',sy:c.sy||'t20',rm:c.ban||[],h:DEV,ht:c.hts||0,hn:devName(),ha:c.ha?1:0};
+ const o={n:c.nome,m:c.mestre||'',sy:c.sy||'t20',rm:c.ban||[],h:DEV,ht:c.hts||0,hn:devName(),ha:c.ha?1:0};if(o.sy==='dnd')o.ed=edCamp(c);
  // servidor assumido sozinho (ninguém respondeu) e sem combate: não manda "sem combate", para nunca apagar o combate de um servidor de verdade que só estava reconectando
  if(!(c.ha&&!(c.cb&&c.cb.ord&&c.cb.ord.length)))o.cb=cbShare(c);
  o.ba=baseOn(c)?baseShare(c):null;
@@ -13931,10 +13942,10 @@ function gmHome(){gedStop();wakeOff();SYS='gm';GMS.camp=null;GMS.view=null;ROset
  `<div class="row" style="margin:18px 2px 6px"><button class="btn" data-gm="srv">Conexão (avançado)</button></div>`;
  try{$('#app').insertAdjacentHTML('beforeend',bkFoot())}catch(e){}
  window.scrollTo(0,0)}
-function newCamp(){popOpen('gnw','Nova campanha de '+sysOf({sy:GMS.sys}).nome,`<label for="gnn">Nome da campanha</label><input id="gnn" class="gmi" placeholder="Ex.: A Maldição de Lamnor" autocomplete="off"><label for="gnm">Seu nome (mestre)</label><input id="gnm" class="gmi" placeholder="Aparece para os jogadores" autocomplete="off"><div class="bkbt"><button type="button" class="go" data-gmp="ok">Criar campanha</button></div><p class="mut">O app cria um código só desta campanha. Os jogadores entram com ele, pela ficha, em “Mesa online”.</p>`,a=>{
+function newCamp(){popOpen('gnw','Nova campanha de '+sysOf({sy:GMS.sys}).nome,`<label for="gnn">Nome da campanha</label><input id="gnn" class="gmi" placeholder="Ex.: A Maldição de Lamnor" autocomplete="off"><label for="gnm">Seu nome (mestre)</label><input id="gnm" class="gmi" placeholder="Aparece para os jogadores" autocomplete="off">${GMS.sys==='dnd'?`<label for="gne">Regras do D&D</label><select id="gne" class="gmi"><option value="2024">D&D 2024 (regras novas)</option><option value="2014">D&D 2014 (regras antigas)</option></select><p class="mut">Os jogadores só entram com fichas da mesma versão. O bestiário mostra os monstros dessa versão.</p>`:''}<div class="bkbt"><button type="button" class="go" data-gmp="ok">Criar campanha</button></div><p class="mut">O app cria um código só desta campanha. Os jogadores entram com ele, pela ficha, em “Mesa online”.</p>`,a=>{
   if(a!=='ok')return;const nome=(document.getElementById('gnn').value||'').trim(),m=(document.getElementById('gnm').value||'').trim();
   if(!nome){toast('Dê um nome para a campanha');return}
-  const c={id:uid(),code:FC.gen(),nome,mestre:m,cr:Date.now(),notas:[],pl:{},ban:[],cb:newCb(),sy:GMS.sys||'t20',host:DEV,hts:Date.now()};GM.camps.unshift(c);gmSaveNow();popClose('gnw');if(c.sy==='t20'&&window.campComplOn&&campComplOn())campCompl(c,()=>{gmSaveNow();campOpen(c.id)});else if(c.sy==='op'&&window.OP_CAMP){c.opx={sah:1,as:0};OP_CAMP.open(c,()=>{gmSaveNow();campOpen(c.id)})}else campOpen(c.id)})}
+  const c={id:uid(),code:FC.gen(),nome,mestre:m,cr:Date.now(),notas:[],pl:{},ban:[],cb:newCb(),sy:GMS.sys||'t20',host:DEV,hts:Date.now()};if(c.sy==='dnd'){const ge=document.getElementById('gne');c.ed=ge&&ge.value==='2014'?'2014':'2024'}GM.camps.unshift(c);gmSaveNow();popClose('gnw');if(c.sy==='t20'&&window.campComplOn&&campComplOn())campCompl(c,()=>{gmSaveNow();campOpen(c.id)});else if(c.sy==='op'&&window.OP_CAMP){c.opx={sah:1,as:0};OP_CAMP.open(c,()=>{gmSaveNow();campOpen(c.id)})}else campOpen(c.id)})}
 function joinCamp(){popOpen('gjw','Abrir campanha com código',`<p class="mut">Use quando já criou a campanha em outro aparelho. Os jogadores que estão conectados reaparecem sozinhos. Anotações e combate ficam só no aparelho em que foram feitos (use o backup para levá-los).</p><label for="gjc">Código da campanha</label><input id="gjc" class="gmi" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><div class="bkbt"><button type="button" class="go" data-gmp="ok">Abrir campanha</button></div>`,a=>{
   if(a!=='ok')return;const code=document.getElementById('gjc').value;
   if(!FC.okCode(code)){toast('Código inválido. Ele tem 16 letras e números');return}
@@ -14127,7 +14138,7 @@ const fmtCode=c=>FC.norm(c).replace(/(.{4})(?=.)/g,'$1-');
 function tabJg(c){
  const ids=Object.keys(c.pl).sort((a,b)=>{const A=c.pl[a],B=c.pl[b];return (isOn(B)-isOn(A))||(smOf(A).n||'').localeCompare(smOf(B).n||'','pt-BR')});
  const s=stTxt(c);
- let h=`<div class="gmk"><div class="gmk-l">Código da campanha · ${esc(sysOf(c).nome)}</div><div class="gmk-c">${esc(fmtCode(c.code))}</div><div class="gmk-b"><button type="button" class="btn r" data-gm="invite">${navigator.share?'Compartilhar convite':'Copiar convite'}</button><button type="button" class="btn" data-gm="code">Copiar código</button></div><div class="gmk-s ${s.on?'on':'off'}" id="gmst">${esc(s.t)}</div></div>`;
+ let h=`<div class="gmk"><div class="gmk-l">Código da campanha · ${esc(sysOf(c).nome+edN(c))}</div><div class="gmk-c">${esc(fmtCode(c.code))}</div><div class="gmk-b"><button type="button" class="btn r" data-gm="invite">${navigator.share?'Compartilhar convite':'Copiar convite'}</button><button type="button" class="btn" data-gm="code">Copiar código</button></div><div class="gmk-s ${s.on?'on':'off'}" id="gmst">${esc(s.t)}</div></div>`;
  h+=hostBox(c)+agBox(c);
  h+=`<button type="button" class="mdsend" data-gm="media"><span class="mdsend-i" aria-hidden="true">${MDICO}</span><span><b>Enviar imagem ou documento</b><small>Abre na hora na tela dos jogadores</small></span></button><div class="gmh"><b>Jogadores</b><span>${ids.length?ids.length+(ids.length>1?' fichas':' ficha'):''}</span></div><div id="gmlist">${listHtml(c,ids)}</div>`;
  return h}
@@ -15332,29 +15343,34 @@ window.besHas=bs=>isOp(bs)?(load(),!!BIX[bs]):(T.has?T.has(bs):false);
 window.besOpData=()=>load();
 })();
 // ===== BESTIÁRIO DO MESTRE (D&D 5e) =====
-// Monstros do SRD 5.1 em português. Os dados vêm do mesmo pacote da ficha (dndLoad), aberto na primeira vez.
+// Monstros em português: regras de 2024 (SRD 5.2, ids "dnd:24-...", em dnd.dat) e de 2014 (SRD 5.1, ids "dnd:...", em dnd14.dat).
+// Os dados vêm do mesmo pacote da ficha (dndLoad), aberto na primeira vez. A campanha mostra só os monstros da versão dela (c.ed).
 // Envolve as funções do bestiário anterior: campanhas de D&D (e combatentes com id "dnd:") usam estas versões.
 (()=>{
 let BIX=null;const N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isD=id=>/^dnd:/.test(String(id||''));
-const data=()=>{const d=window.dndData&&dndData();if(!d)return null;if(!BIX){BIX={};d.mon.forEach(r=>{BIX[r.id]=r;r._k=N(r.n+' '+r.tp)})}return d.mon};
-const need=()=>{if(data())return true;if(window.dndLoad)dndLoad().then(()=>{data();if(window.rgRefresh&&rgRefresh('dnd'))return;const G=window.GMX;if(G&&G.campRender)G.campRender()}).catch(()=>{});return false};
+const edC=c=>c&&c.ed==='2014'?'14':'24',edI=id=>/^dnd:24-/.test(String(id||''))?'24':'14';const BIXE={};
+const data=e=>{e=e||'24';const d=window.dndData&&dndData(e);if(!d)return null;if(!BIXE[e]){BIXE[e]=1;BIX=BIX||{};(d.mon||[]).forEach(r=>{BIX[r.id]=r;r._k=N(r.n+' '+r.tp)})}return d.mon||[]};
+const need=e=>{e=e||'24';if(data(e))return true;if(window.dndLoad)dndLoad(e).then(()=>{data(e);if(window.rgRefresh&&rgRefresh('dnd'))return;const G=window.GMX;if(G&&G.campRender)G.campRender()}).catch(()=>{});return false};
+let CE='24';
 const ndV=nd=>nd==='1/8'?.125:nd==='1/4'?.25:nd==='1/2'?.5:+nd;
 const ND_F=[['','Todos'],['0-1','ND até 1'],['2-4','2 a 4'],['5-10','5 a 10'],['11-16','11 a 16'],['17-30','17+']];
-const TIPOS=['Aberração','Besta','Celestial','Constructo','Dragão','Elemental','Fada','Corruptor','Gigante','Humanoide','Monstruosidade','Limo','Planta','Morto-vivo'];
-const tipo=r=>{const t=N(r.tp);const f=TIPOS.find(x=>t.startsWith(N(x)));return f||'Outros'};
+const TIPOS14=['Aberração','Besta','Celestial','Constructo','Dragão','Elemental','Fada','Corruptor','Gigante','Humanoide','Monstruosidade','Limo','Planta','Morto-vivo'];
+const TIPOS24=['Aberração','Fera','Celestial','Constructo','Dragão','Elemental','Feérico','Ínfero','Gigante','Humanoide','Monstruosidade','Limo','Planta','Morto-Vivo'];
+const TIPS=()=>CE==='14'?TIPOS14:TIPOS24;
+const tipo=r=>{const t=N(r.tp);const f=(edI(r.id)==='14'?TIPOS14:TIPOS24).find(x=>t.startsWith(N(x)));return f||'Outros'};
 const ST={q:'',nd:'',tp:'',more:0};
 const md=v=>Math.floor((v-10)/2),sg=n=>(n>=0?'+':'−')+Math.abs(n);
 const d20=()=>1+Math.floor(Math.random()*20);
 const rollExpr=(ex,mult)=>{let tot=0;String(ex).replace(/(\d*)d(\d+)|([+\-]\s*\d+)(?!d)/g,(m,n,f,k)=>{if(f){const q=(+n||1)*(mult||1);for(let i=0;i<q;i++)tot+=1+Math.floor(Math.random()*+f)}else if(k)tot+=+k.replace(/\s/g,'');return m});return tot};
 const rollAtk=(r,i)=>{const a=(r.ak||[])[i];if(!a||a.b==null)return '';const k=d20(),t=k+a.b,isC=k===20;const dm=a.dm?rollExpr(a.dm,isC?2:1):null;
  return `<div class="bsr${k===20?' nat':''}${k===1?' um':''}"><b>${E(a.n)}</b>: ${k} ${a.b>=0?'+':'−'} ${Math.abs(a.b)} = <b>${t}</b>${isC?' <span class="bsc">crítico</span>':''}${dm!=null?` · dano <b>${Math.max(0,dm)}</b>${isC?' (dados dobrados)':''}`:''}</div>`};
-const rollSv=(r,i)=>{const AB=['FOR','DES','CON','INT','SAB','CAR'];let b=md(r.atr[i]);const f=(r.f||[]).find(x=>/^Testes? de Resist/.test(x[0]));if(f){const m=new RegExp(AB[i].charAt(0)+AB[i].slice(1).toLowerCase()+'\\s*([+\\-–−]\\s*\\d+)').exec(f[1]);if(m)b=+m[1].replace(/[–−]/,'-').replace(/\s/g,'')}const k=d20();return `<div class="bsr${k===20?' nat':''}${k===1?' um':''}"><b>Resistência de ${AB[i]}</b>: ${k} ${b>=0?'+':'−'} ${Math.abs(b)} = <b>${k+b}</b></div>`};
+const rollSv=(r,i)=>{const AB=['FOR','DES','CON','INT','SAB','CAR'];let b=md(r.atr[i]);const f=(r.f||[]).find(x=>/^(Testes? de Resist|Salvaguarda)/.test(x[0]));if(f){const m=new RegExp(AB[i].charAt(0)+AB[i].slice(1).toLowerCase()+'\\s*([+\\-–−]\\s*\\d+)').exec(f[1]);if(m)b=+m[1].replace(/[–−]/,'-').replace(/\s/g,'')}const k=d20();return `<div class="bsr${k===20?' nat':''}${k===1?' um':''}"><b>${edI(r.id)==='14'?'Resistência':'Salvaguarda'} de ${AB[i]}</b>: ${k} ${b>=0?'+':'−'} ${Math.abs(b)} = <b>${k+b}</b></div>`};
 const rollIni=r=>d20()+md(r.atr[1]);
 const line=(l,v)=>v?`<div class="bsl"><b>${E(l)}</b> ${E(v)}</div>`:'';
 const ficha=(r,opt)=>{opt=opt||{};const A=r.ak||[],pf=opt.pfx||'ba';
- let h=`<div class="bsh"><div><div class="bstp">${E(r.tp)}</div><div class="mut">SRD 5.1</div></div><div class="bsnd">ND ${E(r.nd)}</div></div>`;
+ let h=`<div class="bsh"><div><div class="bstp">${E(r.tp)}</div><div class="mut">${edI(r.id)==='14'?'D&D 2014 · SRD 5.1':'D&D 2024 · SRD 5.2'}</div></div><div class="bsnd">ND ${E(r.nd)}</div></div>`;
  h+=`<div class="bsg"><div><span>CA</span><b>${r.ca}</b></div><div><span>PV</span><b>${r.pv}</b></div><div><span>Inic.</span><b>${sg(md(r.atr[1]))}</b></div><div><span>XP</span><b>${r.xp}</b></div></div>`;
  h+=line('PV',r.pv+' ('+r.pvd+')')+line('Deslocamento',r.dl);
  h+=`<div class="obssv">${['FOR','DES','CON','INT','SAB','CAR'].map((l,i)=>`<button type="button" class="bsab" data-gmp="${pf}s:${i}"><b>${l} ${r.atr[i]}</b><span>${sg(md(r.atr[i]))}</span></button>`).join('')}</div>`;
@@ -15364,25 +15380,26 @@ const ficha=(r,opt)=>{opt=opt||{};const A=r.ak||[],pf=opt.pfx||'ba';
  if(at.length)h+=`<div class="bsat">${at.map(([a,i])=>`<button type="button" class="bsab" data-gmp="${pf}:${i}"><b>${E(a.n)}</b><span>${sg(a.b)} · ${E(a.dm||'—')}</span></button>`).join('')}</div>`;
  h+=`<div id="${opt.out||'bsout'}" class="bsout" aria-live="polite"></div>`;
  if(A.length)h+=`<div class="mgh">Ações</div>`+A.map(a=>`<div class="bsl"><b>${E(a.n)}.</b> ${E(a.t)}</div>`).join('');
+ if(r.bon&&r.bon.length)h+=`<div class="mgh">Ações bônus</div>`+r.bon.map(([n,t])=>`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`).join('');
  if(r.rea&&r.rea.length)h+=`<div class="mgh">Reações</div>`+r.rea.map(([n,t])=>`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`).join('');
  if(r.len&&r.len.length)h+=`<div class="mgh">Ações lendárias</div>${r.leni?`<div class="bsl">${E(r.leni)}</div>`:''}`+r.len.map(([n,t])=>`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`).join('');
  return h};
-const filt=()=>{const L0=data()||[];const q=N(ST.q).trim(),qs=q?q.split(/\s+/):[];let L=L0;
+const filt=()=>{const L0=data(CE)||[];const q=N(ST.q).trim(),qs=q?q.split(/\s+/):[];let L=L0;
  if(qs.length)L=L.filter(r=>qs.every(w=>r._k.includes(w)));
  if(ST.nd){const [a,b]=ST.nd.split('-').map(Number);L=L.filter(r=>ndV(r.nd)>=a&&ndV(r.nd)<=b)}
  if(ST.tp)L=L.filter(r=>tipo(r)===ST.tp);
  return L.slice().sort((a,b)=>ndV(a.nd)-ndV(b.nd)||a.n.localeCompare(b.n,'pt'))};
 const listH=()=>{const L=filt(),M=60+ST.more;if(!L.length)return `<div class="empty"><p>Nenhum monstro encontrado. Tente outro nome ou tire os filtros.</p></div>`;
  return `<div class="mut bscnt">${L.length} monstro${L.length>1?'s':''}</div>`+L.slice(0,M).map(r=>`<div class="gmr bsrow" data-gm="bsv" data-k="${E(r.id)}" role="button" tabindex="0"><span class="bsnd2">${E(r.nd)}</span><div class="gmr-m"><div class="ct">${E(r.n)}</div><div class="mut">${E(tipo(r))} · CA ${r.ca} · PV ${r.pv}</div></div></div>`).join('')+(L.length>M?`<div class="row" style="margin:10px 2px"><button type="button" class="btn" data-gm="bsmore">Mostrar mais (${L.length-M})</button></div>`:'')};
-const tabH=c=>{if(!need())return `<div class="yload"><div class="yspin" aria-hidden="true"></div><p>Abrindo o bestiário…</p></div>`;
- return `<div class="bsbar"><input id="bsq" class="gmi" type="search" placeholder="Buscar por nome ou tipo" value="${E(ST.q)}" autocomplete="off" enterkeyhint="search"><div class="gmchs bsf">${ND_F.map(([k,l])=>`<button type="button" class="gmch${ST.nd===k?' on':''}" data-gm="bsnd" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${!ST.tp?' on':''}" data-gm="bstp" data-k="">Todos</button>${TIPOS.map(t=>`<button type="button" class="gmch${ST.tp===t?' on':''}" data-gm="bstp" data-k="${t}">${t}</button>`).join('')}</div><div class="mut bsbk">ND é o nível de desafio. Toque num monstro para ver a ficha, rolar ataques e resistências e colocá-lo no combate. Monstros do SRD 5.1.</div></div><div id="bsl">${listH()}</div>`};
+const tabH=c=>{const e=edC(c);if(CE!==e){CE=e;ST.tp='';ST.more=0}if(!need(e))return `<div class="yload"><div class="yspin" aria-hidden="true"></div><p>Abrindo o bestiário…</p></div>`;
+ return `<div class="bsbar"><input id="bsq" class="gmi" type="search" placeholder="Buscar por nome ou tipo" value="${E(ST.q)}" autocomplete="off" enterkeyhint="search">${c&&c._pub?`<div class="gmchs bsf"><button type="button" class="gmch${e==='24'?' on':''}" data-gm="bsed" data-k="2024">D&D 2024</button><button type="button" class="gmch${e==='14'?' on':''}" data-gm="bsed" data-k="2014">D&D 2014</button></div>`:''}<div class="gmchs bsf">${ND_F.map(([k,l])=>`<button type="button" class="gmch${ST.nd===k?' on':''}" data-gm="bsnd" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${!ST.tp?' on':''}" data-gm="bstp" data-k="">Todos</button>${TIPS().map(t=>`<button type="button" class="gmch${ST.tp===t?' on':''}" data-gm="bstp" data-k="${t}">${t}</button>`).join('')}</div><div class="mut bsbk">ND é o nível de desafio. Toque num monstro para ver a ficha, rolar ataques e ${e==='14'?'resistências':'salvaguardas'} e colocá-lo no combate. ${e==='14'?'Monstros das regras de 2014 (SRD 5.1).':'Monstros das regras de 2024 (SRD 5.2).'}</div></div><div id="bsl">${listH()}</div>`};
 const addCb=(c,r,q,ri)=>{const G=window.GMX;const P=window.cbPrepFor&&cbPrepFor(c),b=P||G.cbFix(c.cb);const base=r.n,ex=b.ord.filter(x=>!x.pid&&String(x.n).replace(/\s+\d+$/,'')===base).length;const pv=r.pv||0;
  for(let i=0;i<q;i++)b.ord.push({id:G.uid(),ini:ri?rollIni(r):null,nt:'',hid:false,cd:[],n:q>1||ex?base+' '+(ex+i+1):base,pv,max:pv,bs:r.id,de:r.ca,ib:P?md(r.atr[1]):undefined});
  c.ha=0;G.gmSave();G.gmPubSoon(c)};
 const act=(r,a,outId)=>{const o=document.getElementById(outId);if(!o)return;let h='';
  if(/s:\d+$/.test(a))h=rollSv(r,+a.split(':')[1]);else h=rollAtk(r,+a.split(':')[1]);
  o.insertAdjacentHTML('afterbegin',h);const d=o.closest('details');if(d)d.open=true};
-const view=(c,id)=>{data();const r=BIX&&BIX[id];if(!r)return;const G=window.GMX;let q=1,ri=true;
+const view=(c,id)=>{data(edI(id));const r=BIX&&BIX[id];if(!r)return;const G=window.GMX;let q=1,ri=true;
  const body=()=>ficha(r)+`<div class="bsadd"><div class="mgh">Adicionar ao combate</div><div class="g2"><div><label for="bsqn">Quantidade</label><input id="bsqn" class="gmi" type="number" inputmode="numeric" min="1" max="20" value="${q}"></div><label class="dva bsri"><input type="checkbox" id="bsri" ${ri?'checked':''}> Rolar iniciativa (${sg(md(r.atr[1]))})</label></div><div class="bkbt"><button type="button" class="go" data-gmp="add">Adicionar ao combate</button></div></div>`;
  G.popOpen('bsw',r.n,body(),(a)=>{
   if(a.startsWith('ba')){act(r,a,'bsout');return}
@@ -15396,11 +15413,12 @@ window.besClick=(c,a,el)=>{if(!c||c.sy!=='dnd')return T.click?T.click(c,a,el):fa
  else if(a==='bsnd'){ST.nd=el.dataset.k;ST.more=0;document.querySelectorAll('[data-gm="bsnd"]').forEach(b=>b.classList.toggle('on',b===el));re()}
  else if(a==='bstp'){ST.tp=el.dataset.k;ST.more=0;document.querySelectorAll('[data-gm="bstp"]').forEach(b=>b.classList.toggle('on',b===el));re()}
  else if(a==='bsmore'){ST.more+=60;re()}
+ else if(a==='bsed'){c.ed=el.dataset.k;const G=window.GMX;if(c._pub&&window.rgRefresh&&rgRefresh('dnd'))return true;if(G&&G.campRender)G.campRender()}
  else return false;return true};
-window.besMini=bs=>{if(!isD(bs))return T.mini?T.mini(bs):'';if(!need())return '';const r=BIX[bs];if(!r)return '';return `<details class="bsmini"><summary><b>Ficha: ${E(r.n)}</b> <span class="mut">ND ${E(r.nd)} · CA ${r.ca}</span></summary>${ficha(r,{pfx:'bca',out:'bcout'})}</details>`};
-window.besAtk=(bs,i)=>{if(!isD(bs))return T.atk&&T.atk(bs,i);if(!need())return;const r=BIX[bs];if(r)act(r,'x:'+i,'bcout')};
-const OS=window.besOpSv;window.besOpSv=(bs,i)=>{if(isD(bs)){if(need()){const r=BIX[bs];if(r)act(r,'s:'+i,'bcout')}return}if(OS)OS(bs,i)};
-window.besHas=bs=>isD(bs)?(need(),!!(BIX&&BIX[bs])):(T.has?T.has(bs):false);
+window.besMini=bs=>{if(!isD(bs))return T.mini?T.mini(bs):'';if(!need(edI(bs)))return '';const r=BIX[bs];if(!r)return '';return `<details class="bsmini"><summary><b>Ficha: ${E(r.n)}</b> <span class="mut">ND ${E(r.nd)} · CA ${r.ca}</span></summary>${ficha(r,{pfx:'bca',out:'bcout'})}</details>`};
+window.besAtk=(bs,i)=>{if(!isD(bs))return T.atk&&T.atk(bs,i);if(!need(edI(bs)))return;const r=BIX[bs];if(r)act(r,'x:'+i,'bcout')};
+const OS=window.besOpSv;window.besOpSv=(bs,i)=>{if(isD(bs)){if(need(edI(bs))){const r=BIX[bs];if(r)act(r,'s:'+i,'bcout')}return}if(OS)OS(bs,i)};
+window.besHas=bs=>isD(bs)?(need(edI(bs)),!!(BIX&&BIX[bs])):(T.has?T.has(bs):false);
 })();
 // ===== FALHAS CRÍTICAS (mestre, Tormenta20 com a regra de Heróis de Arton ligada) =====
 // Resumo próprio de cada resultado da Tabela 4-6 (Heróis de Arton, p. 302-303). Para o texto completo, veja o livro.
@@ -15651,7 +15669,7 @@ const fm={
  ]};
 const SYS_R={t20,cl,rup,op,fm};
 // ---------- bestiário público ----------
-const BES_S={t20:['Criaturas do livro básico, Ameaças de Arton e Bestiário de Arton'],op:['Ameaças do livro, de Sobrevivendo ao Horror e complementos'],dnd:['334 monstros do SRD, com ficha e rolagens']};
+const BES_S={t20:['Criaturas do livro básico, Ameaças de Arton e Bestiário de Arton'],op:['Ameaças do livro, de Sobrevivendo ao Horror e complementos'],dnd:['Monstros das regras de 2024 e de 2014, com ficha e rolagens']};
 const pubCamp={t20:()=>({sy:'t20',_pub:1,compl:['ha','aa','ba'],cb:{ord:[]}}),op:()=>({sy:'op',_pub:1,opx:{sah:1,as:OPD.origens.some(x=>x.src==='as')?1:0},cb:{ord:[]}}),dnd:()=>({sy:'dnd',_pub:1,cb:{ord:[]}})};
 const RG={sys:'',m:'reg',tab:'',q:'',f:{},more:0,bc:null};
 const on=()=>!!document.getElementById('rgw');

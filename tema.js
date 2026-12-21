@@ -880,7 +880,7 @@ const idBox=ap=>{const i=ap&&ap.querySelector(NQ),b=i&&i.closest('.box');return 
 function back(){if(!MV)return;const {b,ph}=MV;MV=null;if(ph.isConnected)ph.replaceWith(b);else{b.remove();ph.remove()}const h=D.getElementById('fxfhd');if(h)h.classList.remove('fxh-on')}
 window.fxIdBack=back;
 function place(h){const ap=D.getElementById('app');const sl=h.querySelector('.fxh-f');
- if(window.fxIdHold){back();return}
+ if(window.fxIdHold||H.classList.contains('fxh-off')){back();return}
  const b=idBox(ap);
  if(b){if(MV&&MV.b!==b)back();if(!MV){const ae=D.activeElement,keep=ae&&b.contains(ae)?ae:null;let s0=null,s1=null;try{if(keep){s0=keep.selectionStart;s1=keep.selectionEnd}}catch(e){}
    const ph=D.createElement('i');ph.hidden=true;ph.className='fxid-ph';b.before(ph);sl.appendChild(b);MV={b,ph};
@@ -892,7 +892,7 @@ let last='';
 function upd(){const s=G('SYS'),nav=D.getElementById('nav'),c=sheet();let h=D.getElementById('fxfhd');
  const on=!!(c&&nav&&!nav.hidden&&!nav.classList.contains('gmnav')&&!H.classList.contains('hubm')&&!H.classList.contains('fxapp'));
  if(!on){if(MV)back();if(h)h.remove();last='';return}
- if(!h){h=D.createElement('section');h.id='fxfhd';h.setAttribute('aria-label','Personagem');h.innerHTML='<div class="fxh-h"></div><div class="fxh-f"></div>'}
+ if(!h){h=D.createElement('section');h.id='fxfhd';h.setAttribute('aria-label','Personagem');h.innerHTML='<div class="fxh-h"></div><div class="fxh-f"></div><button type="button" class="fxh-sh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Mostrar card do personagem</span></button>'}
  if(h.nextElementSibling!==nav)nav.before(h);
  place(h);
  const i=info(c,s),k=JSON.stringify([s,i]);if(k===last)return;last=k;
@@ -901,10 +901,14 @@ function upd(){const s=G('SYS'),nav=D.getElementById('nav'),c=sheet();let h=D.ge
  h.querySelector('.fxh-h').innerHTML=`<div class="fxh-p">${i.foto?`<img src="${E(i.foto)}" alt="">`:`<span>${E(i.nome.charAt(0).toUpperCase())}</span>`}</div>`+
   `<div class="fxh-t"><h2>${E(i.nome)}</h2><p class="fxh-s">${sub.length?E(sub.join(' • ')):'Preencha raça, classe e nível na ficha'}</p><div class="fxh-o" aria-hidden="true"><i></i><b>◆</b><i></i></div><p class="fxh-d">${i.jog?'Jogado por '+E(i.jog)+' · ':''}${E(NM[s])}</p></div>`+
   `<dl class="fxh-i">${rows.map(([ic,l,v])=>`<div>${IC[ic]}<dt>${l}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`;
- const t=h.querySelector('.fxh-t');if(t){const x=D.createElement('button');x.type='button';x.className='fxh-x';x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg><span></span>';t.appendChild(x);minTx()}}
+ const t=h.querySelector('.fxh-t');if(t){const x=D.createElement('button');x.type='button';x.className='fxh-x';x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg><span></span>';t.appendChild(x);minTx()}
+ const hd=D.createElement('button');hd.type='button';hd.className='fxh-hd';hd.title='Esconder o card';hd.setAttribute('aria-label','Esconder o card do personagem');hd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><span>Esconder</span>';(t||h.querySelector('.fxh-h')).appendChild(hd)}
 // no PC dá para recolher os campos do personagem e deixar o card só com o resumo (fica guardado)
-const MK='fx_fhmin';const minTx=()=>{const on=H.classList.contains('fxh-min'),x=D.querySelector('#fxfhd .fxh-x');if(x){x.querySelector('span').textContent=on?'Mostrar dados do personagem':'Recolher';x.setAttribute('aria-expanded',on?'false':'true')}};
+const MK='fx_fhmin';const minTx=()=>{const on=H.classList.contains('fxh-min'),x=D.querySelector('#fxfhd .fxh-x');if(x){x.querySelector('span').textContent=on?'Mostrar dados':'Recolher';x.setAttribute('aria-expanded',on?'false':'true')}};
 try{if(localStorage.getItem(MK)==='1')H.classList.add('fxh-min')}catch(e){}
+// esconder o card inteiro: a caixa do personagem volta para o lugar dela na aba Geral (fica guardado)
+const OK='fx_fhoff';try{if(localStorage.getItem(OK)==='1')H.classList.add('fxh-off')}catch(e){}
+D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#fxfhd .fxh-hd,#fxfhd .fxh-sh');if(!b)return;const off=b.classList.contains('fxh-hd');H.classList.toggle('fxh-off',off);try{localStorage.setItem(OK,off?'1':'0')}catch(er){}upd()});
 D.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#fxfhd .fxh-x');if(!x)return;const on=H.classList.toggle('fxh-min');try{localStorage.setItem(MK,on?'1':'0')}catch(er){}minTx()});
 setInterval(upd,1200);D.addEventListener('input',()=>setTimeout(upd,250));D.addEventListener('change',()=>setTimeout(upd,250));
 // quando a ficha redesenha, a caixa nova entra no card na mesma hora (sem piscar e sem perder o campo em que a pessoa está digitando)

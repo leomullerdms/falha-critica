@@ -751,7 +751,6 @@ html.ro #fxfhd input:disabled,html.ro #fxfhd select:disabled,html.ro #fxfhd text
  #fxfhd.fxh-on .fxh-f .btn{padding:4px 12px!important;min-height:30px;font-size:12.5px!important}
  #fxfhd.fxh-on .fxh-f p.mut,#fxfhd.fxh-on .fxh-f .mut{font-size:11.5px;margin:4px 0 0!important}
  /* recolher os campos no PC */
- #fxfhd .fxh-x{display:none}
  #fxfhd.fxh-on .fxh-x{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--fx-mut);font:600 11.5px var(--fx-sans);cursor:pointer}
  #fxfhd.fxh-on .fxh-x:hover{color:var(--fx-ink);border-color:var(--red)}
  #fxfhd.fxh-on .fxh-x svg{width:12px;height:12px;transition:transform .2s}
@@ -761,3 +760,22 @@ html.ro #fxfhd input:disabled,html.ro #fxfhd select:disabled,html.ro #fxfhd text
  html.fxh-min #fxfhd.fxh-on .fxh-h{grid-template-columns:auto minmax(0,1fr) auto}
 }
 #fxfhd .fxh-t h2{word-spacing:.18em}
+
+/* botões do card: recolher os campos (todas as telas) e esconder o card inteiro */
+#fxfhd .fxh-x{display:none}
+#fxfhd.fxh-on .fxh-x{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--fx-mut);font:600 11.5px var(--fx-sans);cursor:pointer}
+#fxfhd.fxh-on .fxh-x svg{width:12px;height:12px;transition:transform .2s}
+html.fxh-min #fxfhd.fxh-on .fxh-f{display:none}
+html.fxh-min #fxfhd.fxh-on .fxh-x svg{transform:rotate(180deg)}
+#fxfhd .fxh-h{position:relative}
+#fxfhd .fxh-hd{position:absolute;top:-4px;right:-4px;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--fx-mut);font:600 11.5px var(--fx-sans);cursor:pointer;z-index:2}
+#fxfhd .fxh-hd:hover,#fxfhd .fxh-x:hover,#fxfhd .fxh-sh:hover{color:var(--fx-ink);border-color:var(--red)}
+#fxfhd .fxh-hd svg,#fxfhd .fxh-sh svg{width:14px;height:14px}
+@media (max-width:900px){#fxfhd .fxh-hd span{display:none}#fxfhd .fxh-hd{padding:6px}}
+#fxfhd .fxh-sh{display:none}
+html.fxh-off #fxfhd{display:flex!important;justify-content:flex-end;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:8px 12px 0!important}
+html.fxh-off #fxfhd::before,html.fxh-off #fxfhd .fxh-h,html.fxh-off #fxfhd .fxh-f{display:none!important}
+html.fxh-off #fxfhd .fxh-sh{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fx-mut);font:600 12px var(--fx-sans);cursor:pointer}
+#fxfhd .fxh-t{padding-right:92px}#fxfhd .fxh-x{white-space:nowrap}
+@media (max-width:900px){#fxfhd .fxh-t{padding-right:30px}}
+@media (min-width:901px){html:not(.fxh-min) #fxfhd.fxh-on .fxh-t{padding-right:0}html:not(.fxh-min) #fxfhd.fxh-on .fxh-hd{position:static;margin:8px 0 0 6px;vertical-align:top}}

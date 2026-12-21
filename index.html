@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='36f70860d469',U='fcx.bin?t='+TOK;
+var TOK='57dd845cb697',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -2198,7 +2198,9 @@ const FCM=(()=>{
    else keep(id,u,t);return t}
   t=await saved(u);if(t!=null)return t;
   throw new Error(navigator.onLine===false?'offline':'rede')}
- const run=(id,t)=>{if(ready(id))return;const s=document.createElement('script');s.textContent=t+'\n//# sourceURL='+abs(url(id));document.head.appendChild(s);s.remove();if(!OK[id])throw new Error('parte '+id)};
+ const run=(id,t)=>{if(ready(id))return;const s=document.createElement('script');s.textContent=t+'\n//# sourceURL='+abs(url(id));document.head.appendChild(s);s.remove();if(!OK[id])throw new Error('parte '+id);
+  // homebrews (classes, trilhas, origens) entram nos dados do sistema assim que a parte chega, antes de a ficha abrir
+  try{if(window.hbClsInject)hbClsInject()}catch(e){}};
  const need=(...ids)=>Promise.all(ids.flat().filter(id=>!ready(id)).map(id=>P[id]||(P[id]=get(id).then(t=>run(id,t)).catch(e=>{delete P[id];throw e}))));
  // "Carregando…" discreto quando a parte demora
  let BZ=0,BT=0;
@@ -7041,6 +7043,8 @@ const load=()=>{try{const o=JSON.parse(localStorage.getItem(K)||'{}');o.l=Array.
 let HB=load();
 const persist=()=>{try{if(window.hbClsInject)hbClsInject()}catch(e){}try{localStorage.setItem(K,JSON.stringify(HB))}catch(e){try{toast('Sem espaço no aparelho para salvar')}catch(x){}}VER++;try{if(window.FCCLOUD&&FCCLOUD.flush)FCCLOUD.flush()}catch(e){}};
 const get=id=>HB.l.find(x=>x.id===id)||null;
+// criado em outra aba (ou janela do app): relê, para as fichas abertas aqui verem o homebrew novo
+addEventListener('storage',e=>{if(e.key!==K)return;HB=load();VER++;try{if(window.hbClsInject)hbClsInject()}catch(x){}try{if(typeof SYS!=='undefined'&&SYS==='hb')render()}catch(x){}});
 window.hbMergeRemote=raw=>{let r;try{r=JSON.parse(raw)}catch(e){return}if(!r||!Array.isArray(r.l))return;
  const del=Object.assign({},r.del||{},HB.del);const map={};
  HB.l.concat(r.l).forEach(x=>{if(!x||!x.id)return;if(del[x.id]&&del[x.id]>=(x.u||0))return;const o=map[x.id];if(!o||(x.u||0)>(o.u||0))map[x.id]=x});

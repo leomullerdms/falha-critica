@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><script>window.FC_ONLY=["t20","cl","op","fm","dnd","ij","fu","rn","hb","com","mesa","perfil","chat","mapa","tut","road","adm","gm"];window.FC_NO=["opr","rup"]</script><script>(function(){try{
+<html lang="pt-BR"><head><script>window.FC_ONLY=["t20","cl","op","fm","dnd","ij","fu","rn","vm","hb","com","mesa","perfil","chat","mapa","tut","road","adm","gm"];window.FC_NO=["opr","rup"]</script><script>(function(){try{
 var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o.xk)return;
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
@@ -1928,6 +1928,48 @@ html.rn .btn:disabled{opacity:.45;cursor:not-allowed}
 :root.hubm.gms-rn{--red:#1f6f8b;--redd:#16566c;--gtx:#f3ead2;--hbhd:linear-gradient(120deg,#0b1a2a 0%,#123b52 55%,#1f6f8b 100%);--hbic:#c9a24a}
 @media(prefers-color-scheme:dark){:root.hubm.gms-rn:not([data-theme="light"]){--red:#5cc8e6;--redd:#8fdcf2}}
 :root.hubm.gms-rn[data-theme="dark"]{--red:#5cc8e6;--redd:#8fdcf2}
+/* ===== Vampiro: A Máscara (liga com html.vm): noite, veludo e sangue ===== */
+:root.vm{--bg:#efe9e9;--ink:#1c1214;--red:#9b1b2a;--redd:#6e0f1b;--card:#fbf8f8;--mut:#6a5a5d;--line:#d9c9cb;--stain:rgba(155,27,42,.05);--bad:#b3261e;
+ --tophd:linear-gradient(120deg,#0d0709 0%,#3a0a12 55%,#7d1020 100%);--toptx:#f2e6e6;--topfx:#b8121f;--navbg:#140a0c;--navtx:#c9b4b7;--navon:#fff;--ypaper:#f2eaea;--ypaperi:#1c1214}
+@media(prefers-color-scheme:dark){:root.vm:not([data-theme="light"]){--bg:#0d0809;--ink:#efe4e5;--red:#e0485a;--redd:#f07a88;--card:#170e10;--mut:#a8959a;--line:#33222a;--stain:rgba(255,255,255,.03);--bad:#ff7b82;--navbg:#080405;--ypaper:#211417;--ypaperi:#f2eaea}}
+:root.vm[data-theme="dark"]{--bg:#0d0809;--ink:#efe4e5;--red:#e0485a;--redd:#f07a88;--card:#170e10;--mut:#a8959a;--line:#33222a;--stain:rgba(255,255,255,.03);--bad:#ff7b82;--navbg:#080405;--ypaper:#211417;--ypaperi:#f2eaea}
+html.vm .top{background:var(--tophd);color:var(--toptx);border-bottom:3px solid var(--topfx)}
+html.vm .top h1{font-family:'Cinzel',var(--display);font-weight:700;letter-spacing:.06em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+html.vm .top button{color:var(--toptx)}
+html.vm body{background-image:radial-gradient(ellipse 80% 26% at 50% -4%,rgba(184,18,31,.16),transparent 72%)}
+html.vm nav#nav{background:var(--navbg);border-bottom-color:var(--topfx)}
+html.vm nav#nav button{color:var(--navtx)}
+html.vm nav#nav button.on{color:var(--navon);box-shadow:inset 0 -3px 0 var(--topfx)}
+html.vm .box>.lb{background:linear-gradient(90deg,#3a0a12,#8c1424);color:#f6e9ea;border-radius:3px;font-family:'Cinzel',var(--display);font-weight:700;font-size:15px;letter-spacing:.06em;padding:3px 16px}
+html.vm .box{border-color:color-mix(in srgb,var(--red) 28%,var(--line))}
+html.vm .card>.crest{background:radial-gradient(circle at 35% 30%,#b8121f,#3a0a12);color:#f6e9ea;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+html.vm .card>.crest>*{transform:rotate(45deg)}
+html.vm .fchero{border-radius:12px;box-shadow:0 0 0 2px #7d1020,0 10px 24px -12px rgba(0,0,0,.6)}
+html.vm .btn:disabled{opacity:.45;cursor:not-allowed}
+.vdots{display:inline-flex;gap:4px;flex-wrap:nowrap;flex:none}.vd{width:20px;height:20px;border-radius:50%;border:2px solid color-mix(in srgb,var(--red) 70%,var(--line));background:none;padding:0;cursor:pointer;flex:none}.vd.on{background:var(--red)}
+.vatt{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 18px}
+.vcol .zh5{margin:6px 0 4px}.vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:8px;min-height:36px}.vrow.sel{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.vnm{background:none;border:0;padding:4px 0;color:var(--ink);font:600 15px/1.2 var(--text);text-align:left;cursor:pointer;display:flex;flex-direction:column}.vnm small{font-weight:500;font-size:11.5px;color:var(--mut)}
+.vpool{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 10px;border:1.5px solid color-mix(in srgb,var(--red) 45%,var(--line));border-radius:10px}.vpool b{font-size:20px;color:var(--red)}
+.vhung{display:flex;align-items:center;gap:6px}.vdrop{width:42px;height:42px;border:0;background:none;padding:0;cursor:pointer;color:color-mix(in srgb,var(--red) 35%,var(--line))}.vdrop svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6}.vdrop.on{color:var(--red)}.vdrop.on svg{fill:currentColor}.vhn{font:800 26px/1 var(--text);color:var(--red);margin-left:8px}
+.vtr{margin:6px 0 12px}.vtrh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.vbad{font-size:12px;font-weight:700;color:#fff;background:var(--bad);border-radius:10px;padding:2px 8px}
+.vtrk{display:flex;gap:4px;flex-wrap:wrap}.vtrk i{width:24px;height:24px;border:2px solid var(--line);border-radius:4px;position:relative;background:var(--card)}
+.vtrk i.s::after{content:'';position:absolute;inset:2px;background:linear-gradient(135deg,transparent 44%,var(--red) 44% 56%,transparent 56%)}
+.vtrk i.a{background:var(--red);border-color:var(--red)}.vtrk i.a::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 14px/1 var(--text)}
+.vhum{display:flex;gap:4px;flex-wrap:wrap}.vhb{width:26px;height:26px;border:2px solid color-mix(in srgb,var(--red) 55%,var(--line));border-radius:4px;background:none;padding:0;cursor:pointer;position:relative}.vhb.on{background:var(--red)}
+.vhb.st::after{content:'';position:absolute;inset:3px;background:linear-gradient(45deg,transparent 42%,var(--ink) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--ink) 42% 58%,transparent 58%)}
+.vbig{display:block;font:800 18px/1.6 var(--text);color:var(--red)}
+.vdh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.vdh .fsx{margin-left:auto}
+.vpw{border-top:1px dotted var(--line);padding:4px 0}.vpwh{display:flex;flex-direction:column;gap:4px}.vpwh .ydet{border:0}.vpwh .btn{white-space:nowrap;width:auto;flex:none}.vpwh>.row{display:flex;justify-content:flex-end;align-items:center;margin-bottom:4px;gap:12px}.vpwh>.row>*{flex:0 0 auto;width:auto}
+.vlst{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.vlst>input:first-child{flex:1;min-width:150px}.vlst .vlt{flex-basis:100%;font-size:13.5px}
+.vcv{margin:8px 0;display:flex;flex-direction:column;gap:6px}.vcv .ywh{display:flex;gap:8px}.vcv .ywh input{flex:1}
+.vesp{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.vbpt{display:grid;gap:2px;margin:8px 0}.vbpt>div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+#fcdice .fdd.hg svg .sh{fill:rgba(160,18,32,.75);stroke:#ff5a6a}#fcdice .fdd.hg b{color:#fff}
+.gmsy.vm>.crest{background:radial-gradient(circle at 35% 30%,#b8121f,#3a0a12);color:#f6e9ea;font-size:14px}
+:root.hubm.gms-vm{--red:#9b1b2a;--redd:#6e0f1b;--gtx:#f6e9ea;--hbhd:linear-gradient(120deg,#0d0709 0%,#3a0a12 55%,#7d1020 100%);--hbic:#e0485a}
+@media(prefers-color-scheme:dark){:root.hubm.gms-vm:not([data-theme="light"]){--red:#e0485a;--redd:#f07a88}}
+:root.hubm.gms-vm[data-theme="dark"]{--red:#e0485a;--redd:#f07a88}
 /* ===== Fabula Ultima (liga com html.fu): céu de cristal, crepúsculo âmbar e índigo ===== */
 :root.fu{--bg:#f3eee6;--ink:#1d1a2e;--red:#c0622b;--redd:#9a4a1d;--card:#fffaf3;--mut:#6a6378;--line:#ddd2c4;--stain:rgba(192,98,43,.06);--bad:#c0262e;
  --tophd:linear-gradient(120deg,#1b1840 0%,#3a2a6b 55%,#7a3f5e 100%);--toptx:#fff3e2;--topfx:#f0a35e;--navbg:#17142f;--navtx:#c7c0e0;--navon:#fff;--yrope:#d79a55;--ypaper:#f6e8d6;--ypaperi:#3b2a17}
@@ -2174,11 +2216,11 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'e5e85ec89a',dnd:'252d3f10ae',fm:'7a22cabdd5',fu:'23371441f2',ij:'3d4fc1f1ba',op:'392adc14ba',opr:'e59ea6456b',rn:'96c97eb341',rup:'20ee65b087',tut:'1f3f68256f'};
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'e5e85ec89a',dnd:'252d3f10ae',fm:'7a22cabdd5',fu:'23371441f2',ij:'3d4fc1f1ba',op:'392adc14ba',opr:'e59ea6456b',rn:'96c97eb341',rup:'20ee65b087',tut:'1f3f68256f',vm:'e49d12e477'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
- const T={cl:'clHome',rup:'rupHome',op:'opHome',fm:'fmHome',opr:'oprHome',dnd:'dndHome',ij:'ijHome',fu:'fuHome',rn:'rnHome',tut:'tutHome',bes:'FC_BES',besop:'FC_BESOP'};
+ const T={cl:'clHome',rup:'rupHome',op:'opHome',fm:'fmHome',opr:'oprHome',dnd:'dndHome',ij:'ijHome',fu:'fuHome',rn:'rnHome',vm:'vmHome',tut:'tutHome',bes:'FC_BES',besop:'FC_BESOP'};
  const has=id=>!!V[id];
  const EL={bes:'fcbes',besop:'fcbesop'}; // bestiário ainda embutido como <script type="application/json">
  const ready=id=>!id||!V[id]||!!OK[id]||!!(T[id]&&window[T[id]])||!!(EL[id]&&document.getElementById(EL[id]));
@@ -2220,7 +2262,7 @@ const FCM=(()=>{
  const warm=()=>{let L=[];try{L=db.map(c=>c&&c.sis||'t20')}catch(e){}
   try{if(window.FC_APP||localStorage.getItem('fc_xsys'))L=L.concat(Object.keys(V))}catch(e){}
   try{(window.gmTT&&gmTT.camps()||[]).forEach(c=>{const s=c&&c.sy;if(s){L.push(s);L.push(bes(s))}})}catch(e){}
-  const SIS=['cl','rup','op','fm','opr','dnd','ij','fu','rn'];let on=null;try{on=SYSTEMS.map(s=>s.id)}catch(e){}
+  const SIS=['cl','rup','op','fm','opr','dnd','ij','fu','rn','vm'];let on=null;try{on=SYSTEMS.map(s=>s.id)}catch(e){}
   L=[...new Set(L)].filter(id=>has(id)&&!ready(id)&&(!on||!SIS.includes(id)||on.includes(id)));
   const step=()=>{const id=L.shift();if(!id)return;need(id).catch(()=>{}).then(()=>setTimeout(step,300))};step()};
  addEventListener('load',()=>setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(warm,{timeout:4000})},1500));
@@ -4420,7 +4462,7 @@ if(d.pan){gainPM(1,'Panache');sheet();return}
  if(d.del){if(t.dataset.arm){fcTrash(d.del);save();home()}else{t.dataset.arm=1;t.textContent='Apagar?';t.style.background='var(--red)';t.style.color='#fff';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='✕';t.style.background='';t.style.color=''}},3000)}return}
  if(d.open){cur=fix(db.find(c=>c.id===d.open));tab='geral';sheet();return}
  if(t.id==='nw'){trans(()=>{cur=fix(novo());db.unshift(cur);save();tab='geral';sheet()},1)}
- if(t.id==='bk'){if(window.gmBack&&gmBack())return;if(SYS==='cl'){clBack()}else if(SYS==='rup'){rupBack()}else if(SYS==='op'){opBack()}else if(SYS==='fm'){fmBack()}else if(SYS==='opr'){oprBack()}else if(SYS==='dnd'){dndBack()}else if(SYS==='ij'){ijBack()}else if(SYS==='fu'){fuBack()}else if(SYS==='rn'){rnBack()}else if(SYS==='hb'){hbBack()}else if(SYS==='com'){comBack()}else if(SYS==='adm'){admBack()}else if(SYS==='road'){roadBack()}else if(SYS==='tut'){tutBack()}else if(SYS==='perfil'){perfilBack()}else if(SYS==='chat'){chatBack()}else if(SYS==='mesa'){mesaBack()}else if(SYS==='mapa'){mapaBack()}else if(cur){trans(()=>{cur=null;home()},-1)}else goHub()}
+ if(t.id==='bk'){if(window.gmBack&&gmBack())return;if(SYS==='cl'){clBack()}else if(SYS==='rup'){rupBack()}else if(SYS==='op'){opBack()}else if(SYS==='fm'){fmBack()}else if(SYS==='opr'){oprBack()}else if(SYS==='dnd'){dndBack()}else if(SYS==='ij'){ijBack()}else if(SYS==='fu'){fuBack()}else if(SYS==='rn'){rnBack()}else if(SYS==='vm'){vmBack()}else if(SYS==='hb'){hbBack()}else if(SYS==='com'){comBack()}else if(SYS==='adm'){admBack()}else if(SYS==='road'){roadBack()}else if(SYS==='tut'){tutBack()}else if(SYS==='perfil'){perfilBack()}else if(SYS==='chat'){chatBack()}else if(SYS==='mesa'){mesaBack()}else if(SYS==='mapa'){mapaBack()}else if(cur){trans(()=>{cur=null;home()},-1)}else goHub()}
  if(t.id==='bkp'){bkOpen()}
 });
 document.addEventListener('click',e=>{const c=e.target.closest('[data-open]');if(c&&!e.target.closest('button')){const oid=c.dataset.open;trans(()=>{cur=fix(db.find(x=>x.id===oid));tab='geral';sheet()},1)}});
@@ -5631,7 +5673,7 @@ let tm=[],el=null;
 const clear=()=>{tm.forEach(clearTimeout);tm.forEach(clearInterval);tm=[]};
 const hide=()=>{if(!el)return;const e=el;el=null;clear();e.classList.add('out');setTimeout(()=>e.remove(),230)};
 const bs=b=>b?(b>0?' + ':' − ')+Math.abs(b):'';
-const grp=(o,cls)=>{const D=(o.d||[]).slice(0,12);return {D,h:`<div class="${cls}">${cls==='fdg'?`<div class="fdt">${E(o.t||'Dano')}${o.crit?`<i>${E(o.critTx||'crítico')}</i>`:''}</div>`:''}<div class="fdr">${D.map((x,i)=>`<div class="fdd spin" data-i="${i}"><svg viewBox="0 0 58 58" aria-hidden="true">${P(x.f)}</svg><b>${rnd(x.f)}</b></div>`).join('')}</div><div class="fdx">${o.sub?`<span>${E(o.sub)}</span>`:`<span>${o.pick==null&&o.drop==null?D.map(x=>x.v).join(' + '):''}${bs(+o.b||0)}</span>`}<span>=</span><big>${o.tot}</big></div>${cls==='fdg'&&o.note?`<div class="fdn">${E(o.note)}</div>`:''}</div>`}};
+const grp=(o,cls)=>{const D=(o.d||[]).slice(0,o.max||12);return {D,h:`<div class="${cls}">${cls==='fdg'?`<div class="fdt">${E(o.t||'Dano')}${o.crit?`<i>${E(o.critTx||'crítico')}</i>`:''}</div>`:''}<div class="fdr">${D.map((x,i)=>`<div class="fdd spin${x.h?' hg':''}" data-i="${i}"><svg viewBox="0 0 58 58" aria-hidden="true">${P(x.f)}</svg><b>${rnd(x.f)}</b></div>`).join('')}</div><div class="fdx">${o.sub?`<span>${E(o.sub)}</span>`:`<span>${o.pick==null&&o.drop==null?D.map(x=>x.v).join(' + '):''}${bs(+o.b||0)}</span>`}<span>=</span><big>${o.tot}</big></div>${cls==='fdg'&&o.note?`<div class="fdn">${E(o.note)}</div>`:''}</div>`}};
 window.fcRoll=o=>{try{
  const old=document.getElementById('fcdice');if(old)old.remove();clear();
  const reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7015,6 +7057,7 @@ window.SYSICON={
  rup:{c:'#9c1f6e',s:'<path d="M16 3.5l9.5 12.5L16 28.5 6.5 16z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M16 3.5l-2.2 7 4.3 3.4-3.3 4.4 2.4 3.6-1.2 6.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'},
  fm:{c:'#4f3a92',s:'<path d="M3.5 16.5S8.5 9 16 9s12.5 7.5 12.5 7.5S23.5 24 16 24 3.5 16.5 3.5 16.5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><circle cx="16" cy="16.5" r="4.4" fill="currentColor"/><circle cx="17.3" cy="15.2" r="1.3" fill="var(--sic,#4f3a92)"/><path d="M10 6.5l1.6 2.2M16 4.5v2.8M22 6.5l-1.6 2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
  ij:{c:'#0f6b4f',s:'<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.2c4.5 1.5 20.5 1.5 25 0"/><path d="M6.5 13.5h19"/><path d="M10 9.7V27.5M22 9.7V27.5"/><path d="M16 10v3.5"/></g>'},
+ vm:{c:'#8c1424',s:'<path d="M16 3.5C12.6 9 8.5 13 8.5 18a7.5 7.5 0 0 0 15 0c0-5-4.1-9-7.5-14.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12.5 16.5l1.6 4 1.9-3 1.9 3 1.6-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'},
  rn:{c:'#1f6f8b',s:'<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3.5 27 10v12l-11 6.5L5 22V10z"/><path d="M16 9v14M11.5 12.5 16 16l4.5-3.5M12 20l4-4 4 4"/></g>'},
  fu:{c:'#c0622b',s:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 10c-3-2.2-7-2.6-11-2v17c4-.6 8-.2 11 2 3-2.2 7-2.6 11-2V8c-4-.6-8-.2-11 2z"/><path d="M16 10v17"/></g><path d="M24 1.8l1.1 2.6 2.8.2-2.1 1.8.7 2.7L24 7.7l-2.5 1.4.7-2.7-2.1-1.8 2.8-.2z" fill="currentColor"/>'},
  dnd:{c:'#7d1a1a',s:'<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M16 3.5l10.8 6.25v12.5L16 28.5 5.2 22.25V9.75z"/><path d="M16 9.6l6.2 10.6H9.8z"/><path d="M16 3.5v6.1M26.8 9.75l-4.6 10.45M26.8 22.25l-4.6-2.05M16 28.5l-6.2-8.3M16 28.5l6.2-8.3M5.2 22.25l4.6-2.05M5.2 9.75l4.6 10.45"/></g>'},
@@ -7663,7 +7706,7 @@ const NICK=/^[a-z0-9_.]{3,20}$/;
 const normNick=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,20);
 const CORES=[['#a92b2b','Carmesim'],['#1f6f8b','Oceano'],['#6a2bb8','Maldição'],['#c20569','Fenda'],['#b8892f','Ouro'],['#2e7d4f','Floresta'],['#3a3f4b','Grafite']];
 const PAPEL=[['jog','Jogador'],['mes','Mestre'],['ambos','Os dois']];
-const SISN={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',opr:'OP RPG',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',rup:'A Ruptura',cl:'Clarissima Luceat'};
+const SISN={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',opr:'OP RPG',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',vm:'Vampiro: A Máscara',rup:'A Ruptura',cl:'Clarissima Luceat'};
 // ---------- cache de perfis ----------
 const PC={},PEND={};let LS0={};try{LS0=JSON.parse(localStorage.getItem('fc_pc')||'{}')}catch(e){}
 Object.assign(PC,LS0);
@@ -7778,7 +7821,7 @@ document.head.append(st);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const SN={t20:['Tormenta20','T20'],op:['Ordem Paranormal','OP'],fm:['Feiticeiros & Maldições','F&M'],rup:['A Ruptura','RUP'],cl:['Clarissima Luceat','CL'],dnd:['D&D 5e','D&D'],ij:['Império de Jade','IJ'],fu:['Fabula Ultima','FU'],rn:['Runarcana','RN']};
+const SN={t20:['Tormenta20','T20'],op:['Ordem Paranormal','OP'],fm:['Feiticeiros & Maldições','F&M'],rup:['A Ruptura','RUP'],cl:['Clarissima Luceat','CL'],dnd:['D&D 5e','D&D'],ij:['Império de Jade','IJ'],fu:['Fabula Ultima','FU'],rn:['Runarcana','RN'],vm:['Vampiro: A Máscara','VAM']};
 const KN={cls:'Classe',tri:'Trilha ou subclasse',raca:'Raça',ori:'Origem',regra:'Regra da casa',ficha:'Ficha',pod:'Poder',rit:'Ritual ou magia',item:'Item',cri:'Criatura'};
 const ICON={regra:'§',ori:'⌂',cls:'♛',tri:'⟡',raca:'❖',ficha:'☰',pod:'✦',rit:'✺',item:'⚔',cri:'☠'};
 const MAXX=400000;
@@ -7853,7 +7896,7 @@ function fSum(sis,f){if(!FCM.ready(sis)&&!fSum['w'+sis]){fSum['w'+sis]=1;FCM.nee
   else if(sis==='rup'){const k=(f.kl||[])[0],d=k&&(RUPD.classes||[]).find(c=>c.id===k.id);L.push([d&&d.n,f.origem].filter(Boolean).join(' · '));L.push('Nível '+(lv||1))}
   else if(sis==='dnd'){const D=window.dndData&&dndData();if(!D&&window.dndLoad&&!fSum.dl){fSum.dl=1;dndLoad().then(()=>{try{if(typeof SYS!=='undefined'&&SYS==='com')render();else if(SYS==='hb'&&window.hbHome)hbHome(true)}catch(e){}}).catch(()=>{})}const cl=(f.cls||[]).map(k=>{const d=D&&D.cls&&D.cls.find(x=>x.id===k.id);return (d?d.n:k.id)+' '+(k.nv||1)}).join(' / ');const r=D&&D.rac&&D.rac.find(x=>x.id===f.raca);L.push([r&&r.n,cl].filter(Boolean).join(' · '));L.push('Nível '+((f.cls||[]).reduce((a,k)=>a+(+k.nv||0),0)||1))}
   else if(sis==='cl'){const k=(CLD.classes||[]).find(c=>c.id===f.cls);L.push(k?k.n:'');L.push('Nível '+(lv||1))}
-  else if((sis==='ij'||sis==='fu'||sis==='rn')&&window[sis+'Sum']){const q=window[sis+'Sum'](JSON.parse(JSON.stringify(f)));L.push([q.r,q.k].filter(Boolean).join(' · '));L.push('Nível '+(q.nv||1))}}catch(e){}
+  else if((sis==='ij'||sis==='fu'||sis==='rn'||sis==='vm')&&window[sis+'Sum']){const q=window[sis+'Sum'](JSON.parse(JSON.stringify(f)));L.push([q.r,q.k].filter(Boolean).join(' · '));L.push('Nível '+(q.nv||1))}}catch(e){}
  return L.filter(Boolean)}
 function prevH(x){const o=parse(x);if(!o)return '';
  if(x.t==='ficha'){const f=o.f||{};const bits=fSum(x.sis,f);
@@ -8511,8 +8554,8 @@ document.head.append(st);
 (()=>{
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H24=864e5,MAXN=8,MAXOWN=3;
-const SN={t20:['Tormenta20','T20','img/img_t20.webp'],dnd:['D&D 5e','D&D','img/img_dnd.webp'],ij:['Império de Jade','IJ','img/img_ij.webp'],fu:['Fabula Ultima','FU','img/img_fu.webp'],rn:['Runarcana','RN','img/img_rn.webp'],op:['Ordem Paranormal','OP','img/img_op.webp'],fm:['Feiticeiros & Maldições','F&M','img/img_fm.webp'],rup:['A Ruptura','RUP','img/img_rup.webp'],cl:['Clarissima Luceat','CL','img/img_cl.webp'],opr:['OP RPG','OPR',''],out:['Outro sistema','RPG','']};
-const SORD=['t20','dnd','ij','fu','rn','op','fm','rup','cl','opr','out'];
+const SN={t20:['Tormenta20','T20','img/img_t20.webp'],dnd:['D&D 5e','D&D','img/img_dnd.webp'],ij:['Império de Jade','IJ','img/img_ij.webp'],fu:['Fabula Ultima','FU','img/img_fu.webp'],rn:['Runarcana','RN','img/img_rn.webp'],vm:['Vampiro: A Máscara','VAM','img/img_vm.webp'],op:['Ordem Paranormal','OP','img/img_op.webp'],fm:['Feiticeiros & Maldições','F&M','img/img_fm.webp'],rup:['A Ruptura','RUP','img/img_rup.webp'],cl:['Clarissima Luceat','CL','img/img_cl.webp'],opr:['OP RPG','OPR',''],out:['Outro sistema','RPG','']};
+const SORD=['t20','dnd','ij','fu','rn','vm','op','fm','rup','cl','opr','out'];
 const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const FQ={s:'Sessões semanais',q:'Sessões quinzenais',m:'Sessões mensais',u:'Sessão única (one-shot)'};
 const IC={cal:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -8820,7 +8863,7 @@ const fmt=c=>norm(c).replace(/(.{4})(?=.)/g,'$1-');
 const room=(c,h)=>new window.FCS.Room('SH'+norm(c),h||{});
 const canLink=()=>/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname);
 const link=c=>location.origin+location.pathname+'#receber='+norm(c);
-const SN={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',opr:'OP RPG',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',rup:'A Ruptura',cl:'Clarissima Luceat'};
+const SN={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',opr:'OP RPG',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',vm:'Vampiro: A Máscara',rup:'A Ruptura',cl:'Clarissima Luceat'};
 const KN={ficha:'Ficha',cls:'Classe',tri:'Trilha ou subclasse',raca:'Raça',ori:'Origem',regra:'Regra da casa',pod:'Poder',rit:'Ritual ou magia',item:'Item',cri:'Criatura'};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(e){return false}};
 // envios ativos deste aparelho: {code:{n,exp,id}}
@@ -9214,6 +9257,7 @@ const RM=[
  {n:'D&D 5e',ic:'dragao',st:'feito',s:'Já está no app com as regras de 2024 do SRD 5.2: 9 espécies com linhagens, 4 antecedentes com talento de origem, as 12 classes com subclasse, multiclasse, maestria em armas, 338 magias, talentos e 334 monstros no bestiário do Mestre.'},
  {n:'OP RPG',ic:'navio',st:'prox',w:'Em desenvolvimento',s:'Ficha do RPG de fã de One Piece criado por Brendo Neves: espécies, estilos de combate, técnicas, Haki, Akuma no Mi e treinamentos, com os livros para ler e pesquisar. Chega quando o livro do sistema ficar pronto.'},
  {n:'Tabletop',ic:'mesa',st:'feito',s:'Uma mesa virtual dentro do próprio app: mapa com grade, tokens dos personagens e das criaturas, iniciativa e rolagens que todo mundo da mesa vê na hora, ligados às fichas que vocês já usam.'},
+ {n:'Vampiro: A Máscara',ic:'cristal',st:'feito',s:'Já está no app: ficha da 5ª edição com 16 clãs, disciplinas e poderes, Fome com dados vermelhos, Humanidade, Potência do Sangue e trilhas de dano.'},
  {n:'Runarcana',ic:'cristal',st:'feito',s:'Já está no app: RPG gratuito de Runeterra com 9 classes, 10 origens, Pulsos Rúnicos, 34 Runas com usos e Maestrias, Mana e Ki que descontam sozinhos e 558 feitiços com link para a wiki.'},
  {n:'Fabula Ultima',ic:'cristal',st:'feito',s:'Já está no app: dados de atributo que caem com os status, PV, PM, PI, Defesa e Crise calculados sozinhos, 15 classes com habilidades, feitiços com custo por alvo, Arcanos, Laços e Pontos de Fabula.'},
  {n:'Império de Jade',ic:'dragao',st:'feito',s:'Já está no app: Tamu-ra com Honra, chacras e limite de PM automáticos, 10 classes, 8 raças, 203 talentos e 250 jutsus com aprimoramentos que já descontam os PM.'},
@@ -9223,7 +9267,7 @@ const RM=[
  {n:'Arquivos Secretos',ic:'sigilo',st:'prox',w:'Em andamento',s:'Conteúdo adicional de Ordem Paranormal. Os pacotes 1 a 6 já estão no app (ligue o complemento na ficha ou na campanha), e o restante dos Arquivos Secretos entra nas fichas de Ordem assim que ficar pronto.'},
  {n:'Ordem Paranormal 2',ic:'sigilo',st:'quando',w:'Quando o livro sair',s:'A nova edição de Ordem Paranormal RPG, hoje em playtest. Novas fichas, perfis de agente e regras de investigação e combate. O app ganha a ficha nova quando a edição final sair.'}];
 const STN={feito:'Já no app',prox:'Próximo',plan:'Planejado',quando:'Quando sair'};
-window.roadHome=()=>{if(typeof SYS==='undefined'||SYS!=='road')return;document.documentElement.classList.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn','hubm');
+window.roadHome=()=>{if(typeof SYS==='undefined'||SYS!=='road')return;document.documentElement.classList.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn','vm','hubm');
  const T=document.getElementById('ttl');if(T)T.textContent='Roadmap';const bk=document.getElementById('bk');if(bk)bk.hidden=false;const nav=document.getElementById('nav');if(nav)nav.hidden=true;
  document.getElementById('app').innerHTML=`<div class="rmw"><header class="rmhd"><b>O que vem por aí</b><p>As próximas novidades do Falha Crítica. A ordem pode mudar conforme o desenvolvimento.</p></header>
  <ol class="rml">${RM.map((x,i)=>`<li class="rmi rm-${x.st}"><div class="rmrail" aria-hidden="true"><span class="rmdot"></span></div><article class="rmc"><div class="rmtop"><span class="rmic" aria-hidden="true">${IC[x.ic]}</span><div class="rmt"><small class="rmst">${E(x.w||STN[x.st])}</small><h3>${E(x.n)}</h3></div></div><p>${E(x.s)}</p></article></li>`).join('')}</ol></div>`;
@@ -10339,7 +10383,7 @@ const LB_IC={rsz:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" st
  go:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
  ed:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
  del:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
-function lbRender(){if(typeof SYS==='undefined'||SYS!=='mapa')return;document.documentElement.classList.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn','hubm');
+function lbRender(){if(typeof SYS==='undefined'||SYS!=='mapa')return;document.documentElement.classList.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn','vm','hubm');
  const tl=document.getElementById('ttl');if(tl){tl.textContent='Criador de mapas';const b=document.createElement('span');b.className='fcbeta';b.textContent='Beta';tl.append(b)}
  const bk=document.getElementById('bk');if(bk)bk.hidden=false;const nav=document.getElementById('nav');if(nav)nav.hidden=true;
  const A=lbAll(),S=LB.send&&A.find(x=>x.id===LB.send);const app=document.getElementById('app');if(!app)return;
@@ -10959,7 +11003,7 @@ function openFull(){const ov=document.getElementById('ttov');if(!ov)return;ov.cl
  let b=document.getElementById('ttback');if(!b){b=document.createElement('button');b.id='ttback';b.type='button';b.textContent='Voltar ao tabletop';document.body.append(b);b.addEventListener('click',()=>{ov.classList.remove('ttmin');document.body.style.overflow='hidden';b.remove();draw()})}}
 // ---------- jogador: botão na "Mesa online" ----------
 const sheetNow=()=>{try{const S=typeof SYS!=='undefined'?SYS:'';
- if(S==='t20'&&typeof cur!=='undefined'&&cur)return cur.id;if(S==='op'&&window.opCur&&opCur())return opCur().id;if(S==='fm'&&window.fmCur&&fmCur())return fmCur().id;if(S==='opr'&&window.oprCur&&oprCur())return oprCur().id;if(S==='dnd'&&window.dndCur&&dndCur())return dndCur().id;if(S==='ij'&&window.ijCur&&ijCur())return ijCur().id;if(S==='fu'&&window.fuCur&&fuCur())return fuCur().id;if(S==='rn'&&window.rnCur&&rnCur())return rnCur().id;if(S==='rup'&&window.rupCur&&rupCur())return rupCur().id;if(S==='cl'&&window.clCur&&clCur())return clCur().id}catch(e){}return ''};
+ if(S==='t20'&&typeof cur!=='undefined'&&cur)return cur.id;if(S==='op'&&window.opCur&&opCur())return opCur().id;if(S==='fm'&&window.fmCur&&fmCur())return fmCur().id;if(S==='opr'&&window.oprCur&&oprCur())return oprCur().id;if(S==='dnd'&&window.dndCur&&dndCur())return dndCur().id;if(S==='ij'&&window.ijCur&&ijCur())return ijCur().id;if(S==='fu'&&window.fuCur&&fuCur())return fuCur().id;if(S==='rn'&&window.rnCur&&rnCur())return rnCur().id;if(S==='vm'&&window.vmCur&&vmCur())return vmCur().id;if(S==='rup'&&window.rupCur&&rupCur())return rupCur().id;if(S==='cl'&&window.clCur&&clCur())return clCur().id}catch(e){}return ''};
 new MutationObserver(()=>{const w=document.getElementById('msw');if(!w||w.querySelector('.ttopen'))return;const sid=sheetNow(),lk=X()&&X().lk()[sid];if(!lk||!lk.code)return;const body=w.querySelector('.gmb')||w.lastElementChild||w;
  const d=document.createElement('div');d.className='ttopen';d.innerHTML=`<button type="button" class="btn r">Abrir o tabletop</button><small class="mut">Veja o mapa do mestre, mova o seu token e abra a sua ficha.</small>`;
  d.querySelector('button').addEventListener('click',()=>{try{if(window.GMX&&GMX.popClose)GMX.popClose('msw');else{const cl=w.querySelector('.pgh button');if(cl)cl.click()}}catch(e){}setTimeout(()=>openPlayer(lk.code,lk.pid,sid),60)});body.prepend(d)}).observe(document.body,{childList:true,subtree:true});
@@ -11084,8 +11128,8 @@ document.head.append(st);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 
 // capa do sistema no topo da lista de fichas
-(()=>{const NEW={t20:'#nw',op:'[data-ox=new]',fm:'[data-fx=new]',rup:'[data-rx=new]',cl:'[data-clx=new]',opr:'[data-yx=new]',dnd:'[data-zx=new]',ij:'[data-jx=new]',fu:'[data-ux=new]',rn:'[data-rnx=new]'};
- const TAG={t20:'Arton espera seus heróis',op:'Ordo Realitas · arquivo de agentes',fm:'Energia amaldiçoada, técnicas e domínios',rup:'Investigue, resista e sobreviva à Ruptura',cl:'Entre o medo e a esperança',opr:'Piratas, Akuma no Mi e Haki',dnd:'Raças, classes, magias e monstros',ij:'Honra, chacras e jutsus em Tamu-ra',fu:'Laços, Pontos de Fabula e classes',rn:'Runas, Pulsos e Mana em Runeterra'};
+(()=>{const NEW={t20:'#nw',op:'[data-ox=new]',fm:'[data-fx=new]',rup:'[data-rx=new]',cl:'[data-clx=new]',opr:'[data-yx=new]',dnd:'[data-zx=new]',ij:'[data-jx=new]',fu:'[data-ux=new]',rn:'[data-rnx=new]',vm:'[data-vx=new]'};
+ const TAG={t20:'Arton espera seus heróis',op:'Ordo Realitas · arquivo de agentes',fm:'Energia amaldiçoada, técnicas e domínios',rup:'Investigue, resista e sobreviva à Ruptura',cl:'Entre o medo e a esperança',opr:'Piratas, Akuma no Mi e Haki',dnd:'Raças, classes, magias e monstros',ij:'Honra, chacras e jutsus em Tamu-ra',fu:'Laços, Pontos de Fabula e classes',rn:'Runas, Pulsos e Mana em Runeterra',vm:'Fome, Humanidade e as noites dos vampiros'};
  const put=()=>{try{if(typeof SYS==='undefined'||!NEW[SYS])return;const ap=document.getElementById('app');if(!ap||ap.querySelector('.fchero'))return;const b=ap.querySelector(NEW[SYS]);if(!b)return;
   const s=(typeof SYSTEMS!=='undefined'?SYSTEMS:[]).find(x=>x.id===SYS);if(!s||!s.img)return;const n=(s.conta&&s.conta())||0;
   const d=document.createElement('div');d.className='fchero fchero-'+SYS;d.setAttribute('aria-hidden','true');
@@ -11103,6 +11147,7 @@ const IMG_FM='img/img_fm.webp?v=602b092a6b';
 const IMG_OPR='img/img_opr.webp?v=2b1d9399fd';
 const IMG_DND='img/img_dnd.webp?v=9d8bd144b6';
 const IMG_IJ='img/img_ij.webp?v=fcd88ca58a';
+const IMG_VM='img/img_vm.webp?v=5dc2f4c0b2';
 const IMG_RN='img/img_rn.webp?v=8fb7b36c48';
 const IMG_FU='img/img_fu.webp?v=f9deebe707';
 // sem imagem oficial
@@ -11126,6 +11171,7 @@ const SYSTEMS=[
  {id:'opr',nome:'OP RPG',sigla:'OPR',sub:'Piratas, Akuma no Mi e Haki · livro em desenvolvimento',img:typeof IMG_OPR==='string'?IMG_OPR:'',conta:()=>db.filter(c=>c.sis==='opr').length,abrir:()=>oprHome()},
  {id:'dnd',nome:'D&D 5e',sigla:'D&D',sub:'Regras de 2024: espécies, classes, magias e monstros do SRD',img:typeof IMG_DND==='string'?IMG_DND:'',conta:()=>db.filter(c=>c.sis==='dnd').length,abrir:()=>dndHome()},
  {id:'ij',nome:'Império de Jade',sigla:'IJ',sub:'Samurais, ninjas, jutsus e Honra',img:typeof IMG_IJ==='string'?IMG_IJ:'',conta:()=>db.filter(c=>c.sis==='ij').length,abrir:()=>ijHome()},
+ {id:'vm',nome:'Vampiro: A Máscara',sigla:'VAM',sub:'5ª edição: clãs, disciplinas, Fome e Humanidade',img:typeof IMG_VM==='string'?IMG_VM:'',conta:()=>db.filter(c=>c.sis==='vm').length,abrir:()=>vmHome()},
  {id:'rn',nome:'Runarcana',sigla:'RN',sub:'RPG gratuito de Runeterra: runas, pulsos e mana',img:typeof IMG_RN==='string'?IMG_RN:'',conta:()=>db.filter(c=>c.sis==='rn').length,abrir:()=>rnHome()},
  {id:'fu',nome:'Fabula Ultima',sigla:'FU',sub:'JRPG de mesa: classes, Laços e Pontos de Fabula',img:typeof IMG_FU==='string'?IMG_FU:'',conta:()=>db.filter(c=>c.sis==='fu').length,abrir:()=>fuHome()},
  {id:'op',nome:'Ordem Paranormal',sigla:'OP',sub:'Agentes, NEX e rituais do Outro Lado',img:typeof IMG_OP==='string'?IMG_OP:'',conta:()=>db.filter(c=>c.sis==='op').length,abrir:()=>opHome()},
@@ -11151,7 +11197,7 @@ const SYS_SOON=[
 const soonCard=x=>`<div class="card sys cover breve" aria-disabled="true" data-soon="${x.id}" aria-label="${esc(x.nome)} · daqui a pouco"><div class="soart ${x.art}" aria-hidden="true">${x.k?`<small>${esc(x.k)}</small>`:''}<b>${esc(x.t)}</b></div><span class="fx-sb"><b>${esc(x.nome)} <q>(Daqui a pouco)</q></b><small>${esc(x.sub)}</small></span></div>`;
 let SYS=null;
 function hub(){
- SYS=null;cur=null;if(window.clReset)clReset();if(window.rupReset)rupReset();if(window.opReset)opReset();if(window.fmReset)fmReset();if(window.oprReset)oprReset();if(window.dndReset)dndReset();if(window.ijReset)ijReset();if(window.fuReset)fuReset();if(window.rnReset)rnReset();if(window.gmReset)gmReset();document.documentElement.classList.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn');{const _n=document.getElementById('nav');if(_n)_n.classList.remove('fvnav')}document.documentElement.classList.add('hubm');
+ SYS=null;cur=null;if(window.clReset)clReset();if(window.rupReset)rupReset();if(window.opReset)opReset();if(window.fmReset)fmReset();if(window.oprReset)oprReset();if(window.dndReset)dndReset();if(window.ijReset)ijReset();if(window.fuReset)fuReset();if(window.rnReset)rnReset();if(window.vmReset)vmReset();if(window.gmReset)gmReset();document.documentElement.classList.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn','vm');{const _n=document.getElementById('nav');if(_n)_n.classList.remove('fvnav')}document.documentElement.classList.add('hubm');
  $('#ttl').textContent='Falha Crítica';$('#bk').hidden=true;$('#nav').hidden=true;
  const card=s=>{const n=s.conta(),U=s.un||['ficha','fichas'];if(s.lock)return `<div class="card sys cover locked" role="button" tabindex="0" aria-disabled="true" data-lock="${s.id}" aria-label="${esc(s.nome)} · bloqueado">${s.img?`<img src="${s.img}" alt="" draggable="false">`:''}<span class="lockb" aria-hidden="true">${LOCKSVG}<b>Bloqueado</b></span></div>`;if(s.img)return `<div class="card sys cover" role="button" tabindex="0" data-sys="${s.id}" aria-label="${esc(s.nome)} · ${n?n+' '+(n>1?U[1]:U[0]):'nenhuma '+U[0]}"><img src="${s.img}" alt="${esc(s.nome)}" draggable="false">${window.licBadge?licBadge(s.id):''}</div>`;return `<div class="card sys${s.cls?' '+s.cls:''}" role="button" tabindex="0" data-sys="${s.id}"><div class="crest${s.ic?' cric':''}" aria-hidden="true">${s.ic||esc(s.sigla)}</div><div><div class="ct">${esc(s.nome)}</div><div class="mut">${esc(s.sub)}</div>${s.nc?'':`<div class="sn">${n?n+' '+(n>1?U[1]:U[0]):'Nenhuma '+U[0]+' ainda'}</div>`}</div><span class="go" aria-hidden="true">›</span></div>`};
  const tot=db.length;
@@ -11622,7 +11668,7 @@ setTimeout(()=>{try{if(!ON())return;const d=new Date(),day=d.getFullYear()+'-'+S
  fetch('https://firestore.googleapis.com/v1/'+P.replace(/\/documents\/$/,'/documents')+':commit?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:w})}).then(r=>{if(r.ok)ok()}).catch(()=>{})}catch(e){}},5000);
 // acessos por sistema: cada aparelho conta 1 vez por dia em cada sistema (stats_sis/{sis}/dias/{dia}.n) e 1 vez na vida (stats_sis/{sis}.dev).
 // Só números: não grava conta, nome nem aparelho.
-window.FC_GAMES=['t20','cl','rup','fm','opr','dnd','ij','rn','fu','op'];
+window.FC_GAMES=['t20','cl','rup','fm','opr','dnd','ij','rn','vm','fu','op'];
 const VSB={};
 window.fcSisVisit=s=>{try{if(!ON()||!FC_GAMES.includes(s)||VSB[s])return;const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  let L={};try{L=JSON.parse(localStorage.getItem('fc_vsis')||'{}')||{}}catch(e){}if(L[s]===day)return;const firstDev=!L[s];VSB[s]=1;
@@ -11639,7 +11685,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
-{v:'7.13',d:'16/12/2026',i:['Correção: Runarcana. Na aba Runas, cada Runa escolhida agora tem um ✕ ao lado do nome para tirá-la da ficha. O espaço fica livre para escolher outra Runa, e as Maestrias e os usos dela são zerados.','Ordem Paranormal: na Patente da ficha, agora dá para escolher a patente direto na lista, e os pontos de prestígio vão para o mínimo dela. Também dá para digitar os pontos de prestígio no campo, em vez de só tocar em + e −, e a patente muda sozinha conforme os pontos.','Correção: Ordem Paranormal com a regra Separar nível e NEX (Sobrevivendo ao Horror). Os poderes paranormais voltam a contar pelo nível: o Transcender pode ser escolhido nos poderes de classe do nível e tira Sanidade como na regra normal. Os Transcender ganhos pela exposição ao paranormal (NEX 25, 35, 50, 60, 75 e 90%) continuam como bônus, sem custo de Sanidade.','Site mais rápido no celular: a página principal ficou com quase metade do tamanho, e a tela inicial abre em cerca de 6,6 s no 4G fraco (antes, 10,9 s). Cada sistema, os bestiários do Mestre e o Tutorial agora só são baixados quando você usa, e os sistemas em que você já tem fichas vão chegando sozinhos logo depois que o site abre. Na primeira vez que você abre um sistema aparece "Carregando…" por um instante. Depois ele fica guardado no aparelho e abre até sem internet.','Agenda da próxima sessão: na aba Jogadores da campanha, o mestre marca o dia e a hora da próxima sessão, com um recado opcional. Os jogadores veem a data e a contagem regressiva na Mesa online da ficha, mesmo que o mestre esteja offline, e recebem um aviso na véspera e uma hora antes. O botão Pôr na agenda leva a sessão para o Google Agenda ou para a agenda do celular.','App de Android 1.0.4: a agenda da sessão chega como notificação do celular na véspera e uma hora antes, mesmo com o app fechado e sem internet.','Ficha para imprimir ou salvar em PDF: dentro da ficha, toque em Compartilhar e escolha Imprimir ou salvar em PDF. Abre uma folha branca no tamanho A4 com o nome, a foto e todas as abas da ficha, pronta para a mesa presencial. Campo vazio vira linha para escrever à mão. Dá para tirar abas da folha e escolher se vão os textos completos dos poderes. No app de Android, abra o site pelo navegador para imprimir. Vale para todos os sistemas.','Diário da campanha: o mestre ganhou a aba Diário na campanha. Depois de cada sessão, ele escreve o número, a data, um título e o resumo do que aconteceu, e pode publicar na hora ou guardar como rascunho (só ele vê). Os jogadores leem tudo numa linha do tempo pelo novo botão Diário da campanha, logo abaixo da Mesa online na ficha, que avisa quando há sessão nova. Quem entra depois na campanha recebe o diário inteiro. Vale para todos os sistemas.','Lixeira de fichas: ficha apagada não some mais na hora. Logo depois de apagar aparece o botão Desfazer, e a ficha fica 30 dias na Lixeira (no fim da lista de fichas), de onde volta com um toque em Restaurar. Depois de 30 dias ela some sozinha. A lixeira fica no aparelho onde a ficha foi apagada. Vale para todos os sistemas.','Busca e ordem na lista de fichas: com 3 fichas ou mais num sistema, aparece um campo para buscar por nome, raça ou classe (sem ligar para acento) e a escolha da ordem: última edição, nome (A a Z), mais novas ou mais antigas. A ordem escolhida fica guardada. Vale para todos os sistemas.']},
+{v:'7.13',d:'16/12/2026',i:['Novo sistema: Vampiro: A Máscara (5ª edição). Ficha com clãs, atributos e perícias em bolinhas, Vitalidade e Força de Vontade com dano superficial e agravado, Fome com dados vermelhos nas rolagens, Teste de Despertar, Humanidade com Manchas e Teste de Remorso, Potência do Sangue, disciplinas com poderes, tipo de predador, vantagens, Convicções e Pedras de Toque. Também funciona no Mestre e na mesa online.','Correção: Runarcana. Na aba Runas, cada Runa escolhida agora tem um ✕ ao lado do nome para tirá-la da ficha. O espaço fica livre para escolher outra Runa, e as Maestrias e os usos dela são zerados.','Ordem Paranormal: na Patente da ficha, agora dá para escolher a patente direto na lista, e os pontos de prestígio vão para o mínimo dela. Também dá para digitar os pontos de prestígio no campo, em vez de só tocar em + e −, e a patente muda sozinha conforme os pontos.','Correção: Ordem Paranormal com a regra Separar nível e NEX (Sobrevivendo ao Horror). Os poderes paranormais voltam a contar pelo nível: o Transcender pode ser escolhido nos poderes de classe do nível e tira Sanidade como na regra normal. Os Transcender ganhos pela exposição ao paranormal (NEX 25, 35, 50, 60, 75 e 90%) continuam como bônus, sem custo de Sanidade.','Site mais rápido no celular: a página principal ficou com quase metade do tamanho, e a tela inicial abre em cerca de 6,6 s no 4G fraco (antes, 10,9 s). Cada sistema, os bestiários do Mestre e o Tutorial agora só são baixados quando você usa, e os sistemas em que você já tem fichas vão chegando sozinhos logo depois que o site abre. Na primeira vez que você abre um sistema aparece "Carregando…" por um instante. Depois ele fica guardado no aparelho e abre até sem internet.','Agenda da próxima sessão: na aba Jogadores da campanha, o mestre marca o dia e a hora da próxima sessão, com um recado opcional. Os jogadores veem a data e a contagem regressiva na Mesa online da ficha, mesmo que o mestre esteja offline, e recebem um aviso na véspera e uma hora antes. O botão Pôr na agenda leva a sessão para o Google Agenda ou para a agenda do celular.','App de Android 1.0.4: a agenda da sessão chega como notificação do celular na véspera e uma hora antes, mesmo com o app fechado e sem internet.','Ficha para imprimir ou salvar em PDF: dentro da ficha, toque em Compartilhar e escolha Imprimir ou salvar em PDF. Abre uma folha branca no tamanho A4 com o nome, a foto e todas as abas da ficha, pronta para a mesa presencial. Campo vazio vira linha para escrever à mão. Dá para tirar abas da folha e escolher se vão os textos completos dos poderes. No app de Android, abra o site pelo navegador para imprimir. Vale para todos os sistemas.','Diário da campanha: o mestre ganhou a aba Diário na campanha. Depois de cada sessão, ele escreve o número, a data, um título e o resumo do que aconteceu, e pode publicar na hora ou guardar como rascunho (só ele vê). Os jogadores leem tudo numa linha do tempo pelo novo botão Diário da campanha, logo abaixo da Mesa online na ficha, que avisa quando há sessão nova. Quem entra depois na campanha recebe o diário inteiro. Vale para todos os sistemas.','Lixeira de fichas: ficha apagada não some mais na hora. Logo depois de apagar aparece o botão Desfazer, e a ficha fica 30 dias na Lixeira (no fim da lista de fichas), de onde volta com um toque em Restaurar. Depois de 30 dias ela some sozinha. A lixeira fica no aparelho onde a ficha foi apagada. Vale para todos os sistemas.','Busca e ordem na lista de fichas: com 3 fichas ou mais num sistema, aparece um campo para buscar por nome, raça ou classe (sem ligar para acento) e a escolha da ordem: última edição, nome (A a Z), mais novas ou mais antigas. A ordem escolhida fica guardada. Vale para todos os sistemas.']},
 {v:'7.9',d:'15/12/2026',i:['Ficha privada: dentro da ficha, o novo botão de cadeado (no topo) deixa a ficha privada. Ligada, o mestre e os outros jogadores da campanha veem só o nome do personagem e o seu, sem a ficha, os PV ou qualquer outro dado. Dá para ligar e desligar quando quiser, também pela janela Mesa online.']},
 {v:'7.8',d:'15/12/2026',i:['Correção: Ponto de Inspiração. Quem usa a versão com código (onde a regra já vem ligada na ficha de Tormenta20) não aparece mais para o mestre como “Precisa ter a regra”. A ficha avisa o mestre sozinha que o jogador tem a regra, sem precisar abrir a aba Perícias.']},
 {v:'7.7',d:'15/12/2026',i:['Criador de mapas: novo tamanho Personalizado. Escolha a largura e a altura, de 8 a 60 quadrados de cada lado (até 2400 quadrados, como 60×40). Mapas já feitos também mudam de tamanho pelo botão ⋯, crescendo ou encolhendo à direita e embaixo ou igual em todos os lados.','Criador de mapas: ferramenta Balde em Terreno, Relevo e Piso, que troca de uma vez toda a área ligada com o mesmo chão, e botão Refazer ao lado do Desfazer (Ctrl+Y no computador).','Criador de mapas: Baixar como imagem (no site e no app de PC), e os mapas da lista agora podem ser duplicados e renomeados.']},
@@ -13263,9 +13309,9 @@ ${P('Sem garantia.','O app é oferecido como está, sem garantia de funcionament
 ${P('Encerramento.','Você pode excluir sua conta e todos os dados quando quiser, em Sua conta. Podemos encerrar o serviço, avisando com pelo menos 30 dias para você baixar seus dados.')}
 ${P('Mudanças.','Se estes termos mudarem, a data no topo será atualizada e avisaremos no app.')}
 ${P('Lei aplicável.',`Vale a lei brasileira. Contato: ${M}.`)}`,
-sobre:()=>{const o=only(),t20=!o||o.includes('t20'),cl=!o||o.includes('cl'),ru=!o||o.includes('rup'),op=!o||o.includes('op'),ij=!o||o.includes('ij'),fu=!o||o.includes('fu'),rn=!o||o.includes('rn');
+sobre:()=>{const o=only(),t20=!o||o.includes('t20'),cl=!o||o.includes('cl'),ru=!o||o.includes('rup'),op=!o||o.includes('op'),ij=!o||o.includes('ij'),fu=!o||o.includes('fu'),rn=!o||o.includes('rn'),vm=!o||o.includes('vm');
  const own=[t20?'Tormenta, Tormenta20 e seus nomes, regras e textos pertencem à Jambô Editora e aos seus autores.':'',op?'Ordem Paranormal e seus nomes, regras e textos pertencem a Rafael “Cellbit” Lange; o sistema “Paranormal” deste app é uma ficha não oficial, sem parceria, aprovação ou endosso.':'',ij?'Tormenta RPG: Império de Jade pertence à Jambô Editora.':'',fu?'Fabula Ultima é um jogo de Emanuele Galletto, publicado pela Need Games.':'',rn?'Runarcana é um RPG gratuito de fãs criado por Arddhu e colaboradores (runarcana.org).':'',(cl||ru)?[cl?'Clarissima Luceat':'',ru?'A Ruptura':''].filter(Boolean).join(' e ')+' pertence'+(cl&&ru?'m':'')+' aos seus criadores e '+(cl&&ru?'são usados':'é usado')+' com permissão.':''].filter(Boolean).join(' ');
- return `${typeof FC_LOGO!=='undefined'?`<img class="lg-logo" src="${FC_LOGO.l}" alt="Logo do Falha Crítica: um dragão abraçado a um dado de 20 lados">`:''}<p>O Falha Crítica é uma ferramenta gratuita de fichas e campanhas de RPG, feita por fãs${t20?', sem vínculo, patrocínio ou aprovação da Jambô Editora':''}.</p><p>${own} Para jogar, compre os livros oficiais e apoie quem cria.</p>${t20?`<p>${JB}</p>`:''}${op?`<p>${OPL}</p>`:''}${rn?`<p>${RNL}</p>`:''}<p>Titulares de direitos podem pedir a remoção de qualquer conteúdo pelo e-mail ${M}; atendemos em até 48 horas.</p><p class="mut">Arte da logo: <a href="https://instagram.com/eu.juliamaria.p" target="_blank" rel="noopener">@eu.juliamaria.p</a></p><p class="mut">Feito por ${LG_NOME}. Versão ${typeof fcVer!=='undefined'?fcVer().v:''}.</p>`}
+ return `${typeof FC_LOGO!=='undefined'?`<img class="lg-logo" src="${FC_LOGO.l}" alt="Logo do Falha Crítica: um dragão abraçado a um dado de 20 lados">`:''}<p>O Falha Crítica é uma ferramenta gratuita de fichas e campanhas de RPG, feita por fãs${t20?', sem vínculo, patrocínio ou aprovação da Jambô Editora':''}.</p><p>${own} Para jogar, compre os livros oficiais e apoie quem cria.</p>${t20?`<p>${JB}</p>`:''}${op?`<p>${OPL}</p>`:''}${rn?`<p>${RNL}</p>`:''}${vm?`<p>${VML}</p>`:''}<p>Titulares de direitos podem pedir a remoção de qualquer conteúdo pelo e-mail ${M}; atendemos em até 48 horas.</p><p class="mut">Arte da logo: <a href="https://instagram.com/eu.juliamaria.p" target="_blank" rel="noopener">@eu.juliamaria.p</a></p><p class="mut">Feito por ${LG_NOME}. Versão ${typeof fcVer!=='undefined'?fcVer().v:''}.</p>`}
 };
 
 // ---------- Licenças (Jambô e Comunidade) ----------
@@ -13275,12 +13321,13 @@ const JB='Falha Crítica é um produto não oficial e não canônico, publicado 
 const OPL='Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal (<a href="https://ordemparanormal.com.br/licenca" target="_blank" rel="noopener">ordemparanormal.com.br/licenca</a>).';
 const has=k=>{const o=only();return !o||o.includes(k)};
 const IJL='Tormenta RPG: Império de Jade pertence à Jambô Editora.';
+const VML='Vampiro: A Máscara, World of Darkness e seus nomes, regras e textos pertencem à Paradox Interactive AB; a edição brasileira é da Galápagos Jogos. A ficha de Vampiro deste app é não oficial, feita por fãs, sem parceria, patrocínio ou aprovação, e resume as regras com palavras próprias.';
 const RNL='Runarcana foi criado sob a política “Legal Jibber Jabber” da Riot Games usando material da Riot Games. Falha Crítica e Runarcana não são endossados nem patrocinados pela Riot Games. As regras do Runarcana são de Arddhu e colaboradores (<a href="https://runarcana.org" target="_blank" rel="noopener">runarcana.org</a>), e o material vindo do System Reference Document da Wizards of the Coast LLC é licenciado sob a <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a>.';
 const FUL='Fabula Ultima é um jogo de Emanuele Galletto, publicado pela Need Games. Falha Crítica não é afiliado à Need Games.';
 window.licBadge=id=>{if(id!=='t20'&&id!=='op')return '';const sl=id==='t20'?window.SEAL_T20:window.SEAL_OP;
  return `<span class="lic-b" aria-hidden="true">${sl?`<img src="${sl}" alt="">`:`<b>${id==='t20'?'Licença Aberta da Jambô':'Licença da Comunidade'}</b>`}<small>${IA}</small></span>`};
-window.licHub=()=>{const t=has('t20'),o=has('op'),d=has('dnd'),ij=has('ij'),fu=has('fu'),rn=has('rn');if(!t&&!o&&!d&&!ij&&!fu&&!rn)return '';
- return `<div class="lic-h">${t?`<p>${JB}</p>`:''}${o?`<p>${OPL}</p>`:''}${d?`<p>D&amp;D 5e usa o System Reference Document 5.2 (“SRD 5.2”) e, no bestiário, o SRD 5.1, da Wizards of the Coast LLC, disponível em <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">dnd.wizards.com</a> e licenciado sob a <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a>. Falha Crítica não é afiliado à Wizards of the Coast.</p>`:''}${ij?`<p>${IJL}</p>`:''}${fu?`<p>${FUL}</p>`:''}${rn?`<p>${RNL}</p>`:''}<p>Textos de regras resumidos com palavras próprias; consulte os livros oficiais.</p></div>`};
+window.licHub=()=>{const t=has('t20'),o=has('op'),d=has('dnd'),ij=has('ij'),fu=has('fu'),rn=has('rn'),vm=has('vm');if(!t&&!o&&!d&&!ij&&!fu&&!rn&&!vm)return '';
+ return `<div class="lic-h">${t?`<p>${JB}</p>`:''}${o?`<p>${OPL}</p>`:''}${d?`<p>D&amp;D 5e usa o System Reference Document 5.2 (“SRD 5.2”) e, no bestiário, o SRD 5.1, da Wizards of the Coast LLC, disponível em <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">dnd.wizards.com</a> e licenciado sob a <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a>. Falha Crítica não é afiliado à Wizards of the Coast.</p>`:''}${ij?`<p>${IJL}</p>`:''}${fu?`<p>${FUL}</p>`:''}${rn?`<p>${RNL}</p>`:''}${vm?`<p>${VML}</p>`:''}<p>Textos de regras resumidos com palavras próprias; consulte os livros oficiais.</p></div>`};
 const NM={priv:'Privacidade',termos:'Termos de uso',sobre:'Sobre'};
 window.legalOpen=k=>{k=T[k]?k:'priv';const old=document.getElementById('lgw');if(old)old.remove();
  const m=document.createElement('div');m.className='gmw';m.id='lgw';
@@ -13454,14 +13501,15 @@ const SYSX={
  op:{nome:'Paranormal',sg:'OP',pv:'PV',pm:'PE',df:'Defesa',sv:['Fortitude','Reflexos','Vontade'],cond:()=>{try{return OPD.cond.map(x=>x.n)}catch(e){return []}}},
  dnd:{nome:'D&D 5e',sg:'D&D',pv:'PV',pm:'—',df:'CA',sv:['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma'],cond:['Agarrado','Amedrontado','Atordoado','Caído','Cego','Enfeitiçado','Envenenado','Impedido','Incapacitado','Inconsciente','Invisível','Paralisado','Petrificado','Surdo','Exaustão']},
  ij:{nome:'Império de Jade',sg:'IJ',pv:'PV',pm:'PM',df:'CA',sv:['Fortitude','Reflexos','Vontade'],cond:['Abalado','Agarrado','Apavorado','Atordoado','Caído','Cego','Confuso','Desprevenido','Enjoado','Enredado','Exausto','Fascinado','Fatigado','Inconsciente','Lento','Paralisado','Pasmo','Sangrando','Surdo']},
+ vm:{nome:'Vampiro: A Máscara',sg:'VAM',pv:'Vitalidade',pm:'Vontade',df:'Fome',sv:['Vigor','Autocontrole','Determinação'],cond:['Debilitado','Em frenesi','Em Rötschreck','Torpor','Caído','Agarrado','Atordoado','Cego','Laço de Sangue','Dominado','Exposto ao sol']},
  rn:{nome:'Runarcana',sg:'RN',pv:'PV',pm:'Mana',df:'CA',sv:['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma'],cond:['Agarrado','Amedrontado','Atordoado','Caído','Cego','Chamuscado','Contido','Enfeitiçado','Enfraquecido','Envenenado','Exposição','Incapacitado','Inconsciente','Intoxicado','Invisível','Lentidão','Paralisado','Petrificado','Provocado','Sangramento','Silenciado','Surdo','Exaustão']},
  fu:{nome:'Fabula Ultima',sg:'FU',pv:'PV',pm:'PM',df:'Def',sv:['Destreza','Astúcia','Vigor','Vontade'],cond:['Atordoado','Enfurecido','Envenenado','Abalado','Lento','Fraco']},
  opr:{nome:'OP RPG',sg:'OPR',pv:'PV',pm:'PP',df:'CR',sv:['Força','Destreza','Constituição','Sabedoria','Presença','Vontade'],cond:["Agarrado", "Amedrontado", "Atordoado", "Bêbado", "Caído", "Cego", "Empoderado", "Enfeitiçado", "Enfraquecido", "Enfurecido", "Envenenado", "Estremecido", "Impedido", "Incapacitado", "Inconsciente", "Invisível", "Letárgico", "Paralisado", "Queimado", "Sangramento", "Sonolento", "Sufocado", "Surdo"]}
 };
 // rótulos por sistema (usados nas listas, no combate e nos avisos)
-const SL={t20:{pv:'PV',pm:'PM',df:'Defesa',b:'T20',n:'Tormenta20'},cl:{pv:'HP',pm:'MP',df:'Def',b:'CL',n:'Clarissima Luceat'},rup:{pv:'PV',pm:'PM',df:'Defesa',b:'RUP',n:'A Ruptura'},fm:{pv:'PV',pm:'PE',df:'Defesa',b:'F&M',n:'Feiticeiros & Maldições'},op:{pv:'PV',pm:'PE',df:'Defesa',b:'OP',n:'Paranormal'},opr:{pv:'PV',pm:'PP',df:'CR',b:'OPR',n:'OP RPG'},dnd:{pv:'PV',pm:'—',df:'CA',b:'D&D',n:'D&D 5e'},ij:{pv:'PV',pm:'PM',df:'CA',b:'IJ',n:'Império de Jade'},fu:{pv:'PV',pm:'PM',df:'Def',b:'FU',n:'Fabula Ultima'},rn:{pv:'PV',pm:'Mana',df:'CA',b:'RN',n:'Runarcana'}};
+const SL={t20:{pv:'PV',pm:'PM',df:'Defesa',b:'T20',n:'Tormenta20'},cl:{pv:'HP',pm:'MP',df:'Def',b:'CL',n:'Clarissima Luceat'},rup:{pv:'PV',pm:'PM',df:'Defesa',b:'RUP',n:'A Ruptura'},fm:{pv:'PV',pm:'PE',df:'Defesa',b:'F&M',n:'Feiticeiros & Maldições'},op:{pv:'PV',pm:'PE',df:'Defesa',b:'OP',n:'Paranormal'},opr:{pv:'PV',pm:'PP',df:'CR',b:'OPR',n:'OP RPG'},dnd:{pv:'PV',pm:'—',df:'CA',b:'D&D',n:'D&D 5e'},ij:{pv:'PV',pm:'PM',df:'CA',b:'IJ',n:'Império de Jade'},fu:{pv:'PV',pm:'PM',df:'Def',b:'FU',n:'Fabula Ultima'},rn:{pv:'PV',pm:'Mana',df:'CA',b:'RN',n:'Runarcana'},vm:{pv:'Vit',pm:'FV',df:'Fome',b:'VAM',n:'Vampiro: A Máscara'}};
 const slOf=s=>SL[s]||SL.t20;
-const sisId=c=>c&&c.sis==='rn'?'rn':c&&c.sis==='ij'?'ij':c&&c.sis==='fu'?'fu':c&&c.sis==='dnd'?'dnd':c&&c.sis==='opr'?'opr':c&&c.sis==='fm'?'fm':c&&c.sis==='cl'?'cl':c&&c.sis==='rup'?'rup':c&&c.sis==='op'?'op':'t20';
+const sisId=c=>c&&c.sis==='vm'?'vm':c&&c.sis==='rn'?'rn':c&&c.sis==='ij'?'ij':c&&c.sis==='fu'?'fu':c&&c.sis==='dnd'?'dnd':c&&c.sis==='opr'?'opr':c&&c.sis==='fm'?'fm':c&&c.sis==='cl'?'cl':c&&c.sis==='rup'?'rup':c&&c.sis==='op'?'op':'t20';
 const sysOf=c=>SYSX[c&&c.sy]||SYSX.t20;
 const condsOf=sy=>{const x=SYSX[sy]||SYSX.t20;return typeof x.cond==='function'?x.cond():x.cond};
 function newCb(){return {rd:1,vid:'',ord:[],v2:1,share:true,si:true,ah:'x',ch:'n',sc:true,nt:false}}
@@ -13557,7 +13605,7 @@ const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}c
 const withCur=(c,fn)=>{const k=cur;cur=c;try{return fn()}finally{cur=k}};
 const _sg=v=>(v>=0?'+':'−')+Math.abs(v);
 const sumT20=c=>withCur(fix(c),()=>({sis:'t20',n:c.nome||'',jg:c.jogador||'',r:c.raca||'',k:c.classe||'',nv:+c.nivel||1,pv:[num('pv.at'),pvT(),n0(c.tpv)],pm:[num('pm.at'),pmT(),n0(c.tpm)],df:calcDef(),gx:(()=>{const sk=k=>{const s=SK.find(z=>z[0]===k);return s?_sg(skTot(s)):'—'};let cd=null;try{cd=typeof cdBase==='function'?cdBase():null}catch(e){}return [['CD magia',cd==null?'—':String(cd)],['Fort',sk('fortitude')],['Ref',sk('reflexos')],['Von',sk('vontade')],['Perc',sk('percepcao')],['Inic',sk('iniciativa')]]})()}));
-const summary=c=>c.sis==='cl'?window.clSum(c):c.sis==='rup'?window.rupSum(c):c.sis==='op'?window.opSum(c):c.sis==='fm'?window.fmSum(c):c.sis==='opr'&&window.oprSum?window.oprSum(c):c.sis==='dnd'&&window.dndSum?window.dndSum(c):c.sis==='ij'&&window.ijSum?window.ijSum(c):c.sis==='fu'&&window.fuSum?window.fuSum(c):c.sis==='rn'&&window.rnSum?window.rnSum(c):sumT20(c);
+const summary=c=>c.sis==='cl'?window.clSum(c):c.sis==='rup'?window.rupSum(c):c.sis==='op'?window.opSum(c):c.sis==='fm'?window.fmSum(c):c.sis==='opr'&&window.oprSum?window.oprSum(c):c.sis==='dnd'&&window.dndSum?window.dndSum(c):c.sis==='ij'&&window.ijSum?window.ijSum(c):c.sis==='fu'&&window.fuSum?window.fuSum(c):c.sis==='rn'&&window.rnSum?window.rnSum(c):c.sis==='vm'&&window.vmSum?window.vmSum(c):sumT20(c);
 const PRVI='<svg class="gmprv" viewBox="0 0 24 24" width="13" height="13" role="img" aria-label="Ficha privada"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.2" fill="currentColor"/></svg>';
 const smOf=pl=>{if(pl.sm)return pl.sm;const s=pl.s||{};return {sis:sisId(s),n:s.nome||'',jg:s.jogador||'',r:'',k:'',nv:s.nivel||1,pv:[0,0,0],pm:[0,0,0],df:0}};
 // ---------- salas (uma por código de campanha) ----------
@@ -13791,11 +13839,11 @@ function cbPHtml(k,lk,c){const cb=CBS[k];if(!cb)return '';
 const sysWarn=(lk,c)=>{const q=sisId(c);if(!lk.sy||!SYSX[lk.sy]||lk.sy===q)return '';return `<div class="bkc"><b>Sistema diferente</b><div class="mut">Esta campanha usa ${esc(SYSX[lk.sy].nome)} e esta ficha é de ${esc(SYSX[q].nome)}. O mestre continua vendo a ficha, mas o painel dele segue o sistema da campanha.</div></div>`};
 // aviso flutuante enquanto há combate na campanha da ficha aberta
 function pillSync(){let el=document.getElementById('cbpill');
- let sh=null;try{sh=RO||SYS==='gm'?null:(SYS==='cl'?(window.clCur&&clCur()):SYS==='rup'?(window.rupCur&&rupCur()):SYS==='op'?(window.opCur&&opCur()):SYS==='fm'?(window.fmCur&&fmCur()):SYS==='opr'?(window.oprCur&&oprCur()):SYS==='dnd'?(window.dndCur&&dndCur()):SYS==='ij'?(window.ijCur&&ijCur()):SYS==='fu'?(window.fuCur&&fuCur()):SYS==='rn'?(window.rnCur&&rnCur()):cur)}catch(e){}
+ let sh=null;try{sh=RO||SYS==='gm'?null:(SYS==='cl'?(window.clCur&&clCur()):SYS==='rup'?(window.rupCur&&rupCur()):SYS==='op'?(window.opCur&&opCur()):SYS==='fm'?(window.fmCur&&fmCur()):SYS==='opr'?(window.oprCur&&oprCur()):SYS==='dnd'?(window.dndCur&&dndCur()):SYS==='ij'?(window.ijCur&&ijCur()):SYS==='fu'?(window.fuCur&&fuCur()):SYS==='rn'?(window.rnCur&&rnCur()):SYS==='vm'?(window.vmCur&&vmCur()):cur)}catch(e){}
  const lk=sh&&sh.id?LK[sh.id]:null,cb=lk?CBS[FC.norm(lk.code)]:null;
  if(!cb||document.querySelector('.gmw')){if(el)el.remove();return}
  const mine=cb.v===lk.pid,t=mine?'É a sua vez!':'Combate · rodada '+(+cb.rd||1)+(cb.vn?' · vez de '+cb.vn:cb.hv?' · vez do mestre':'');
- if(!el){el=document.createElement('button');el.id='cbpill';el.type='button';document.body.append(el);el.addEventListener('click',()=>{let q=null;try{q=SYS==='cl'?(window.clCur&&clCur()):SYS==='rup'?(window.rupCur&&rupCur()):SYS==='op'?(window.opCur&&opCur()):SYS==='fm'?(window.fmCur&&fmCur()):SYS==='opr'?(window.oprCur&&oprCur()):SYS==='dnd'?(window.dndCur&&dndCur()):SYS==='ij'?(window.ijCur&&ijCur()):SYS==='fu'?(window.fuCur&&fuCur()):SYS==='rn'?(window.rnCur&&rnCur()):cur}catch(e){}if(q&&q.id)mesaOpen(q.id)})}
+ if(!el){el=document.createElement('button');el.id='cbpill';el.type='button';document.body.append(el);el.addEventListener('click',()=>{let q=null;try{q=SYS==='cl'?(window.clCur&&clCur()):SYS==='rup'?(window.rupCur&&rupCur()):SYS==='op'?(window.opCur&&opCur()):SYS==='fm'?(window.fmCur&&fmCur()):SYS==='opr'?(window.oprCur&&oprCur()):SYS==='dnd'?(window.dndCur&&dndCur()):SYS==='ij'?(window.ijCur&&ijCur()):SYS==='fu'?(window.fuCur&&fuCur()):SYS==='rn'?(window.rnCur&&rnCur()):SYS==='vm'?(window.vmCur&&vmCur()):cur}catch(e){}if(q&&q.id)mesaOpen(q.id)})}
  const cl=mine?'me':'';if(el.className!==cl)el.className=cl;if(el.textContent!==t)el.textContent=t}
 setInterval(pillSync,1500);
 const MS={sid:null,conf:false};
@@ -13862,15 +13910,15 @@ function srvOpen(){
    roomReset();popClose('srw');toast(v.length?'Usando o seu servidor':'Usando os servidores públicos')}
   else if(a==='def'){try{localStorage.removeItem('fc_brokers')}catch(e){}roomReset();popClose('srw');toast('Usando os servidores públicos')}})}
 // ---------- mestre: lista de campanhas ----------
-const themeHub=()=>{const L=document.documentElement.classList;L.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn');L.add('hubm');L.toggle('gms-t20',GMS.sys==='t20');L.toggle('gms-cl',GMS.sys==='cl');L.toggle('gms-rup',GMS.sys==='rup');L.toggle('gms-op',GMS.sys==='op');L.toggle('gms-fm',GMS.sys==='fm');L.toggle('gms-opr',GMS.sys==='opr');L.toggle('gms-dnd',GMS.sys==='dnd');L.toggle('gms-ij',GMS.sys==='ij');L.toggle('gms-fu',GMS.sys==='fu');L.toggle('gms-rn',GMS.sys==='rn')};
-const gmOnly=()=>{const L=['t20','cl','rup','op','fm','opr','dnd','ij','fu','rn'].filter(k=>!(Array.isArray(window.FC_NO)&&window.FC_NO.includes(k)));const F=window.FC_ONLY;const o=F?L.filter(k=>F.includes(k)):L;return o.length===1?o[0]:''};
+const themeHub=()=>{const L=document.documentElement.classList;L.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn','vm');L.add('hubm');L.toggle('gms-t20',GMS.sys==='t20');L.toggle('gms-cl',GMS.sys==='cl');L.toggle('gms-rup',GMS.sys==='rup');L.toggle('gms-op',GMS.sys==='op');L.toggle('gms-fm',GMS.sys==='fm');L.toggle('gms-opr',GMS.sys==='opr');L.toggle('gms-dnd',GMS.sys==='dnd');L.toggle('gms-ij',GMS.sys==='ij');L.toggle('gms-fu',GMS.sys==='fu');L.toggle('gms-rn',GMS.sys==='rn');L.toggle('gms-vm',GMS.sys==='vm')};
+const gmOnly=()=>{const L=['t20','cl','rup','op','fm','opr','dnd','ij','fu','rn','vm'].filter(k=>!(Array.isArray(window.FC_NO)&&window.FC_NO.includes(k)));const F=window.FC_ONLY;const o=F?L.filter(k=>F.includes(k)):L;return o.length===1?o[0]:''};
 function gmPicker(){
  $('#ttl').textContent='Mestre';$('#bk').setAttribute('aria-label','Voltar aos sistemas');
  const card=k=>{const x=SYSX[k],n=GM.camps.filter(c=>c.sy===k).length;if(typeof sysLocked==='function'&&sysLocked(k))return `<div class="card sys gmsy ${k} locked" role="button" tabindex="0" aria-disabled="true" data-lock="${k}"><div class="crest" aria-hidden="true">${LOCKSVG}</div><div><div class="ct">${esc(x.nome)}</div><div class="mut">Bloqueado por enquanto</div></div></div>`;return `<div class="card sys gmsy ${k}" role="button" tabindex="0" data-gm="sys" data-sy="${k}"><div class="crest" aria-hidden="true">${x.sg}</div><div><div class="ct">${esc(x.nome)}</div><div class="mut">${n?n+(n>1?' campanhas':' campanha'):'Nenhuma campanha ainda'}</div></div><span class="go" aria-hidden="true">›</span></div>`};
- $('#app').innerHTML=`<div class="hml"><b>Qual sistema você vai mestrar?</b></div><p class="mut gmsyp">As campanhas, o combate, os rótulos e as condições se adaptam ao sistema escolhido.</p>${['t20','op','fm','opr','dnd','ij','fu','rn','cl','rup'].filter(k=>!(Array.isArray(window.FC_NO)&&window.FC_NO.includes(k))).filter(k=>!window.FC_ONLY||window.FC_ONLY.includes(k)).map(card).join('')}<div class="row" style="margin:18px 2px 6px"><button class="btn" data-gm="join">Já tenho um código</button><button class="btn" data-gm="srv">Conexão (avançado)</button></div>`;
+ $('#app').innerHTML=`<div class="hml"><b>Qual sistema você vai mestrar?</b></div><p class="mut gmsyp">As campanhas, o combate, os rótulos e as condições se adaptam ao sistema escolhido.</p>${['t20','op','fm','opr','dnd','ij','fu','rn','vm','cl','rup'].filter(k=>!(Array.isArray(window.FC_NO)&&window.FC_NO.includes(k))).filter(k=>!window.FC_ONLY||window.FC_ONLY.includes(k)).map(card).join('')}<div class="row" style="margin:18px 2px 6px"><button class="btn" data-gm="join">Já tenho um código</button><button class="btn" data-gm="srv">Conexão (avançado)</button></div>`;
  try{$('#app').insertAdjacentHTML('beforeend',bkFoot())}catch(e){}
  window.scrollTo(0,0)}
-function gmHome(){gedStop();wakeOff();SYS='gm';GMS.camp=null;GMS.view=null;ROset(false);if(window.clReset)clReset();if(window.rupReset)rupReset();if(window.opReset)opReset();if(window.fmReset)fmReset();if(window.oprReset)oprReset();if(window.dndReset)dndReset();if(window.ijReset)ijReset();if(window.fuReset)fuReset();if(window.rnReset)rnReset();cur=null;themeHub();roomSync();
+function gmHome(){gedStop();wakeOff();SYS='gm';GMS.camp=null;GMS.view=null;ROset(false);if(window.clReset)clReset();if(window.rupReset)rupReset();if(window.opReset)opReset();if(window.fmReset)fmReset();if(window.oprReset)oprReset();if(window.dndReset)dndReset();if(window.ijReset)ijReset();if(window.fuReset)fuReset();if(window.rnReset)rnReset();if(window.vmReset)vmReset();cur=null;themeHub();roomSync();
  $('#bk').hidden=false;$('#nav').hidden=true;
  if(!GMS.sys&&gmOnly())GMS.sys=gmOnly();
  if(!GMS.sys){gmPicker();return}
@@ -14124,7 +14172,7 @@ function showSheet(pid,keep){const c=camp(),p=c&&c.pl[pid];if(!p||!p.s)return fa
  if(p.s.priv){if(GMS.view===pid){gmBack();toast((smOf(p).n||'O jogador')+' deixou a ficha privada')}return false}
  if(!FCM.ready(p.s.sis)){FCM.go(p.s.sis,()=>{if(SYS==='gm'&&camp()===c)showSheet(pid,keep)},1);return true}
  if(GMS.ed&&GMS.ed!==pid)gedStop();
- const x=cp(p.s);ROset(!GMS.ed);GMS.view=pid;
+ const x=cp(p.s);ROset(!GMS.ed);GMS.view=pid;if(x.sis!=='vm')document.documentElement.classList.remove('vm');
  if(x.sis==='cl'){window.clView(x,keep)}
  else if(x.sis==='rup'){window.rupView(x,keep)}
  else if(x.sis==='op'){window.opView(x,keep)}
@@ -14134,7 +14182,8 @@ function showSheet(pid,keep){const c=camp(),p=c&&c.pl[pid];if(!p||!p.s)return fa
  else if(x.sis==='ij'&&window.ijView){window.ijView(x,keep)}
  else if(x.sis==='fu'&&window.fuView){window.fuView(x,keep)}
  else if(x.sis==='rn'&&window.rnView){window.rnView(x,keep)}
- else{const L=document.documentElement.classList;L.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn','hubm');cur=fix(x);SYS='t20';if(!keep)tab='geral';sheet()}
+ else if(x.sis==='vm'&&window.vmView){window.vmView(x,keep)}
+ else{const L=document.documentElement.classList;L.remove('cl','rup','op','fm','opr','dnd','ij','fu','rn','vm','hubm');cur=fix(x);SYS='t20';if(!keep)tab='geral';sheet()}
  return true}
 function viewOpen(pid){const c=camp(),p=c&&c.pl[pid];if(!p||!p.s){toast('Essa ficha ainda não chegou');return}if(p.s.priv){toast('Ficha privada: só o jogador consegue ver');return}FCM.go(p.s.sis,()=>trans(()=>{showSheet(pid,false);window.scrollTo(0,0)},1))}
 let vT=0;
@@ -14519,7 +14568,7 @@ function gmBack(){
  if(GMS.camp){trans(()=>{GMS.camp=null;roomSync();gmHome()},-1);return true}
  if(GMS.sys&&!gmOnly()){trans(()=>{GMS.sys=null;gmHome()},-1);return true}
  goHub();return true}
-function gmReset(){gedStop();wakeOff();GMS.camp=null;GMS.view=null;GMS.sys=null;ROset(false);document.documentElement.classList.remove('gms-t20','gms-cl','gms-rup','gms-op','gms-fm','gms-opr','gms-dnd','gms-ij','gms-fu','gms-rn');roomSync()}
+function gmReset(){gedStop();wakeOff();GMS.camp=null;GMS.view=null;GMS.sys=null;ROset(false);document.documentElement.classList.remove('gms-t20','gms-cl','gms-rup','gms-op','gms-fm','gms-opr','gms-dnd','gms-ij','gms-fu','gms-rn','gms-vm');roomSync()}
 window.gmBack=gmBack;window.gmReset=gmReset;window.gmHome=gmHome;window.gmDepth=()=>(GMS.sys?1:0)+(GMS.camp?1:0);
 window.mesaRow=mesaRow;window.mesaTick=mesaTick;window.mesaRefresh=mesaRefresh;
 window.gmData={camps:()=>GM.camps,links:()=>LK,link:id=>LK[id]?cp(LK[id]):null,setLink:(id,lk)=>{LK[id]=lk;lkSave();roomSync();try{pushOne(id,true)}catch(e){}},dropLink:id=>{if(LK[id]){delete LK[id];lkSave();roomSync()}},replace:(camps,links)=>{if(Array.isArray(camps)){GM.camps=camps.filter(c=>c&&c.id&&c.code).map(c=>{c.host=DEV;c.hts=Date.now();c.pl=c.pl||{};c.notas=c.notas||[];c.ban=c.ban||[];campFix(c);return c});gmSaveNow()}
@@ -14784,7 +14833,7 @@ const prvSet=(id,v)=>{const c=sheetBy(id);if(!c)return;const o=prvObj();[c,o&&o.
  save();if(LK[id]){delete LAST[id];pushOne(id,true)}mesaPopRender(true);prvPaint();
  toast(v?'Ficha privada: a campanha vê só o nome':'A ficha voltou a aparecer para a campanha')};
 window.fcPriv={on:id=>!!(sheetBy(id)||{}).priv,set:prvSet};
-const prvObj=()=>{try{const S=typeof SYS!=='undefined'?SYS:'',G={t20:()=>typeof cur!=='undefined'&&cur,op:window.opCur,fm:window.fmCur,opr:window.oprCur,dnd:window.dndCur,ij:window.ijCur,fu:window.fuCur,rn:window.rnCur,rup:window.rupCur,cl:window.clCur}[S];return G&&G()||null}catch(e){return null}};
+const prvObj=()=>{try{const S=typeof SYS!=='undefined'?SYS:'',G={t20:()=>typeof cur!=='undefined'&&cur,op:window.opCur,fm:window.fmCur,opr:window.oprCur,dnd:window.dndCur,ij:window.ijCur,fu:window.fuCur,rn:window.rnCur,vm:window.vmCur,rup:window.rupCur,cl:window.clCur}[S];return G&&G()||null}catch(e){return null}};
 const prvId=()=>{if(GMS.view||RO)return '';const o=prvObj();return o&&o.id&&sheetBy(o.id)?o.id:''};
 const prvPaint=()=>{const b=document.getElementById('fcprv');if(!b)return;const id=prvId(),on=!!id&&!!(sheetBy(id)||{}).priv;b.hidden=!id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const t=on?'Ficha privada (toque para mostrar à campanha)':'Tornar a ficha privada';b.title=t;b.setAttribute('aria-label',t)};
 const prvOpen=id=>{const c=sheetBy(id);if(!c)return;const h=()=>{const on=!!c.priv,lk=LK[id];return `<div class="bkc mspriv${on?' on':''}"><b>${prvIco(on)} ${on?'Esta ficha está privada':'Esta ficha está visível'}</b><div class="mut">${prvTxt(on)}</div></div>${lk?`<p class="mut">Ligada à campanha <b>${esc(lk.cn||'sem nome')}</b>. ${on?'Suas rolagens continuam aparecendo na mesa.':'Ao tornar privada, a ficha some da tela do mestre na hora.'}</p>`:''}<div class="bkbt"><button type="button" class="go" data-gmp="t">${on?'Mostrar a ficha para a campanha':'Tornar a ficha privada'}</button></div>`};
@@ -14832,7 +14881,7 @@ const nrmK=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const sheetNow=()=>{try{const S=typeof SYS!=='undefined'?SYS:'';
  if(S==='t20'&&typeof cur!=='undefined'&&cur)return {id:cur.id,n:cur.nome||'Sem nome'};
  if(S==='op'&&window.opCur&&opCur())return {id:opCur().id,n:opCur().nome||'Sem nome'};
- if(S==='fm'&&window.fmCur&&fmCur())return {id:fmCur().id,n:fmCur().nome||'Sem nome'};if(S==='opr'&&window.oprCur&&oprCur())return {id:oprCur().id,n:oprCur().nome||'Sem nome'};if(S==='dnd'&&window.dndCur&&dndCur())return {id:dndCur().id,n:dndCur().nome||'Sem nome'};if(S==='ij'&&window.ijCur&&ijCur())return {id:ijCur().id,n:ijCur().nome||'Sem nome'};if(S==='fu'&&window.fuCur&&fuCur())return {id:fuCur().id,n:fuCur().nome||'Sem nome'};if(S==='rn'&&window.rnCur&&rnCur())return {id:rnCur().id,n:rnCur().nome||'Sem nome'};
+ if(S==='fm'&&window.fmCur&&fmCur())return {id:fmCur().id,n:fmCur().nome||'Sem nome'};if(S==='opr'&&window.oprCur&&oprCur())return {id:oprCur().id,n:oprCur().nome||'Sem nome'};if(S==='dnd'&&window.dndCur&&dndCur())return {id:dndCur().id,n:dndCur().nome||'Sem nome'};if(S==='ij'&&window.ijCur&&ijCur())return {id:ijCur().id,n:ijCur().nome||'Sem nome'};if(S==='fu'&&window.fuCur&&fuCur())return {id:fuCur().id,n:fuCur().nome||'Sem nome'};if(S==='rn'&&window.rnCur&&rnCur())return {id:rnCur().id,n:rnCur().nome||'Sem nome'};if(S==='vm'&&window.vmCur&&vmCur())return {id:vmCur().id,n:vmCur().nome||'Sem nome'};
  if(S==='rup'&&window.rupCur&&rupCur())return {id:rupCur().id,n:rupCur().nome||'Sem nome'};
  if(S==='cl'&&window.clCur&&clCur())return {id:clCur().id,n:clCur().nome||'Sem nome'};}catch(e){}return null};
 const linkNow=()=>{const s=sheetNow();if(!s||!window.GMX||!GMX.lkOf)return null;const lk=GMX.lkOf(s.id);return lk&&lk.code?{s,k:nrmK(lk.code),code:lk.code}:null};
@@ -14894,7 +14943,7 @@ window.fcRollHist=k=>window.fcHist('mesa');
  const mk=()=>{const top=document.querySelector('.top');if(!top)return null;let b=document.getElementById('fcadv');if(b)return b;b=document.createElement('button');b.id='fcadv';b.type='button';b.hidden=true;b.innerHTML='<b></b>';
   b.addEventListener('click',()=>{const m=window.fcAdvGet?fcAdvGet():'n',nx=m==='n'?'v':m==='v'?'d':'n';if(window.fcAdvSet)fcAdvSet(nx);try{toast(nx==='n'?'Rolagem normal':nx==='v'?'Vantagem: a próxima rolagem usa 2 dados e fica com o maior':'Desvantagem: a próxima rolagem usa 2 dados e fica com o menor')}catch(e){}});
   const h=document.getElementById('fchb');if(h&&h.parentNode===top)top.insertBefore(b,h);else{const ref=document.getElementById('cfg');if(ref&&ref.parentNode===top)top.insertBefore(b,ref);else top.append(b)}paint(b);return b};
- const upd=()=>{const b=mk();if(!b)return;const on=!!sheetNow();b.hidden=!on;if(!on&&window.fcAdvGet&&fcAdvGet()!=='n')fcAdvSet('n')};
+ const upd=()=>{const b=mk();if(!b)return;const on=!!sheetNow()&&!(typeof SYS!=='undefined'&&SYS==='vm');b.hidden=!on;if(!on&&window.fcAdvGet&&fcAdvGet()!=='n')fcAdvSet('n')};
  document.addEventListener('fcadv',()=>{const b=document.getElementById('fcadv');if(b)paint(b)});
  const go=()=>{upd();const app=document.getElementById('app');if(app)new MutationObserver(upd).observe(app,{childList:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
@@ -14903,8 +14952,8 @@ window.fcRollHist=k=>window.fcHist('mesa');
 // onde dá para imprimir ou escolher "Salvar como PDF". Os campos viram texto; campo vazio vira linha para escrever à mão.
 (()=>{
 const R=document.documentElement;
-const NMS={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',rup:'A Ruptura',opr:'Ordem Paranormal RPG',cl:'Clarissima Luceat',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana'};
-const ACC={t20:'#9b2226',op:'#5b2a86',opr:'#5b2a86',fm:'#7a1f3d',rup:'#8a5a12',cl:'#25607f',dnd:'#8a1c1c',ij:'#2f6b4f',fu:'#2f5aa8',rn:'#5e4596'};
+const NMS={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',rup:'A Ruptura',opr:'Ordem Paranormal RPG',cl:'Clarissima Luceat',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',vm:'Vampiro: A Máscara'};
+const ACC={t20:'#9b2226',op:'#5b2a86',opr:'#5b2a86',fm:'#7a1f3d',rup:'#8a5a12',cl:'#25607f',dnd:'#8a1c1c',ij:'#2f6b4f',fu:'#2f5aa8',rn:'#5e4596',vm:'#8c1424'};
 const SKIP=new Set(['liv']);// a aba Regras (livro) não é parte da ficha
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const native=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
@@ -15039,7 +15088,7 @@ function fit(){const pg=document.querySelector('#fpov .fppg');if(!pg)return;cons
 function opts(){const o=document.querySelector('#fpov .fpop');if(!o)return;
  o.innerHTML=`<div class="fpch">${FP.tabs.map(t=>`<button type="button" data-fpt="${E(t.k)}" class="${FP.off.has(t.k)?'':'on'}" aria-pressed="${!FP.off.has(t.k)}">${E(t.l)}</button>`).join('')}</div><button type="button" class="fpds${FP.desc?' on':''}" data-fp="d" aria-pressed="${FP.desc}"><i aria-hidden="true"></i>Textos completos de poderes e habilidades</button>`}
 function close(){const o=document.getElementById('fpov');if(o)o.remove();R.classList.remove('fpon');FP=null;window.removeEventListener('resize',fit)}
-const ficha=()=>{try{const S=sysNow(),G={t20:()=>typeof cur!=='undefined'&&cur,op:window.opCur,fm:window.fmCur,opr:window.oprCur,dnd:window.dndCur,ij:window.ijCur,fu:window.fuCur,rn:window.rnCur,rup:window.rupCur,cl:window.clCur}[S];return G&&G()||null}catch(e){return null}};
+const ficha=()=>{try{const S=sysNow(),G={t20:()=>typeof cur!=='undefined'&&cur,op:window.opCur,fm:window.fmCur,opr:window.oprCur,dnd:window.dndCur,ij:window.ijCur,fu:window.fuCur,rn:window.rnCur,vm:window.vmCur,rup:window.rupCur,cl:window.clCur}[S];return G&&G()||null}catch(e){return null}};
 async function open(){const f=ficha();if(!f){toast('Abra uma ficha primeiro');return}const S=sysNow();
  close();T0=Date.now();const o=document.createElement('div');o.id='fpov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Ficha para imprimir');
  o.innerHTML=`<div class="fptb"><button type="button" class="fpx" data-fp="x" aria-label="Fechar">‹</button><b>Imprimir ou salvar em PDF</b><button type="button" class="fpgo" data-fp="p">${native()?'Como imprimir':'Imprimir / PDF'}</button></div><div class="fpop"><p class="fpld">Montando a ficha…</p></div><div class="fpwrap"><div class="fppg"></div></div>`;
@@ -15639,7 +15688,7 @@ new MutationObserver(()=>{if(!on())document.documentElement.classList.remove('rg
 // Voltar fecha o pop-up de cima; depois a ficha; depois o sistema. Na tela de sistemas, voltar sai do app.
 let HD=0,NAVB=false,NAVT=0;
 const navPops=()=>[...document.body.children].filter(e=>e.firstElementChild&&e.firstElementChild.classList&&e.firstElementChild.classList.contains('pgw'));
-const navSheet=()=>!!cur||!!(window.clSheetOpen&&clSheetOpen())||!!(window.rupSheetOpen&&rupSheetOpen())||!!(window.opSheetOpen&&opSheetOpen())||!!(window.fmSheetOpen&&fmSheetOpen())||!!(window.oprSheetOpen&&oprSheetOpen())||!!(window.dndSheetOpen&&dndSheetOpen())||!!(window.ijSheetOpen&&ijSheetOpen())||!!(window.fuSheetOpen&&fuSheetOpen())||!!(window.rnSheetOpen&&rnSheetOpen())||!!(window.rgOn&&rgOn());
+const navSheet=()=>!!cur||!!(window.clSheetOpen&&clSheetOpen())||!!(window.rupSheetOpen&&rupSheetOpen())||!!(window.opSheetOpen&&opSheetOpen())||!!(window.fmSheetOpen&&fmSheetOpen())||!!(window.oprSheetOpen&&oprSheetOpen())||!!(window.dndSheetOpen&&dndSheetOpen())||!!(window.ijSheetOpen&&ijSheetOpen())||!!(window.fuSheetOpen&&fuSheetOpen())||!!(window.rnSheetOpen&&rnSheetOpen())||!!(window.vmSheetOpen&&vmSheetOpen())||!!(window.rgOn&&rgOn());
 const navDepth=()=>(SYS?1:0)+(navSheet()?1:0)+navPops().length+(window.gmDepth?gmDepth():0);
 function navSync(){
  if(NAVB)return;const d=navDepth();if(d===HD)return;
@@ -15850,9 +15899,9 @@ const xHora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-
 const xCanLink=()=>/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname);
 const xLink=c=>location.origin+location.pathname+'#transferir='+xNorm(c);
 const xCopy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}};
-const xSys=c=>c.sis==='rn'?'Runarcana':c.sis==='ij'?'Império de Jade':c.sis==='fu'?'Fabula Ultima':c.sis==='dnd'?'D&D 5e':c.sis==='opr'?'OP RPG':c.sis==='fm'?'Feiticeiros & Maldições':c.sis==='cl'?'Clarissima Luceat':c.sis==='rup'?'A Ruptura':c.sis==='op'?'Paranormal':'Tormenta20';
+const xSys=c=>c.sis==='vm'?'Vampiro: A Máscara':c.sis==='rn'?'Runarcana':c.sis==='ij'?'Império de Jade':c.sis==='fu'?'Fabula Ultima':c.sis==='dnd'?'D&D 5e':c.sis==='opr'?'OP RPG':c.sis==='fm'?'Feiticeiros & Maldições':c.sis==='cl'?'Clarissima Luceat':c.sis==='rup'?'A Ruptura':c.sis==='op'?'Paranormal':'Tormenta20';
 const xInfo=c=>{try{if(c.sis==='op'&&window.opSum){const s=window.opSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'NEX '+s.nex+'%'}
- if(c.sis==='dnd'&&window.dndSum){const s=window.dndSum(c);return [s.r,s.k].filter(Boolean).join(' · ')||'Nível '+s.nv}  if((c.sis==='ij'&&window.ijSum)||(c.sis==='fu'&&window.fuSum)||(c.sis==='rn'&&window.rnSum)){const s=window[c.sis+'Sum'](c);return [s.r,s.k].filter(Boolean).join(' · ')||'Nível '+s.nv}  if(c.sis==='opr'&&window.oprSum){const s=window.oprSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'Nível '+s.nv}  if(c.sis==='fm'&&window.fmSum){const s=window.fmSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'Nível '+s.nv}  if(c.sis==='rup'&&window.rupSum){const s=window.rupSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'Nível '+s.nv}
+ if(c.sis==='dnd'&&window.dndSum){const s=window.dndSum(c);return [s.r,s.k].filter(Boolean).join(' · ')||'Nível '+s.nv}  if((c.sis==='ij'&&window.ijSum)||(c.sis==='fu'&&window.fuSum)||(c.sis==='rn'&&window.rnSum)||(c.sis==='vm'&&window.vmSum)){const s=window[c.sis+'Sum'](c);return [s.r,s.k].filter(Boolean).join(' · ')||'Nível '+s.nv}  if(c.sis==='opr'&&window.oprSum){const s=window.oprSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'Nível '+s.nv}  if(c.sis==='fm'&&window.fmSum){const s=window.fmSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'Nível '+s.nv}  if(c.sis==='rup'&&window.rupSum){const s=window.rupSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'Nível '+s.nv}
  if(c.sis==='cl'){const k=typeof CLC==='function'?CLC(c.cls):null;return [c.origem,k&&k.n].filter(Boolean).join(' · ')+(c.origem||k?' · ':'')+'Nível '+(typeof clNv==='function'?clNv(c):c.nivel||1)}
  return ([c.raca,c.classe].filter(Boolean).join(' · ')||'Sem raça e classe')+' · Nível '+(c.nivel||1)}catch(e){return ''}};
 const xClone=o=>JSON.parse(JSON.stringify(o));
@@ -16229,7 +16278,7 @@ const Q=new URLSearchParams(location.search);
 const WANT=Q.get('migrar');
 const FIRST=Q.get('first')==='1';
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SISN={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',cl:'Clarissima Luceat',rup:'A Ruptura',opr:'OP RPG'};
+const SISN={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',vm:'Vampiro: A Máscara',cl:'Clarissima Luceat',rup:'A Ruptura',opr:'OP RPG'};
 const pl=(n,s,p)=>`${n} ${n===1?s:p}`;
 const join=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:(a[0]||'');
 const isOld=o=>{try{return o===OLD||o===OLD+'/'||(LOCAL&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o))}catch(e){return false}};

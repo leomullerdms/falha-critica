@@ -13,7 +13,7 @@ const AB={dex:'DES',ins:'AST',mig:'VIG',wlp:'VON'};
 const DIE=[6,8,10,12];
 const PAIRS=[['dex','ins'],['dex','mig'],['ins','wlp'],['mig','wlp'],['ins','ins'],['dex','wlp'],['mig','mig'],['wlp','wlp']];
 const EMO=[['','—'],['adm','Admiração'],['inf','Inferioridade']],EMO2=[['','—'],['lea','Lealdade'],['des','Desconfiança']],EMO3=[['','—'],['afe','Afeto'],['odi','Ódio']];
-const UTABS=[['geral','Ficha'],['cls','Classes'],['com','Combate'],['mag','Feitiços'],['laco','Laços'],['pers','Personagem'],['liv','Regras']];
+const UTABS=[['geral','Geral'],['com','Combate'],['cls','Habilid.'],['mag','Feitiços'],['laco','Laços'],['itn','Itens'],['pers','Notas'],['liv','Regras']];
 const n0=v=>Math.floor(+v)||0,nn=v=>Math.max(0,n0(v)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sg=n=>(n>=0?'+':'−')+Math.abs(n);
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -106,6 +106,7 @@ function fuHome(){SYS='fu';uTheme(true);uc=null;UL.solo=false;uPkClose();
   (L.length?L.map(c=>{uFix(c);const k=c._c||{};return `<div class="card" data-ux="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([c.ident,k.cn].filter(Boolean).join(' · '))||'Nível '+lvl(c)}</div></div><button class="btn" data-ux="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${UARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar seu herói.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',NOTA+(typeof bkFoot==='function'?bkFoot():''));
  uLoad().catch(()=>{})}
+const uBody=(k,c,R)=>k==='geral'?uGeral(c,R):k==='cls'?uCls(c,R):k==='com'?uCom(c,R):k==='mag'?uMag(c,R):k==='laco'?uLaco(c,R):k==='itn'?uItn(c,R):k==='pers'?uPers(c,R):uLiv();
 function uRender(){const c=uc;if(!c&&!UL.solo)return;SYS='fu';uTheme(true);
  const n=$('#nav');
  if(UL.solo){$('#ttl').textContent='Regras';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar');n.hidden=true}
@@ -116,27 +117,18 @@ function uRender(){const c=uc;if(!c&&!UL.solo)return;SYS='fu';uTheme(true);
  const y=window.scrollY;
  if(UL.solo){$('#app').innerHTML=uLiv();return}
  uFix(c);const R=uCalc(c);
- $('#app').innerHTML=UT==='geral'?uGeral(c,R):UT==='cls'?uCls(c,R):UT==='com'?uCom(c,R):UT==='mag'?uMag(c,R):UT==='laco'?uLaco(c,R):UT==='pers'?uPers(c,R):uLiv();
+ if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();if(UPK)uPkDraw();return}
+ $('#app').innerHTML=uBody(UT,c,R);
  window.scrollTo(0,y);if(UPK)uPkDraw()}
 function uGeral(c,R){const d=D();let h=window.mesaRow?mesaRow(c):'';
- h+=uBox('Herói',`${uIn('Nome','nome',c.nome)}<div class="g2">${uIn('Jogador','jogador',c.jogador)}${uIn('Pronomes','pron',c.pron,{ph:'ela/dela, ele/dele…'})}</div>
+ h+=uBox('Personagem',`${uIn('Nome','nome',c.nome)}<div class="g2">${uIn('Jogador','jogador',c.jogador)}${uIn('Pronomes','pron',c.pron,{ph:'ela/dela, ele/dele…'})}</div>
   ${uIn('Identidade','ident',c.ident,{ph:'Ex.: Cavaleira exilada do reino de cristal'})}<div class="g2">${uIn('Tema','tema',c.tema,{ph:'Ex.: Esperança, Vingança'})}${uIn('Origem','orig',c.orig,{ph:'De onde você vem'})}</div>
   <div class="cla"><div class="cla-n"><b>Nível ${R.nv}</b><small>${esc(c.cls.map(x=>{const K=CLS(x.id);return K?K.n+' '+x.nv:''}).join(' · '))}</small></div><div class="g2" style="flex:1;margin-left:12px">${uIn('Experiência','xp',c.xp,{n:1,ph:'0'})}<div><label>Subir nível</label><button type="button" class="btn${c.xp>=10?' r':''}" data-ux="lvup"${c.xp>=10&&R.nv<50?'':' disabled'}>Gastar 10 XP</button></div></div></div>
-  <p class="ytip">Com 10 XP você sobe um nível (no máximo um por sessão): escolha a classe na aba Classes.</p>`);
- const crise=R.inCrise?'<span class="ucrise">Em Crise</span>':'';
- h+=uBox('Vida e recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.hpMax}</b> ${crise}</label>${uStep('r.hp',R.hp,{dn:R.hp<=0,up:R.hp>=R.hpMax,lb:'PV'})}${bar(R.hp,R.hpMax,'pv')}<small class="mut">Crise: ${R.crise} PV ou menos</small></div>
-  <div><label>Pontos de Mente <b>máx ${R.mpMax}</b></label>${uStep('r.mp',R.mp,{dn:R.mp<=0,up:R.mp>=R.mpMax,lb:'PM'})}${bar(R.mp,R.mpMax,'pm')}</div>
-  <div><label>Pontos de Inventário <b>máx ${R.ipMax}</b></label>${uStep('r.ip',R.ip,{dn:R.ip<=0,up:R.ip>=R.ipMax,lb:'PI'})}${bar(R.ip,R.ipMax,'pe')}</div>
-  <div><label>Pontos de Fabula</label>${uStep('fp',c.fp,{dn:c.fp<=0,lb:'Pontos de Fabula'})}<button type="button" class="btn" data-ux="fpuse" style="margin-top:6px"${c.fp?'':' disabled'}>Gastar 1 ponto</button></div></div>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-ux="dano">Sofrer dano</button><button type="button" class="btn" data-ux="cura">Curar</button><button type="button" class="btn" data-ux="desc">Descansar</button></div>
-  <details class="ytoc"><summary>Ajustes</summary><div class="g4">${uIn('PV extra','x.hp',c.x.hp,{n:1})}${uIn('PM extra','x.mp',c.x.mp,{n:1})}${uIn('PI extra','x.ip',c.x.ip,{n:1})}${uIn('Iniciativa','x.ini',c.x.ini,{n:1})}</div></details>
-  <p class="ytip">PV = nível + 5 × Vigor base + benefícios. PM = nível + 5 × Vontade base + benefícios. ${R.mdr?'Maestria Defensiva: todo dano recebido diminui '+R.mdr+' (já aplicado em “Sofrer dano”). ':''}Descansar recupera tudo e tira os status.</p>`);
+  <p class="ytip">Com 10 XP você sobe um nível (no máximo um por sessão): escolha a classe na aba Habilid.</p>`);
  h+=uBox('Atributos',`<div class="uatt">${AK.map(k=>`<div class="uac"><small>${AN[k]}</small>${dieB(k,R,c)}<div class="useg">${DIE.map(v=>`<button type="button" class="${c.a[k]===v?'on':''}" data-ux="die" data-k="${k}" data-v="${v}" aria-label="${AN[k]} d${v}">d${v}</button>`).join('')}</div></div>`).join('')}</div>
   <p class="ytip">Perfis: Faz-tudo d8/d8/d8/d8, Mediano d10/d8/d8/d6, Especialista d10/d10/d6/d6. Os números grandes já contam os status.</p>
   <label style="margin-top:6px">Teste rápido</label><div class="upairs">${PAIRS.map(([a,b])=>`<button type="button" class="btn" data-ux="chk" data-a="${a}" data-b="${b}">${AB[a]} + ${AB[b]}</button>`).join('')}</div>`);
- h+=uBox('Defesas',`<div class="ystat"><div><small>Defesa</small><b>${R.def}</b></div><div><small>Defesa Mágica</small><b>${R.mdef}</b></div><div><small>Iniciativa</small><b>${sg(R.ini)}</b></div><div><small>Crise</small><b>${R.crise}</b></div></div>
-  <p class="ytip">${esc(R.A[0])}${R.A[5]?' (marcial: Defesa fixa '+R.A[2]+')':''} · ${esc(R.S[0])}${R.esq?' · Esquiva +'+R.esq:''}${c.arcOn?' · fundido com '+esc(c.arcOn):''}. Troque na aba Combate.</p>`);
- h+=uBox('Efeitos de status',`<div class="ychips">${d.st.map(([n,ks,t])=>`<button type="button" class="ychip ust${c.st.includes(n)?' on':''}" data-ux="st1" data-n="${esc(n)}" aria-pressed="${c.st.includes(n)}" title="${esc(t)}">${esc(n)} <small>${ks.map(k=>AB[k]).join('/')}</small></button>`).join('')}</div><p class="ytip">Toque para ligar ou desligar. Cada status reduz o dado em um tamanho (mínimo d6), e Defesa e Defesa Mágica mudam juntas.</p>`);
+ h+=fcEfeitosH(c,'data-uk');
  return h}
 function uCls(c,R){const d=D();let h='';
  c.cls.forEach((x,i)=>{const K=CLS(x.id);if(!K)return;const used=Object.values(x.sk).reduce((s,v)=>s+n0(v),0);
@@ -154,24 +146,34 @@ function uArc(c,R){const d=D();const cost=Math.max(0,40-(R.inCrise?5*SL(c,'Arcan
  return uBox('Arcanos',`${c.arc.map((n,i)=>{const A=d.arc.find(x=>x[0]===n);const on=c.arcOn===n;return `<div class="uarc${on?' on':''}">${uDet(n,'',{sub:A?'Domínios: '+A[1]:'',html:A?`<p><b>Fusão:</b> ${esc(A[2])}</p><p><b>Dispensa:</b> ${esc(A[3])}</p>`:''})}<div class="row" style="gap:6px">${on?`<button type="button" class="btn r" data-ux="arcoff" data-n="${esc(n)}">Dispensar</button>`:`<button type="button" class="btn" data-ux="arcon" data-n="${esc(n)}"${c.arcOn||R.mp<cost?' disabled':''}>Invocar ${cost} PM</button>`}<button type="button" class="fsx" data-ux="arcdel" data-i="${i}" aria-label="Desvincular">✕</button></div></div>`}).join('')||'<p class="mut">Nenhum Arcano vinculado.</p>'}
   <button type="button" class="btn" data-ux="arcadd" style="margin-top:8px">+ Vincular Arcano</button><p class="ytip">Invocar custa 40 PM${SL(c,'Arcano de Emergência')?' (−'+5*SL(c,'Arcano de Emergência')+' em Crise)':''}${has(c,'Regeneração Arcana')?' e cura '+5*SL(c,'Regeneração Arcana')+' PV':''}. A fusão dura até o fim da cena.</p>`)}
 function uCom(c,R){const d=D();let h='';
- // ações de habilidades
- let acts='';c.cls.forEach(x=>{const K=CLS(x.id);if(!K)return;K.sk.forEach(s=>{const v=n0(x.sk[s.n]);if(!v||!s.act)return;const a=s.act;
-  const lab=a.mp?a.mp+' PM':a.fp?a.fp+' Ponto de Fabula':a.k==='var'?'até '+(a.mx*v)+' PM':a.rec?'recupera '+Object.entries(a.rec).map(([k,m])=>m*v+' '+(k==='hp'?'PV':k==='mp'?'PM':'PI')).join(' e '):a.k==='sombra'?'rola o VIG e perde PV':a.k==='alq'?'mistura de alquimia':a.k==='resistir'?'cura ao Defender':a.k==='arc'?'veja Arcanos na aba Classes':'';
-  if(a.k==='arc')return;
-  acts+=`<div class="zres"><div><b>${esc(s.n)}${s.mx>1?' <small class="ysl">SL '+v+'</small>':''}</b><small>${esc(K.n)} · ${esc(lab)}</small></div><div class="zresr"><button type="button" class="btn r" data-ux="act" data-c="${K.id}" data-n="${esc(s.n)}">Usar</button></div></div>`})});
- h+=uBox('Habilidades em jogo',acts||'<p class="mut">Nenhuma habilidade com custo ou rolagem.</p>');
+ const crise=R.inCrise?'<span class="ucrise">Em Crise</span>':'';
+ h+=uBox('Recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.hpMax}</b> ${crise}</label>${uStep('r.hp',R.hp,{dn:R.hp<=0,up:R.hp>=R.hpMax,lb:'PV'})}${bar(R.hp,R.hpMax,'pv')}<small class="mut">Crise: ${R.crise} PV ou menos</small></div>
+  <div><label>Pontos de Mente <b>máx ${R.mpMax}</b></label>${uStep('r.mp',R.mp,{dn:R.mp<=0,up:R.mp>=R.mpMax,lb:'PM'})}${bar(R.mp,R.mpMax,'pm')}</div>
+  <div><label>Pontos de Inventário <b>máx ${R.ipMax}</b></label>${uStep('r.ip',R.ip,{dn:R.ip<=0,up:R.ip>=R.ipMax,lb:'PI'})}${bar(R.ip,R.ipMax,'pe')}</div>
+  <div><label>Pontos de Fabula</label>${uStep('fp',c.fp,{dn:c.fp<=0,lb:'Pontos de Fabula'})}<button type="button" class="btn" data-ux="fpuse" style="margin-top:6px"${c.fp?'':' disabled'}>Gastar 1 ponto</button></div></div>
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-ux="dano">Sofrer dano</button><button type="button" class="btn" data-ux="cura">Curar</button><button type="button" class="btn" data-ux="desc">Descansar</button></div>
+  <details class="ytoc"><summary>Ajustes</summary><div class="g4">${uIn('PV extra','x.hp',c.x.hp,{n:1})}${uIn('PM extra','x.mp',c.x.mp,{n:1})}${uIn('PI extra','x.ip',c.x.ip,{n:1})}${uIn('Iniciativa','x.ini',c.x.ini,{n:1})}</div></details>
+  <p class="ytip">PV = nível + 5 × Vigor base + benefícios. PM = nível + 5 × Vontade base + benefícios. ${R.mdr?'Maestria Defensiva: todo dano recebido diminui '+R.mdr+' (já aplicado em “Sofrer dano”). ':''}Descansar recupera tudo e tira os status.</p>`);
+ h+=uBox('Defesa',`<div class="ystat"><div><small>Defesa</small><b>${R.def}</b></div><div><small>Defesa Mágica</small><b>${R.mdef}</b></div><div><small>Iniciativa</small><b>${sg(R.ini)}</b></div><div><small>Crise</small><b>${R.crise}</b></div></div>
+  <p class="ytip">${esc(R.A[0])}${R.A[5]?' (marcial: Defesa fixa '+R.A[2]+')':''} · ${esc(R.S[0])}${R.esq?' · Esquiva +'+R.esq:''}${c.arcOn?' · fundido com '+esc(c.arcOn):''}.</p>`);
+ h+=uBox('Armadura e escudo',`<div class="ycr"><b>${R.def}</b><div><label>Armadura</label>${uSel('arm',c.arm,d.ar.map(a=>[a[0],a[0]+(a[5]?' · marcial · Def '+a[2]:a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · Ini '+a[4]:'')]),'Armadura')}</div></div>
+  <div style="margin-top:8px"><label>Escudo</label>${uSel('esc',c.esc,d.sh.map(a=>[a[0],a[0]+(a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · marcial':'')]),'Escudo')}</div>`);
  // armas
  const wrow=(w,i)=>{const b=n0(w.b)+(w.dist?SL(c,'Maestria à Distância'):SL(c,'Maestria Corpo a Corpo'))+c.x.pre;const dmx=n0(w.dm)+(R.inCrise?2*SL(c,'Adrenalina'):0)+(c.arcOn==='Arcano da Espada'?5:0);
   return `<div class="ywp"><div class="ywh"><input data-uk="wp.${i}.n" value="${esc(w.n)}" aria-label="Nome da arma"><button type="button" class="fsx" data-ux="wdel" data-i="${i}" aria-label="Remover arma">✕</button></div>
   <div class="ywr"><button type="button" class="btn r" data-ux="atk" data-i="${i}">Atacar</button><span class="ywd">【${AB[w.a1]} + ${AB[w.a2]}】${b?sg(b):''} · HR + ${dmx} <small>${esc(w.tp||'físico')}${w.cat?' · '+esc(w.cat):''}</small></span></div>
   <div class="g4"><div><label>Atributo 1</label>${uSel('wp.'+i+'.a1',w.a1,AK.map(k=>[k,AB[k]]),'Atributo 1')}</div><div><label>Atributo 2</label>${uSel('wp.'+i+'.a2',w.a2,AK.map(k=>[k,AB[k]]),'Atributo 2')}</div><div><label>Precisão</label><input data-uk="wp.${i}.b" data-un="1" type="number" inputmode="numeric" value="${w.b||''}" placeholder="+0" aria-label="Bônus de precisão"></div><div><label>Dano HR +</label><input data-uk="wp.${i}.dm" data-un="1" type="number" inputmode="numeric" value="${w.dm||0}" aria-label="Dano"></div></div>
   <div class="g2"><div><label>Tipo de dano</label>${uSel('wp.'+i+'.tp',w.tp||'físico',['físico','ar','raio','sombrio','terra','fogo','gelo','luz','veneno'],'Tipo')}</div><div class="ywp-p"><label class="fck"><input type="checkbox" data-uk="wp.${i}.eq" ${w.eq?'checked':''}> Equipada</label></div></div></div>`};
- h+=uBox('Armas',`${c.wp.map(wrow).join('')}<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-ux="wadd">+ Arma da lista</button><button type="button" class="btn" data-ux="wnew">+ Arma própria</button></div>
+ h+=uBox('Ataques',`${c.wp.map(wrow).join('')}<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-ux="wadd">+ Arma da lista</button><button type="button" class="btn" data-ux="wnew">+ Arma própria</button></div>
   <p class="ytip">O Teste de Precisão rola os dois atributos da arma; o dano é o maior dado (HR) + o valor da arma. Crítico com dois dados iguais (6 ou mais)${has(c,'Frenesi')?'; com Frenesi, qualquer par vale em briga, adaga, mangual e arremesso':''}.${R.mart.length?' Você pode usar '+R.mart.join('; ')+'.':''}${R.inCrise&&SL(c,'Adrenalina')?' Adrenalina: +'+2*SL(c,'Adrenalina')+' de dano (já somado).':''}</p>`);
- h+=uBox('Armadura e escudo',`<div class="ycr"><b>${R.def}</b><div><label>Armadura</label>${uSel('arm',c.arm,d.ar.map(a=>[a[0],a[0]+(a[5]?' · marcial · Def '+a[2]:a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · Ini '+a[4]:'')]),'Armadura')}</div></div>
-  <div style="margin-top:8px"><label>Escudo</label>${uSel('esc',c.esc,d.sh.map(a=>[a[0],a[0]+(a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · marcial':'')]),'Escudo')}</div>
-  <div class="ykv" style="margin-top:10px"><span><small>Defesa</small><b>${R.def}</b></span><span><small>Defesa Mágica</small><b>${R.mdef}</b></span><span><small>Iniciativa</small><b>${sg(R.ini)}</b></span></div>`);
+ // ações de habilidades
+ let acts='';c.cls.forEach(x=>{const K=CLS(x.id);if(!K)return;K.sk.forEach(s=>{const v=n0(x.sk[s.n]);if(!v||!s.act)return;const a=s.act;
+  const lab=a.mp?a.mp+' PM':a.fp?a.fp+' Ponto de Fabula':a.k==='var'?'até '+(a.mx*v)+' PM':a.rec?'recupera '+Object.entries(a.rec).map(([k,m])=>m*v+' '+(k==='hp'?'PV':k==='mp'?'PM':'PI')).join(' e '):a.k==='sombra'?'rola o VIG e perde PV':a.k==='alq'?'mistura de alquimia':a.k==='resistir'?'cura ao Defender':a.k==='arc'?'veja Arcanos na aba Habilid.':'';
+  if(a.k==='arc')return;
+  acts+=`<div class="zres"><div><b>${esc(s.n)}${s.mx>1?' <small class="ysl">SL '+v+'</small>':''}</b><small>${esc(K.n)} · ${esc(lab)}</small></div><div class="zresr"><button type="button" class="btn r" data-ux="act" data-c="${K.id}" data-n="${esc(s.n)}">Usar</button></div></div>`})});
+ h+=uBox('Habilidades em jogo',acts||'<p class="mut">Nenhuma habilidade com custo ou rolagem.</p>');
  h+=uBox('Itens do inventário',`${d.ipi.map(([n,ip,t,k])=>`<div class="zres"><div><b>${esc(n)}</b><small>${ip} PI · ${esc(t)}</small></div><div class="zresr"><button type="button" class="btn" data-ux="ipi" data-n="${esc(n)}"${R.ip<ip?' disabled':''}>Usar</button></div></div>`).join('')}<p class="ytip">Você tem ${R.ip} de ${R.ipMax} PI. Recarregar na cidade custa 10 zenit por ponto.</p>`);
+ h+=uBox('Efeitos de status',`<div class="ychips">${d.st.map(([n,ks,t])=>`<button type="button" class="ychip ust${c.st.includes(n)?' on':''}" data-ux="st1" data-n="${esc(n)}" aria-pressed="${c.st.includes(n)}" title="${esc(t)}">${esc(n)} <small>${ks.map(k=>AB[k]).join('/')}</small></button>`).join('')}</div><p class="ytip">Toque para ligar ou desligar. Cada status reduz o dado em um tamanho (mínimo d6), e Defesa e Defesa Mágica mudam juntas.</p>`);
  return h}
 // ---------- feitiços ----------
 function uMag(c,R){const d=D();let h='';
@@ -196,13 +198,12 @@ function uLaco(c,R){let h='';
   ${c.lacos.length<6?'<button type="button" class="btn" data-ux="ladd" style="margin-top:8px">+ Laço</button>':''}<p class="ytip">Até seis Laços. A força (1 a 3) é o número de emoções e pode ser somada a um teste ao invocar o Laço com 1 Ponto de Fabula.</p>`);
  h+=uBox('Traços',`<div class="ykv"><span><small>Identidade</small><b>${esc(c.ident||'—')}</b></span><span><small>Tema</small><b>${esc(c.tema||'—')}</b></span><span><small>Origem</small><b>${esc(c.orig||'—')}</b></span></div><p class="ytip">Invocar um Traço custa 1 Ponto de Fabula: role de novo um ou os dois dados. Você tem ${c.fp}.</p><button type="button" class="btn" data-ux="fpuse"${c.fp?'':' disabled'}>Invocar (gastar 1 ponto)</button>${has(c,'Sete da Sorte')?`<div class="zres"><div><b>Número da sorte</b><small>Sete da Sorte: troque um dado por ele uma vez por cena</small></div><div class="zresr">${uStep('sorte',c.sorte,{lb:'Número da sorte'})}</div></div>`:''}`);
  return h}
-function uPers(c,R){let h='';
- h+=uBox('Dinheiro e mochila',`<div class="g2">${uIn('Zenit','zen',c.zen||'',{n:1,ph:'0'})}<div></div></div>
-  ${c.inv.map((x,i)=>`<div class="yinv"><input data-uk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-uk="inv.${i}.q" data-un="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-ux="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')}
-  <button type="button" class="btn" data-ux="invadd">+ Item</button><p class="ytip">Personagem novo começa com 500 zenit para equipamento.</p>`);
- h+=uBox('Aparência',uTx('','apar',c.apar,'Como seu herói é, roupas, gestos…',3));
- h+=(window.fcFotoBox?fcFotoBox(c):'')+uBox('Anotações',uTx('','notas',c.notas,'Aliados, segredos, objetivos…',6));
+function uItn(c,R){let h='';
+ h+=uBox('Dinheiro',`<div class="g2">${uIn('Zenit','zen',c.zen||'',{n:1,ph:'0'})}<div></div></div><p class="ytip">Personagem novo começa com 500 zenit para equipamento.</p>`);
+ h+=uBox('Equipamento',`${c.inv.map((x,i)=>`<div class="yinv"><input data-uk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-uk="inv.${i}.q" data-un="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-ux="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
+  <button type="button" class="btn" data-ux="invadd">+ Item</button>`);
  return h}
+function uPers(c,R){return fcNotasH(c,'data-uk',{ap:'apar',ge:'notas'})}
 function uLiv(){const d=D();
  const tabs=`<div class="yseg" role="tablist">${[['reg','Regras'],['cls','Classes'],['sp','Feitiços'],['her','Heroicas'],['arc','Arcanos']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${UL.mode===k}" class="${UL.mode===k?'on':''}" data-ux="lm" data-m="${k}">${l}</button>`).join('')}</div>`;
  if(UL.mode==='cls')return `<div class="yliv">${tabs}${d.cls.map(K=>uDet(K.n,'',{sub:[K.fb.hp?'+'+K.fb.hp+' PV':'',K.fb.mp?'+'+K.fb.mp+' PM':'',K.fb.ip?'+'+K.fb.ip+' PI':''].filter(Boolean).join(' · '),html:uTxt(K.d)+K.sk.map(s=>`<p><b>${esc(s.n)}${s.mx>1?' (até '+s.mx+'×)':''}.</b> ${esc(s.t)}</p>`).join('')})).join('')}</div>`;
@@ -256,7 +257,7 @@ function uClick(e){if(typeof SYS==='undefined'||SYS!=='fu')return;const t=e.targ
  if(a==='die'){c.a[d.k]=+d.v;save();uRender();return}
  if(a==='chk'){uCheck(c,R,'Teste de '+AB[d.a]+' + '+AB[d.b],d.a,d.b,0);return}
  if(a==='st1'){const i=c.st.indexOf(d.n);if(i<0)c.st.push(d.n);else c.st.splice(i,1);save();uRender();return}
- if(a==='lvup'){if(c.xp<10||R.nv>=50)return;c.xp-=10;UT='cls';save();uRender();window.scrollTo(0,0);toast('Escolha a classe que sobe de nível (+1 PV e +1 PM já entram).');return}
+ if(a==='lvup'){if(c.xp<10||R.nv>=50)return;c.xp-=10;UT='cls';save();if(window.pcWinOn&&pcWinOn()&&window.pcOpenPanel)pcOpenPanel('cls');else uRender();window.scrollTo(0,0);toast('Escolha a classe que sobe de nível (+1 PV e +1 PM já entram).');return}
  if(a==='fpuse'){if(!c.fp)return;c.fp--;save();uRender();toast('1 Ponto de Fabula gasto: role de novo ou some a força do Laço');if(SL(c,'Espírito Indomável'))indom(c,R);return}
  if(a==='dano'){uAsk('Sofrer dano','Quanto de dano?',0,v=>{const real=Math.max(0,v-R.mdr);setR(c,R,'hp',R.hp-real);save();uRender();const R2=uCalc(c);toast('−'+real+' PV'+(R.mdr&&v?' (Maestria Defensiva −'+Math.min(v,R.mdr)+')':'')+(R2.inCrise&&!R.inCrise?' · Você entrou em Crise!':'')+(R2.hp<=0?' · 0 PV: renda-se ou caia':''));if(SL(c,'Absorver PM')&&real)toast('Absorver PM: toque em Usar na aba Combate para recuperar '+2*SL(c,'Absorver PM')+' PM')},{ok:'Aplicar'});return}
  if(a==='cura'){uAsk('Curar','Quantos PV?',0,v=>{setR(c,R,'hp',R.hp+v+(c.arcOn==='Arcano do Carvalho'?5:0));save();uRender()},{ok:'Curar'});return}
@@ -329,6 +330,10 @@ document.addEventListener('change',e=>{const t=e.target;if(typeof SYS==='undefin
 window.fuSum=c=>{c=uFix(c);let R=null;try{if(UD)R=uCalc(c)}catch(e){}const k=c._c||{};const hM=R?R.hpMax:k.hpMax||0,mM=R?R.mpMax:k.mpMax||0;
  const hp=c.r.hp==null?hM:n0(c.r.hp),mp=c.r.mp==null?mM:n0(c.r.mp);
  return {sis:'fu',n:c.nome||'',jg:c.jogador||'',r:c.ident||'',k:k.cn||'',nv:R?R.nv:k.nv||lvl(c),pv:[hp,hM,0],pm:[mp,mM,0],df:R?R.def:k.def||8,cd:(c.st||[]).map(n=>[n,'-']),gx:[['Def',String(R?R.def:k.def||8)],['DM',String(R?R.mdef:k.mdef||8)],['Inic',sg(R?R.ini:k.ini||0)],['PI',(c.r.ip==null?(R?R.ipMax:k.ipMax||6):c.r.ip)+'/'+(R?R.ipMax:k.ipMax||6)],['Fabula',String(c.fp||0)]]}};
+window.fuRefresh=()=>{if(uc)uRender()};
+window.fuPC={id:'fu',key:'fc_pcdock_fu',on:()=>typeof SYS!=='undefined'&&SYS==='fu'&&!!uc&&!UL.solo&&!!UD,tabs:()=>UTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
+ names:{cls:'Habilidades'},
+ body:k=>uc?uBody(k,uc,uCalc(uc)):''};
 window.fuHome=fuHome;window.fuBack=fuBack;window.fuSheetOpen=()=>!!uc||UL.solo;window.fuReset=()=>{uc=null;UL.solo=false;uPkClose();document.documentElement.classList.remove('fu');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.fuCur=()=>uc;
 window.fuView=(cp,keep)=>{uc=uFix(cp);if(!keep)UT='geral';UARM='';UL.solo=false;uRender()};
 window.FUDBG={get c(){return uc},calc:c=>uCalc(c||uc),fix:uFix,load:uLoad,get D(){return UD}};

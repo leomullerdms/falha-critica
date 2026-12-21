@@ -17,7 +17,7 @@ const AK=['for','des','con','int','sab','car'];
 const AN={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma'};
 const AB={for:'FOR',des:'DES',con:'CON',int:'INT',sab:'SAB',car:'CAR'};
 const SKL=[['Acrobacia','des'],['Lidar com Animais','sab'],['Arcanismo','int'],['Atletismo','for'],['Atuação','car'],['Enganação','car'],['Furtividade','des'],['História','int'],['Intimidação','car'],['Intuição','sab'],['Investigação','int'],['Medicina','sab'],['Natureza','int'],['Percepção','sab'],['Persuasão','car'],['Prestidigitação','des'],['Religião','int'],['Sobrevivência','sab']];
-const ZTABS=[['geral','Ficha'],['per','Perícias'],['com','Combate'],['mag','Magias'],['cls','Classe'],['pers','Personagem'],['liv','Regras']];
+const ZTABS=[['geral','Geral'],['per','Perícias'],['com','Combate'],['cls','Habilid.'],['mag','Magias'],['itn','Itens'],['pers','Notas'],['liv','Regras']];
 const XP=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 const FULL=[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
 const TEND=['','Leal e Bom','Neutro e Bom','Caótico e Bom','Leal e Neutro','Neutro','Caótico e Neutro','Leal e Mau','Neutro e Mau','Caótico e Mau'];
@@ -202,6 +202,7 @@ function dndHome(){SYS='dnd';zTheme(true);zc=null;ZL.solo=false;zPkClose();
   (L.length?L.map(c=>{zFix(c);const k=c._c||{};return `<div class="card" data-zx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${edTag(c)} ${esc([k.rn,k.cn].filter(Boolean).join(' · '))||'Nível '+tot(c)}</div></div><button class="btn" data-zx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${ZARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar o seu aventureiro. Você escolhe se ele usa as regras de 2024 ou as de 2014.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',SRD+bkFoot());
  zLoad('24').catch(()=>{})}
+const zBody=(k,c,R)=>k==='geral'?zGeral(c,R):k==='per'?zPer(c,R):k==='com'?zCom(c,R):k==='mag'?zMag(c,R):k==='cls'?zCls(c,R):k==='itn'?zItn(c,R):k==='pers'?zPers(c,R):zLiv();
 function zRender(){const c=zc;if(!c&&!ZL.solo)return;SYS='dnd';zTheme(true);zUse(ZL.solo?ZL.ed:edOf(c));
  const n=$('#nav');
  if(ZL.solo){$('#ttl').textContent='Regras de '+EDN[ZE];$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar');n.hidden=true}
@@ -212,11 +213,12 @@ function zRender(){const c=zc;if(!c&&!ZL.solo)return;SYS='dnd';zTheme(true);zUse
  const y=window.scrollY;
  if(ZL.solo){$('#app').innerHTML=zLiv();return}
  zFix(c);const R=zCalc(c);
- $('#app').innerHTML=ZT==='geral'?zGeral(c,R):ZT==='per'?zPer(c,R):ZT==='com'?zCom(c,R):ZT==='mag'?zMag(c,R):ZT==='cls'?zCls(c,R):ZT==='pers'?zPers(c,R):zLiv();
+ if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();if(ZPK)zPkDraw();return}
+ $('#app').innerHTML=zBody(ZT,c,R);
  window.scrollTo(0,y);if(ZPK)zPkDraw()}
 function zGeral(c,R){const d=D(),S=RAC(c.raca);let h=window.mesaRow?mesaRow(c):'';
  const clsRows=c.cls.map((x,i)=>{const K=CLS(x.id);return `<div class="zcl"><div>${zSel('cls.'+i+'.id',x.id,d.cls.map(k=>[k.id,k.n,i>0&&c.cls.some((y,j)=>j!==i&&y.id===k.id)]),'Classe')}</div>${zStep('cls.'+i,x.nv,{dn:x.nv<=1,up:R.nv>=20,lb:'Nível de '+(K?K.n:'')})}${i>0?`<button type="button" class="fsx" data-zx="cdel" data-i="${i}" aria-label="Tirar classe">✕</button>`:''}</div>`}).join('');
- h+=zBox('Aventureiro',`<div class="zedl ytip">${edTag(c)}<span>Regras de ${EDN[edOf(c)]}</span><span aria-hidden="true">·</span><button type="button" class="zlnk" data-zx="edsw">trocar versão</button></div>${zIn('Nome','nome',c.nome)}<div class="g2">${zIn('Jogador','jogador',c.jogador)}<div><label>Tendência</label>${zSel('tend',c.tend,TEND.map(t=>[t,t||'— escolha —']),'Tendência')}</div></div>
+ h+=zBox('Personagem',`<div class="zedl ytip">${edTag(c)}<span>Regras de ${EDN[edOf(c)]}</span><span aria-hidden="true">·</span><button type="button" class="zlnk" data-zx="edsw">trocar versão</button></div>${zIn('Nome','nome',c.nome)}<div class="g2">${zIn('Jogador','jogador',c.jogador)}<div><label>Tendência</label>${zSel('tend',c.tend,TEND.map(t=>[t,t||'— escolha —']),'Tendência')}</div></div>
   <div class="g2"><div><label>${R.e14?'Raça':'Espécie'}</label>${zSel('raca',c.raca,d.rac.map(r=>[r.id,r.n]),R.e14?'Raça':'Espécie')}</div><div><label>Antecedente</label>${zSel('bg',c.bg,[...d.bg.map(b=>[b.n,b.n]),['','Outro (escreva)']],'Antecedente')}</div></div>
   ${S&&S.ln?`<div><label>${esc(S.ln.lb)}</label>${zSel('lin',c.lin,[['','— escolha —'],...S.ln.op.map(o=>[o.id,o.n])],S.ln.lb)}</div>`:''}
   ${c.raca==='drac'?`<div><label>Ancestralidade dracônica</label>${zSel('drac',c.drac,[['','— escolha —'],...d.drac.map(x=>[x[0],x[0]+' · dano '+x[1]])])}</div>`:''}
@@ -225,23 +227,10 @@ function zGeral(c,R){const d=D(),S=RAC(c.raca);let h=window.mesaRow?mesaRow(c):'
   <label style="margin-top:8px">Classe e nível</label>${clsRows}
   ${R.nv<20?`<button type="button" class="btn" data-zx="cadd" style="margin-top:6px">+ Multiclasse</button>`:''}
   <div class="cla"><div class="cla-n"><b>Nível ${R.nv}</b><small>Proficiência ${sg(R.pb)}</small></div><div class="g2" style="flex:1;margin-left:12px">${zIn('Experiência','xp',c.xp,{n:1,ph:'0'})}<div><label>Próximo</label><input value="${R.xpNext==null?'Máximo':R.xpNext.toLocaleString('pt-BR')+' XP'}" readonly tabindex="-1"></div></div></div>`);
- h+=zBox('Vida',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${zStep('res.pv',R.cur.pv,{dn:R.cur.pv<=0,up:R.cur.pv>=R.pvMax,lb:'Pontos de Vida'})}<div class="rbar pv"><i style="width:${Math.max(0,Math.min(100,R.cur.pv/R.pvMax*100))}%"></i></div><div class="ftmp"><span>Temporários</span>${zStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
-  <div><label>Dados de Vida</label><div class="zdv">${Object.keys(R.dvs).map(f=>`<span>${R.dvs[f]}d${f}</span>`).join(' + ')}</div><small class="mut">${R.nv-c.r.dv} de ${R.nv} disponíveis</small>
-  <div class="zds"><span>Contra a morte</span><div><small>Sucessos</small>${[1,2,3].map(i=>`<button type="button" class="zpip ok${c.ds.s>=i?' on':''}" data-zx="ds" data-k="s" data-v="${i}" aria-label="Sucesso ${i}"></button>`).join('')}</div><div><small>Falhas</small>${[1,2,3].map(i=>`<button type="button" class="zpip bad${c.ds.f>=i?' on':''}" data-zx="ds" data-k="f" data-v="${i}" aria-label="Falha ${i}"></button>`).join('')}</div><button type="button" class="btn" data-zx="dsr">Rolar</button></div></div></div>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-zx="dcurto">Descanso curto</button><button type="button" class="btn" data-zx="dlongo">Descanso longo</button><button type="button" class="btn" data-zx="rdv">Gastar dado de vida</button></div>
-  <div class="g2" style="margin-top:10px">${zIn('PV extra','x.pv',c.x.pv,{n:1})}<div class="ywp-p">${zChk('insp',c.insp,'Inspiração')}</div></div>
-  <p class="ytip">A ficha usa o dado de vida máximo no 1º nível e a média nos seguintes${c.raca==='anao'?(R.e14?', mais +1 por nível (Robustez Anã)':', mais +1 por nível (Tenacidade Anã)'):''}${R.drc?', mais +1 por nível de feiticeiro (Resiliência Dracônica)':''}${R.e14&&c.exa>=4?'. Exaustão 4 ou mais: PV máximo pela metade':''}. Se você rolou, ajuste em “PV extra”.</p>`);
  h+=zBox('Atributos',`${slimSw(c.semlim,'data-zx="slim"')}<div class="yat">${AK.map(k=>`<div class="yac"><button type="button" class="yam" ${zRoll(R.m[k]-R.ex,'Teste de '+AN[k])} aria-label="Rolar ${AN[k]}">${sg(R.m[k])}</button><b>${AB[k]} ${R.a[k]}</b>${zStep('a.'+k,c.a[k],{dn:c.a[k]<=1,up:c.a[k]>=(c.semlim?99:30),lb:AN[k]})}${R.rb[k]?`<small class="zrb">+${R.rb[k]} ${R.e14?'da raça':'do antecedente'}</small>`:''}<button type="button" class="ysv${R.sv[k].p?' on':''}" ${zRoll(R.sv[k].b,'Salvaguarda de '+AN[k])}>Salvag. ${sg(R.sv[k].b)}</button></div>`).join('')}</div>
   <p class="ytip">Valores padrão: 15, 14, 13, 12, 10 e 8 (ou 4d6, somando os 3 maiores). ${R.e14?'O bônus da raça entra sozinho e não passa de 20.':'O bônus do antecedente entra sozinho e não passa de 20.'} Salvaguardas da classe: ${C0n(c)}.${c.exa&&!R.e14?' Exaustão: −'+R.ex+' nos testes de D20, já descontado.':''}</p>${R.auto.length?`<p class="ytip"><b>Já somado na ficha:</b> ${esc(R.auto.join(' · '))}.</p>`:''}
   <div class="ysvx">${AK.map(k=>R.sv[k].st?'':zChk('svx.'+k,!!c.svx[k],'Salvag. '+AB[k])).join('')}</div>`);
- h+=zBox('Em jogo',`<div class="ystat">
-  <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
-  <button type="button" ${zRoll(R.ini,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
-  <div><small>Deslocamento</small><b>${String(R.desl).replace('.',',')} m</b></div>
-  <div><small>Proficiência</small><b>${sg(R.pb)}</b></div>
-  <div><small>Percepção passiva</small><b>${R.pp}</b></div>${R.vis?`<div><small>Visão no escuro</small><b>${R.vis} m</b></div>`:''}
-  <div><small>${R.cast[0]?'CD de magia':'Nível'}</small><b>${R.cast[0]?R.cast[0].cd:R.nv}</b></div></div>
-  <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa>=6?'Morte':!c.exa?'Sem exaustão':R.e14?EXA14.slice(0,c.exa).join('; '):'−'+(2*c.exa)+' nos testes de D20 e −'+String(1.5*c.exa).replace('.',',')+' m de deslocamento'}</small></div>${zStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>=6,lb:'Exaustão'})}</div>`);
+ h+=fcEfeitosH(c,'data-zk');
  return h}
 // 2014: níveis de exaustão (cada um soma ao anterior)
 const EXA14=['desvantagem em testes de atributo','deslocamento pela metade','desvantagem em ataques e salvaguardas','PV máximo pela metade','deslocamento 0','morte'];
@@ -273,8 +262,21 @@ function zCom(c,R){let h='';
   <div class="ywr"><button type="button" class="btn r" data-zx="atk" data-i="${i}">Atacar ${sg(b)}</button><span class="ywd">${esc(dm)} <small>${esc(w.ty||'')}</small></span></div>
   <div class="g4"><div><label>Atributo</label>${zSel('wp.'+i+'.at',at,AK.map(k=>[k,AB[k]]),'Atributo')}</div><div><label>Dano</label><input data-zk="wp.${i}.dn" value="${esc(w.dn)}" aria-label="Dado de dano"></div><div><label>Bônus</label><input data-zk="wp.${i}.o" data-zn="1" type="number" inputmode="numeric" value="${w.o||''}" placeholder="+0" aria-label="Bônus no ataque"></div><div class="ywp-p">${zChk('wp.'+i+'.p',!!w.p,'Prof.')}</div></div>
   ${wb.n.length?`<div class="mut ywpr">Já somado: ${esc(wb.n.join(' · '))}</div>`:''}${w.pr||(w.ms&&!R.e14)?`<div class="mut ywpr">${esc(w.pr||'')}${w.ms&&!R.e14?`${w.pr?' · ':''}Maestria: <b>${esc(w.ms)}</b>${R.ms?'':' (precisa de Maestria em Arma)'}`:''}</div>`:''}</div>`};
- h+=zBox('Recursos',zRes(c,R));
- h+=zBox('Armadura e defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${zSel('arm',c.arm,ARM.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + DES (máx. 2)':''):'')]),'Armadura')}</div></div>
+ h+=zBox('Recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${zStep('res.pv',R.cur.pv,{dn:R.cur.pv<=0,up:R.cur.pv>=R.pvMax,lb:'Pontos de Vida'})}<div class="rbar pv"><i style="width:${Math.max(0,Math.min(100,R.cur.pv/R.pvMax*100))}%"></i></div><div class="ftmp"><span>Temporários</span>${zStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
+  <div><label>Dados de Vida</label><div class="zdv">${Object.keys(R.dvs).map(f=>`<span>${R.dvs[f]}d${f}</span>`).join(' + ')}</div><small class="mut">${R.nv-c.r.dv} de ${R.nv} disponíveis</small>
+  <div class="zds"><span>Contra a morte</span><div><small>Sucessos</small>${[1,2,3].map(i=>`<button type="button" class="zpip ok${c.ds.s>=i?' on':''}" data-zx="ds" data-k="s" data-v="${i}" aria-label="Sucesso ${i}"></button>`).join('')}</div><div><small>Falhas</small>${[1,2,3].map(i=>`<button type="button" class="zpip bad${c.ds.f>=i?' on':''}" data-zx="ds" data-k="f" data-v="${i}" aria-label="Falha ${i}"></button>`).join('')}</div><button type="button" class="btn" data-zx="dsr">Rolar</button></div></div></div>
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-zx="dcurto">Descanso curto</button><button type="button" class="btn" data-zx="dlongo">Descanso longo</button><button type="button" class="btn" data-zx="rdv">Gastar dado de vida</button></div>
+  <div class="g2" style="margin-top:10px">${zIn('PV extra','x.pv',c.x.pv,{n:1})}<div class="ywp-p">${zChk('insp',c.insp,'Inspiração')}</div></div>
+  <p class="ytip">A ficha usa o dado de vida máximo no 1º nível e a média nos seguintes${c.raca==='anao'?(R.e14?', mais +1 por nível (Robustez Anã)':', mais +1 por nível (Tenacidade Anã)'):''}${R.drc?', mais +1 por nível de feiticeiro (Resiliência Dracônica)':''}${R.e14&&c.exa>=4?'. Exaustão 4 ou mais: PV máximo pela metade':''}. Se você rolou, ajuste em “PV extra”.</p>`);
+ h+=zBox('Em jogo',`<div class="ystat">
+  <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
+  <button type="button" ${zRoll(R.ini,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
+  <div><small>Deslocamento</small><b>${String(R.desl).replace('.',',')} m</b></div>
+  <div><small>Proficiência</small><b>${sg(R.pb)}</b></div>
+  <div><small>Percepção passiva</small><b>${R.pp}</b></div>${R.vis?`<div><small>Visão no escuro</small><b>${R.vis} m</b></div>`:''}
+  <div><small>${R.cast[0]?'CD de magia':'Nível'}</small><b>${R.cast[0]?R.cast[0].cd:R.nv}</b></div></div>
+  <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa>=6?'Morte':!c.exa?'Sem exaustão':R.e14?EXA14.slice(0,c.exa).join('; '):'−'+(2*c.exa)+' nos testes de D20 e −'+String(1.5*c.exa).replace('.',',')+' m de deslocamento'}</small></div>${zStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>=6,lb:'Exaustão'})}</div>`);
+ h+=zBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${zSel('arm',c.arm,ARM.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + DES (máx. 2)':''):'')]),'Armadura')}</div></div>
   <div class="g2" style="margin-top:8px"><div class="ywp-p">${zChk('esc',c.esc,'Escudo (+2)')}</div>${zIn('Outros bônus','x.ca',c.x.ca,{n:1})}</div>
   <p class="ytip">${R.arm[0]==='Sem armadura'?'Sem armadura: 10 + DES'+(lvOf(c,'bar')?'; Bárbaro: 10 + DES + CON':'')+(lvOf(c,'mon')?'; Monge: 10 + DES + SAB (sem escudo)':'')+(R.drc?(R.e14?'; Resiliência Dracônica: 13 + DES':'; Feitiçaria Dracônica: 10 + DES + CAR'):'')+'. A ficha usa a maior.':R.arm[5]?'Esta armadura dá desvantagem em Furtividade.':''}${R.forOk?'':' Força abaixo do mínimo da armadura: −3 m de deslocamento.'}</p>`);
  const fu=R.res.find(x=>x.k==='furia');
@@ -282,6 +284,7 @@ function zCom(c,R){let h='';
  h+=zBox('Ataques',`${c.wp.map(wrow).join('')||'<p class="mut">Nenhum ataque.</p>'}
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-zx="wadd">+ Arma da lista</button><button type="button" class="btn" data-zx="wnew">+ Ataque livre</button></div>
   <p class="ytip">Corpo a corpo usa FOR; à distância, DES. Armas com Acuidade podem usar DES.${R.ms?' Maestria em Arma: você usa a maestria de '+R.ms+' tipos de arma (escolha e troque no descanso longo).':''}${R.furt?' Ataque Furtivo: '+R.furt+'.':''}</p>`+(R.furt?`<button type="button" class="btn" data-zx="furt" style="margin-top:6px">Rolar Ataque Furtivo (${R.furt})</button>`:''));
+ h+=zBox('Recursos de classe',zRes(c,R));
  h+=zBox('Condições',`<div class="ychips">${c.cond.map((n,i)=>`<button type="button" class="ychip" data-zx="cinfo" data-n="${esc(n)}">${esc(n)}<i data-zx="cdl" data-i="${i}" aria-label="Remover ${esc(n)}">✕</i></button>`).join('')||'<span class="mut">Nenhuma condição.</span>'}</div>
   <button type="button" class="btn" style="margin-top:8px" data-zx="condadd">+ Condição</button>`);
  return h}
@@ -330,14 +333,13 @@ function zCls(c,R){const d=D();let h='';
  h+=zBox('Talentos e extras',`${c.tal.map((t,i)=>`<div class="yinv"><input data-zk="tal.${i}.n" value="${esc(t.n)}" placeholder="Nome" aria-label="Talento"><input data-zk="tal.${i}.t" value="${esc(t.t||'')}" placeholder="O que faz" aria-label="Descrição"><button type="button" class="fsx" data-zx="taldel" data-i="${i}" aria-label="Remover">✕</button></div>`).join('')||''}
   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-zx="featadd">+ Talento da lista</button><button type="button" class="btn" data-zx="taladd">+ Outro (escreva)</button></div><p class="ytip">${R.e14?'No 4º, 8º, 12º, 16º e 19º níveis de classe (o guerreiro e o ladino ganham alguns a mais) você aumenta um atributo em +2, ou dois em +1, ou escolhe um talento se o mestre permitir. Estilos de Luta também ficam aqui.':'O antecedente dá um talento de Origem. No 4º nível de classe (e em outros indicados na classe) você ganha um talento Geral, como o Aumento no Valor de Atributo. Dádivas Épicas chegam no 19º nível.'}</p>`);
  return h}
-function zPers(c,R){let h='';
- h+=zBox('Personalidade',`${zTx('Traços de personalidade','tp',c.tp,'',2)}${zTx('Ideais','ide',c.ide,'',2)}${zTx('Vínculos','vin',c.vin,'',2)}${zTx('Defeitos','def',c.def,'',2)}`);
- h+=zBox('Aparência',zTx('','apar',c.apar,'Idade, altura, olhos, cicatrizes…',3));
- h+=zBox('Equipamento e dinheiro',`<div class="zmo">${['pc','pp','pe','po','pl'].map(k=>zIn(k.toUpperCase(),'mo.'+k,c.mo[k]||'',{n:1,ph:'0'})).join('')}</div>
-  ${c.inv.map((x,i)=>`<div class="yinv"><input data-zk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-zk="inv.${i}.q" data-zn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-zx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')}
-  <button type="button" class="btn" data-zx="invadd">+ Item</button><p class="ytip">Carga: ${Math.round(R.a.for*7.5)} kg (FOR × 7,5).</p>`);
- h+=(window.fcFotoBox?fcFotoBox(c):'')+zBox('Anotações',zTx('','notas',c.notas,'Aliados, missões, tesouros…',6));
+function zItn(c,R){let h='';
+ h+=zBox('Dinheiro',`<div class="zmo">${['pc','pp','pe','po','pl'].map(k=>zIn(k.toUpperCase(),'mo.'+k,c.mo[k]||'',{n:1,ph:'0'})).join('')}</div>`);
+ h+=zBox('Equipamento',`${c.inv.map((x,i)=>`<div class="yinv"><input data-zk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-zk="inv.${i}.q" data-zn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-zx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
+  <button type="button" class="btn" data-zx="invadd">+ Item</button>`);
+ h+=zBox('Carga',`<div class="ystat"><div><small>Limite</small><b>${Math.round(R.a.for*7.5)} kg</b></div></div><p class="ytip">Limite = Força × 7,5.</p>`);
  return h}
+function zPers(c,R){return fcNotasH(c,'data-zk',{ap:'apar',pe:null,ge:'notas'},zBox('Personalidade',`${zTx('Traços de personalidade','tp',c.tp,'',2)}${zTx('Ideais','ide',c.ide,'',2)}${zTx('Vínculos','vin',c.vin,'',2)}${zTx('Defeitos','def',c.def,'',2)}`))}
 // ---------- regras ----------
 function zLiv(){const C=ZD.reg;
  const edsw=ZL.solo?`<div class="yseg zedsw" role="tablist" aria-label="Versão das regras">${['24','14'].map(k=>`<button type="button" role="tab" aria-selected="${ZE===k}" class="${ZE===k?'on':''}" data-zx="led" data-e="${k}">Regras de ${EDN[k]}</button>`).join('')}</div>`:`<p class="ytip" style="margin:8px 2px">Regras de ${EDN[ZE]}, a versão desta ficha.</p>`;
@@ -472,7 +474,7 @@ function zClick(e){if(typeof SYS==='undefined'||SYS!=='dnd')return;const t=e.tar
 }
 document.addEventListener('click',zClick);
 // ao fechar o seletor de magias, atualiza a ficha
-document.addEventListener('click',e=>{if(SYS!=='dnd'||!zc)return;if(e.target.closest('#ypk [data-zpx]')||e.target.id==='ypk'){setTimeout(()=>{if(!ZPK&&ZT==='mag')zRender()},200)}},true);
+document.addEventListener('click',e=>{if(SYS!=='dnd'||!zc)return;if(e.target.closest('#ypk [data-zpx]')||e.target.id==='ypk'){setTimeout(()=>{if(!ZPK&&(ZT==='mag'||window.pcWinOn&&pcWinOn()))zRender()},200)}},true);
 document.addEventListener('keydown',e=>{if(typeof SYS==='undefined'||SYS!=='dnd')return;if(e.key==='Escape'&&ZPK){zPkClose();zRender();return}if(e.key==='Enter'&&e.target&&e.target.id==='zlq'){e.preventDefault();ZL.q=e.target.value.trim();ZL.c=-1;ZL.s=-1;zRender()}});
 document.addEventListener('input',e=>{const t=e.target,p=t.dataset&&t.dataset.zk;if(!p||!zc||SYS!=='dnd')return;if(t.tagName==='SELECT'||t.type==='checkbox')return;
  zUse(edOf(zc));let v=t.value;if(t.dataset.zn)v=v===''?0:n0(v);zSet(zc,p,v);save();if(p==='nome')$('#ttl').textContent=v||'Nova ficha'});
@@ -485,6 +487,10 @@ document.addEventListener('change',e=>{const t=e.target;if(SYS!=='dnd')return;
 window.dndSum=c=>{c=zFix(c);let R=null;const ed=edOf(c),pe=ZE;try{if(ZDS[ed])R=zCalc(c);else zLoad(ed).catch(()=>{})}catch(e){}zUse(pe);const k=c._c||{};const pvM=R?R.pvMax:k.pvMax||0;
  const pv=c.r.pv==null?pvM:n0(c.r.pv);
  return {sis:'dnd',ed:EDN[ed],n:c.nome||'',jg:c.jogador||'',r:k.rn||'',k:k.cn||'',nv:R?R.nv:k.nv||tot(c),pv:[pv,pvM,c.r.tpv||0],pm:[0,0,0],df:R?R.ca:k.ca||10,cd:(c.cond||[]).map(n=>[n,'-']),gx:[['CA',String(R?R.ca:k.ca||10)],['Inic',sg(R?R.ini:k.ini||0)],['Perc. passiva',String(R?R.pp:k.pp||10)],['Prof',sg(R?R.pb:k.pb||2)],['Desl',String(R?R.desl:k.desl||9).replace('.',',')+' m'],['Exaustão',String(c.exa||0)]].concat((R?R.cast[0]&&R.cast[0].cd:k.cd)?[['CD magia',String(R?R.cast[0].cd:k.cd)]]:[])}};
+window.dndRefresh=()=>{if(zc)zRender()};
+window.dndPC={id:'dnd',key:'fc_pcdock_dnd',on:()=>typeof SYS!=='undefined'&&SYS==='dnd'&&!!zc&&!ZL.solo,tabs:()=>ZTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
+ names:{cls:'Habilidades'},
+ body:k=>zc?zBody(k,zc,zCalc(zc)):''};
 window.dndHome=dndHome;window.dndBack=dndBack;window.dndSheetOpen=()=>!!zc||ZL.solo;window.dndReset=()=>{zc=null;ZL.solo=false;zPkClose();const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.dndCur=()=>zc;
 window.dndView=(cp,keep)=>{zc=zFix(cp);if(!keep)ZT='geral';ZARM='';ZL.solo=false;zRender()};
 window.DNDDBG={get c(){return zc},calc:c=>zCalc(c||zc),fix:zFix,load:zLoad,get D(){return ZD},DS:ZDS,L:ZL,use:zUse};

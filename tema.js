@@ -1,10 +1,10 @@
-// ===== Falha Crítica · tema "Noite Esmeralda" =====
-// Monta a tela inicial nova (destaques, fichas recentes, cards dos sistemas) e a barra inferior.
+// ===== Falha Crítica · tema "Grafite & Laranja" =====
+// Visual grafite escuro com destaque laranja queimado. Monta a tela inicial nova (destaques, fichas recentes, cards dos sistemas) e a barra inferior.
 // Só usa o que o app já tem (db, SYSTEMS, openSys, NOVID...), sem mudar dados nem regras.
 (()=>{
 const D=document,H=D.documentElement;
 H.classList.add('fcx');H.setAttribute('data-theme','dark');
-try{const m=D.querySelector('meta[name="theme-color"]');if(m)m.content='#0a101c'}catch(e){}
+try{const m=D.querySelector('meta[name="theme-color"]');if(m)m.content='#191e24'}catch(e){}
 const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC={
@@ -585,14 +585,14 @@ function checar(){
   if(pulo&&Date.now()-pulo<86400000)return; // tocou em "Depois": lembra de novo no dia seguinte
   const url=/^https:/.test(v.apk)?v.apk:'https://falhacritica.app.br'+(v.apk[0]==='/'?'':'/')+v.apk;
   const d=D.createElement('div');d.id='fcatu';
-  d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99998;max-width:460px;margin:0 auto;background:#121b2c;color:#e9eef6;border:1px solid #2f3f5c;border-radius:16px;padding:14px 14px 12px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.65);animation:fcatuin .35s ease-out';
+  d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99998;max-width:460px;margin:0 auto;background:#272e36;color:#e8e5df;border:1px solid #48515b;border-radius:16px;padding:14px 14px 12px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.65);animation:fcatuin .35s ease-out';
   const mb=v.tamanho?' · '+Math.round(v.tamanho/1048576)+' MB':'';
   d.innerHTML='<style>@keyframes fcatuin{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}#fcatu button,#fcatu a{font:inherit;cursor:pointer;text-align:center;text-decoration:none}</style>'
-   +'<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#10b981,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px;color:#04281c">&#8681;</div>'
-   +'<div style="flex:1;min-width:0"><b style="font-size:15.5px">Nova versão do app</b><div data-a="t" style="color:#8d9ab0;font-size:13px;margin-top:2px"></div></div></div>'
+   +'<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#d97935,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px;color:#2a1405">&#8681;</div>'
+   +'<div style="flex:1;min-width:0"><b style="font-size:15.5px">Nova versão do app</b><div data-a="t" style="color:#a5abb2;font-size:13px;margin-top:2px"></div></div></div>'
    +'<div data-a="n" style="margin:10px 0 0;font-size:13.5px;color:#cbd5e1"></div>'
-   +'<div data-a="m" style="display:none;margin-top:8px;font-size:13px;color:#34d399"></div>'
-   +'<div style="display:flex;gap:8px;margin-top:12px"><a data-d="a" style="flex:1;padding:11px;border-radius:11px;background:#10b981;color:#04281c;font-weight:800">Atualizar</a><button type="button" data-d="x" style="padding:11px 16px;border:1px solid #2f3f5c;border-radius:11px;background:transparent;color:#e9eef6">Depois</button></div>';
+   +'<div data-a="m" style="display:none;margin-top:8px;font-size:13px;color:#e8914f"></div>'
+   +'<div style="display:flex;gap:8px;margin-top:12px"><a data-d="a" style="flex:1;padding:11px;border-radius:11px;background:#d97935;color:#2a1405;font-weight:800">Atualizar</a><button type="button" data-d="x" style="padding:11px 16px;border:1px solid #48515b;border-radius:11px;background:transparent;color:#e8e5df">Depois</button></div>';
   d.querySelector('[data-a="t"]').textContent='Versão '+(v.versionName||v.versionCode)+mb+' · a sua é mais antiga';
   d.querySelector('[data-a="n"]').textContent=(v.novidades?v.novidades+' ':'')+'Esta é a última vez que você atualiza pelo navegador.';
   const a=d.querySelector('[data-d="a"]');a.href=url;a.target='_blank';a.rel='noopener';
@@ -646,12 +646,12 @@ function conferir(){
   if(t>base&&t!==ignorada&&!D.getElementById('fcrec')&&!D.getElementById('fcatu'))aviso(t)})}
 function aviso(t){
  const d=D.createElement('div');d.id='fcrec';
- d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99997;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#121b2c;color:#e9eef6;border:1px solid #2f3f5c;border-left:3px solid #0ea5e9;border-radius:14px;padding:10px 10px 10px 12px;font:13.5px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.55);animation:fcrecin .3s ease-out';
+ d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99997;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#272e36;color:#e8e5df;border:1px solid #48515b;border-left:3px solid #0ea5e9;border-radius:14px;padding:10px 10px 10px 12px;font:13.5px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.55);animation:fcrecin .3s ease-out';
  d.innerHTML='<style>@keyframes fcrecin{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}#fcrec button{font:inherit;cursor:pointer}</style>'
   +'<div style="flex:none;font-size:20px;color:#38bdf8">&#8635;</div>'
-  +'<div style="flex:1;min-width:0"><b>Site atualizado</b><div style="color:#8d9ab0;font-size:12.5px">Recarregue para ver as novidades. Não precisa baixar nada.</div></div>'
+  +'<div style="flex:1;min-width:0"><b>Site atualizado</b><div style="color:#a5abb2;font-size:12.5px">Recarregue para ver as novidades. Não precisa baixar nada.</div></div>'
   +'<button type="button" data-r="r" style="flex:none;padding:9px 12px;border:0;border-radius:10px;background:#0ea5e9;color:#04202e;font-weight:800">Recarregar</button>'
-  +'<button type="button" data-r="x" aria-label="Fechar" style="flex:none;padding:6px 8px;border:0;background:transparent;color:#8d9ab0;font-size:18px">&#215;</button>';
+  +'<button type="button" data-r="x" aria-label="Fechar" style="flex:none;padding:6px 8px;border:0;background:transparent;color:#a5abb2;font-size:18px">&#215;</button>';
  D.body.appendChild(d);
  d.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;
   if(b.dataset.r==='x'){ignorada=t;d.remove();return}
@@ -662,4 +662,36 @@ function ini(){if(window.FC_APP!=='android')return;setTimeout(conferir,2500);
  D.addEventListener('visibilitychange',()=>{if(D.visibilityState==='visible'&&Date.now()-ult>120000)conferir()});
  clearInterval(window.FC_REC_T);window.FC_REC_T=setInterval(()=>{if(D.visibilityState==='visible')conferir()},900000)}
 if(D.readyState==='complete')ini();else addEventListener('load',ini);
+})();
+
+// ===== Botão flutuante do Criador de fichas =====
+// Fica no canto de baixo, por cima do site. Por enquanto abre só um aviso: o criador vem depois.
+// Quando o criador existir, basta definir window.fcCriadorAbrir = () => {...} que o botão passa a chamar ele.
+(()=>{
+const D=document;
+const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>';
+let fab=null;
+function fechar(){const p=D.getElementById('fxcfp');if(!p)return;p.classList.remove('on');setTimeout(()=>p.remove(),180);if(fab)fab.focus()}
+function aviso(){if(D.getElementById('fxcfp'))return;const p=D.createElement('div');p.id='fxcfp';
+ p.innerHTML='<div class="fxcf-c" role="dialog" aria-modal="true" aria-labelledby="fxcft"><button type="button" class="fxcf-x" aria-label="Fechar">✕</button>'
+  +'<div class="fxcf-i">'+IC+'</div><h3 id="fxcft">Criador de fichas</h3>'
+  +'<p>Em breve você vai montar a sua ficha aqui, passo a passo, em qualquer sistema do site.</p>'
+  +'<p class="fxcf-m">Enquanto isso, crie fichas pelo sistema que quiser na tela inicial.</p>'
+  +'<button type="button" class="fxcf-ok">Entendi</button></div>';
+ D.body.appendChild(p);requestAnimationFrame(()=>p.classList.add('on'));
+ p.addEventListener('click',e=>{if(e.target===p||e.target.closest('.fxcf-x,.fxcf-ok'))fechar()});
+ const ok=p.querySelector('.fxcf-ok');if(ok)ok.focus()}
+D.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.getElementById('fxcfp'))fechar()});
+// fica acima da barra de baixo do celular quando ela aparece
+function pos(){if(!fab)return;const b=D.getElementById('fxbar');let y='';
+ if(b&&!b.hidden){const r=b.getBoundingClientRect();if(r.height&&r.top>innerHeight/2&&r.width>innerWidth/2)y=Math.round(innerHeight-r.top+12)+'px'}
+ fab.style.bottom=y}
+function mk(){if(fab)return;fab=D.createElement('button');fab.type='button';fab.id='fxcf';fab.setAttribute('aria-label','Abrir o criador de fichas');fab.title='Criador de fichas';
+ fab.innerHTML=IC+'<span>Criador de fichas</span>';
+ fab.addEventListener('click',()=>{if(typeof window.fcCriadorAbrir==='function')window.fcCriadorAbrir();else aviso()});
+ D.body.appendChild(fab);pos();
+ new MutationObserver(pos).observe(D.body,{childList:true,subtree:false});
+ const wb=()=>{const b=D.getElementById('fxbar');if(!b){setTimeout(wb,300);return}new MutationObserver(pos).observe(b,{attributes:true,attributeFilter:['hidden','class','style']});pos()};wb();
+ addEventListener('resize',pos);addEventListener('scroll',pos,{passive:true})}
+if(D.body)mk();else D.addEventListener('DOMContentLoaded',mk);
 })();

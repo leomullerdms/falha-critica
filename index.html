@@ -11,7 +11,7 @@ var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
 function hx(s){var a=new Uint8Array(s.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(s.substr(i*2,2),16);return a}
 function get(){return fetch(U,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;var c=r.clone();try{caches.open('fcx').then(function(k){k.put('fcx.bin',c)})}catch(e){}return r.arrayBuffer()}).catch(function(){return caches.open('fcx').then(function(k){return k.match('fcx.bin')}).then(function(r){if(!r)throw 0;return r.arrayBuffer()})})}
 // tema visual novo (tema.css/tema.js) também na versão do código
-function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=21"><script src="tema.js?v=32"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
+function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=22"><script src="tema.js?v=33"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
 function fail(){try{sessionStorage.setItem('fc_pub','1')}catch(e){}location.reload()}
 function dw(t){window.FC_ONLY=null;document.open();document.write(t);document.close();setTimeout(function(){try{['icon','apple-touch-icon'].forEach(function(r){var l=document.querySelector('link[rel="'+r+'"]');if(l){var c=l.cloneNode();l.parentNode.removeChild(l);document.head.appendChild(c)}})}catch(e){}},60)}
 function viaSW(t){try{sessionStorage.setItem('fc_swt',String(tries+1))}catch(e){}
@@ -2141,7 +2141,7 @@ nav:has(button:nth-child(7)) button{flex:1 0 auto;font-size:12.5px;letter-spacin
 .eqcu .eqcd{flex-basis:100%;margin-top:4px}
 .eqcu .eqcd>summary{font-size:13px;color:var(--mut);cursor:pointer;overflow-wrap:anywhere}
 .eqcu .eqcd textarea{width:100%;margin-top:6px}
-</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="tema.css?v=21" as="style"><link rel="preload" href="tema.js?v=32" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
+</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="tema.css?v=22" as="style"><link rel="preload" href="tema.js?v=33" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
 <style>
 #fcsp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 80% at 50% 42%,#2a1858 0%,#140a2e 55%,#07040f 100%);overflow:hidden;cursor:pointer;transition:opacity .45s ease,visibility .45s}
 #fcsp.out{opacity:0;visibility:hidden}
@@ -14107,10 +14107,10 @@ function roBanner(){const c=camp(),p=c&&c.pl[GMS.view];if(!p)return '';const m=s
  return `<div id="gmro"><div><b>Modo mestre · somente leitura</b><div class="mut">${isOn(p)?'Online':'Offline'} · ficha atualizada ${esc(ago(p.t))}</div></div><div class="gmrob"><button type="button" class="btn r" data-gm="ged">Editar ficha</button><button type="button" class="btn" data-gm="pnote" data-pid="${esc(GMS.view)}">Anotações</button>${isHost(c)?`<button type="button" class="btn" data-gm="prm" data-pid="${esc(GMS.view)}">Remover da campanha</button>`:''}</div></div>`}
 function roLock(a){a.querySelectorAll('input,textarea').forEach(i=>{i.readOnly=true;i.setAttribute('inputmode','none');if(i.type==='checkbox'||i.type==='radio'||i.type==='file')i.disabled=true});a.querySelectorAll('select').forEach(s=>s.disabled=true)}
 ['click','input','change'].forEach(t=>document.addEventListener(t,e=>{
- if(!RO)return;const el=e.target&&e.target.closest?e.target:null;if(!el||!el.closest('#app'))return;
+ if(!RO)return;const el=e.target&&e.target.closest?e.target:null;if(!el||!el.closest('#app,#fxfhd'))return;
  if(el.closest(ROALLOW))return;
  e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()},true));
-document.addEventListener('focusin',e=>{if(RO&&e.target.closest&&e.target.closest('#app')&&e.target.matches('input,textarea,select')){try{e.target.blur()}catch(x){}}});
+document.addEventListener('focusin',e=>{if(RO&&e.target.closest&&e.target.closest('#app,#fxfhd')&&e.target.matches('input,textarea,select')){try{e.target.blur()}catch(x){}}});
 new MutationObserver(()=>{if(!RO&&!GMS.ed)return;const a=document.getElementById('app');if(!a)return;
  if(!a.firstElementChild||a.firstElementChild.id!=='gmro')a.insertAdjacentHTML('afterbegin',roBanner());if(RO)roLock(a)}).observe(document.getElementById('app'),{childList:true});
 // na visão do mestre nenhuma janela da ficha deve abrir (ex.: equipamento inicial): fecha pelo próprio botão ✕ para limpar o estado
@@ -14134,7 +14134,7 @@ function showSheet(pid,keep){const c=camp(),p=c&&c.pl[pid];if(!p||!p.s)return fa
 function viewOpen(pid){const c=camp(),p=c&&c.pl[pid];if(!p||!p.s){toast('Essa ficha ainda não chegou');return}if(p.s.priv){toast('Ficha privada: só o jogador consegue ver');return}FCM.go(p.s.sis,()=>trans(()=>{showSheet(pid,false);window.scrollTo(0,0)},1))}
 let vT=0;
 function viewSoon(){clearTimeout(vT);vT=setTimeout(()=>{if(!GMS.view)return;if(popOn('gnt')||document.querySelector('.pgw'))return;
-  if(GMS.ed){const f=document.activeElement;if(f&&f.closest&&f.closest('#app')&&f.matches('input,textarea,select')){viewSoon();return}gedFlush()}const y=scrollY;showSheet(GMS.view,true);scrollTo(0,y)},600)}
+  if(GMS.ed){const f=document.activeElement;if(f&&f.closest&&f.closest('#app,#fxfhd')&&f.matches('input,textarea,select')){viewSoon();return}gedFlush()}const y=scrollY;showSheet(GMS.view,true);scrollTo(0,y)},600)}
 function pnote(pid){const c=camp(),p=c&&c.pl[pid];if(!p)return;const m=smOf(p);
  popOpen('gnt','Anotações: '+(m.n||'jogador'),`<p class="mut">Só você vê. Fica salvo neste aparelho, junto da campanha.</p><textarea id="gntx" class="gmi" rows="8" placeholder="Segredos, ganchos, pendências…">${esc(p.nt||'')}</textarea>`,null,t=>{if(t.id==='gntx'){p.nt=t.value;gmSave()}})}
 // ---------- mestre: combate ----------
@@ -14637,7 +14637,7 @@ function gedRx(k,pid,o){if(!o||!o.s||typeof o.s!=='object')return;
   const keep={id:c.id,foto:c.foto};Object.keys(c).forEach(q=>delete c[q]);Object.assign(c,o.s,{id:keep.id});if(keep.foto&&!c.foto)c.foto=keep.foto;
   try{save()}catch(e){}LAST[id]=JSON.stringify(c);
   try{const S=typeof SYS!=='undefined'?SYS:'';const open=S==='t20'?(typeof cur!=='undefined'&&cur&&cur.id===c.id):(window[S+'Cur']&&window[S+'Cur']()&&window[S+'Cur']().id===c.id);
-   if(open){const f=document.activeElement;if(!(f&&f.closest&&f.closest('#app')&&f.matches('input,textarea,select'))){const y=scrollY;if(S==='t20'){cur=c;sheet()}else if(window[S+'View']){window[S+'View'](c,true);ROset(false)}scrollTo(0,y)}}}catch(e){}
+   if(open){const f=document.activeElement;if(!(f&&f.closest&&f.closest('#app,#fxfhd')&&f.matches('input,textarea,select'))){const y=scrollY;if(S==='t20'){cur=c;sheet()}else if(window[S+'View']){window[S+'View'](c,true);ROset(false)}scrollTo(0,y)}}}catch(e){}
   toast('O mestre alterou sua ficha')})}
 // jogador: pontos de inspiração dados pelo mestre (contador total retido em in/<pid>; aplica só o que falta)
 function inspRx(k,pid,o){if(!o||!window.fcInsp||!fcInsp.on())return;const g=Math.max(0,+o.g||0);
@@ -14800,7 +14800,7 @@ window.gmPC={id:'gm',key:'fc_pcdock_gm',on:()=>typeof SYS!=='undefined'&&SYS==='
 // O mestre registra; o estado da base devolve os ids recebidos (dids) e as devoluções (rf), que o jogador soma na ficha uma vez só.
 const bzTot=s=>Math.round(((+s.ts||0)+(+s.tc||0)/10+(+s.to||0)*10)*10)/10;
 const bzPay=(s,v)=>{let c=Math.round(v*10);const T=Math.round((+s.ts||0)*10),C=Math.max(0,+s.tc||0),O=Math.max(0,+s.to||0)*100;if(T+C+O<c)return false;const a=Math.min(Math.max(T,0),c);c-=a;let T2=T-a;const b=Math.min(C,c);c-=b;let C2=C-b,O2=+s.to||0;if(c>0){const o=Math.ceil(c/100),ch=o*100-c;O2-=o;T2+=Math.floor(ch/10);C2+=ch%10}s.ts=T2/10;s.tc=C2;s.to=O2;return true};
-const bzOpenRefresh=c=>{try{if(typeof SYS!=='undefined'&&SYS==='t20'&&typeof cur!=='undefined'&&cur&&cur.id===c.id){const f=document.activeElement;if(!(f&&f.closest&&f.closest('#app')&&f.matches('input,textarea,select'))){const y=scrollY;cur=c;sheet();scrollTo(0,y)}}}catch(e){}};
+const bzOpenRefresh=c=>{try{if(typeof SYS!=='undefined'&&SYS==='t20'&&typeof cur!=='undefined'&&cur&&cur.id===c.id){const f=document.activeElement;if(!(f&&f.closest&&f.closest('#app,#fxfhd')&&f.matches('input,textarea,select'))){const y=scrollY;cur=c;sheet();scrollTo(0,y)}}}catch(e){}};
 function bzPub(id){const lk=LK[id];if(!lk)return;const e=RM.get(FC.norm(lk.code));if(e)e.room.pubX('bd/'+lk.pid,{d:lk.bd||[]},true)}
 function bzDeposit(id,sp,v){const lk=LK[id],s=sheetBy(id);if(!lk||!s)return 'Ficha não encontrada';v=Math.floor(+v||0);if(v<=0)return 'Digite um valor';
  if(bzTot(s)<v)return 'Você não tem esse dinheiro (economias: T$ '+bzTot(s).toLocaleString('pt-BR')+')';
@@ -14953,6 +14953,8 @@ function tidy(c){
  for(let k=0;k<3;k++)c.querySelectorAll('section,div').forEach(e=>{if(!e.textContent.trim()&&!e.querySelector('img,.v,.ta,.cb,.big,.tot'))e.remove()});
  return c.innerHTML}
 async function collect(){const S=sysNow(),app=document.getElementById('app');if(!app)return [];
+ // a caixa do personagem que fica no card do cabeçalho volta para a ficha enquanto o PDF é montado
+ window.fxIdHold=1;if(window.fxIdBack)fxIdBack();
  const sx=window.scrollX,sy=window.scrollY,dock=!!(window.pcWinOn&&pcWinOn());
  if(dock){R.classList.remove('pc');redraw(S);await wait()}
  const out=[];let bs=tabBtns();
@@ -14964,7 +14966,7 @@ async function collect(){const S=sysNow(),app=document.getElementById('app');if(
    for(const k of bs.map(tabKey)){if(SKIP.has(k))continue;const b=tabBtns().find(x=>tabKey(x)===k);if(!b)continue;
     b.click();await wait();out.push({k,l:b.textContent.trim().replace(/\s*\d+$/,''),h:grab(app)})}
    const back=tabBtns().find(x=>tabKey(x)===wk);if(back&&!dock)back.click()}
- }finally{delete app.animate;if(dock){R.classList.add('pc');redraw(S)}await wait();window.scrollTo(sx,sy)}
+ }finally{delete app.animate;window.fxIdHold=0;if(dock){R.classList.add('pc');redraw(S)}await wait();window.scrollTo(sx,sy)}
  return out}
 const CSS=`:host{all:initial;display:block;color:#1d1a17;font:10pt/1.35 'Alegreya Sans',Inter,system-ui,sans-serif;--a:#9b2226;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 *{box-sizing:border-box}
@@ -16393,4 +16395,4 @@ if(WANT==='vazio'){
 })();
 // ===== MIGRAÇÃO DO ENDEREÇO ANTIGO (fim) =====
 hub();
-</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=21"><script src="tema.js?v=32"></script><script src="doacoes.js?v=7"></script></body></html>
+</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=22"><script src="tema.js?v=33"></script><script src="doacoes.js?v=7"></script></body></html>

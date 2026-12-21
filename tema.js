@@ -857,7 +857,7 @@ const NM={t20:'Tormenta20',dnd:'D&D 5e',op:'Ordem Paranormal',fm:'Feiticeiros & 
 const sheet=()=>{const s=G('SYS');if(!s||!NM[s])return null;try{if(s==='t20')return G('cur')||null;const f=window[s+'Cur'];return typeof f==='function'?f()||null:null}catch(e){return null}};
 const pick=(c,...k)=>{for(const x of k){const v=str(c[x]);if(v&&v!=='—')return v}return ''};
 // os sistemas guardam alguns campos como código (ex.: "hum"); o nome que aparece vem da própria lista da ficha
-const lab=v=>{if(!v)return '';try{for(const o of D.querySelectorAll('#app select option'))if(o.value===v&&o.textContent.trim()&&!/^—/.test(o.textContent.trim()))return o.textContent.trim()}catch(e){}return v};
+const lab=v=>{if(!v)return '';try{for(const o of D.querySelectorAll('#fxfhd select option,#app select option'))if(o.value===v&&o.textContent.trim()&&!/^—/.test(o.textContent.trim()))return o.textContent.trim()}catch(e){}return v};
 const arr=a=>Array.isArray(a)?a.map(x=>typeof x==='string'?x:x&&str(x.n||x.c||x.id||x.k||'')).filter(Boolean):[];
 function info(c,s){
  let cl=pick(c,'classe','cls','esp');if(!cl)for(const k of ['cls','cl','classes']){const L=arr(c[k]);if(L.length){cl=L.map(lab).join(' / ');break}}
@@ -871,19 +871,38 @@ const IC={
  nv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>',
  rc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5"/></svg>',
  sy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5zM10 4h4v16h-4zM14 5l4-1 3 15-4 1z"/></svg>'};
+// a caixa "Personagem" (nome, jogador, raça, origem, classes…) vai para dentro do card do cabeçalho.
+// Os campos são os mesmos da ficha (só mudam de lugar), então as escolhas, listas e regras de cada sistema continuam iguais.
+const NK=['data-k','data-fk','data-clk','data-ok','data-zk','data-jk','data-uk','data-rnk','data-yk','data-rk'];
+let MV=null;// {b: caixa levada, ph: marcador no lugar dela dentro do #app}
+const NQ=NK.map(a=>'input['+a+'="nome"]').join(',');
+const idBox=ap=>{const i=ap&&ap.querySelector(NQ),b=i&&i.closest('.box');return b&&ap.contains(b)?b:null};
+function back(){if(!MV)return;const {b,ph}=MV;MV=null;if(ph.isConnected)ph.replaceWith(b);else{b.remove();ph.remove()}const h=D.getElementById('fxfhd');if(h)h.classList.remove('fxh-on')}
+window.fxIdBack=back;
+function place(h){const ap=D.getElementById('app');const sl=h.querySelector('.fxh-f');
+ if(window.fxIdHold){back();return}
+ const b=idBox(ap);
+ if(b){if(MV&&MV.b!==b)back();if(!MV){const ae=D.activeElement,keep=ae&&b.contains(ae)?ae:null;let s0=null,s1=null;try{if(keep){s0=keep.selectionStart;s1=keep.selectionEnd}}catch(e){}
+   const ph=D.createElement('i');ph.hidden=true;ph.className='fxid-ph';b.before(ph);sl.appendChild(b);MV={b,ph};
+   if(keep&&D.activeElement!==keep){try{keep.focus({preventScroll:true});if(s0!=null)keep.setSelectionRange(s0,s1)}catch(e){}}}}
+ else if(MV&&!MV.ph.isConnected){MV.b.remove();MV=null}
+ if(MV&&H.classList.contains('ro')){MV.b.querySelectorAll('input,textarea').forEach(i=>{i.readOnly=true;if(/^(checkbox|radio|file)$/.test(i.type))i.disabled=true});MV.b.querySelectorAll('select').forEach(x=>x.disabled=true)}
+ h.classList.toggle('fxh-on',!!MV)}
 let last='';
 function upd(){const s=G('SYS'),nav=D.getElementById('nav'),c=sheet();let h=D.getElementById('fxfhd');
  const on=!!(c&&nav&&!nav.hidden&&!nav.classList.contains('gmnav')&&!H.classList.contains('hubm')&&!H.classList.contains('fxapp'));
- if(!on){if(h)h.remove();last='';return}
- const i=info(c,s),k=JSON.stringify([s,i]);if(h&&h.nextElementSibling===nav&&k===last)return;last=k;
- if(!h){h=D.createElement('section');h.id='fxfhd';h.setAttribute('aria-label','Resumo do personagem')}
+ if(!on){if(MV)back();if(h)h.remove();last='';return}
+ if(!h){h=D.createElement('section');h.id='fxfhd';h.setAttribute('aria-label','Personagem');h.innerHTML='<div class="fxh-h"></div><div class="fxh-f"></div>'}
+ if(h.nextElementSibling!==nav)nav.before(h);
+ place(h);
+ const i=info(c,s),k=JSON.stringify([s,i]);if(k===last)return;last=k;
  const sub=[i.raca,i.nv?(/^\d+$/.test(i.nv)?'Nível '+i.nv:i.nv):'',i.cl].filter(Boolean);
  const rows=[['org','Origem',i.org],['cl','Classe',i.cl],['nv','Nível',i.nv],['rc','Raça',i.raca],['sy','Sistema',NM[s]]].filter(r=>r[2]);
- h.innerHTML=`<div class="fxh-p">${i.foto?`<img src="${E(i.foto)}" alt="">`:`<span>${E(i.nome.charAt(0).toUpperCase())}</span>`}</div>`+
+ h.querySelector('.fxh-h').innerHTML=`<div class="fxh-p">${i.foto?`<img src="${E(i.foto)}" alt="">`:`<span>${E(i.nome.charAt(0).toUpperCase())}</span>`}</div>`+
   `<div class="fxh-t"><h2>${E(i.nome)}</h2><p class="fxh-s">${sub.length?E(sub.join(' • ')):'Preencha raça, classe e nível na ficha'}</p><div class="fxh-o" aria-hidden="true"><i></i><b>◆</b><i></i></div><p class="fxh-d">${i.jog?'Jogado por '+E(i.jog)+' · ':''}${E(NM[s])}</p></div>`+
-  `<dl class="fxh-i">${rows.map(([ic,l,v])=>`<div>${IC[ic]}<dt>${l}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`;
- if(h.nextElementSibling!==nav)nav.before(h)}
+  `<dl class="fxh-i">${rows.map(([ic,l,v])=>`<div>${IC[ic]}<dt>${l}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`}
 setInterval(upd,1200);D.addEventListener('input',()=>setTimeout(upd,250));D.addEventListener('change',()=>setTimeout(upd,250));
-const st=()=>{upd();const ap=D.getElementById('app');if(ap)new MutationObserver(()=>setTimeout(upd,60)).observe(ap,{childList:true})};
+// quando a ficha redesenha, a caixa nova entra no card na mesma hora (sem piscar e sem perder o campo em que a pessoa está digitando)
+const st=()=>{upd();const ap=D.getElementById('app');let t=0;if(ap)new MutationObserver(()=>{const h=D.getElementById('fxfhd');if(h&&h.nextElementSibling===D.getElementById('nav'))place(h);clearTimeout(t);t=setTimeout(upd,80)}).observe(ap,{childList:true,subtree:true})};
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',st);else st();
 })();

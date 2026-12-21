@@ -481,7 +481,8 @@ window.clView=(cp,keep)=>{clc=clFix(cp);if(!keep)CLT='geral';CLARM='';clRender()
 window.clSum=c=>{c=clFix(c);const R=clCalc(c),k=R.k;return {sis:'cl',n:c.nome||'',jg:c.jogador||'',r:c.origem||'',k:k?k.n:'',nv:clNv(c),pv:[Math.max(0,R.hpA),R.hp,0],pm:[R.mpA,R.mp,0],df:R.df,gx:(()=>{const t=k=>R.sk&&R.sk[k]?(R.sk[k].t>=0?'+':'−')+Math.abs(R.sk[k].t):null;return [['Esquiva',k?String(R.esq):null],['Bloqueio',k?String(R.blq):null],['Percepção',t('percepcao')],['Resist.',t('resistencia')],['Coragem',t('coragem')],['Concentr.',t('concentracao')],['Intuição',t('intuicao')]].filter(x=>x[1]!=null)})(),cd:(c.cond||[]).map(id=>{const x=CLD.conds.find(y=>y.id===id);return x?[x.n,x.k]:null}).filter(Boolean)}};
 window.clHome=clHome;window.clBack=clBack;
 window.clSheetOpen=()=>!!clc;window.clReset=()=>{clc=null};window.clCur=()=>clc;
-window.CLDBG={get c(){return clc},get t(){return CLT},calc:c=>clCalc(c||clc)};
+window.CLDBG={get c(){return clc},get t(){return CLT},calc:c=>clCalc(c||clc),get D(){return CLD},
+ pick:(t,a,d,o)=>{CLP={t,i:o&&o.i!=null?+o.i:-1,q:'',tab:''};clPopAct(a,{dataset:d||{}})}};
 })();
 // ===== CLARISSIMA LUCEAT (fim) =====
 ;FCM.ok('cl');

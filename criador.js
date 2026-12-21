@@ -14,7 +14,7 @@ const IC={
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
-const NOMES={t20:'Tormenta20',cl:'Clarissima Luceat',rup:'A Ruptura',fm:'Feiticeiros & Maldições',opr:'OP RPG',dnd:'D&D 5e',ij:'Império de Jade',rn:'Runarcana',fu:'Fabula Ultima',op:'Ordem Paranormal'};
+const NOMES={t20:'Tormenta20',vm:'Vampiro: A Máscara',cl:'Clarissima Luceat',rup:'A Ruptura',fm:'Feiticeiros & Maldições',opr:'OP RPG',dnd:'D&D 5e',ij:'Império de Jade',rn:'Runarcana',fu:'Fabula Ultima',op:'Ordem Paranormal'};
 // botão "+ Nova ficha" de cada sistema (para a Ficha do zero)
 const NEWB='#nw,[data-clx="new"],[data-rx="new"],[data-ox="new"],[data-fx="new"],[data-yx="new"],[data-zx="new"],[data-jx="new"],[data-ux="new"],[data-rnx="new"]';
 
@@ -37,17 +37,16 @@ const CSS=`
 #cfm .cfm-op b{display:block;font-size:17px;font-weight:800;margin:1px 0 4px}
 #cfm .cfm-op small{display:block;color:var(--fx-mut,#a5abb3);font-size:14px;line-height:1.45}
 #cfm .cfm-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#cfm .cfm-sy{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:92px;padding:10px 12px;border-radius:12px;overflow:hidden;border:1px solid var(--fx-line,#363c45);background:#15181d center/cover no-repeat;color:#fff;text-align:left;cursor:pointer;font:inherit}
-#cfm .cfm-sy::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.78))}
-#cfm .cfm-sy>*{position:relative}
-#cfm .cfm-sy b{font-size:15px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-#cfm .cfm-sy em{align-self:flex-start;margin-bottom:auto;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.03em;padding:3px 8px;border-radius:999px;background:rgba(15,17,20,.82);color:#f2c49b;border:1px solid rgba(242,196,155,.4)}
-#cfm .cfm-sy.sem{opacity:.62}
-#cfm .cfm-sy:hover,#cfm .cfm-sy:focus-visible{border-color:var(--fx-em,#e0843f)}
 #cfm .cfm-r{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
 #cfm .cfm-r button{flex:1;min-width:150px;height:46px;border-radius:12px;font:800 15px var(--fx-sans,system-ui,sans-serif);cursor:pointer;border:1px solid var(--fx-em,#e0843f);background:transparent;color:var(--fx-em,#e0843f)}
 #cfm .cfm-r button.go{background:linear-gradient(180deg,#d97935,#b8612a);color:#fff4ea}
-@media (max-width:420px){#cfm .cfm-c{padding:20px 16px 16px}#cfm .cfm-g{gap:8px}#cfm .cfm-sy{min-height:84px}}
+#cfm .cfm-sy{position:relative;display:flex;flex-direction:column;padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--fx-line,#363c45);background:#15181d;color:var(--fx-ink,#eef0f2);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
+#cfm .cfm-sy i{display:block;width:100%;aspect-ratio:1200/514;background:#0e1013 center/cover no-repeat}
+#cfm .cfm-sy b{display:block;padding:8px 10px 9px;font-size:14.5px;font-weight:800;line-height:1.25}
+#cfm .cfm-sy:active{transform:scale(.98)}
+#cfm .cfm-sy:focus-visible{border-color:var(--fx-em,#e0843f)}
+@media (hover:hover){#cfm .cfm-sy:hover{border-color:var(--fx-em,#e0843f)}}
+@media (max-width:420px){#cfm .cfm-c{padding:20px 16px 16px}#cfm .cfm-g{gap:8px}}
 /* página do passo a passo: usa as cores do sistema (as mesmas variáveis da ficha) */
 #cfw{position:fixed;inset:0;z-index:49;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);opacity:0;transition:opacity .18s ease}
 #cfw.on{opacity:1}
@@ -78,7 +77,8 @@ const CSS=`
 #cfw .cfw-d{margin:0 2px 16px;color:var(--mut);font-size:15px;line-height:1.5}
 #cfw .cfw-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0 0 16px}
 #cfw .cfw-cd{position:relative;display:flex;flex-direction:column;gap:5px;text-align:left;padding:13px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;line-height:1.4;cursor:pointer;transition:border-color .15s,transform .15s}
-#cfw .cfw-cd:hover,#cfw .cfw-cd:focus-visible{border-color:var(--red)}
+#cfw .cfw-cd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (hover:hover){#cfw .cfw-cd:not(.on):hover{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}}
 #cfw .cfw-cd:active{transform:scale(.99)}
 #cfw .cfw-cd b{font-size:16.5px;padding-right:26px}
 #cfw .cfw-cd .m{color:var(--mut);font-size:13.5px}
@@ -120,7 +120,7 @@ const CSS=`
 #cfw .cfw-more summary{cursor:pointer;color:var(--red);font-weight:700;font-size:14px}
 #cfw .box{margin-top:14px}
 /* botões de usar em jogo (gastar PM, ligar habilidade) não servem na criação: só as escolhas aparecem */
-#cfw .box button.btn:not([data-pgo]):not([data-ogo]):not([data-dvo]):not([data-add]):not([data-rm]){display:none}
+#cfw[data-sis="t20"] .box button.btn:not([data-pgo]):not([data-ogo]):not([data-dvo]):not([data-add]):not([data-rm]){display:none}
 html.cfw-on #fxcf{display:none}
 @media (max-width:640px){#cfw .cfw-t{font-size:23px}#cfw .cfw-cards{grid-template-columns:1fr}#cfw .cfw-h b{font-size:18px}}
 `;
@@ -137,9 +137,9 @@ function sistemas(){const L=has('SYSTEMS')?SYSTEMS:[];return L.filter(s=>s&&NOME
 function inicio(){mShow(`<h3 id="cfmt">Criador de fichas</h3><p class="cfm-s">Como você quer montar o seu personagem?</p>
  <button type="button" class="cfm-op" data-cfm="zero"><i>${IC.zero}</i><span><b>Ficha do zero</b><small>Abre uma ficha em branco, do jeito de sempre, para você preencher como quiser.</small></span></button>
  <button type="button" class="cfm-op" data-cfm="wiz"><i>${IC.wiz}</i><span><b>Assistência para criar fichas</b><small>Um passo de cada vez: raça, classe, atributos, origem e o resto, com a explicação de cada escolha.</small></span></button>`)}
-function escolherSis(modo){const L=sistemas();
+function escolherSis(modo){const L=sistemas().filter(s=>modo!=='wiz'||WZ[s.id]);
  mShow(`<button type="button" class="cfm-bk" data-cfm="ini">${IC.back} Voltar</button><h3 id="cfmt">${modo==='wiz'?'Assistência: qual sistema?':'Ficha do zero: qual sistema?'}</h3><p class="cfm-s">${modo==='wiz'?'Escolha o sistema do seu personagem.':'A ficha abre em branco no sistema que você escolher.'}</p>
- <div class="cfm-g">${L.map(s=>{const ok=modo!=='wiz'||!!WZ[s.id];return `<button type="button" class="cfm-sy${ok?'':' sem'}" data-cfm="${modo}:${s.id}" style="${s.img?`background-image:url('${E(s.img)}')`:''}"${ok?'':' aria-disabled="true"'}>${ok?'':'<em>Em breve</em>'}<b>${E(s.nome||NOMES[s.id])}</b></button>`}).join('')}</div>`)}
+ <div class="cfm-g">${L.map(s=>{const ok=modo!=='wiz'||!!WZ[s.id];return `<button type="button" class="cfm-sy" data-cfm="${modo}:${s.id}"><i aria-hidden="true" style="${s.img?`background-image:url('${E(s.img)}')`:''}"></i><b>${E(s.nome||NOMES[s.id])}</b></button>`}).join('')}</div>`)}
 function mClick(e){if(e.target===M){mClose();return}const b=e.target.closest('[data-cfm]');if(!b)return;const a=b.dataset.cfm;
  if(a==='x'){mClose();return}
  if(a==='ini'){inicio();return}
@@ -149,7 +149,7 @@ function mClick(e){if(e.target===M){mClose();return}const b=e.target.closest('[d
  if(a.startsWith('cont:')){mClose();wzStart(a.slice(5),true);return}
  if(a.startsWith('novo:')){mClose();wzStart(a.slice(5),false);return}}
 D.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(M){mClose();return}});
-function fichaZero(id){if(!has('openSys'))return;openSys(id);let k=0;const go=()=>{const b=D.querySelector('#app '+NEWB.split(',').join(',#app '));if(!b){if(++k<80)setTimeout(go,100);return}b.click()};setTimeout(go,250)}
+function fichaZero(id){if(!has('openSys'))return;openSys(id);let k=0;const go=()=>{const b=D.querySelector('#app '+NEWB.split(',').join(',#app '))||[...D.querySelectorAll('#app button')].find(x=>/^\+?\s*Nova ficha$/.test(x.textContent.trim()));if(!b){if(++k<80)setTimeout(go,100);return}b.click()};setTimeout(go,250)}
 function pedirRascunho(id){const r=rLer(id);if(!r){mClose();wzStart(id,false);return}
  const nm=(r.c&&r.c.nome||'').trim();
  mShow(`<button type="button" class="cfm-bk" data-cfm="wiz">${IC.back} Voltar</button><h3 id="cfmt">Continuar de onde parou?</h3><p class="cfm-s">Você começou ${nm?'a ficha de <b>'+E(nm)+'</b>':'uma ficha'} no passo a passo de ${E(NOMES[id])} e não terminou.</p>
@@ -176,7 +176,8 @@ function guardar(){if(!S)return;try{rPor(S.id,{i:S.i,vis:[...S.vis],c:S.w.dados(
 let rT=0;
 function render(topo){if(!S||!P)return;clearTimeout(rT);S.w.ativar();const L=S.w.passos(),i=S.i,ps=L[i];S.vis.add(i);
  const pc=Math.round(L.reduce((a,p,k)=>a+(S.w.feito(p.id)?1:0),0)/L.length*100);
- const b0=P.querySelector('.cfw-b'),y=b0?b0.scrollTop:0,ae=D.activeElement,aek=ae&&P.contains(ae)&&ae.dataset?ae.dataset.k:null;
+ const b0=P.querySelector('.cfw-b'),y=b0?b0.scrollTop:0,ae=D.activeElement;let aek=null,aes=null;if(ae&&P.contains(ae)&&ae.attributes){const at=[...ae.attributes].find(a=>/^data-\w*k$/.test(a.name));if(at)aek='['+at.name+'="'+CSS.escape(at.value)+'"]';try{aes=ae.selectionStart}catch(e){}}
+ P.dataset.sis=S.id;
  P.innerHTML=`<div class="cfw-top"><div class="cfw-h"><b>${E(S.w.titulo)}<small>Assistência para criar fichas</small></b><button type="button" class="cfw-x" data-cfw="x" aria-label="Fechar o passo a passo">${IC.x}</button></div>
  <div class="cfw-pg"><div class="cfw-pt"><span>Passo ${i+1} de ${L.length}: ${E(ps.n)}</span><span>${pc}% pronto</span></div><div class="cfw-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}" aria-label="Progresso da ficha"><i style="width:${pc}%"></i></div></div>
  <div class="cfw-st" role="tablist">${L.map((p,k)=>`<button type="button" role="tab" data-cfw="go:${k}" class="${k===i?'on':''} ${S.w.feito(p.id)?'ok':''}" aria-selected="${k===i}"><i>${S.w.feito(p.id)&&k!==i?IC.ok:k+1}</i>${E(p.n)}</button>`).join('')}</div></div>
@@ -185,8 +186,9 @@ function render(topo){if(!S||!P)return;clearTimeout(rT);S.w.ativar();const L=S.w
  try{S.w.depois&&S.w.depois(ps.id)}catch(e){}
  const b=P.querySelector('.cfw-b');if(b)b.scrollTop=topo?0:y;
  const on=P.querySelector('.cfw-st .on');if(on&&topo)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
- if(aek){const n=P.querySelector('[data-k="'+aek+'"]');if(n)try{n.focus({preventScroll:true})}catch(e){}}
+ if(aek){const n=P.querySelector(aek);if(n)try{n.focus({preventScroll:true});if(aes!=null&&n.setSelectionRange)n.setSelectionRange(aes,aes)}catch(e){}}
  guardar()}
+W.fcCfDbg={get S(){return S},render:()=>render(false)};
 W.fcCfRender=()=>{clearTimeout(rT);rT=setTimeout(()=>render(false),0)};
 function irPara(k){if(!S)return;const L=S.w.passos();k=Math.max(0,Math.min(L.length-1,k));if(k===S.i)return;S.i=k;render(true)}
 function pClick(e){const b=e.target.closest('[data-cfw]');
@@ -202,7 +204,7 @@ function pClick(e){const b=e.target.closest('[data-cfw]');
 // avisos da ficha que não fazem sentido aqui (ex.: "Escolha guardada no fim da aba Habilidades")
 (()=>{const t=D.getElementById('toast');if(!t)return;new MutationObserver(()=>{if(P&&!P.hidden&&/^Escolha guardada no fim/.test(t.textContent||''))t.style.opacity=0}).observe(t,{childList:true,characterData:true,subtree:true})})();
 // as janelas da ficha (origem, divindade, poderes, livros) abrem por cima; quando fecham, o passo é redesenhado
-new MutationObserver(ms=>{if(!S||!P)return;for(const m of ms)for(const n of m.removedNodes)if(n.nodeType===1&&n.id&&/^(ogm|dvm|pgm|eqi|eqa|eqm|mgp|hbpk)$/.test(n.id)){W.fcCfRender();return}}).observe(D.body,{childList:true});
+new MutationObserver(ms=>{if(!S||!P)return;for(const m of ms)for(const n of m.removedNodes)if(n.nodeType===1&&n.id&&!/^(cfw|cfm|toast|cfcss)$/.test(n.id)&&!/^(SCRIPT|STYLE|LINK)$/.test(n.tagName)){W.fcCfRender();return}}).observe(D.body,{childList:true});
 
 // ======================================================================
 // ---------- Tormenta20 ----------
@@ -224,8 +226,9 @@ const T20=(()=>{
   Ladino:'Esperto e furtivo: ataca de surpresa e é bom em muitas perícias.',
   Lutador:'Briga com os punhos e o próprio corpo, com golpes rápidos e fortes.',
   Nobre:'Líder nato que usa a palavra e a influência para comandar e inspirar.',
-  Paladino:'Campeão sagrado de um deus, com golpes divinos e cura pelas mãos.'};
- const CK={Arcanista:['int','car'],'Bárbaro':['for','con'],Bardo:['car'],Bucaneiro:['des','car'],'Caçador':['des','sab'],Cavaleiro:['for','con'],'Clérigo':['sab'],Druida:['sab'],Guerreiro:['for','des'],Inventor:['int'],Ladino:['des','int'],Lutador:['for','con'],Nobre:['car'],Paladino:['for','car']};
+  Paladino:'Campeão sagrado de um deus, com golpes divinos e cura pelas mãos.',
+  Treinador:'Treina e luta ao lado de um parceiro animal ou monstruoso, que fica mais forte junto com você.'};
+ const CK={Arcanista:['int','car'],'Bárbaro':['for','con'],Bardo:['car'],Bucaneiro:['des','car'],'Caçador':['des','sab'],Cavaleiro:['for','con'],'Clérigo':['sab'],Druida:['sab'],Guerreiro:['for','des'],Inventor:['int'],Ladino:['des','int'],Lutador:['for','con'],Nobre:['car'],Paladino:['for','car'],Treinador:['car']};
  const AN={for:['Força','Músculos e poder físico. Soma no ataque e no dano corpo a corpo, em Atletismo e no quanto você carrega.'],
   des:['Destreza','Agilidade e reflexos. Soma na Defesa, em ataques à distância (Pontaria), Reflexos, Furtividade e Iniciativa.'],
   con:['Constituição','Saúde e resistência. Soma nos Pontos de Vida em todo nível e em Fortitude.'],
@@ -325,7 +328,313 @@ const T20=(()=>{
  // a ficha só aparece na lista ao terminar: "save" do site grava só a lista (db), então o rascunho fica à parte
  return {titulo:'Tormenta20',passos:()=>PASSOS,feito,corpo,depois,acao,start,sair,fim,ativar,dados:()=>C?JSON.parse(JSON.stringify(C)):null};
 })();
-const WZ={t20:T20};
+// ======================================================================
+// ---------- motor dos outros sistemas (partes de m/) ----------
+// A ficha de cada sistema fica dentro da parte dela (m/xx.js). O passo a passo cria a ficha pelo botão "+ Nova ficha"
+// do próprio sistema, tira ela da lista até o fim e mostra, em cada passo, cartões feitos com os dados do sistema e
+// cópias das caixas da própria ficha (as escolhas, contas e janelas continuam sendo as da ficha).
+// cfg: {id, titulo, x: atributo das ações (ex.: 'zx'), k: atributo dos campos (ex.: 'zk'), load: nome da função que baixa os dados,
+//       passos:[{id,n,t,d,opc, corpo(c,H), feito(c,PK)}], resumo(c,H)}
+const corta=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t};
+const tick=(ms)=>new Promise(r=>setTimeout(r,ms||0));
+const semAnim=f=>{const o=W.trans;W.trans=function(fn){fn()};try{return f()}finally{W.trans=o}};
+const fora=n=>!n.closest('#cfw,#cfm');
+function MOD(cfg){
+ let C=null,PK={},ant=null,ocup=0,obs=null,specs=[],marca='';
+ const assin=()=>{try{return JSON.stringify(C)}catch(e){return ''}};
+ const cur=()=>{try{return W[cfg.id+'Cur']()||null}catch(e){return null}};
+ const q=s=>[...D.querySelectorAll(s)].filter(fora);
+ const aba=t=>{const b=q(`#nav [data-${cfg.x}="tab"][data-k="${t}"]`)[0];if(b){semAnim(()=>b.click());return true}
+  // no PC, algumas fichas mostram as abas como painéis lado a lado: abre o painel se estiver fechado
+  const w=q(`#nav [data-pcw="${t}"]`)[0];if(w&&!w.classList.contains('on'))semAnim(()=>w.click());return !!w};
+ const campo=key=>q(`[data-${cfg.k}="${key}"]`)[0]||null;
+ const val=(c,path)=>String(path).split('.').reduce((o,p)=>o==null?o:o[p],c);
+ // grava um campo pela própria ficha (o mesmo que escolher na lista dela)
+ const por=(key,v,tab)=>{aba(tab||'geral');const el=campo(key);if(!el)return false;
+  semAnim(()=>{if(el.type==='checkbox')el.checked=!!v;else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});return true};
+ const caixa=re=>q('#app .box, #fxfhd .box').filter(b=>{const l=b.querySelector('.lb');return l&&re.test(l.textContent.trim())});
+ const pegar=sp=>{if(sp.box)return caixa(sp.box);if(sp.f){const L=q(`[data-${cfg.k}${sp.pre?'^':''}="${sp.f}"]`);return L.map(el=>el.closest(sp.w||'div')||el).filter((x,i,a)=>a.indexOf(x)===i)}if(sp.css)return q(sp.css);return []};
+ // H: ajudas para os passos
+ const H={
+  E,cfg,get PK(){return PK},val,por,aba,caixa,
+  ph:(sp)=>{specs.push(sp);return `<div class="cfw-cl" data-cfc="${specs.length-1}"></div>`},
+  cards:(L,o)=>{const one=PK[o.passo]?String(val(C,o.key)):null;const ok=v=>o.sels?(PK[o.passo]&&o.sels.map(String).includes(String(v))):(one!=null&&String(v)===one);
+   return `<div class="cfw-cards">${L.map(x=>`<button type="button" class="cfw-cd${ok(x.v)?' on':''}${x.off?' off':''}" data-cfw="cfc" data-key="${E(o.key)}" data-tab="${E(o.tab||'geral')}" data-passo="${E(o.passo)}" data-v="${E(x.v)}" aria-pressed="${!!ok(x.v)}"${x.off?' aria-disabled="true"':''}><b>${E(x.n)}</b>${x.k?`<span class="k">${E(x.k)}</span>`:''}${x.d?`<span>${E(x.d)}</span>`:''}${(x.m||[]).map(m=>`<span class="m">${E(m)}</span>`).join('')}${x.off&&x.why?`<span class="m">${E(x.why)}</span>`:''}</button>`).join('')}</div>`},
+  hint:(h,warn)=>`<div class="cfw-hint${warn?' cfw-warn':''}">${h}</div>`,
+  sec:(t,id)=>`<h3 class="cfw-sec"${id?` id="${id}"`:''}>${E(t)}</h3>`,
+  calc:()=>{try{return W[cfg.dbg].calc(C)}catch(e){return null}},
+  data:()=>{try{return W[cfg.dbg].D||null}catch(e){return null}}};
+ const passos=()=>cfg.passos.filter(p=>!p.se||p.se(C,H));
+ const feito=id=>{if(!C)return false;const p=cfg.passos.find(x=>x.id===id);if(!p)return false;if(id==='rev')return passos().every(x=>x.id==='rev'||x.opc||feito(x.id));try{return p.feito?!!p.feito(C,H):!!PK[id]}catch(e){return false}};
+ const corpo=id=>{specs=[];const p=cfg.passos.find(x=>x.id===id);if(!p)return '';if(id==='rev')return rev();try{return p.corpo(C,H)}catch(e){console.error(e);return H.hint('Não deu para mostrar este passo. Continue pela ficha.',1)}};
+ const rev=()=>{const L=passos().filter(p=>p.id!=='rev'&&!p.opc&&!feito(p.id));const ix=id=>passos().findIndex(p=>p.id===id);
+  let rs=[];try{rs=cfg.resumo(C,H)||[]}catch(e){}
+  return `${L.length?H.hint(`<b style="display:block;margin-bottom:4px">Ainda falta escolher:</b>${L.map(p=>`<button type="button" class="btn" data-cfw="go:${ix(p.id)}" style="margin:4px 4px 0 0">${E(p.falta||p.n)}</button>`).join('')}<span style="display:block;margin-top:8px">Toque em um item para voltar a ele. Você também pode criar a ficha assim mesmo e terminar depois, nela.</span>`,1):H.hint('<b>Tudo escolhido.</b> Toque em "Criar ficha" para abrir a ficha.')}
+  <div class="cfw-sum">${rs.filter(Boolean).map(([a,b,c2])=>`<div><small>${E(a)}</small><b${String(b).length>40?' style="font-size:15px"':''}>${E(b)}</b>${c2?`<span>${E(c2)}</span>`:''}</div>`).join('')}</div>${cfg.depoisTxt?H.hint(cfg.depoisTxt):''}`};
+ // depois de desenhar o passo: copia as caixas da ficha para os lugares marcados (aba por aba)
+ let ger=0,fila=Promise.resolve();
+ const depois=id=>{const g=++ger;const sp0=specs;fila=fila.then(()=>g===ger?encher(g,sp0):null).catch(()=>{});return fila};
+ const encher=async(g,specs)=>{marca=assin();const ph=[...P.querySelectorAll('[data-cfc]')];if(!ph.length)return;ocup++;
+  try{const by={};ph.forEach(e=>{const sp=specs[+e.dataset.cfc];const t=sp.tab||'geral';(by[t]=by[t]||[]).push([e,sp])});
+   for(const t of Object.keys(by)){if(g!==ger)return;aba(t);await tick(30);if(g!==ger)return;for(const [e,sp] of by[t]){const L=pegar(sp);if(W.fcCfLog)console.warn('fill',t,JSON.stringify(sp,(k,v)=>v instanceof RegExp?String(v):v),L.length,e.isConnected);e.replaceChildren(...L.map(n=>{const c=n.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(z=>{if(!/^(nv)$/.test(z.id))z.removeAttribute('id')});return c}));if(!L.length&&sp.vazio)e.innerHTML=sp.vazio}}
+   const t0=Object.keys(by)[0];if(Object.keys(by).length>1)aba(t0);}
+  finally{await tick(40);ocup--}};
+ const acao=(a,b)=>{if(a==='cfc'){if(b.getAttribute('aria-disabled')==='true'){T(b.querySelector('.m:last-child')?.textContent||'Esta opção não está disponível');return}
+   const key=b.dataset.key,v=b.dataset.v,ps=b.dataset.passo;const p=cfg.passos.find(x=>x.id===ps);
+   if(p&&p.antes)try{p.antes(C,v,H)}catch(e){}
+   if(p&&p.por)p.por(C,v,H);else por(key,v,b.dataset.tab);PK[ps]=1;guardar();
+   setTimeout(()=>{render(false);setTimeout(()=>{const d=P&&P.querySelector('#cfrd');if(d)try{d.scrollIntoView({block:'start'})}catch(e){}},120)},30);return}
+  if(cfg.acao)cfg.acao(a,b,C,H)};
+ const espera=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){const v=f();if(v)return v;await tick(120)}return null};
+ const botaoNovo=()=>q(`#app [data-${cfg.x}="new"]`)[0];
+ const start=(r,ok)=>{ant=typeof SYS!=='undefined'?SYS:null;(async()=>{
+  if(!(typeof SYS!=='undefined'&&SYS===cfg.id&&!cur()))openSys(cfg.id);
+  if(!await espera(botaoNovo,20000)){T('Não deu para abrir '+cfg.titulo+'. Confira a internet e tente de novo.');return}
+  if(cfg.load&&W[cfg.load])try{await W[cfg.load]()}catch(e){}
+  let c=null;
+  if(r&&r.c&&r.c.id){c=r.c;PK=c.__pk||{};delete c.__pk;if(!db.some(x=>x.id===c.id))db.unshift(c);save();semAnim(()=>{try{W[cfg.id+'Home']()}catch(e){}});
+   const b=await espera(()=>q(`#app [data-${cfg.x}="open"][data-id="${c.id}"]`)[0],5000);if(b)semAnim(()=>b.click());c=await espera(()=>{const x=cur();return x&&x.id===c.id?x:null},5000)}
+  else{PK={};const antes=new Set(db.map(x=>x.id));semAnim(()=>botaoNovo().click());
+   // alguns sistemas mostram antes a tela de livros e regras: espera a pessoa terminar
+   c=await espera(()=>{const x=cur();return x&&!antes.has(x.id)?x:null},600000)}
+  if(!c){return}
+  C=c;const i=db.indexOf(C);if(i>=0){db.splice(i,1);save()}
+  aba('geral');await tick(30);
+  if(!obs){const a=D.getElementById('app');if(a){obs=new MutationObserver(()=>{if(!ocup&&C&&S&&S.w===self&&P&&!P.hidden&&assin()!==marca)W.fcCfRender()});obs.observe(a,{childList:true,subtree:true})}}
+  ok()})()};
+ const sair=()=>{const c=C;C=null;try{if(c){const i=db.indexOf(c);if(i>=0){db.splice(i,1);save()}}}catch(e){}
+  try{if(ant===cfg.id)W[cfg.id+'Home']();else if(ant&&has('openSys'))openSys(ant);else if(has('goHub'))goHub()}catch(e){}};
+ const fim=()=>{const c=C;if(!c)return true;try{if(!db.includes(c))db.unshift(c);save()}catch(e){}C=null;aba('geral');try{scrollTo(0,0)}catch(e){}T('Ficha criada');return true};
+ const self={titulo:cfg.titulo,passos,feito,corpo,depois,acao,start,sair,fim,ativar:()=>{},dados:()=>C?Object.assign(JSON.parse(JSON.stringify(C)),{__pk:PK}):null};
+ return self}
+
+// ---------- D&D 5e (regras de 2024 / SRD) ----------
+const AT6={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma'};
+const conceito=(c,H,extra)=>`<div class="cfw-f">${H.ph({f:'nome'})}${H.ph({f:'jogador'})}${extra||''}</div>`+H.hint('<b>Dica:</b> pense numa frase que resume o personagem, como "uma anã ferreira que virou caçadora de monstros". Ela ajuda nas próximas escolhas.');
+const DND_CD={bar:'Guerreiro feroz que entra em fúria para bater mais forte e aguentar mais dano.',brd:'Artista que inspira os aliados com música e palavras, e lança magias.',cle:'Servo de um deus: cura, protege e lança magias divinas.',dru:'Guardião da natureza que lança magias e pode tomar a forma de animais.',gue:'Mestre das armas e das armaduras, com mais ataques que qualquer um.',mon:'Lutador ágil que usa o próprio corpo e a energia interior em golpes rápidos.',pal:'Guerreiro sagrado com juramento, golpes divinos e cura pelas mãos.',pat:'Guardião dos ermos (o patrulheiro): caçador bom com arco e rastros, que também lança algumas magias.',lad:'Esperto e furtivo: ataca de surpresa e é o melhor em perícias.',fei:'Nasceu com magia no sangue e molda as próprias magias.',bru:'Fez um pacto com um ser poderoso, que dá magias e dons estranhos.',mag:'Estudioso da magia arcana, com o maior livro de magias do jogo.'};
+const dndCls=c=>{try{return DNDDBG.D.cls.find(k=>k.id===c.cls[0].id)||null}catch(e){return null}};
+const linha=(t,re)=>{const l=String(t||'').split('\n').find(x=>re.test(x));return l?l.replace(re,'').trim():''};
+const DND=MOD({id:'dnd',titulo:'D&D 5e',x:'zx',k:'zk',load:'dndLoad',dbg:'DNDDBG',
+ depoisTxt:'Depois de criar, escolha o equipamento inicial e os talentos na própria ficha (abas Personagem e Classe).',
+ passos:[
+ {id:'con',n:'Conceito',t:'Quem é o seu aventureiro?',d:'Comece pelo nome. A tendência é opcional e diz o jeito do personagem agir (bom, mau, leal, caótico...).',
+  corpo:(c,H)=>conceito(c,H,H.ph({f:'tend'})),feito:c=>!!String(c.nome||'').trim()},
+ {id:'cls',n:'Classe',t:'Escolha a classe',d:'A classe é a profissão de aventureiro: diz como você luta, quantos pontos de vida tem, quais salvaguardas e perícias treina e se lança magias.',falta:'a classe',
+  corpo:(c,H)=>{const D=H.data();const L=D.cls.map(k=>({v:k.id,n:k.n,d:DND_CD[k.id]||'',k:'Dado de vida d'+k.dv+' · '+linha(k.info['TRAÇOS BÁSICOS'],/^Atributo Primário:/),m:[linha(k.info['PROFICIÊNCIAS'],/^Perícias:/)&&'Perícias: '+linha(k.info['PROFICIÊNCIAS'],/^Perícias:/),k.cast?'Lança magias':''].filter(Boolean)}));
+   const K=H.PK.cls&&dndCls(c);return H.cards(L,{key:'cls.0.id',passo:'cls'})+(K?H.sec('O que '+K.n+' tem no 1º nível','cfrd')+H.ph({tab:'cls',box:new RegExp('^'+K.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b')}):'')}},
+ {id:'esp',n:'Espécie',t:'Escolha a espécie',d:'A espécie é o povo do personagem. Ela dá o tamanho, o deslocamento e traços especiais. Nas regras de 2024, os aumentos de atributo vêm do antecedente, não da espécie.',falta:'a espécie',
+  corpo:(c,H)=>{const D=H.data();const L=D.rac.map(r=>({v:r.id,n:r.n,k:r.tam+' · deslocamento '+r.desl+' m'+(r.vis?' · visão no escuro '+r.vis+' m':''),d:(r.tr||[]).map(t=>t.n).join(', ')}));
+   return H.cards(L,{key:'raca',passo:'esp'})+(H.PK.esp?H.sec('Traços e escolhas da espécie','cfrd')+H.ph({f:'lin'})+H.ph({f:'drac'})+H.ph({tab:'cls',box:/^Espécie/}):'')},
+  feito:(c,H)=>{if(!H.PK.esp)return false;const r=(H.data().rac||[]).find(x=>x.id===c.raca);if(r&&r.ln&&!c.lin)return false;if(c.raca==='drac'&&!c.drac)return false;return true}},
+ {id:'bg',n:'Antecedente',t:'Escolha o antecedente',d:'O antecedente é o que o personagem fazia antes de aventurar. Ele dá os aumentos de atributo (+2 e +1, ou +1 em três), um talento de origem, duas perícias e uma ferramenta.',falta:'o antecedente',
+  corpo:(c,H)=>{const D=H.data();const L=D.bg.map(b=>({v:b.n,n:b.n,d:b.t,k:'Atributos: '+b.at.map(a=>AT6[a]).join(', '),m:['Talento: '+b.ft,'Perícias: '+b.per.join(', '),'Ferramenta: '+b.fer]})).concat([{v:'',n:'Outro (escreva)',d:'Um antecedente combinado com o mestre. Você escreve o nome e escolhe os aumentos.'}]);
+   return H.cards(L,{key:'bg',passo:'bg'})+(H.PK.bg?H.sec('Aumentos de atributo do antecedente','cfrd')+H.ph({f:'bgx'})+H.ph({f:'bgm'})+H.ph({f:'bgb.',pre:1})+H.ph({tab:'cls',box:/^Antecedente/}):'')},
+  feito:(c,H)=>{if(!H.PK.bg)return false;return c.bgm==='21'?!!(c.bgb[0]&&c.bgb[1]):(c.bg?true:!!(c.bgb[0]&&c.bgb[1]&&c.bgb[2]))}},
+ {id:'atr',n:'Atributos',t:'Distribua os atributos',d:'Use os valores 15, 14, 13, 12, 10 e 8, um em cada atributo (ou role 4d6 e some os 3 maiores, se o mestre deixar). O bônus do antecedente já entra sozinho, e nenhum atributo passa de 20.',falta:'os atributos',
+  corpo:(c,H)=>{const K=dndCls(c);const pr=K?linha(K.info['TRAÇOS BÁSICOS'],/^Atributo Primário:/):'';const v=Object.values(c.a).map(Number).sort((a,b)=>b-a).join(', ');
+   return (pr?H.hint('Para <b>'+E(K.n)+'</b>, o atributo mais importante é <b>'+E(pr)+'</b>: ponha o 15 nele.'):'')+H.hint('Valores agora: <b>'+E(v)+'</b>. O conjunto padrão é 15, 14, 13, 12, 10 e 8.')+H.ph({box:/^Atributos/})},
+  feito:c=>{const v=Object.values(c.a).map(Number).sort((a,b)=>b-a).join(',');return v!=='10,10,10,10,10,10'}},
+ {id:'per',n:'Perícias',t:'Escolha as perícias',d:'Perícias são coisas em que o personagem é bom. Marque P (proficiente) nas que a classe deixa escolher. As do antecedente já vêm marcadas.',falta:'as perícias',
+  corpo:(c,H)=>{const K=dndCls(c);const t=K?linha(K.info['PROFICIÊNCIAS'],/^Perícias:/):'';return (t?H.hint('<b>'+E(K.n)+':</b> '+E(t)+'.'):'')+H.ph({tab:'per',box:/^Perícias/})},
+  feito:(c,H)=>{const K=dndCls(c);const m=K&&/escolha (\d+)/i.exec(K.info['PROFICIÊNCIAS']||'');const n=m?+m[1]:2;const p=Object.values(c.pk||{}).filter(x=>x&&x.p).length;return H.PK.per!==undefined?p>=n:p>=n}},
+ {id:'mag',n:'Magias',t:'Escolha as magias',d:'A sua classe lança magias. Escolha os truques e as magias de 1º círculo que o personagem conhece ou prepara. A ficha mostra quantas você pode ter.',opc:1,se:c=>{const K=dndCls(c);return !!(K&&K.cast&&K.cast.k!=='half')},
+  corpo:(c,H)=>H.ph({tab:'mag',box:/^Magias/})},
+ {id:'rev',n:'Revisão',t:'Tudo pronto?',d:'Confira o resumo. Você pode voltar a qualquer passo tocando nele na barra de cima. Ao criar, a ficha abre já preenchida.'}],
+ resumo:(c,H)=>{const R=H.calc()||{},K=dndCls(c),D=H.data(),r=(D.rac||[]).find(x=>x.id===c.raca);
+  return [['Personagem',c.nome||'Sem nome',[r&&r.n,K&&K.n+' '+(R.nv||1)].filter(Boolean).join(' · ')],['Vida e defesa',(R.pvMax||'—')+' PV · CA '+(R.ca!=null?R.ca:'—'),'Proficiência +'+(R.pb||2)],
+   ['Atributos',Object.keys(AT6).map(a=>a.toUpperCase()+' '+(R.a?R.a[a]:c.a[a])).join(' · ')],['Antecedente',c.bg||c.bgx||'—'],['Perícias',Object.keys(c.pk||{}).filter(n=>c.pk[n]&&c.pk[n].p).join(', ')||'Nenhuma ainda']]}});
+const reEsc=t=>String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const REVP={id:'rev',n:'Revisão',t:'Tudo pronto?',d:'Confira o resumo. Você pode voltar a qualquer passo tocando nele na barra de cima. Ao criar, a ficha abre já preenchida.'};
+const sinal=v=>(v>0?'+':'')+v;
+
+// ---------- Império de Jade ----------
+const IJA={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma',hon:'Honra'};
+const ijCls=c=>{try{return IJDBG.D.cls.find(k=>k.id===c.cls[0].id)||null}catch(e){return null}};
+const IJ=MOD({id:'ij',titulo:'Império de Jade',x:'jx',k:'jk',load:'ijLoad',dbg:'IJDBG',
+ depoisTxt:'Depois de criar, escolha o equipamento e a armadura na ficha (abas Combate e Personagem).',
+ passos:[
+ {id:'con',n:'Conceito',t:'Quem é o seu herói?',d:'Comece pelo nome e pela família ou clã. Em Tamu-ra, o nome da família diz muito sobre a honra de alguém.',
+  corpo:(c,H)=>conceito(c,H,H.ph({f:'fam'})),feito:c=>!!String(c.nome||'').trim()},
+ {id:'rac',n:'Raça',t:'Escolha a raça',d:'A raça muda as habilidades, a Honra inicial e dá talentos próprios. Humano e Mashin escolhem onde vão os +2.',falta:'a raça',
+  corpo:(c,H)=>{const D=H.data();const L=D.rac.map(r=>({v:r.id,n:r.n,d:r.d,k:Object.keys(r.a||{}).length?Object.entries(r.a).map(([k,v])=>IJA[k]+' '+sinal(v)).join(', '):(r.esc?'+2 em '+r.esc+' habilidades à sua escolha':''),m:[(r.tr||[]).map(t=>t[0]).join(', '),r.hon?'Honra '+sinal(r.hon):''].filter(Boolean)}));
+   return H.cards(L,{key:'raca',passo:'rac'})+(H.PK.rac?H.sec('O que a raça dá','cfrd')+H.ph({f:'rb.',pre:1})+H.ph({tab:'cls',box:/^Raça/}):'')},
+  feito:(c,H)=>{if(!H.PK.rac)return false;const r=(H.data().rac||[]).find(x=>x.id===c.raca);return !(r&&r.esc&&(c.rb||[]).slice(0,r.esc).some(x=>!x))}},
+ {id:'cls',n:'Classe',t:'Escolha a classe',d:'A classe diz como o herói luta, os pontos de vida e de magia, as perícias e quanta Honra ganha ou perde.',falta:'a classe',
+  corpo:(c,H)=>{const D=H.data();const L=D.cls.map(k=>({v:k.id,n:k.n,d:k.d,k:'PV '+k.pv[0]+' + Con · PM '+k.pm[0]+(k.hon?' · Honra '+sinal(k.hon):''),m:[k.per+' perícias + Inteligência, entre: '+(k.sk||[]).join(', ')]}));const K=H.PK.cls&&ijCls(c);
+   return H.cards(L,{key:'cls.0.id',passo:'cls'})+(K?H.sec('O que '+K.n+' tem no 1º nível','cfrd')+H.ph({tab:'cls',box:new RegExp('^'+reEsc(K.n)+'\\b')}):'')}},
+ {id:'hab',n:'Habilidades',t:'Distribua as habilidades',d:'Você tem 24 pontos. Tudo começa em 10 (custa 0). Baixar para 8 devolve 2 pontos; 14 custa 4, 16 custa 8 e 18 custa 14. A Honra é a sétima habilidade e também entra na compra.',falta:'as habilidades',
+  corpo:(c,H)=>{const R=H.calc()||{},K=ijCls(c);return H.hint('Pontos gastos: <b>'+(R.pts!=null?R.pts:0)+' de 24</b>.')+(K&&/samurai|shugenja/.test(K.id)?H.hint('Os poderes de <b>'+E(K.n)+'</b> pedem <b>Honra 16 ou mais</b>.',1):'')+H.ph({box:/^Habilidades/})+H.ph({box:/^Honra/})},
+  feito:(c,H)=>{const R=H.calc()||{};return (R.pts||0)>=24||!!c.semlim}},
+ {id:'per',n:'Perícias',t:'Escolha as perícias',d:'Marque T (treinado) nas perícias do personagem. O número vem da classe, mais o modificador de Inteligência, mais 2 se for humano.',falta:'as perícias',
+  corpo:(c,H)=>{const R=H.calc()||{};return H.hint('Perícias treinadas: <b>'+(R.trN||0)+' de '+(R.trMax||0)+'</b>.')+H.ph({tab:'per',box:/^Perícias/})},
+  feito:(c,H)=>{const R=H.calc()||{};return R.trMax>0&&R.trN>=R.trMax}},
+ {id:'tal',n:'Talentos e jutsus',t:'Talentos e jutsus',d:'Escolha os talentos do 1º nível. Shinkan e Shugenja aprendem jutsus básicos de Sabedoria iguais ao modificador; Wu-jen aprende 4 de Inteligência.',opc:1,
+  corpo:(c,H)=>{const K=ijCls(c);return H.ph({tab:'tal',box:/^Seus talentos/})+(K&&/shinkan|shugenja|wujen/.test(K.id)?H.sec('Jutsus')+H.ph({tab:'jut',box:/^(Chacras|Seus jutsus)/}):'')}},
+ REVP],
+ resumo:(c,H)=>{const R=H.calc()||{},K=ijCls(c),r=(H.data().rac||[]).find(x=>x.id===c.raca);
+  return [['Personagem',c.nome||'Sem nome',[r&&r.n,K&&K.n+' '+(R.nv||1)].filter(Boolean).join(' · ')],['Vida e magia',(R.pvMax||'—')+' PV · '+(R.pmMax||0)+' PM','Classe de Armadura '+(R.ca!=null?R.ca:'—')],
+   ['Habilidades',Object.keys(IJA).map(a=>a.slice(0,3).toUpperCase()+' '+(R.a?R.a[a]:c.a[a])).join(' · ')],['Família ou clã',c.fam||'—']]}});
+
+// ---------- Runarcana ----------
+const RNREG={'Águas de Sentina':'Cidade portuária de piratas, caçadores de monstros marinhos e negócios sujos.','Bandópolis':'A cidade escondida dos yordles, cheia de magia e travessura.','Demacia':'Reino nobre e militar que teme e proíbe a magia.','Freljord':'Terra gelada de tribos guerreiras e deuses antigos.','Ilhas das Sombras':'Ilhas tomadas pela Névoa Negra, onde os mortos não descansam.','Ionia':'Terra de magia espiritual, equilíbrio e artes marciais.','Ixtal':'Reino isolado na selva, de mestres da magia elemental.','Noxus':'Império que conquista pela força e valoriza quem sobe por mérito.','Nazumah':'Cidade-oásis no deserto, ponto de caravanas e mercenários.','Piltover':'Cidade do progresso, da ciência e da tecnologia hextec.','Shurima':'Antigo império do deserto, que voltou com o seu imperador ascendido.','Targon':'A montanha sagrada, onde mortais recebem o poder dos Aspectos.','Vazio':'O nada que devora o mundo; quem vem de lá é estranho e temido.','Zaun':'A cidade de baixo: química, poluição e inventores ousados.'};
+const RNA={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma'};
+const rnCls=c=>{try{return RNDBG.D.cls.find(k=>k.id===c.cls[0].id)||null}catch(e){return null}};
+const RN=MOD({id:'rn',titulo:'Runarcana',x:'rnx',k:'rnk',load:'rnLoad',dbg:'RNDBG',
+ depoisTxt:'Depois de criar, escolha o equipamento e as magias na ficha (abas Combate, Magias e Personagem).',
+ passos:[
+ {id:'con',n:'Conceito',t:'Quem é o seu aventureiro?',d:'Comece pelo nome e pelo conceito: quem ele é e por que saiu de casa.',corpo:(c,H)=>conceito(c,H),feito:c=>!!String(c.nome||'').trim()},
+ {id:'org',n:'Origem',t:'Escolha a origem',d:'A origem é o povo do personagem. Ela soma +2 em um atributo e +1 em outro, à sua escolha, e algumas pedem uma variação (estirpe, tribo, bando...).',falta:'a origem',
+  corpo:(c,H)=>{const D=H.data();const L=D.org.map(o=>({v:o.id,n:o.n,k:o.her+' pontos de Herança',d:o.nt||'',m:[o.vt?o.vt+': '+o.vo.join(', '):'']}));
+   return H.cards(L,{key:'org',passo:'org'})+(H.PK.org?H.sec('Escolhas da origem','cfrd')+H.ph({f:'orv'})+H.ph({f:'ob.',pre:1}):'')},
+  feito:(c,H)=>{if(!H.PK.org)return false;const o=(H.data().org||[]).find(x=>x.id===c.org);return !(o&&o.vt&&!c.orv)&&!!(c.ob&&c.ob[0]&&c.ob[1])}},
+ {id:'reg',n:'Região',t:'De onde você vem?',d:'A região é a terra natal do personagem em Runeterra. Ela dá pontos de Herança e idiomas, e muda como as pessoas o veem.',falta:'a região',
+  corpo:(c,H)=>{const D=H.data();return H.cards(D.reg.map(r=>({v:r,n:r,d:RNREG[r]||''})),{key:'reg',passo:'reg'})}},
+ {id:'cls',n:'Classe',t:'Escolha a classe',d:'A classe diz como você luta, o dado de vida, as salvaguardas e as perícias. A subclasse já é escolhida no 1º nível.',falta:'a classe e a subclasse',
+  corpo:(c,H)=>{const D=H.data();const L=D.cls.map(k=>({v:k.id,n:k.n,k:'Dado de vida d'+k.dv+' · salvaguarda '+[...(k.sv||[])].map(a=>RNA[a]).join(', ')+(k.svc?' + '+k.svc.map(a=>RNA[a]).join(' ou '):''),d:(k.sub?k.sub[0]+': '+k.sub[1].map(x=>x[0]).join(', '):''),m:['Armaduras: '+k.arm,'Armas: '+k.wp,'Perícias: '+k.pk[0]+' entre '+k.pk[1].join(', ')]}));const K=H.PK.cls&&rnCls(c);
+   return H.cards(L,{key:'cls.0.id',passo:'cls'})+(K?H.sec('Subclasse e 1º nível','cfrd')+H.ph({f:'cls.0.sub'})+H.ph({f:'svc'})+H.ph({tab:'cls',box:new RegExp('^'+reEsc(K.n)+'\\b')}):'')},
+  feito:(c,H)=>{const K=rnCls(c);return !!H.PK.cls&&!!(c.cls[0]&&c.cls[0].sub)&&!(K&&K.svc&&!c.svc)}},
+ {id:'atr',n:'Atributos',t:'Distribua os atributos',d:'Você tem 27 pontos. Cada atributo vai de 8 a 15 antes da origem (ou role 4d6 tirando o menor, se o mestre deixar). O bônus da origem entra sozinho.',falta:'os atributos',
+  corpo:(c,H)=>H.ph({box:/^Atributos/}),feito:c=>Object.values(c.a).some(v=>+v!==8)},
+ {id:'per',n:'Passado e perícias',t:'Passado, perícias e Heranças',d:'Marque P (proficiente) nas perícias da classe e escreva o passado e as Heranças do personagem.',falta:'as perícias',
+  corpo:(c,H)=>{const K=rnCls(c);return (K?H.hint('<b>'+E(K.n)+':</b> escolha '+K.pk[0]+' entre '+E(K.pk[1].join(', '))+'.'):'')+H.ph({f:'pas'})+H.ph({tab:'per',box:/^Perícias/})+H.ph({tab:'per',box:/^Proficiências/})},
+  feito:c=>{const K=rnCls(c);const n=K?K.pk[0]:2;return Object.values(c.pk||{}).filter(x=>x&&x.p).length>=n}},
+ {id:'run',n:'Natureza Rúnica',t:'Natureza Rúnica',d:'Escolha um Pulso Rúnico (a cor do seu poder) e uma Runa.',falta:'o Pulso e a Runa',
+  corpo:(c,H)=>H.ph({tab:'run',box:/^(Natureza Rúnica|Runas)/}),feito:c=>!!c.pulso&&(c.runas||[]).some(r=>r&&r.n)},
+ REVP],
+ resumo:(c,H)=>{const R=H.calc()||{},K=rnCls(c),o=(H.data().org||[]).find(x=>x.id===c.org);
+  return [['Personagem',c.nome||'Sem nome',[o&&o.n,K&&K.n+' '+(R.nv||1),c.reg].filter(Boolean).join(' · ')],['Vida e defesa',(R.pvMax||'—')+' PV · CA '+(R.ca!=null?R.ca:'—')],['Atributos',Object.keys(RNA).map(a=>a.toUpperCase()+' '+(R.a?R.a[a]:c.a[a])).join(' · ')],['Subclasse',(c.cls[0]&&c.cls[0].sub)||'—']]}});
+
+// ---------- Fabula Ultima ----------
+const FUA={dex:'Destreza',ins:'Astúcia',mig:'Vigor',wlp:'Vontade'};
+const fuNv=c=>(c.cls||[]).reduce((a,x)=>a+(+x.nv||0),0);
+const FU=MOD({id:'fu',titulo:'Fabula Ultima',x:'ux',k:'uk',load:'fuLoad',dbg:'FUDBG',
+ depoisTxt:'Depois de criar, escolha armas, armadura e itens na ficha (aba Combate).',
+ passos:[
+ {id:'con',n:'Conceito',t:'Quem é o seu herói?',d:'Comece pelo nome e pelos pronomes do personagem.',corpo:(c,H)=>conceito(c,H,H.ph({f:'pron'})),feito:c=>!!String(c.nome||'').trim()},
+ {id:'ide',n:'Identidade',t:'Identidade, Tema e Origem',d:'Três frases que contam quem é o herói. Identidade: o que ele é ("cavaleira caída em desgraça"). Tema: o sentimento que o move (Raiva, Esperança, Dever, Vingança...). Origem: de onde ele vem ("vila de pescadores do norte").',falta:'a identidade',
+  corpo:(c,H)=>`<div class="cfw-f">${H.ph({f:'ident'})}${H.ph({f:'tema'})}${H.ph({f:'orig'})}</div>`,feito:c=>!!(c.ident&&c.tema&&c.orig)},
+ {id:'cls',n:'Classes',t:'Escolha as classes',d:'O herói começa no nível 5, dividido em duas ou três classes (por exemplo, 3 em uma e 2 em outra). Toque nos cartões para escolher; depois ajuste os níveis abaixo.',falta:'as classes',
+  corpo:(c,H)=>{const D=H.data();const L=D.cls.map(k=>({v:k.id,n:k.n,d:k.d,k:Object.entries(k.fb||{}).map(([a,b])=>({hp:'PV',mp:'PM',ip:'PI'}[a]||a)+' +'+b).join(' · '),m:[(k.sk||[]).map(x=>x.n).join(', ')]}));
+   return H.cards(L,{key:'cls.0.id',passo:'cls',sels:(c.cls||[]).map(x=>x.id)})+(H.PK.cls?H.hint('Níveis somados: <b>'+fuNv(c)+' de 5</b>. '+((c.cls||[]).length<2?'Escolha pelo menos duas classes.':''),fuNv(c)!==5||(c.cls||[]).length<2)+H.ph({tab:'cls',box:/./}):'')},
+  por:(c,v,H)=>{if((c.cls||[]).some(x=>x.id===v))return;const n=(c.cls||[]).length||1;const i=H.PK.cls?((H.PK.fuS||0)%n):0;H.por('cls.'+i+'.id',v,'cls');H.PK.fuS=i+1},
+  feito:(c,H)=>!!H.PK.cls&&(c.cls||[]).length>=2&&fuNv(c)===5},
+ {id:'hab',n:'Habilidades',t:'Habilidades de classe',d:'Cada nível de classe dá uma habilidade daquela classe. A soma dos níveis das habilidades tem de bater com o nível da classe, e cada habilidade tem um máximo.',
+  corpo:(c,H)=>{H.PK.hab=1;return H.ph({tab:'cls',box:/./})},feito:(c,H)=>!!H.PK.hab},
+ {id:'atr',n:'Atributos',t:'Escolha os atributos',d:'Os atributos são dados. Escolha um perfil: Faz-tudo (d8, d8, d8, d8), Mediano (d10, d8, d8, d6) ou Especialista (d10, d10, d6, d6). Depois toque no dado de cada atributo.',falta:'os atributos',
+  corpo:(c,H)=>{H.PK.atr=1;return H.ph({box:/^Atributos/})},feito:(c,H)=>!!H.PK.atr},
+ {id:'laco',n:'Laços',t:'Laços (opcional)',d:'Laços são as relações do herói com outras pessoas, com 1 a 3 emoções cada (admiração, lealdade, afeto, inferioridade, desconfiança, ódio). Você pode ter até seis.',opc:1,
+  corpo:(c,H)=>H.ph({tab:'laco',box:/^Laços/})},
+ REVP],
+ resumo:(c,H)=>{const R=H.calc()||{},D=H.data();
+  return [['Personagem',c.nome||'Sem nome',(c.cls||[]).map(x=>((D.cls||[]).find(k=>k.id===x.id)||{}).n+' '+x.nv).join(' · ')],['Vida, mente e inventário',(R.hpMax||'—')+' PV · '+(R.mpMax||'—')+' PM · '+(R.ipMax||'—')+' PI','Defesa '+(R.def||'—')+' · Defesa mágica '+(R.mdef||'—')],
+   ['Atributos',Object.keys(FUA).map(a=>FUA[a]+' d'+c.a[a]).join(' · ')],['Identidade',c.ident||'—',[c.tema,c.orig].filter(Boolean).join(' · ')]]}});
+
+// ---------- Feiticeiros & Maldições ----------
+const FMA={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',pre:'Presença'};
+const FM=MOD({id:'fm',titulo:'Feiticeiros & Maldições',x:'fx',k:'fk',dbg:'FMDBG',
+ depoisTxt:'Depois de criar, escolha habilidades, talentos e itens na ficha (abas Habilidades e Registro).',
+ passos:[
+ {id:'con',n:'Conceito',t:'Quem é o seu feiticeiro?',d:'Comece pelo nome. Pense também em como ele lida com as maldições: por dever, vingança, curiosidade...',corpo:(c,H)=>conceito(c,H),feito:c=>!!String(c.nome||'').trim()},
+ {id:'ori',n:'Origem',t:'Escolha a origem',d:'A origem diz como o personagem ganhou a energia amaldiçoada. Ela dá bônus em atributos e habilidades próprias.',falta:'a origem',
+  corpo:(c,H)=>{const L=(W.FMD.ori||[]).map(o=>({v:o.k,n:o.n,d:corta(o.d,240),m:[corta((o.c||[])[0]||'',160)]}));
+   return H.cards(L,{key:'origem',passo:'ori'})+(H.PK.ori?H.sec('O que a origem dá','cfrd')+H.ph({f:'cla'})+H.ph({box:/^Origem:/}):'')},
+  feito:(c,H)=>!!H.PK.ori&&!(c.origem==='her'&&!c.cla)},
+ {id:'esp',n:'Especialização',t:'Escolha a especialização',d:'A especialização é o seu estilo de feiticeiro: diz os pontos de vida, a energia, os treinos e as habilidades base.',falta:'a especialização',
+  corpo:(c,H)=>{const S=W.FMD.sp||{};const L=Object.keys(S).map(k=>{const x=S[k];let off=false,why='';if(c.origem==='rst'&&k!=='res'){off=true;why='A origem Restringido só pode ser Restringido.'}else if(c.origem!=='rst'&&k==='res'){off=true;why='Só a origem Restringido tem esta especialização.'}else if(c.origem==='sem'&&k==='et'){off=true;why='Sem Técnica não pode ser Especialista em Técnica.'}
+    return {v:k,n:x.n,d:corta(x.d,220),k:'PV '+x.pv1+' + Con no 1º nível · Energia '+x.pe,m:[corta(x.tr,170)],off,why}});
+   return H.cards(L,{key:'esp',passo:'esp'})+(H.PK.esp?H.sec('Habilidades base','cfrd')+H.ph({tab:'hab',box:/^Habilidades base/}):'')}},
+ {id:'atr',n:'Atributos',t:'Distribua os atributos',d:'Compra de 17 pontos, de 8 a 15 (ou valores fixos, ou 4d6, se o mestre deixar). O bônus da origem vai no campo "Bônus" de cada atributo: a ficha não soma sozinha. Escolha também o atributo-chave e o da técnica.',falta:'os atributos',
+  corpo:(c,H)=>{const R=H.calc()||{};return H.hint('Pontos gastos: <b>'+(R.buy||0)+' de 17</b>.')+H.ph({box:/^Atributos/})+H.ph({box:/^Jujutsu/})},feito:(c,H)=>{const R=H.calc()||{};return (R.buy||0)>=17||!!c.semlim}},
+ {id:'per',n:'Perícias',t:'Perícias e testes de resistência',d:'Marque T (treinado) nos testes de resistência e nas perícias que a especialização dá.',falta:'as perícias',
+  corpo:(c,H)=>{const x=(W.FMD.sp||{})[c.esp];return (x?H.hint('<b>'+E(x.n)+':</b> '+E(x.tr)):'')+H.ph({tab:'per',box:/^(Testes de resistência|Perícias)/})},
+  feito:c=>Object.values(c.pk||{}).some(x=>x&&x.t)},
+ {id:'tec',n:'Técnica',t:'Técnica amaldiçoada',d:'Dê nome e descreva a técnica do personagem: o poder único que ele tem. Combine com o mestre o que ela faz.',se:c=>c.origem!=='sem'&&c.origem!=='rst',falta:'a técnica',
+  corpo:(c,H)=>H.ph({tab:'tec',box:/^Técnica amaldiçoada/}),feito:c=>!!(c.tec&&c.tec.n)},
+ REVP],
+ resumo:(c,H)=>{const R=H.calc()||{},o=(W.FMD.ori||[]).find(x=>x.k===c.origem),x=(W.FMD.sp||{})[c.esp];
+  return [['Personagem',c.nome||'Sem nome',[o&&o.n,x&&x.n].filter(Boolean).join(' · ')],['Vida e energia',(R.pvMax||'—')+' PV · '+(R.peMax||'—')+' '+(R.peN||'PE'),'Defesa '+(R.def!=null?R.def:'—')],['Atributos',Object.keys(FMA).map(a=>a.slice(0,3).toUpperCase()+' '+(R.a?R.a[a]:c.a[a])).join(' · ')],['Técnica',(c.tec&&c.tec.n)||'—']]}});
+// ---------- Clarissima Luceat ----------
+const CLA={vit:'Vitalidade',ref:'Reflexo',int:'Inteligência',car:'Carisma',for:'Fortitude'};
+const clD=()=>{try{return CLDBG.D}catch(e){return null}};
+const CL=MOD({id:'cl',titulo:'Clarissima Luceat',x:'clx',k:'clk',dbg:'CLDBG',
+ depoisTxt:'Depois de criar, escolha armas, armadura e itens na ficha (aba Itens).',
+ passos:[
+ {id:'con',n:'Conceito',t:'Quem é o seu personagem?',d:'Comece pelo nome. Pense também no que ele fazia antes de a aventura começar.',corpo:(c,H)=>conceito(c,H),feito:c=>!!String(c.nome||'').trim()},
+ {id:'ori',n:'Origem',t:'Escolha a origem',d:'A origem é a vida que o personagem levava antes. Cada uma dá um dom próprio.',falta:'a origem',
+  corpo:(c,H)=>H.cards(clD().origens.map(o=>({v:o.n,n:o.n,k:o.h+': '+o.e,d:o.d})),{key:'origem',passo:'ori'}),
+  por:(c,v)=>{const i=clD().origens.findIndex(o=>o.n===v);if(i>=0)CLDBG.pick('ori','ori',{i:String(i)})}},
+ {id:'cls',n:'Classe',t:'Escolha a classe',d:'A classe diz o papel do personagem no grupo, a vida, a mana, a defesa e as habilidades. Os atributos-chave ganham +2 pontos de perícia.',falta:'a classe',
+  corpo:(c,H)=>{const L=clD().classes.map(k=>({v:k.id,n:k.n,d:k.papel,k:'PV '+k.hp[0]+' · MP '+k.mp[0]+' · Atributos-chave: '+k.ch.map(a=>CLA[a]).join(' e '),m:[k.trn+': '+k.tr,(k.ini||[]).map(h=>h.n).join(', ')]}));
+   return H.cards(L,{key:'cls',passo:'cls'})+(H.PK.cls&&c.cls?H.sec('O que a classe dá','cfrd')+H.ph({tab:'hab',box:/^(Traço|Habilidades iniciais)/}):'')},
+  por:(c,v)=>CLDBG.pick('cls','cls',{id:v})},
+ {id:'atr',n:'Atributos',t:'Distribua os atributos',d:'Os cinco atributos começam em 1 e você tem mais 3 pontos. Cada um vai de 0 a 5. Deixar um atributo em 0 é permitido, mas dá penalidade.',falta:'os atributos',
+  corpo:(c,H)=>{const R=H.calc()||{};const K=(clD().classes||[]).find(k=>k.id===c.cls);return H.hint('Pontos para distribuir: <b>'+(R.atrLeft!=null?R.atrLeft:3)+'</b>.',R.atrLeft<0)+(K?H.hint('Para <b>'+E(K.n)+'</b>, os atributos-chave são <b>'+K.ch.map(a=>CLA[a]).join(' e ')+'</b>.'):'')+H.ph({box:/^Atributos/})},
+  feito:(c,H)=>{const R=H.calc()||{};return R.atrLeft===0||!!c.semlim}},
+ {id:'per',n:'Perícias',t:'Distribua as perícias',d:'Cada ponto de atributo dá 2 pontos de perícia, para usar só nas perícias daquele atributo. Os atributos-chave da classe dão +2.',falta:'as perícias',
+  corpo:(c,H)=>{const R=H.calc()||{},P=R.pool||{},G=R.spent||{};return H.hint(Object.keys(CLA).map(a=>CLA[a]+': <b>'+(G[a]||0)+' de '+(P[a]||0)+'</b>').join(' · '))+H.ph({tab:'per',box:/./})},
+  feito:(c,H)=>{const R=H.calc()||{},P=R.pool||{},G=R.spent||{};return Object.keys(P).length>0&&Object.keys(P).every(a=>(G[a]||0)>=P[a])}},
+ {id:'mag',n:'Energia e magias',t:'Energia e magias (opcional)',d:'A energia é a fonte de magia do personagem: Luz, Vida, Desejo ou Esperança. Só o Místico conjura no 1º nível e começa com 3 magias; as outras classes conjuram a partir do 3º.',opc:1,
+  corpo:(c,H)=>H.hint((clD().escolas||[]).map(e=>'<b>'+E(e.n)+':</b> '+E(e.d)).join('<br>'))+H.ph({tab:'mag',box:/^(Energia|Magias)/})},
+ REVP],
+ resumo:(c,H)=>{const R=H.calc()||{},K=(clD().classes||[]).find(k=>k.id===c.cls);
+  return [['Personagem',c.nome||'Sem nome',[c.origem,K&&K.n].filter(Boolean).join(' · ')],['Vida e mana',(R.hp||'—')+' PV · '+(R.mp||'—')+' MP','Defesa '+(R.df||'—')],['Atributos',Object.keys(CLA).map(a=>CLA[a]+' '+c.atr[a]).join(' · ')]]}});
+
+// ---------- Ordem Paranormal ----------
+const OPA={agi:'Agilidade',for:'Força',int:'Intelecto',pre:'Presença',vig:'Vigor'};
+const opD=()=>{try{return OPDBG.D}catch(e){return null}};
+const opOn=x=>{try{return OPDBG.on(x)}catch(e){return true}};
+const opSk=id=>{const s=(opD().sk||[]).find(x=>x.id===id);return s?s.n:id};
+const OP=MOD({id:'op',titulo:'Ordem Paranormal',x:'ox',k:'ok',dbg:'OPDBG',
+ depoisTxt:'Depois de criar, escolha equipamento e poderes na ficha (abas Itens e Poderes). A trilha só chega em NEX 10%.',
+ passos:[
+ {id:'con',n:'Conceito',t:'Quem é o seu agente?',d:'Comece pelo nome. Pense em como ele descobriu o paranormal e por que entrou na Ordem.',corpo:(c,H)=>conceito(c,H),feito:c=>!!String(c.nome||'').trim()},
+ {id:'ori',n:'Origem',t:'Escolha a origem',d:'A origem é o que o agente fazia antes da Ordem. Ela treina duas perícias e dá um poder.',falta:'a origem',
+  corpo:(c,H)=>H.cards(opD().origens.filter(opOn).map(o=>({v:o.n,n:o.n,k:o.skPairs?o.skPairs.map(g=>g.map(opSk).join(' e ')).join(' ou '):o.sk.length?o.sk.map(opSk).join(', '):'Duas perícias à escolha do mestre',d:o.p+': '+o.d})),{key:'origem',passo:'ori'}),
+  por:(c,v)=>OPDBG.pick('ori','ori',{n:v})},
+ {id:'cls',n:'Classe',t:'Escolha a classe',d:'A classe diz como o agente enfrenta o paranormal: na luta, no conhecimento ou nos rituais.',falta:'a classe',
+  corpo:(c,H)=>{const L=opD().classes.filter(opOn).map(k=>({v:k.id,n:k.n,k:'PV '+k.pv[0]+' + Vigor · PE '+k.pe[0]+' + Presença · Sanidade '+k.san[0],d:k.stage?(k.nota||''):k.prof,m:[(k.hab||[]).filter(h=>h[0]===5).map(h=>h[1]+': '+h[2]).join(' ')]}));
+   return H.cards(L,{key:'cls',passo:'cls'})},
+  por:(c,v)=>OPDBG.pick('cls','cls',{id:v})},
+ {id:'atr',n:'Atributos',t:'Distribua os atributos',d:'Todos começam em 1 e você tem 4 pontos (3 no Sobrevivente). No começo, o máximo é 3. Você pode baixar um único atributo para 0 e ganhar 1 ponto.',falta:'os atributos',
+  corpo:(c,H)=>{const R=H.calc()||{};return H.hint('Pontos usados: <b>'+(R.ptUsed||0)+' de '+(R.ptTot||4)+'</b>.',(R.ptUsed||0)>(R.ptTot||4))+H.ph({box:/^Atributos/})},
+  feito:(c,H)=>{const R=H.calc()||{};return (R.ptUsed||0)>=(R.ptTot||4)||!!c.semlim}},
+ {id:'per',n:'Perícias',t:'Escolha as perícias',d:'As perícias da origem e da classe já vêm treinadas. Depois, treine as perícias livres: Combatente 1, Especialista 7, Ocultista 3 e Sobrevivente 1, mais o seu Intelecto. O Combatente também escolhe uma de cada par.',falta:'as perícias',
+  corpo:(c,H)=>{const R=H.calc()||{};return H.hint('Perícias livres treinadas: <b>'+(R.skUsed||0)+' de '+(R.skFree||0)+'</b>.')+H.ph({tab:'per',box:/^Perícias/})},
+  feito:(c,H)=>{const R=H.calc()||{};return !!c.cls&&(R.skUsed||0)>=(R.skFree||0)&&!(R.escSel||[]).some(x=>!x)}},
+ {id:'rit',n:'Rituais',t:'Escolha os rituais',d:'O Ocultista começa com 3 rituais de 1º círculo. Toque em adicionar ritual para ver a lista com o que cada um faz.',se:c=>c.cls==='ocu',falta:'os rituais',
+  corpo:(c,H)=>H.hint('Rituais escolhidos: <b>'+(c.rit||[]).length+' de 3</b>.')+H.ph({tab:'rit',box:/^Rituais/}),feito:c=>(c.rit||[]).length>=3},
+ REVP],
+ resumo:(c,H)=>{const R=H.calc()||{},K=(opD().classes||[]).find(k=>k.id===c.cls),M=R.max||{};
+  return [['Agente',c.nome||'Sem nome',[c.origem,K&&K.n].filter(Boolean).join(' · ')],['Vida, esforço e sanidade',(M.pv||'—')+' PV · '+(M.pe||'—')+' PE'+(R.semsan?'':' · '+(M.san||'—')+' SAN'),'Defesa '+(R.df||'—')],['Atributos',Object.keys(OPA).map(a=>OPA[a]+' '+c.at[a]).join(' · ')]]}});
+
+// ---------- A Ruptura ----------
+const RUA={for:'Força',int:'Inteligência',vig:'Vigor',men:'Mental',soc:'Social',vel:'Velocidade'};
+const rupD=()=>{try{return RUPDBG.D}catch(e){return null}};
+const rupSk=id=>{for(const g of rupD().sk||[])for(const s of g.s)if(s.id===id)return s.n;return id};
+const RUP=MOD({id:'rup',titulo:'A Ruptura',x:'rx',k:'rk',dbg:'RUPDBG',
+ depoisTxt:'Depois de criar, escolha itens, truques e rituais na ficha (abas Itens e Rituais).',
+ passos:[
+ {id:'con',n:'Conceito',t:'Quem é o seu personagem?',d:'Comece pelo nome. Pense em onde ele estava quando a Ruptura aconteceu.',corpo:(c,H)=>conceito(c,H),feito:c=>!!String(c.nome||'').trim()},
+ {id:'mar',n:'Humano ou marcado',t:'Humano ou marcado pela Ruptura?',d:'Quem é completamente humano tem 3 pontos de atributo. Quem foi marcado pela Ruptura tem só 1 ponto e −1 em Social, mas ganha uma habilidade aleatória da Ruptura.',falta:'humano ou marcado',
+  corpo:(c,H)=>H.cards([{v:'0',n:'Completamente humano',k:'3 pontos de atributo',d:'Nada mudou em você... por enquanto.'},{v:'1',n:'Marcado pela Ruptura',k:'1 ponto de atributo · −1 em Social',d:'A Ruptura deixou uma marca em você e uma habilidade estranha, sorteada.',off:c.origem==='Marcado pela Ruptura',why:'A origem Marcado pela Ruptura já faz isso.'}],{key:'mr',passo:'mar'}),
+  por:(c,v)=>{if(String(c.mr?1:0)!==v){const b=[...document.querySelectorAll('[data-rx="mr"]')].find(fora);if(b)semAnim(()=>b.click());else c.mr=+v}}},
+ {id:'ori',n:'Origem',t:'Escolha a origem',d:'A origem é quem o personagem era antes. Ela dá uma habilidade, perícias treinadas e itens.',falta:'a origem',
+  corpo:(c,H)=>H.cards(rupD().origens.map(o=>({v:o.n,n:o.n,k:o.h+(o.c?' · '+o.c+' PE':''),d:corta(o.d,200),m:[o.h+': '+o.e,'Perícias: '+(o.p||[]).map(rupSk).join(', ')],off:!!c.mr&&o.n==='Marcado pela Ruptura',why:'Você já escolheu ser marcado no passo anterior.'})),{key:'origem',passo:'ori'}),
+  por:(c,v)=>{const i=rupD().origens.findIndex(o=>o.n===v);if(i>=0)RUPDBG.pick('ori','ori',{i:String(i)})}},
+ {id:'cls',n:'Classe',t:'Escolha a classe',d:'A classe diz a vida, a sanidade, o esforço e as habilidades. Depois de escolher, escolha também a subclasse.',falta:'a classe',
+  corpo:(c,H)=>{const L=rupD().classes.map(k=>({v:k.id,n:k.n,k:'PV '+k.pv[0]+' · Sanidade '+k.san[0]+' · PE '+k.pe,d:k.prof,m:['Treinadas: '+(k.fx||[]).map(rupSk).join(', '),'Subclasses: '+(k.sub||[]).join(', ')]}));
+   return H.cards(L,{key:'kl.0.id',passo:'cls'})+(H.PK.cls&&c.kl.length?H.sec('Subclasse e habilidades','cfrd')+H.ph({box:/^Classes/}):'')},
+  por:(c,v)=>RUPDBG.pick('cls','cls',{id:v},{ki:c.kl.length?0:-1}),feito:(c,H)=>!!H.PK.cls&&c.kl.length>0},
+ {id:'atr',n:'Atributos',t:'Role os atributos',d:'Role 2d6 para cada atributo e fique com o maior dado. Depois, some os pontos extras onde quiser. Até o nível 5, um atributo vai até 9.',falta:'os atributos',
+  corpo:(c,H)=>{const R=H.calc()||{};return H.hint('Pontos extras para distribuir: <b>'+(R.ptLeft!=null?R.ptLeft:0)+'</b>.')+H.ph({box:/^Atributos/})},
+  feito:(c,H)=>{const R=H.calc()||{};return Object.values(c.rol||{}).every(v=>+v>0)&&(R.ptLeft||0)<=0}},
+ {id:'per',n:'Perícias',t:'Escolha as perícias',d:'Escolha 3 perícias da lista da sua classe e 1 livre de outra classe. As da origem já vêm treinadas.',falta:'as perícias',
+  corpo:(c,H)=>H.ph({tab:'per',box:/^Perícias da classe/,vazio:H.hint('Escolha a classe primeiro.',1)}),feito:c=>(c.ps||[]).length>=3},
+ REVP],
+ resumo:(c,H)=>{const R=H.calc()||{},M=R.max||{},K=(rupD().classes||[]).find(k=>c.kl[0]&&k.id===c.kl[0].id);
+  return [['Personagem',c.nome||'Sem nome',[c.origem,K&&K.n,c.mr?'Marcado':'Humano'].filter(Boolean).join(' · ')],['Vida e sanidade',(M.pv||'—')+' PV · '+(M.san||'—')+' SAN','Defesa '+(R.df||'—')],['Atributos',Object.keys(RUA).map(a=>RUA[a]+' '+((R.tot||{})[a]||0)).join(' · ')]]}});
+//SISTEMAS_AQUI
+const WZ={t20:T20,dnd:DND,ij:IJ,rn:RN,fu:FU,fm:FM,cl:CL,op:OP,rup:RUP};
 W.fcCriadorWZ=WZ;
 
 const abrir=()=>{if(S&&P){P.hidden=false;return}inicio()};abrir.real=1;

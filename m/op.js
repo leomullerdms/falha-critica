@@ -722,7 +722,8 @@ window.opPC={id:'op',key:'fc_pcdock_op',on:()=>typeof SYS!=='undefined'&&SYS==='
  body:k=>{const R=opCalc(oc);return k==='geral'?oGeral(oc,R):k==='com'?oCom(oc,R):k==='per'?oPer(oc,R):k==='pod'?oPod(oc,R):k==='rit'?oRit(oc,R):oItn(oc,R)}};
 window.opRefresh=()=>{if(oc)oRender()};
 window.opHome=opHome;window.opBack=opBack;window.opSheetOpen=()=>!!oc;window.opReset=()=>{oc=null;oPopClose()};window.opCur=()=>oc;
-window.OPDBG={get c(){return oc},get t(){return OT},calc:c=>opCalc(c||oc),fix:opFix,wInfo:(i)=>wInfo(oc,opCalc(oc),oc.it[i])};
+window.OPDBG={get c(){return oc},get t(){return OT},calc:c=>opCalc(c||oc),fix:opFix,wInfo:(i)=>wInfo(oc,opCalc(oc),oc.it[i]),get D(){return D},
+ on,get cfg(){return OCF},pick:(t,a,d,o)=>{OP=Object.assign({t,q:'',i:-1,src:'',g:'arma',draft:null},o||{});oPopAct(a,{dataset:d||{}})}};
 })();
 // ===== ORDEM PARANORMAL (fim) =====
 ;FCM.ok('op');

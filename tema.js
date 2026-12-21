@@ -282,7 +282,7 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
  // só com Início, Minhas fichas, Sistemas, Mesas e Mestre (o resto fica no menu das três barrinhas)
  const it=(k,l,i,o)=>`<button type="button" data-fxb="${k}"${o&&o.pc?' class="fx-pco"':''}>${i}<span>${l}</span>${o&&o.bt?'<em class="fx-bt">Beta</em>':''}${k==='ch'?'<i class="fx-nb" aria-hidden="true" hidden></i>':''}</button>`;
  bar.innerHTML=`<div class="fx-brand" aria-hidden="true"><b>Falha<br>Crítica</b></div>`+
-  [['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['b','Biblioteca',IC.book],['c','Comunidade',IC.users,{pc:1}],hasS('chat')&&['ch','Chat',IC.chat],['t','Ferramentas',IC.tool]]
+  [['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['b','Biblioteca',IC.book],['c','Comunidade',IC.users],hasS('chat')&&['ch','Chat',IC.chat],['t','Ferramentas',IC.tool]]
   .filter(Boolean).map(([k,l,i,o])=>it(k,l,i,o)).join('')+
   `<div class="fx-bfoot">${hasS('perfil')?it('pf','Configurações',IC.gear):''}${hasS('road')?`<button type="button" class="fx-pco fx-sobre" data-fxo="road">${IC.info}<span>Sobre o Falha Crítica</span></button>`:''}</div>`;
  D.body.appendChild(bar);chatBadge(G('fcChatUnread')?G('fcChatUnread')():0,true);

@@ -741,3 +741,6 @@ html.fxhub[data-fxv="ferr"] #app .hubg>.card.sys.gm{display:none!important}
 @media (max-width:900px){#fxfhd{grid-template-columns:auto minmax(0,1fr);gap:16px;margin:10px 10px 2px;padding:14px}.fxh-i{grid-column:1/-1}.fxh-p{width:96px;height:96px}.fxh-p span{font-size:42px}.fxh-t h2{font-size:27px}.fxh-s{font-size:15.5px}.fxh-o{margin:10px 0 6px}.fxh-d{font-size:13.5px}
  .fxh-i{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:6px 12px}.fxh-i div{grid-template-columns:18px auto minmax(0,1fr);gap:7px;padding:7px 0}.fxh-i div:nth-child(2){border-top:0}.fxh-i dt{font-size:12.5px}.fxh-i dd{font-size:13px}}
 html.fcx:not(.hubm):not(.fxapp) nav#nav{top:0}
+/* celular: seis itens na barra de baixo (Início, Minhas fichas, Biblioteca, Comunidade, Chat, Ferramentas) */
+@media (max-width:480px){html:not(.pc) #fxbar{padding-left:2px;padding-right:2px}html:not(.pc) #fxbar button{font-size:10.5px;gap:4px;letter-spacing:-.01em;white-space:nowrap}html:not(.pc) #fxbar button svg{width:24px;height:24px}}
+@media (max-width:360px){html:not(.pc) #fxbar button{font-size:9.5px}}

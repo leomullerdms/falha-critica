@@ -77,6 +77,23 @@ function tpl(k){const S={id:uid(),n:'',d:'',v:1,lv:{on:1,n:'Nível',min:1,max:20
   S.cat[hab.id]=[{id:uid(),n:'Golpe Poderoso',d:'Gaste 1 PM para causar +1d6 de dano no próximo ataque.',md:'ligar',fx:[{a:'dmg',v:'1d6'}],cr:S.rc[1].id,cv:'1',req:''},{id:uid(),n:'Vigor Extra',d:'Você é mais resistente que o normal.',md:'sempre',fx:[{a:'rc.'+S.rc[0].id,v:'NIVEL'}],req:'NIVEL >= 2'}];
   S.cat[it.id]=[{id:uid(),n:'Espada longa',d:'Arma corpo a corpo comum.',md:'equipar',fx:[],tt:'FOR',dn:'1d8 + FOR',q:1,p:2},{id:uid(),n:'Escudo',d:'+2 na Defesa enquanto estiver equipado.',md:'equipar',fx:[{a:'nu.'+S.nu[0].id,v:'2'}],q:1,p:3}];
   S.cat[mg.id]=[{id:uid(),n:'Raio de Fogo',d:'Um jato de chamas atinge um alvo próximo.',md:'sempre',fx:[],cr:S.rc[1].id,cv:'2',tt:'INT',dn:'2d6 + INT'}];
+  S.cat[hab.id].push({id:uid(),n:'Ataque Preciso',d:'Seus golpes acertam com mais facilidade.',md:'sempre',fx:[{a:'atk',v:'1'}],req:''},{id:uid(),n:'Pele Grossa',d:'Sua pele aguenta pancada.',md:'sempre',fx:[{a:'nu.'+S.nu[0].id,v:'1'}],req:''});
+  S.cat[mg.id].push({id:uid(),n:'Cura',d:'Toque um aliado para fechar ferimentos.',md:'sempre',fx:[],cr:S.rc[1].id,cv:'2',tt:'',dn:'2d8 + SAB'},{id:uid(),n:'Escudo Arcano',d:'Uma película de energia protege você.',md:'ligar',fx:[{a:'nu.'+S.nu[0].id,v:'4'}],cr:S.rc[1].id,cv:'1'});
+  const pe=n=>S.pe.find(x=>x.n===n).id,ab=S.cat[hab.id].map(x=>x.id);
+  S.ky=[{id:uid(),n:'Classe',op:[
+   {id:uid(),n:'Guerreiro',d:'Mestre das armas e da armadura.',fx:[{a:'rc.'+S.rc[0].id,v:'NIVEL × 2'}],tr:[pe('Atletismo'),pe('Fortitude')],gr:1,nv:[
+    {id:uid(),nv:1,n:'Treino com armas',d:'+1 em todos os ataques.',fx:[{a:'atk',v:'1'}],el:'',eq:0,eo:[]},
+    {id:uid(),nv:1,n:'Habilidade de guerreiro',d:'Escolha 1 habilidade.',fx:[],el:hab.id,eq:1,eo:[]},
+    {id:uid(),nv:3,n:'Habilidade de guerreiro',d:'Escolha mais 1 habilidade.',fx:[],el:hab.id,eq:1,eo:[]},
+    {id:uid(),nv:5,n:'Golpe Devastador',d:'+1d8 no dano de todos os ataques.',fx:[{a:'dmg',v:'1d8'}],el:'',eq:0,eo:[]}]},
+   {id:uid(),n:'Mago',d:'Estuda o arcano e lança magias.',fx:[{a:'rc.'+S.rc[1].id,v:'NIVEL × 2'}],tr:[pe('Conhecimento'),pe('Vontade')],gr:1,nv:[
+    {id:uid(),nv:1,n:'Magias iniciais',d:'Escolha 2 magias.',fx:[],el:mg.id,eq:2,eo:[]},
+    {id:uid(),nv:2,n:'Nova magia',d:'Escolha 1 magia.',fx:[],el:mg.id,eq:1,eo:[]},
+    {id:uid(),nv:4,n:'Mente afiada',d:'+2 em Inteligência.',fx:[{a:'at.'+a('INT'),v:'2'}],el:'',eq:0,eo:[]}]}]},
+   {id:uid(),n:'Raça',op:[
+   {id:uid(),n:'Humano',d:'Versáteis e ambiciosos.',fx:[],tr:[pe('Persuasão')],gr:1,nv:[{id:uid(),nv:1,n:'Talento humano',d:'Escolha 1 habilidade.',fx:[],el:hab.id,eq:1,eo:[]}]},
+   {id:uid(),n:'Anão',d:'Resistentes e teimosos.',fx:[{a:'at.'+a('CON'),v:'2'},{a:'nu.'+S.nu[2].id,v:'-3'}],tr:[pe('Fortitude')],gr:1,nv:[]},
+   {id:uid(),n:'Elfo',d:'Ágeis e atentos.',fx:[{a:'at.'+a('DES'),v:'2'}],tr:[pe('Percepção')],gr:1,nv:[]}]}];
   S.cd=[{id:uid(),n:'Caído',d:'−2 na Defesa.',fx:[{a:'nu.'+S.nu[0].id,v:'-2'}]},{id:uid(),n:'Abalado',d:'−2 em todos os testes.',fx:[{a:'tst',v:'-2'}]}]}
  else if(k==='pool'){S.n='Meu sistema de parada de dados';S.lv={on:0,n:'Nível',min:1,max:10};S.dd={tp:'pool',n:0,f:6,cr:0,fl:0,cm:'none',cx:2,al:5,ex:1};
   S.at=[ATR('Físico','FIS',{min:1,max:5,d:2}),ATR('Mente','MEN',{min:1,max:5,d:2}),ATR('Social','SOC',{min:1,max:5,d:2})];
@@ -95,7 +112,8 @@ function tpl(k){const S={id:uid(),n:'',d:'',v:1,lv:{on:1,n:'Nível',min:1,max:20
  return S}
 // conserta sistemas antigos/incompletos
 function sFix(S){S.lv=Object.assign({on:1,n:'Nível',min:1,max:20},S.lv||{});S.mod=Object.assign({tp:'igual',f:''},S.mod||{});S.dd=Object.assign({tp:'d20',n:1,f:20,cr:20,fl:1,cm:'mult',cx:2,al:5,ex:0},S.dd||{});
- ['at','pe','rc','nu','li','cd','tx','gr'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.gr.length)S.gr=[{n:'Destreinado',b:'0'}];if(!S.cat||typeof S.cat!=='object')S.cat={};
+ ['at','pe','rc','nu','li','cd','tx','gr','ky'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!Array.isArray(S.lay))S.lay=null;
+ S.ky.forEach(k=>{if(!Array.isArray(k.op))k.op=[];k.op.forEach(o=>{['fx','tr','nv'].forEach(x=>{if(!Array.isArray(o[x]))o[x]=[]});o.nv.forEach(g=>{if(!Array.isArray(g.fx))g.fx=[];if(!Array.isArray(g.eo))g.eo=[]})})});if(!S.gr.length)S.gr=[{n:'Destreinado',b:'0'}];if(!S.cat||typeof S.cat!=='object')S.cat={};
  S.li.forEach(l=>{if(!Array.isArray(S.cat[l.id]))S.cat[l.id]=[]});return S}
 const DTN={d20:'Um d20 + bônus (o maior resultado)',soma:'Soma de dados + bônus (ex.: 2d6, 3d6)',pool:'Parada de dados: conta sucessos',d100:'d100: tirar igual ou menos que o valor'};
 const MODN={igual:'O próprio valor',dnd:'(valor − 10) ÷ 2, como no D&D',metade:'Metade do valor',f:'Fórmula própria (use VALOR)'};
@@ -112,15 +130,17 @@ function names(S){const M=new Map();M.set('nivel',['nv']);
 const known=(S,extra)=>{const k=new Set(names(S).keys());(extra||[]).forEach(x=>k.add(x));return k};
 
 // ---------- ficha: cálculo ----------
-const cNew=S=>{const c={id:uid(),sis:'cs',csid:S.id,nome:'',jogador:'',nv:S.lv.min||1,at:{},gr:{},pb:{},r:{},li:{},cd:[],tx:{},notas:''};S.at.forEach(a=>{c.at[a.id]=num(a.d)});return c};
-const cFix=(c,S)=>{['at','gr','pb','r','li','tx'].forEach(k=>{if(!c[k]||typeof c[k]!=='object'||Array.isArray(c[k]))c[k]={}});if(!Array.isArray(c.cd))c.cd=[];
+const cNew=S=>{const c={id:uid(),sis:'cs',csid:S.id,nome:'',jogador:'',nv:S.lv.min||1,at:{},gr:{},pb:{},r:{},li:{},cd:[],tx:{},ky:{},notas:''};S.at.forEach(a=>{c.at[a.id]=num(a.d)});return c};
+const cFix=(c,S)=>{['at','gr','pb','r','li','tx','ky'].forEach(k=>{if(!c[k]||typeof c[k]!=='object'||Array.isArray(c[k]))c[k]={}});if(!Array.isArray(c.cd))c.cd=[];
  if(S){S.at.forEach(a=>{if(c.at[a.id]==null)c.at[a.id]=num(a.d)});S.li.forEach(l=>{if(!Array.isArray(c.li[l.id]))c.li[l.id]=[]})}c.nv=Math.round(num(c.nv))||1;return c};
 // entrada da ficha: do catálogo (cid) ou própria; o catálogo é lido do sistema, então mudanças do autor chegam na ficha
 const entOf=(S,lid,e)=>{if(e.cid){const b=(S.cat[lid]||[]).find(x=>x.id===e.cid);if(b)return Object.assign({},b,{_e:e,_cat:1})}return Object.assign({},e,{_e:e})};
 function calc(c,S){const M=names(S),memo={},busy={},errs=[];
  // efeitos ativos
  const FX=[];const act=(src,fx,q)=>{(fx||[]).forEach(f=>{if(f&&f.a)FX.push({src,a:f.a,v:f.v,q})})};
- S.li.forEach(l=>(c.li[l.id]||[]).forEach(e0=>{const e=entOf(S,l.id,e0);const md=e.md||'sempre';const on=md==='sempre'||(md==='ligar'&&e0.on)||(md==='equipar'&&e0.eq);if(on)act(e.n,e.fx)}));
+ const GN=gains(S),TR={};
+ S.ky.forEach(k=>{const o=optOf(S,c,k);if(!o)return;act(o.n,o.fx);(o.tr||[]).forEach(id=>{TR[id]=Math.max(TR[id]||0,o.gr==null?1:+o.gr)});(o.nv||[]).forEach(g=>{if(num(g.nv)<=c.nv)act(g.n||o.n,g.fx)})});
+ S.li.forEach(l=>(c.li[l.id]||[]).forEach(e0=>{if(e0.from&&GN[e0.from]&&num(GN[e0.from].g.nv)>c.nv)return;const e=entOf(S,l.id,e0);const md=e.md||'sempre';const on=md==='sempre'||(md==='ligar'&&e0.on)||(md==='equipar'&&e0.eq);if(on)act(e.n,e.fx)}));
  S.cd.forEach(d=>{if(c.cd.includes(d.id))act(d.n,d.fx)});
  const get=(n,raw)=>{const r=M.get(n);if(!r){return 0}return val(r[0],r[1])};
  const ev=(src,ctx)=>{if(!String(src||'').trim())return 0;try{const v=compile(src)(ctx||get);return isFinite(v)?v:0}catch(e){return 0}};
@@ -129,12 +149,12 @@ function calc(c,S){const M=names(S),memo={},busy={},errs=[];
   if(tp==='nv')v=c.nv;
   else if(tp==='av'){v=num(c.at[id])+fxSum('at.'+id)}
   else if(tp==='am'){const x=val('av',id),m=S.mod.tp;v=m==='dnd'?Math.floor((x-10)/2):m==='metade'?Math.floor(x/2):m==='f'?Math.floor(ev(S.mod.f,(n,r)=>n==='valor'?x:get(n,r))):x}
-  else if(tp==='pe'){const p=S.pe.find(x=>x.id===id);if(p){const g=S.gr[+c.gr[id]||0]||S.gr[0];v=(p.a?val('am',p.a):0)+Math.floor(ev(g&&g.b))+Math.round(num(c.pb[id]))+fxSum('pe.'+id)}}
+  else if(tp==='pe'){const p=S.pe.find(x=>x.id===id);if(p){const g=S.gr[Math.max(+c.gr[id]||0,TR[id]||0)]||S.gr[0];v=(p.a?val('am',p.a):0)+Math.floor(ev(g&&g.b))+Math.round(num(c.pb[id]))+fxSum('pe.'+id)}}
   else if(tp==='nu'){const x=S.nu.find(y=>y.id===id);if(x)v=Math.floor(ev(x.f))+fxSum('nu.'+id)}
   else if(tp==='rc'){const x=S.rc.find(y=>y.id===id);if(x)v=Math.max(0,Math.floor(ev(x.max))+fxSum('rc.'+id))}
   else if(tp==='ra'){const m=val('rc',id);v=c.r[id]==null?m:Math.round(num(c.r[id]))}
   delete busy[k];memo[k]=v;return v}
- const R={get,ev,val,FX,errs,fxSum,
+ const R={get,ev,val,FX,errs,fxSum,TR,
   tst:()=>fxSum('tst'),atk:()=>fxSum('atk'),
   dmgDice:()=>FX.filter(f=>f.a==='dmg'&&/d\d/i.test(String(f.v))).map(f=>String(f.v)),
   parts:a=>{const P=[];fxSum(a,P);return P}};
@@ -142,6 +162,11 @@ function calc(c,S){const M=names(S),memo={},busy={},errs=[];
  R.dmgX=()=>{const n=fxSum('dmg');return R.dmgDice().concat(n?[String(n)]:[])};
  return R}
 window.csCalc=calc;
+// classes, raças, origens… (categorias de escolha): opção escolhida na ficha e ganhos por nível
+const optOf=(S,c,k)=>{const id=c.ky&&c.ky[k.id];return id?(k.op||[]).find(o=>o.id===id)||null:null};
+const gains=S=>{const M={};(S.ky||[]).forEach(k=>(k.op||[]).forEach(o=>(o.nv||[]).forEach(g=>{M[g.id]={k,o,g}})));return M};
+// escolhas que faltam fazer (até o nível atual)
+function pend(c,S){const L=[];(S.ky||[]).forEach(k=>{const o=optOf(S,c,k);if(!o)return;(o.nv||[]).forEach(g=>{if(!g.el||num(g.eq)<=0||num(g.nv)>c.nv)return;const has=(c.li[g.el]||[]).filter(e=>e.from===g.id).length;if(has<num(g.eq))L.push({k,o,g,need:num(g.eq)-has})})});return L.sort((a,b)=>num(a.g.nv)-num(b.g.nv))}
 
 // ---------- rolagens ----------
 // teste com o dado do sistema; b = bônus (ou valor alvo, no d100; ou nº de dados, na parada)
@@ -169,7 +194,7 @@ const testLbl=(S,b)=>S.dd.tp==='pool'?b+(b===1?' dado':' dados'):S.dd.tp==='d100
 
 // ---------- estado da tela ----------
 // v: 'home' (lista de sistemas) · 'sys' (um sistema e suas fichas) · 'ed' (editor) · 'ficha'
-const V={v:'home',sid:'',ed:null,eds:'bas',dirty:false,arm:false,c:null,tab:'ficha',pk:null,upd:{}};
+const V={los:new Set(),v:'home',sid:'',ed:null,eds:'bas',dirty:false,arm:false,c:null,tab:'ficha',pk:null,upd:{}};
 const theme=on=>{const L=document.documentElement.classList;if(on){L.remove('hubm','cl','rup','op','fm','opr','dnd','ij','fu','rn')}L.toggle('csm',!!on)};
 const nav=(on,tabs)=>{const n=$$('#nav');if(!n)return;n.hidden=!on;n.classList.toggle('ynav',!!on);if(on){n.innerHTML=tabs.map(([k,l])=>`<button data-cs="tab" data-k="${k}" class="${V.tab===k?'on':''}">${E(l)}</button>`).join('');const b=n.querySelector('.on');if(b){const L=b.offsetLeft,W=b.offsetWidth;if(L<n.scrollLeft||L+W>n.scrollLeft+n.clientWidth)n.scrollLeft=Math.max(0,L-(n.clientWidth-W)/2)}}};
 const head=(t,bk)=>{const T=$$('#ttl');if(T)T.textContent=t;const b=$$('#bk');if(b){b.hidden=false;b.setAttribute('aria-label',bk||'Voltar')}};
@@ -224,6 +249,7 @@ function rulesH(S){const at=S.at.map(a=>`<li><b>${E(a.n)} (${E(a.s)})</b>: de ${
  <h4>Recursos</h4>${li(S.rc.map(r=>`<li><b>${E(r.n)} (${E(r.s)})</b> = ${E(r.max)} · ${E(RECN[r.rec||''])}</li>`))}
  <h4>Números calculados</h4>${li(S.nu.map(n=>`<li><b>${E(n.n)} (${E(n.s)})</b> = ${E(n.f)}</li>`))}
  ${S.li.map(l=>`<h4>${E(l.n)}</h4>${li((S.cat[l.id]||[]).map(x=>`<li><b>${E(x.n)}</b>${x.d?': '+E(x.d):''}${(x.fx||[]).length?' <i>('+x.fx.map(f=>E(fxTxt(S,f))).join('; ')+')</i>':''}${x.req?' <small>Pré-requisito: '+E(x.req)+'</small>':''}</li>`))}`).join('')}
+ ${S.ky.map(k=>`<h4>${E(k.n)}</h4>${li((k.op||[]).map(o=>`<li><b>${E(o.n)}</b>${o.d?': '+E(o.d):''}${(o.fx||[]).length?' <i>('+o.fx.map(f=>E(fxTxt(S,f))).join('; ')+')</i>':''}${(o.tr||[]).length?' <small>Treina: '+o.tr.map(id=>E((S.pe.find(p=>p.id===id)||{}).n||'')).join(', ')+'</small>':''}${(o.nv||[]).length?`<ul>${o.nv.map(g=>`<li>${E(S.lv.n)} ${E(g.nv)}: <b>${E(g.n||'')}</b>${g.d?' · '+E(g.d):''}</li>`).join('')}</ul>`:''}</li>`))}`).join('')}
  <h4>Condições</h4>${li(S.cd.map(d=>`<li><b>${E(d.n)}</b>${d.d?': '+E(d.d):''}</li>`))}</div>`}
 
 // ---------- alvos dos efeitos ----------
@@ -233,7 +259,7 @@ const tgN=(S,a)=>((targets(S).find(x=>x[0]===a)||[])[1])||'(escolha)';
 const fxTxt=(S,f)=>{const v=String(f.v||'').trim();const n=/^[-+]?\d+$/.test(v)?sg(+v):(/^[-−]/.test(v)?v:'+'+v);return n+' em '+tgN(S,f.a).replace(/^Atributo: |^Perícia: /,'').replace(/ \(número ou dado, ex\.: 1d6\)/,'')};
 
 // ---------- editor do sistema ----------
-const SECS=[['bas','Básico'],['at','Atributos'],['pe','Perícias'],['rc','Recursos'],['nu','Números'],['dd','Dados'],['li','Listas'],['cd','Condições'],['tx','Campos'],['tst','Testar']];
+const SECS=[['bas','Básico'],['at','Atributos'],['pe','Perícias'],['rc','Recursos'],['nu','Números'],['dd','Dados'],['li','Listas'],['ky','Classes e raças'],['cd','Condições'],['tx','Campos'],['ab','Abas da ficha'],['tst','Testar']];
 const pth=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 const setP=(o,p,v)=>{const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k],o);t[last]=v};
 const inp=(lb,p,o={})=>{const v=pth(V.ed,p);const err=o.f?fCheck(/\.(dn|v)$/.test(p)?diceSplit(v).f:v,known(V.ed,/^mod\.f$/.test(p)?['valor']:o.kx)):'';return `<div${o.cls?` class="${o.cls}"`:''}>${lb?`<label>${lb}${o.hint?` <small>${o.hint}</small>`:''}</label>`:''}${o.ta?`<textarea data-ce="${p}" rows="${o.ta}"${o.ph?` placeholder="${E(o.ph)}"`:''}${o.max?` maxlength="${o.max}"`:''}>${E(v)}</textarea>`:`<input data-ce="${p}"${o.n?' data-cn="1" type="number" inputmode="decimal"':''}${o.f?' data-cfm="1" autocapitalize="characters" spellcheck="false"':''} value="${E(v??'')}"${o.ph?` placeholder="${E(o.ph)}"`:''}${o.max?` maxlength="${o.max}"`:''} autocomplete="off">`}${o.f?`<small class="cserr" data-err="${p}">${E(err)}</small>`:''}</div>`};
@@ -260,7 +286,14 @@ function edR(){const S=V.ed;sFix(S);head(S.n||'Novo sistema','Voltar');nav(false
   ${D.tp==='d100'?`<div class="g2">${inp('Sucesso extremo até','dd.cr',{n:1,hint:'0 = um quinto do valor'})}${inp('Falha crítica a partir de','dd.fl',{n:1})}</div>`:''}
   ${D.tp!=='pool'?sel('No crítico, o dano','dd.cm',[['mult','Multiplica os dados'],['max','Fica no máximo'],['none','Não muda']]):''}${D.tp!=='pool'&&D.cm==='mult'?inp('Multiplicador','dd.cx',{n:1}):''}`,'Vantagem e desvantagem (botão no topo da ficha) funcionam em todos os tipos.')}
  else if(sec==='li'){h+=box('Listas da ficha',`${S.li.map((l,i)=>`<div class="csrow"><div class="g2">${inp('Nome da lista','li.'+i+'.n',{ph:'Habilidades, Itens, Magias…',max:30})}${S.li[i].inv?sel('Limite de carga','li.'+i+'.cap',[['','Sem limite']].concat(S.nu.map(n=>[n.id,n.n||n.s]))):'<div></div>'}</div>${chk('Tem quantidade e peso (inventário)','li.'+i+'.inv')}
-   <details class="ytoc csopen"${V.lo===l.id?' open':''} data-lo="${E(l.id)}"><summary>Opções prontas para os jogadores (${(S.cat[l.id]||[]).length})</summary>${(S.cat[l.id]||[]).map((x,j)=>entEd('cat.'+l.id+'.'+j,x,l,'cat.'+l.id,j)).join('')}<button type="button" class="btn csadd" data-cs="add" data-a="cat.${E(l.id)}">+ Opção</button></details>${rowX('li',i)}</div>`).join('')}<button type="button" class="btn csadd" data-cs="add" data-a="li">+ Lista</button>`,'Cada lista vira uma aba da ficha. Os jogadores escolhem das opções prontas ou escrevem as próprias.')+sigHelp(S)}
+   <details class="ytoc csopen"${V.los.has(l.id)?' open':''} data-lo="${E(l.id)}"><summary>Opções prontas para os jogadores (${(S.cat[l.id]||[]).length})</summary>${(S.cat[l.id]||[]).map((x,j)=>entEd('cat.'+l.id+'.'+j,x,l,'cat.'+l.id,j)).join('')}<button type="button" class="btn csadd" data-cs="add" data-a="cat.${E(l.id)}">+ Opção</button></details>${rowX('li',i)}</div>`).join('')}<button type="button" class="btn csadd" data-cs="add" data-a="li">+ Lista</button>`,'Cada lista vira uma aba da ficha. Os jogadores escolhem das opções prontas ou escrevem as próprias.')+sigHelp(S)}
+ else if(sec==='ky'){h+=box('Classes, raças e origens',`${S.ky.map((k,i)=>`<div class="csrow">${inp('Nome da categoria','ky.'+i+'.n',{ph:'Classe, Raça, Origem, Clã…',max:30})}
+   ${(k.op||[]).map((o,j)=>opEd('ky.'+i+'.op.'+j,o,'ky.'+i+'.op',j)).join('')}<button type="button" class="btn csadd" data-cs="add" data-a="ky.${i}.op">+ Opção de ${E(k.n||'categoria')}</button>${rowX('ky',i)}</div>`).join('')}<button type="button" class="btn csadd" data-cs="add" data-a="ky">+ Categoria</button>`,'Cada categoria vira uma escolha na ficha (ex.: Classe: Guerreiro ou Mago). A opção escolhida dá bônus, treina perícias e tem ganhos por nível. Nos ganhos, o jogador pode ter que escolher itens de uma lista, e a ficha pede isso ao subir de nível.')+sigHelp(S)}
+ else if(sec==='ab'){const cust=Array.isArray(S.lay);const L=cust?S.lay:defLay(S);const opts=blocks(S);
+  h+=box('Abas da ficha',`${cust?'':'<p class="ytip" style="margin-top:0">Agora a ficha usa a arrumação padrão. Toque em “Arrumar do meu jeito” para mudar as abas e a ordem dos blocos.</p>'}
+   ${L.map((t,i)=>`<div class="csrow">${cust?inp('Nome da aba','lay.'+i+'.n',{max:24}):`<b>${E(t.n)}</b>`}<ul class="csbl">${t.b.map((b,j)=>`<li><span>${E(blkN(S,b))}</span>${cust?rowX('lay.'+i+'.b',j):''}</li>`).join('')||'<li class="mut">Aba vazia</li>'}</ul>
+    ${cust?`<select data-csadd="lay.${i}.b" aria-label="Pôr um bloco nesta aba"><option value="">+ Pôr um bloco nesta aba…</option>${opts.map(([k,n])=>`<option value="${E(k)}">${E(n)}</option>`).join('')}</select>${rowX('lay',i)}`:''}</div>`).join('')}
+   ${cust?`<button type="button" class="btn csadd" data-cs="add" data-a="lay">+ Aba</button><button type="button" class="btn csadd" data-cs="laydef" style="margin-top:8px">Voltar ao padrão</button>`:`<button type="button" class="btn r csadd" data-cs="laycust">Arrumar do meu jeito</button>`}`,'Cada aba aparece no topo da ficha. Dentro dela, os blocos ficam na ordem que você escolher.')}
  else if(sec==='cd'){h+=box('Condições',`${S.cd.map((d,i)=>`<div class="csrow">${inp('Nome','cd.'+i+'.n',{ph:'Caído',max:30})}${inp('O que faz','cd.'+i+'.d',{ta:2,max:400})}${fxEd('cd.'+i,d.fx)}${rowX('cd',i)}</div>`).join('')}<button type="button" class="btn csadd" data-cs="add" data-a="cd">+ Condição</button>`,'Na ficha, o jogador liga e desliga. Os efeitos mudam os números enquanto estiverem ligados.')}
  else if(sec==='tx'){h+=box('Campos de texto',`${S.tx.map((t,i)=>`<div class="csrow"><div class="g2">${inp('Nome do campo','tx.'+i+'.n',{ph:'Raça, Classe, Origem…',max:30})}<div>${chk('Texto longo','tx.'+i+'.lg')}</div></div>${rowX('tx',i)}</div>`).join('')}<button type="button" class="btn csadd" data-cs="add" data-a="tx">+ Campo</button>`,'Campos livres que aparecem na ficha, como Raça, Classe ou Aparência.')}
  else if(sec==='tst'){const c=V.tc||(V.tc=cNew(S));cFix(c,S);const R=calc(c,S);const P=problems(S);
@@ -277,6 +310,25 @@ function entEd(base,x,l,arr,j){const S=V.ed;return `<div class="csent"><div clas
  <div class="g2">${inp('Teste',base+'.tt',{f:1,ph:'FOR, luta ou vazio',hint:'rola ao usar'})}${inp('Dano ou efeito rolado',base+'.dn',{f:1,ph:'1d8 + FOR',kx:[]})}</div>
  <div class="g2">${sel('Custo',base+'.cr',[['','Sem custo']].concat(S.rc.map(r=>[r.id,r.n||r.s])))}${x.cr?inp('Quanto',base+'.cv',{f:1,ph:'2'}):'<div></div>'}</div>
  ${inp('Pré-requisito',base+'.req',{f:1,ph:'NIVEL >= 3 e FOR >= 2',hint:'opcional'})}${fxEd(base,x.fx)}${rowX(arr,j)}</div>`}
+// editor de uma opção de categoria (ex.: a classe Guerreiro)
+function opEd(base,o,arr,j){const S=V.ed;const tr=o.tr||[];return `<details class="ytoc csopen"${V.los.has(o.id)?' open':''} data-lo="${E(o.id)}"><summary>${E(o.n||'Nova opção')}</summary>
+ <div class="g2">${inp('Nome',base+'.n',{max:40})}${sel('Treino que dá',base+'.gr',S.gr.map((g,k)=>[k,g.n]),{n:1})}</div>${inp('Descrição',base+'.d',{ta:2,max:1500})}
+ ${S.pe.length?`<label>Perícias treinadas</label><div class="cstrk">${S.pe.map(p=>`<button type="button" class="cschip${tr.includes(p.id)?' on':''}" data-cs="trk" data-a="${base}.tr" data-v="${E(p.id)}" aria-pressed="${tr.includes(p.id)}">${E(p.n||'?')}</button>`).join('')}</div>`:''}
+ ${fxEd(base,o.fx)}
+ <label style="margin-top:10px">Ganhos por nível</label>${(o.nv||[]).map((g,k)=>{const gb=base+'.nv.'+k;const lc=S.cat[g.el]||[];return `<div class="csent"><div class="g3">${inp(E(S.lv.n||'Nível'),gb+'.nv',{n:1})}${inp('Nome',gb+'.n',{cls:'csw2',max:60})}</div>${inp('O que ganha',gb+'.d',{ta:2,max:800})}${fxEd(gb,g.fx)}
+  <div class="g2">${sel('Escolher da lista',gb+'.el',[['','Não tem escolha']].concat(S.li.map(l=>[l.id,l.n])))}${g.el?inp('Quantas',gb+'.eq',{n:1}):'<div></div>'}</div>
+  ${g.el&&lc.length?`<label>Só destas opções <small>nenhuma marcada = qualquer uma</small></label><div class="cstrk">${lc.map(x=>`<button type="button" class="cschip${(g.eo||[]).includes(x.id)?' on':''}" data-cs="trk" data-a="${gb}.eo" data-v="${E(x.id)}">${E(x.n||'?')}</button>`).join('')}</div>`:''}${rowX(base+'.nv',k)}</div>`}).join('')}
+ <button type="button" class="btn csadd" data-cs="add" data-a="${base}.nv">+ Ganho por nível</button>${rowX(arr,j)}</details>`}
+// blocos que podem ir nas abas da ficha
+function blocks(S){const B=[['pers','Nome, jogador e '+(S.lv.on?S.lv.n:'nível')],['ky',(S.ky.map(k=>k.n).join(', ')||'Classe e raça')+' (escolhas)'],['gan','Ganhos por nível'],['rc','Recursos'],['at','Atributos'],['nu','Números'],['act','Ações rápidas'],['cdl','Condições ligadas'],['pe','Perícias'],['cd','Condições']];
+ S.li.forEach(l=>B.push(['l:'+l.id,'Lista: '+(l.n||'?')]));B.push(['tx','Campos de texto'],['notas','Anotações'],['regras','Regras do sistema']);return B}
+const blkN=(S,b)=>((blocks(S).find(x=>x[0]===b)||[])[1])||'(bloco apagado)';
+function defLay(S){const L=[{id:'t_f',n:'Ficha',b:['pers'].concat(S.ky.length?['ky']:[],S.rc.length?['rc']:[],S.at.length?['at']:[],S.nu.length?['nu']:[],['act','cdl'])}];
+ if(S.pe.length)L.push({id:'t_p',n:'Perícias',b:['pe']});S.li.forEach(l=>L.push({id:'t_'+l.id,n:l.n||'Lista',b:['l:'+l.id]}));
+ if(S.ky.some(k=>(k.op||[]).some(o=>(o.nv||[]).length)))L.push({id:'t_g',n:'Evolução',b:['gan']});if(S.cd.length)L.push({id:'t_c',n:'Condições',b:['cd']});L.push({id:'t_x',n:'Personagem',b:['tx','notas','regras']});return L}
+// abas da ficha: as do criador (com as listas que ele não pôs em nenhuma aba no fim) ou as padrão
+function layOf(S){if(!Array.isArray(S.lay)||!S.lay.length)return defLay(S);const L=S.lay.map(t=>({id:t.id,n:t.n||'Aba',b:(t.b||[]).filter(b=>!/^l:/.test(b)||S.li.some(l=>'l:'+l.id===b))}));
+ S.li.forEach(l=>{if(!L.some(t=>t.b.includes('l:'+l.id)))L.push({id:'t_'+l.id,n:l.n||'Lista',b:['l:'+l.id]})});return L}
 // problemas que impedem as contas de funcionarem
 function problems(S){const P=[],kn=known(S),seen={};
  const sig=(s,o)=>{const k=N(s);if(!k){P.push(o+' está sem sigla.');return}if(!/^[a-z_][a-z0-9_]*$/.test(k))P.push('A sigla “'+s+'” só pode ter letras, números e _.');if(seen[k])P.push('A sigla “'+s+'” está repetida.');seen[k]=1};
@@ -285,11 +337,12 @@ function problems(S){const P=[],kn=known(S),seen={};
  S.gr.forEach(g=>ck(g.b,'Grau '+g.n));S.rc.forEach(r=>ck(r.max,r.n||r.s));S.nu.forEach(n=>ck(n.f,n.n||n.s));if(S.mod.tp==='f')ck(S.mod.f,'Modificador',['valor']);
  S.li.forEach(l=>(S.cat[l.id]||[]).forEach(x=>{ck(x.req,x.n+' (pré-requisito)');ck(x.tt,x.n+' (teste)');ck(diceSplit(x.dn).f,x.n+' (dano)');ck(x.cv,x.n+' (custo)');(x.fx||[]).forEach(f=>ck(diceSplit(f.v).f,x.n+' (efeito)'))}));
  S.cd.forEach(d=>(d.fx||[]).forEach(f=>ck(diceSplit(f.v).f,d.n+' (efeito)')));
+ S.ky.forEach(k=>(k.op||[]).forEach(o=>{(o.fx||[]).forEach(f=>ck(diceSplit(f.v).f,(o.n||k.n)+' (efeito)'));(o.nv||[]).forEach(g=>{(g.fx||[]).forEach(f=>ck(diceSplit(f.v).f,(o.n||k.n)+', '+(g.n||'ganho')+' (efeito)'));if(g.el&&num(g.eq)>0&&!(S.cat[g.el]||[]).length)P.push((o.n||k.n)+': o ganho “'+(g.n||'sem nome')+'” pede escolha numa lista sem opções prontas.')})}));
  // contas que dependem delas mesmas
  const c=cNew(S);const R=calc(c,S);S.rc.forEach(r=>R.val('rc',r.id));S.nu.forEach(n=>R.val('nu',n.id));S.pe.forEach(p=>R.val('pe',p.id));if(R.errs.length)P.push('Alguma conta usa ela mesma (por exemplo, DEF = DEF + 1).');
  if(!String(S.n||'').trim())P.push('Dê um nome ao sistema.');
  return [...new Set(P)]}
-const NEW={at:()=>ATR('','',{min:0,max:20,d:0}),pe:()=>PER('',''),gr:()=>({n:'',b:'0'}),rc:()=>({id:uid(),n:'',s:'',max:'10',cor:'pv',rec:'longo'}),nu:()=>({id:uid(),n:'',s:'',f:'0',rl:0}),li:()=>({id:uid(),n:'Nova lista',inv:0,cap:''}),cd:()=>({id:uid(),n:'',d:'',fx:[]}),tx:()=>({id:uid(),n:'',lg:0}),fx:()=>({a:'tst',v:'1'}),cat:()=>({id:uid(),n:'',d:'',md:'sempre',fx:[],tt:'',dn:'',cr:'',cv:'',req:'',q:1,p:0})};
+const NEW={at:()=>ATR('','',{min:0,max:20,d:0}),pe:()=>PER('',''),gr:()=>({n:'',b:'0'}),rc:()=>({id:uid(),n:'',s:'',max:'10',cor:'pv',rec:'longo'}),nu:()=>({id:uid(),n:'',s:'',f:'0',rl:0}),li:()=>({id:uid(),n:'Nova lista',inv:0,cap:''}),cd:()=>({id:uid(),n:'',d:'',fx:[]}),tx:()=>({id:uid(),n:'',lg:0}),fx:()=>({a:'tst',v:'1'}),cat:()=>({id:uid(),n:'',d:'',md:'sempre',fx:[],tt:'',dn:'',cr:'',cv:'',req:'',q:1,p:0}),ky:()=>({id:uid(),n:'Nova categoria',op:[]}),op:()=>({id:uid(),n:'',d:'',fx:[],tr:[],gr:1,nv:[]}),gan:()=>({id:uid(),nv:1,n:'',d:'',fx:[],el:'',eq:0,eo:[]}),lay:()=>({id:uid(),n:'Nova aba',b:[]})};
 
 // ---------- ficha ----------
 const fIn=(lb,p,v,o={})=>`<div${o.cls?` class="${o.cls}"`:''}><label>${lb}</label>${o.ta?`<textarea data-cf="${p}" rows="${o.ta}">${E(v??'')}</textarea>`:`<input data-cf="${p}"${o.n?' data-cn="1" type="number" inputmode="numeric"':''} value="${E(v??'')}"${o.ph?` placeholder="${E(o.ph)}"`:''}>`}</div>`;
@@ -297,30 +350,43 @@ const fStep=(act,id,val,o={})=>`<div class="st clst"><button type="button" data-
 const bar=(v,m,k)=>`<div class="rbar ${k}"><i style="width:${Math.max(0,Math.min(100,m?v/m*100:0))}%"></i></div>`;
 const box=(t,h,cls='')=>`<section class="box ${cls}"><span class="lb ct">${t}</span>${h}</section>`;
 const DIEI='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 2v20M3 7l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-function fTabs(S){return [['ficha','Ficha'],['per','Perícias']].concat(S.li.map(l=>['l:'+l.id,l.n||'Lista'])).concat([['cond','Condições'],['pers','Personagem']]).filter(([k])=>k!=='per'||S.pe.length).filter(([k])=>k!=='cond'||S.cd.length)}
-function fichaR(c,S){cFix(c,S);head(c.nome||'Nova ficha','Voltar às fichas');const tabs=fTabs(S);if(!tabs.some(t=>t[0]===V.tab))V.tab='ficha';nav(true,tabs);const R=calc(c,S);let h='';
- if(V.tab==='ficha'){
-  h+=box('Personagem',`${fIn('Nome','nome',c.nome)}<div class="g2">${fIn('Jogador','jogador',c.jogador)}${S.lv.on?`<div><label>${E(S.lv.n)}</label>${fStep('nv','',c.nv,{lb:S.lv.n,dn:c.nv<=S.lv.min,up:c.nv>=S.lv.max})}</div>`:'<div></div>'}</div>`);
-  if(S.rc.length)h+=box('Recursos',`<div class="rres">${S.rc.map(r=>{const m=R.val('rc',r.id),v=R.val('ra',r.id);return `<div><label>${E(r.n||r.s)} <b>máx ${m}</b></label>${fStep('rc',r.id,v,{lb:r.s,dn:false,up:v>=m})}${bar(v,m,r.cor||'pv')}</div>`}).join('')}</div>
-   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${S.rc.some(r=>r.rec==='curto')?'<button type="button" class="btn" data-cs="rest" data-k="curto">Descanso curto</button>':''}${S.rc.some(r=>r.rec)?'<button type="button" class="btn" data-cs="rest" data-k="longo">Descanso longo</button>':''}</div>`);
-  if(S.at.length)h+=box('Atributos',`<div class="csat">${S.at.map(a=>{const v=R.val('av',a.id),m=R.val('am',a.id),base=num(c.at[a.id]);return `<div class="csac"><small>${E(a.n)}</small><button type="button" class="csbig" data-cs="rat" data-id="${E(a.id)}" aria-label="Rolar ${E(a.n)}">${S.mod.tp==='igual'?v:sg(m)} ${DIEI}</button>${S.mod.tp!=='igual'?`<small class="mut">valor ${v}</small>`:''}${fStep('at',a.id,base,{lb:a.n,dn:base<=num(a.min),up:base>=num(a.max)})}</div>`}).join('')}</div><p class="ytip">Toque no número para rolar. Os números já contam os efeitos ligados.</p>`);
-  if(S.nu.length)h+=box('Números',`<div class="ystat">${S.nu.map(n=>{const v=R.val('nu',n.id);return n.rl?`<button type="button" class="csnum" data-cs="rnu" data-id="${E(n.id)}"><small>${E(n.n)}</small><b>${S.dd.tp==='d100'||S.dd.tp==='pool'?v:sg(v)} ${DIEI}</b></button>`:`<div><small>${E(n.n)}</small><b>${v}</b></div>`}).join('')}</div>`);
-  const atks=[];S.li.forEach(l=>(c.li[l.id]||[]).forEach((e0,i)=>{const e=entOf(S,l.id,e0);if((e.tt||e.dn)&&((e.md||'sempre')!=='equipar'||e0.eq))atks.push([l,e,i])}));
-  if(atks.length)h+=box('Ações rápidas',atks.map(([l,e,i])=>actRow(S,R,l,e,i)).join(''));
-  const on=S.cd.filter(d=>c.cd.includes(d.id));if(on.length)h+=box('Condições ligadas',`<div class="ychips">${on.map(d=>`<button type="button" class="ychip on" data-cs="cd" data-id="${E(d.id)}">${E(d.n)} ✕</button>`).join('')}</div>`)}
- else if(V.tab==='per'){h+=box('Perícias',`<div class="cspe">${S.pe.map(p=>{const v=R.val('pe',p.id),a=S.at.find(x=>x.id===p.a),g=+c.gr[p.id]||0;return `<div class="cspr"><button type="button" class="csroll" data-cs="rpe" data-id="${E(p.id)}"><b>${E(p.n)}</b>${a?`<small>${E(a.s)}</small>`:''}<span>${testLbl(S,v)} ${DIEI}</span></button><select data-cf="gr.${E(p.id)}" aria-label="Treino em ${E(p.n)}">${S.gr.map((x,k)=>`<option value="${k}"${k===g?' selected':''}>${E(x.n)}</option>`).join('')}</select><input data-cf="pb.${E(p.id)}" data-cn="1" type="number" inputmode="numeric" value="${E(c.pb[p.id]||'')}" placeholder="+0" aria-label="Outros bônus em ${E(p.n)}"></div>`}).join('')}</div><p class="ytip">Escolha o treino e, se tiver, escreva outros bônus. Toque no nome para rolar.</p>`)}
- else if(V.tab.startsWith('l:')){const l=S.li.find(x=>'l:'+x.id===V.tab);if(l)h+=listTab(c,S,R,l)}
- else if(V.tab==='cond'){h+=box('Condições',`<div class="cscd">${S.cd.map(d=>{const on=c.cd.includes(d.id);return `<button type="button" class="card hbcard cscdb${on?' on':''}" data-cs="cd" data-id="${E(d.id)}" aria-pressed="${on}"><div><div class="ct">${on?'✓ ':''}${E(d.n)}</div>${d.d?`<div class="mut">${E(d.d)}</div>`:''}${(d.fx||[]).length?`<div class="mut csfxl">${d.fx.map(f=>E(fxTxt(S,f))).join(' · ')}</div>`:''}</div></button>`}).join('')}</div><p class="ytip">Toque para ligar ou desligar.</p>`)}
- else if(V.tab==='pers'){h+=box('Sobre o personagem',`${S.tx.map(t=>fIn(E(t.n||'Campo'),'tx.'+t.id,c.tx[t.id],{ta:t.lg?4:0})).join('')}${fIn('Anotações','notas',c.notas,{ta:6})}`);
-  h+=`<details class="ytoc"><summary>Regras do sistema</summary>${rulesH(S)}</details>`}
- const y=window.scrollY;app().innerHTML=(window.mesaRow&&V.tab==='ficha'?'':'')+h;window.scrollTo(0,y)}
+// blocos da ficha
+function blk(b,c,S,R){
+ if(b==='pers')return box('Personagem',`${fIn('Nome','nome',c.nome)}<div class="g2">${fIn('Jogador','jogador',c.jogador)}${S.lv.on?`<div><label>${E(S.lv.n)}</label>${fStep('nv','',c.nv,{lb:S.lv.n,dn:c.nv<=S.lv.min,up:c.nv>=S.lv.max})}</div>`:'<div></div>'}</div>`);
+ if(b==='ky'){if(!S.ky.length)return '';const P=pend(c,S);return box(E(S.ky.map(k=>k.n).join(' e ')),`<div class="g2 csky">${S.ky.map(k=>{const o=optOf(S,c,k);return `<div><label>${E(k.n)}</label><select data-cf="ky.${E(k.id)}"><option value="">Escolher…</option>${(k.op||[]).map(x=>`<option value="${E(x.id)}"${o&&o.id===x.id?' selected':''}>${E(x.n)}</option>`).join('')}</select>${o&&o.d?`<small class="mut">${E(o.d)}</small>`:''}</div>`}).join('')}</div>
+  ${P.length?`<div class="cspend" role="status"><b>${P.reduce((a,x)=>a+x.need,0)} escolha${P.reduce((a,x)=>a+x.need,0)>1?'s':''} para fazer</b><p>${P.map(x=>E(x.o.n+': '+(x.g.n||'escolha')+' ('+x.need+')')).join(' · ')}</p><button type="button" class="btn r" data-cs="pend">Escolher agora</button></div>`:''}
+  ${S.ky.some(k=>optOf(S,c,k))?`<p class="ytip">${E(S.ky.map(k=>{const o=optOf(S,c,k);return o?[(o.fx||[]).map(f=>fxTxt(S,f)).join(', '),(o.tr||[]).length?'treina '+o.tr.map(id=>(S.pe.find(p=>p.id===id)||{}).n).filter(Boolean).join(', '):''].filter(Boolean).join(' · '):''}).filter(Boolean).join(' · '))}</p>`:''}`)}
+ if(b==='gan'){const L=[];S.ky.forEach(k=>{const o=optOf(S,c,k);if(o)(o.nv||[]).forEach(g=>L.push({o,g}))});if(!S.ky.length)return '';
+  L.sort((a,x)=>num(a.g.nv)-num(x.g.nv));return box('Ganhos por '+E(N(S.lv.n)===N('nível')?'nível':S.lv.n),L.length?`<ol class="csgan">${L.map(({o,g})=>{const ok=num(g.nv)<=c.nv;const ch=g.el?(c.li[g.el]||[]).filter(e=>e.from===g.id).map(e=>entOf(S,g.el,e).n):[];const need=g.el?num(g.eq)-ch.length:0;
+   return `<li class="${ok?'on':''}"><span class="csgnv">${E(g.nv)}</span><div><b>${E(g.n||'Ganho')}</b> <small class="mut">${E(o.n)}</small>${g.d?`<p>${E(g.d)}</p>`:''}${(g.fx||[]).length?`<p class="mut csfxl">${g.fx.map(f=>E(fxTxt(S,f))).join(' · ')}</p>`:''}${ch.length?`<p class="csfxl">Escolheu: ${E(ch.join(', '))}</p>`:''}${ok&&need>0?`<button type="button" class="btn r csmini" data-cs="gpk" data-id="${E(g.id)}">Escolher ${need}</button>`:''}${!ok?'<small class="mut">Ainda não chegou neste '+E(N(S.lv.n))+'</small>':''}</div></li>`}).join('')}</ol>`:'<p class="mut">Escolha '+E(S.ky.map(k=>k.n).join(' e ').toLowerCase())+' para ver o que ganha em cada nível.</p>')}
+ if(b==='rc'){if(!S.rc.length)return '';return box('Recursos',`<div class="rres">${S.rc.map(r=>{const m=R.val('rc',r.id),v=R.val('ra',r.id);return `<div><label>${E(r.n||r.s)} <b>máx ${m}</b></label>${fStep('rc',r.id,v,{lb:r.s,dn:false,up:v>=m})}${bar(v,m,r.cor||'pv')}</div>`}).join('')}</div>
+   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${S.rc.some(r=>r.rec==='curto')?'<button type="button" class="btn" data-cs="rest" data-k="curto">Descanso curto</button>':''}${S.rc.some(r=>r.rec)?'<button type="button" class="btn" data-cs="rest" data-k="longo">Descanso longo</button>':''}</div>`)}
+ if(b==='at'){if(!S.at.length)return '';return box('Atributos',`<div class="csat">${S.at.map(a=>{const v=R.val('av',a.id),m=R.val('am',a.id),base=num(c.at[a.id]);return `<div class="csac"><small>${E(a.n)}</small><button type="button" class="csbig" data-cs="rat" data-id="${E(a.id)}" aria-label="Rolar ${E(a.n)}">${S.mod.tp==='igual'?v:sg(m)} ${DIEI}</button>${S.mod.tp!=='igual'||v!==base?`<small class="mut">${S.mod.tp!=='igual'?'valor '+v:'base '+base}</small>`:''}${fStep('at',a.id,base,{lb:a.n,dn:base<=num(a.min),up:base>=num(a.max)})}</div>`}).join('')}</div><p class="ytip">Toque no número para rolar. Os números já contam os efeitos ligados.</p>`)}
+ if(b==='nu'){if(!S.nu.length)return '';return box('Números',`<div class="ystat">${S.nu.map(n=>{const v=R.val('nu',n.id);return n.rl?`<button type="button" class="csnum" data-cs="rnu" data-id="${E(n.id)}"><small>${E(n.n)}</small><b>${S.dd.tp==='d100'||S.dd.tp==='pool'?v:sg(v)} ${DIEI}</b></button>`:`<div><small>${E(n.n)}</small><b>${v}</b></div>`}).join('')}</div>`)}
+ if(b==='act'){const atks=[];S.li.forEach(l=>(c.li[l.id]||[]).forEach((e0,i)=>{const e=entOf(S,l.id,e0);if((e.tt||e.dn)&&((e.md||'sempre')!=='equipar'||e0.eq))atks.push([l,e,i])}));return atks.length?box('Ações rápidas',atks.map(([l,e,i])=>actRow(S,R,l,e,i)).join('')):''}
+ if(b==='cdl'){const on=S.cd.filter(d=>c.cd.includes(d.id));return on.length?box('Condições ligadas',`<div class="ychips">${on.map(d=>`<button type="button" class="ychip on" data-cs="cd" data-id="${E(d.id)}">${E(d.n)} ✕</button>`).join('')}</div>`):''}
+ if(b==='pe'){if(!S.pe.length)return '';return box('Perícias',`<div class="cspe">${S.pe.map(p=>{const v=R.val('pe',p.id),a=S.at.find(x=>x.id===p.a),g=+c.gr[p.id]||0,t=R.TR[p.id]||0;return `<div class="cspr"><button type="button" class="csroll" data-cs="rpe" data-id="${E(p.id)}"><b>${E(p.n)}</b>${a?`<small>${E(a.s)}</small>`:''}<span>${testLbl(S,v)} ${DIEI}</span></button><select data-cf="gr.${E(p.id)}" aria-label="Treino em ${E(p.n)}">${S.gr.map((x,k)=>`<option value="${k}"${k===Math.max(g,t)?' selected':''}${k<t?' disabled':''}>${E(x.n)}</option>`).join('')}</select><input data-cf="pb.${E(p.id)}" data-cn="1" type="number" inputmode="numeric" value="${E(c.pb[p.id]||'')}" placeholder="+0" aria-label="Outros bônus em ${E(p.n)}"></div>`}).join('')}</div><p class="ytip">Escolha o treino e, se tiver, escreva outros bônus. Treinos que vêm da ${E((S.ky[0]||{}).n||'classe').toLowerCase()} já aparecem marcados. Toque no nome para rolar.</p>`)}
+ if(b.startsWith('l:')){const l=S.li.find(x=>'l:'+x.id===b);return l?listTab(c,S,R,l):''}
+ if(b==='cd'){if(!S.cd.length)return '';return box('Condições',`<div class="cscd">${S.cd.map(d=>{const on=c.cd.includes(d.id);return `<button type="button" class="card hbcard cscdb${on?' on':''}" data-cs="cd" data-id="${E(d.id)}" aria-pressed="${on}"><div><div class="ct">${on?'✓ ':''}${E(d.n)}</div>${d.d?`<div class="mut">${E(d.d)}</div>`:''}${(d.fx||[]).length?`<div class="mut csfxl">${d.fx.map(f=>E(fxTxt(S,f))).join(' · ')}</div>`:''}</div></button>`}).join('')}</div><p class="ytip">Toque para ligar ou desligar.</p>`)}
+ if(b==='tx')return S.tx.length?box('Sobre o personagem',S.tx.map(t=>fIn(E(t.n||'Campo'),'tx.'+t.id,c.tx[t.id],{ta:t.lg?4:0})).join('')):'';
+ if(b==='notas')return box('Anotações',fIn('','notas',c.notas,{ta:6}));
+ if(b==='regras')return `<details class="ytoc"><summary>Regras do sistema</summary>${rulesH(S)}</details>`;
+ return ''}
+function fichaR(c,S){cFix(c,S);head(c.nome||'Nova ficha','Voltar às fichas');const L=layOf(S);let t=L.find(x=>x.id===V.tab);if(!t){t=L[0];V.tab=t.id}nav(true,L.map(x=>[x.id,x.n]));const R=calc(c,S);
+ const h=t.b.map(b=>blk(b,c,S,R)).join('')||'<p class="mut hbem">Esta aba está vazia.</p>';
+ const y=window.scrollY;app().innerHTML=h;window.scrollTo(0,y)}
+// escolher para um ganho de nível (ex.: "Escolha 1 habilidade")
+function gainPk(c,S,gid){const G=gains(S)[gid];if(!G)return;const {o,g}=G;const l=S.li.find(x=>x.id===g.el);if(!l){toast('A lista deste ganho não existe mais');return}
+ const has=(c.li[l.id]||[]).filter(e=>e.from===g.id);const need=num(g.eq)-has.length;if(need<=0){pkClose();return}const R=calc(c,S);
+ const mine=new Set((c.li[l.id]||[]).map(e=>e.cid).filter(Boolean));const sc=x=>(mine.has(x.id)?2:0)+(x.req&&!R.ev(x.req)?1:0);const L=(S.cat[l.id]||[]).filter(x=>!(g.eo||[]).length||g.eo.includes(x.id)).sort((x,y)=>sc(x)-sc(y));
+ pkOpen((o.n||'')+' · '+(g.n||'Escolha'),`<p class="mut" style="margin-top:0">${E(S.lv.n)} ${E(g.nv)}: escolha ${need} em ${E(l.n)}.${g.d?' '+E(g.d):''}</p>`+L.map(x=>{const ok=!x.req||R.ev(x.req);const tem=mine.has(x.id);return `<button type="button" class="card hbcard cspk${ok&&!tem?'':' csno'}" data-cs="gsel" data-g="${E(g.id)}" data-id="${E(x.id)}"${tem?' disabled':''}><div><div class="ct">${E(x.n)}${tem?' <small class="mut">(já tem)</small>':''}</div>${x.d?`<div class="mut">${E(x.d)}</div>`:''}${(x.fx||[]).length?`<div class="mut csfxl">${x.fx.map(f=>E(fxTxt(S,f))).join(' · ')}</div>`:''}${x.req?`<div class="mut">${ok?'✓':'✕'} Pré-requisito: ${E(x.req)}</div>`:''}</div><span class="go" aria-hidden="true">+</span></button>`}).join('')+`<button type="button" class="btn" data-cs="pkx" style="width:100%;margin-top:4px">Escolher depois</button>`)}
 const entInfo=(S,R,e)=>{const tv=e.tt?testVal(R,e.tt)+R.atk():null;const cu=e.cr?S.rc.find(r=>r.id===e.cr):null;return [e.tt?'Teste '+testLbl(S,tv):'',e.dn?(e.tt?'Dano ':'')+dmgTxt(R,[e.dn].concat(e.tt?R.dmgX():[]).join('+')).replace(/^—$/,''):'',cu?'Custa '+(Math.floor(R.ev(e.cv))||0)+' '+E(cu.s||cu.n):''].filter(Boolean).join(' · ')};
 function actRow(S,R,l,e,i){
  return `<div class="csact"><div><b>${E(e.n||'Sem nome')}</b><small class="mut">${entInfo(S,R,e)}</small></div><button type="button" class="btn r" data-cs="use" data-l="${E(l.id)}" data-i="${i}">${e.tt?'Rolar':'Usar'}</button></div>`}
 function listTab(c,S,R,l){const L=c.li[l.id]||[];let h='';const cat=S.cat[l.id]||[];
  const peso=l.inv?L.reduce((a,e0)=>{const e=entOf(S,l.id,e0);return a+num(e0.q==null?e.q||1:e0.q)*num(e.p)},0):0;const cap=l.cap?R.val('nu',l.cap):0;
  h+=box(E(l.n),`${l.inv?`<p class="cscarga${cap&&peso>cap?' over':''}">Peso: <b>${Math.round(peso*10)/10}</b>${cap?' de '+cap:''}${cap&&peso>cap?' · sobrecarregado':''}</p>`:''}
-  ${L.length?L.map((e0,i)=>{const e=entOf(S,l.id,e0);const md=e.md||'sempre';const ok=!e.req||R.ev(e.req);return `<div class="csli${(md==='ligar'&&e0.on)||(md==='equipar'&&e0.eq)?' on':''}"><div class="cslih"><b>${E(e.n||'Sem nome')}</b>${e._cat?'':'<span class="hbtag">Própria</span>'}${!ok?'<span class="hbtag csreq">Sem o pré-requisito</span>':''}</div>
+  ${L.length?L.map((e0,i)=>{const e=entOf(S,l.id,e0);const md=e.md||'sempre';const ok=!e.req||R.ev(e.req);return `<div class="csli${(md==='ligar'&&e0.on)||(md==='equipar'&&e0.eq)?' on':''}"><div class="cslih"><b>${E(e.n||'Sem nome')}</b>${e0.from&&gains(S)[e0.from]?`<span class="hbtag">${E(gains(S)[e0.from].o.n)} · ${E(S.lv.n)} ${E(gains(S)[e0.from].g.nv)}</span>`:e._cat?'':'<span class="hbtag">Própria</span>'}${!ok?'<span class="hbtag csreq">Sem o pré-requisito</span>':''}</div>
    ${e.d?`<p>${E(e.d)}</p>`:''}${entInfo(S,R,e)?`<p class="mut csfxl">${entInfo(S,R,e)}</p>`:''}${(e.fx||[]).length?`<p class="mut csfxl">${e.fx.map(f=>E(fxTxt(S,f))).join(' · ')}${md!=='sempre'?' · '+MDN[md].toLowerCase():''}</p>`:''}
    <div class="cslib">${md==='ligar'?`<label class="ofok"><input type="checkbox" data-cs="on" data-l="${E(l.id)}" data-i="${i}"${e0.on?' checked':''}> Ligado</label>`:''}${md==='equipar'?`<label class="ofok"><input type="checkbox" data-cs="eq" data-l="${E(l.id)}" data-i="${i}"${e0.eq?' checked':''}> Equipado</label>`:''}
    ${l.inv?`<span class="csq">Qtd.</span>${fStep('q',l.id+'|'+i,num(e0.q==null?e.q||1:e0.q),{lb:'quantidade',dn:num(e0.q==null?e.q||1:e0.q)<=0})}`:''}
@@ -363,9 +429,12 @@ document.addEventListener('click',e=>{if(typeof SYS==='undefined'||SYS!=='cs')re
  // editor
  if(V.v==='ed'&&V.ed){const S=V.ed;
   if(a==='sec'){V.eds=d.k;edR();window.scrollTo(0,0);return}
-  if(a==='add'){const p=d.a;let arr=pth(S,p);const kind=p.startsWith('cat.')?'cat':p.endsWith('.fx')||p==='fx'?'fx':p;if(!Array.isArray(arr)){setP(S,p,[]);arr=pth(S,p)}arr.push(NEW[kind]());if(kind==='li'){S.cat[arr[arr.length-1].id]=[]}if(kind==='cat')V.lo=p.split('.')[1];V.dirty=true;edR();return}
-  if(a==='rm'){const arr=pth(S,d.a),i=+d.i;if(!Array.isArray(arr))return;const x=arr[i];if(d.a==='li'&&x)delete S.cat[x.id];arr.splice(i,1);if(d.a.startsWith('cat.'))V.lo=d.a.split('.')[1];V.dirty=true;edR();return}
-  if(a==='mv'){const arr=pth(S,d.a),i=+d.i,j=i+(+d.d);if(!Array.isArray(arr)||j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];if(d.a.startsWith('cat.'))V.lo=d.a.split('.')[1];V.dirty=true;edR();return}
+  if(a==='add'){const p=d.a;let arr=pth(S,p);const kind=p.endsWith('.fx')?'fx':p.endsWith('.op')?'op':p.endsWith('.nv')?'gan':p.startsWith('cat.')?'cat':p;if(!Array.isArray(arr)){setP(S,p,[]);arr=pth(S,p)}arr.push(NEW[kind]());if(kind==='li'){S.cat[arr[arr.length-1].id]=[]}const nw=arr[arr.length-1];if(nw&&nw.id&&['cat','op','ky','gan'].includes(kind))V.los.add(nw.id);V.dirty=true;edR();return}
+  if(a==='rm'){const arr=pth(S,d.a),i=+d.i;if(!Array.isArray(arr))return;const x=arr[i];if(d.a==='li'&&x)delete S.cat[x.id];arr.splice(i,1);V.dirty=true;edR();return}
+  if(a==='mv'){const arr=pth(S,d.a),i=+d.i,j=i+(+d.d);if(!Array.isArray(arr)||j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];V.dirty=true;edR();return}
+  if(a==='trk'){let arr=pth(S,d.a);if(!Array.isArray(arr)){setP(S,d.a,[]);arr=pth(S,d.a)}const i=arr.indexOf(d.v);if(i>=0)arr.splice(i,1);else arr.push(d.v);V.dirty=true;edR();return}
+  if(a==='laycust'){S.lay=clone(defLay(S));V.dirty=true;edR();return}
+  if(a==='laydef'){S.lay=null;V.dirty=true;edR();return}
   if(a==='tnv'){const c=V.tc;c.nv=Math.max(S.lv.min,Math.min(S.lv.max,c.nv+(+d.d)));edR();return}
   if(a==='trl'){const c=V.tc;const R=calc(c,S);const p=S.pe[0];rollTest(S,p?p.n:'Teste',p?R.val('pe',p.id)+R.tst():0);return}
   if(a==='ecancel'){V.dirty=false;V.ed=null;go(()=>{V.v='home';render()},-1);return}
@@ -376,7 +445,12 @@ document.addEventListener('click',e=>{if(typeof SYS==='undefined'||SYS!=='cs')re
  const c=cur();if(V.v!=='ficha'||!c)return;const S=sFix(sysGet(c.csid)||{});
  if(a==='tab'){V.tab=d.k;V.own=null;render();window.scrollTo(0,0);return}
  const R=calc(c,S);
- if(a==='nv'){c.nv=Math.max(num(S.lv.min),Math.min(num(S.lv.max),c.nv+(+d.d)));saveDb();render();return}
+ if(a==='nv'){const o=c.nv;c.nv=Math.max(num(S.lv.min),Math.min(num(S.lv.max),c.nv+(+d.d)));saveDb();render();if(c.nv>o){const P=pend(c,S).filter(x=>num(x.g.nv)>o);const G=[];S.ky.forEach(k=>{const op=optOf(S,c,k);if(op)(op.nv||[]).forEach(g=>{if(num(g.nv)===c.nv&&(g.n||g.d))G.push(g.n||g.d)})});if(P.length)gainPk(c,S,P[0].g.id);else if(G.length)toast(S.lv.n+' '+c.nv+': ganhou '+G.join(', '))}return}
+ if(a==='pend'){const P=pend(c,S);if(P.length)gainPk(c,S,P[0].g.id);return}
+ if(a==='gpk'){gainPk(c,S,d.id);return}
+ if(a==='gsel'){const G=gains(S)[d.g];if(!G)return;const x=(S.cat[G.g.el]||[]).find(y=>y.id===d.id);if(!x)return;if(x.req&&!R.ev(x.req)&&b.dataset.arm!=='1'){b.dataset.arm='1';toast('Falta o pré-requisito. Toque de novo para escolher mesmo assim.');return}
+  (c.li[G.g.el]=c.li[G.g.el]||[]).push({id:uid(),cid:x.id,from:G.g.id,on:0,eq:0});saveDb();toast((x.n||'Opção')+' foi para a ficha');render();
+  const left=num(G.g.eq)-(c.li[G.g.el]||[]).filter(e=>e.from===G.g.id).length;if(left>0){gainPk(c,S,G.g.id);return}const P=pend(c,S);if(P.length)gainPk(c,S,P[0].g.id);else pkClose();return}
  if(a==='at'){const A=S.at.find(x=>x.id===d.id);if(!A)return;c.at[A.id]=Math.max(num(A.min),Math.min(num(A.max),num(c.at[A.id])+(+d.d)));saveDb();render();return}
  if(a==='rc'){const m=R.val('rc',d.id),v=R.val('ra',d.id);c.r[d.id]=Math.min(m,v+(+d.d));saveDb();render();return}
  if(a==='rest'){S.rc.forEach(r=>{if(r.rec==='curto'||(d.k==='longo'&&r.rec==='longo'))c.r[r.id]=R.val('rc',r.id)});saveDb();toast(d.k==='longo'?'Descanso longo: recursos de volta':'Descanso curto');render();return}
@@ -393,19 +467,23 @@ document.addEventListener('click',e=>{if(typeof SYS==='undefined'||SYS!=='cs')re
  if(a==='lownx'){V.own=null;render();return}
  if(a==='lownok'){const o=V.ow;if(!String(o.n||'').trim()){toast('Dê um nome');return}(c.li[d.l]=c.li[d.l]||[]).push(Object.assign({id:uid(),on:0,eq:0},clone(o)));V.own=null;saveDb();render();return}
 });
+const S_=()=>sFix(sysGet(V.c&&V.c.csid)||{});
 document.addEventListener('change',e=>{if(typeof SYS==='undefined'||SYS!=='cs')return;const t=e.target;
+ if(V.v==='ed'&&V.ed&&t.dataset.csadd){if(t.value){let arr=pth(V.ed,t.dataset.csadd);if(!Array.isArray(arr)){setP(V.ed,t.dataset.csadd,[]);arr=pth(V.ed,t.dataset.csadd)}arr.push(t.value);V.dirty=true}edR();return}
  if(V.v==='ed'&&V.ed&&t.dataset.ce){const p=t.dataset.ce;let v=t.type==='checkbox'?(t.checked?1:0):t.value;if(t.dataset.cn)v=num(v);setP(V.ed,p,v);V.dirty=true;
-  if(t.tagName==='SELECT'||t.type==='checkbox'){if(/^cat\./.test(p))V.lo=p.split('.')[1];edR()}else errUpd();return}
+  if(t.tagName==='SELECT'||t.type==='checkbox'){edR()}else errUpd();return}
  const c=cur();if(V.v!=='ficha'||!c)return;
  if(t.dataset.cs==='on'||t.dataset.cs==='eq'){const e0=(c.li[t.dataset.l]||[])[+t.dataset.i];if(e0){e0[t.dataset.cs]=t.checked?1:0;saveDb();render()}return}
  const p=t.dataset.cf;if(!p)return;
  if(p.startsWith('ow.')){V.ow[p.slice(3)]=t.dataset.cn?num(t.value):t.value;if(t.tagName==='SELECT')render();return}
+ if(p.startsWith('ky.')){const kid=p.slice(3),old=c.ky[kid];c.ky[kid]=t.value;const K=S_().ky.find(k=>k.id===kid);const oo=K&&(K.op||[]).find(o=>o.id===old);if(oo){const ids=new Set((oo.nv||[]).map(g=>g.id));let n=0;Object.keys(c.li).forEach(l=>{const b=c.li[l].length;c.li[l]=c.li[l].filter(e=>!ids.has(e.from));n+=b-c.li[l].length});if(n)toast(n+(n>1?' escolhas':' escolha')+' de '+oo.n+' saíram da ficha')}
+  saveDb();render();const P=pend(c,S_());if(P.length)gainPk(c,S_(),P[0].g.id);return}
  const [k,id]=p.split('.');if(id){c[k][id]=k==='gr'?+t.value:t.dataset.cn?num(t.value):t.value}else c[k]=t.value;saveDb();
  if(k==='nome'){const T=$$('#ttl');if(T)T.textContent=c.nome||'Nova ficha'}if(k==='gr'||k==='pb')render()});
 document.addEventListener('input',e=>{if(typeof SYS==='undefined'||SYS!=='cs')return;const t=e.target;
  if(V.v==='ed'&&V.ed&&t.dataset.ce){let v=t.value;if(t.dataset.cn)v=num(v);setP(V.ed,t.dataset.ce,v);V.dirty=true;if(t.dataset.cfm)errUpd();return}
  if(V.v==='ficha'&&t.dataset.cf&&t.dataset.cf.startsWith('ow.')&&V.ow){V.ow[t.dataset.cf.slice(3)]=t.value}});
-document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.lo)V.lo=t.open?t.dataset.lo:V.lo===t.dataset.lo?null:V.lo},true);
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.lo){if(t.open)V.los.add(t.dataset.lo);else V.los.delete(t.dataset.lo)}},true);
 document.addEventListener('keydown',e=>{if(typeof SYS==='undefined'||SYS!=='cs')return;const t=e.target;if(t&&t.matches&&t.matches('[role=button][data-cs]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 function errUpd(){document.querySelectorAll('.csed [data-err]').forEach(el=>{const p=el.dataset.err;const v=pth(V.ed,p);const kx=/^mod\.f$/.test(p)?['valor']:[];const f=/\.(dn|v)$/.test(p)?diceSplit(v).f:v;el.textContent=fCheck(f,known(V.ed,kx))})}
 
@@ -461,6 +539,15 @@ const st=document.createElement('style');st.textContent=`
 .csbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.csbtns .btn{width:100%;margin:0;min-height:40px;height:auto;padding:6px 8px;font-size:15px;line-height:1.2}
 .csrul h4{margin:14px 0 4px;font-size:15px}.csrul p{margin:4px 0}.csul{margin:4px 0;padding-left:18px;line-height:1.45}
 .rbar.san i{background:#7b4bb8}
+.cstrk{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.cstrk .cschip{width:auto!important;flex:none!important;display:inline-flex;align-items:center;margin:0;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer;min-height:32px}.cstrk .cschip.on{border-color:var(--red);background:var(--red);color:#fff}
+.csw2{grid-column:span 2}
+.csbl{list-style:none;margin:8px 0;padding:0}.csbl li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}.csbl li .csrowa{margin:0}
+.csky small{display:block;margin-top:4px;line-height:1.35}
+.cspend{border:1.5px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px}.cspend p{margin:4px 0 8px;font-size:14px}
+.csgan{list-style:none;margin:0;padding:0}.csgan li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);opacity:.6}.csgan li.on{opacity:1}.csgan li:last-child{border-bottom:0}.csgan p{margin:4px 0}
+.csgnv{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800}.csgan li.on .csgnv{border-color:var(--red);color:var(--red)}
+.csgan .btn.csmini{margin-top:6px;font-size:14px}
+.ytoc.csopen>summary{font-size:15px}
 @media(max-width:420px){.cspr{grid-template-columns:1fr auto 50px}.cspr select{max-width:128px}.csfxr{grid-template-columns:1fr 1fr auto}}`;
 document.head.append(st);
 window.CSDBG={get V(){return V},calc,compile,tpl,problems,get ST(){return ST}};

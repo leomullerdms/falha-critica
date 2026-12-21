@@ -440,36 +440,6 @@ html.fcx:not(.rup):not(.hubm):not(.fxapp) .btn{font-family:var(--text);font-vari
 html.fcx:not(.rup) nav#nav:not(.gmnav)>button{font-size:14px}
 html.fcx.op :is(.oha,.ohm span,.oskh,.oska,.ocr,.orch>span,.oats>div>span,.oatr>span small,.oskd,.oskb){font-family:var(--text);letter-spacing:.02em}
 
-/* ===== Fichas no modelo novo (grafite + laranja) =====
-   Vale para as telas dos sistemas (lista de fichas e a ficha aberta), em todos os sistemas.
-   Mesmo desenho do modelo: cabeçalho liso, abas em blocos, caixas cinza-azuladas com borda discreta
-   e faixa laranja no título de cada caixa. Só muda a aparência; nenhum campo ou regra muda. */
-html.fcx:not(.hubm):not(.fxapp):root:root{
- --red:var(--fx-em);--redd:var(--fx-em2);--hdr:#20262d;--gbtn:var(--fx-em);--gtx:#fff4ea;--glow:transparent;--halo:transparent;--stain:transparent;--noise:none;
- --t20gold:var(--fx-em);--topfx:var(--fx-em);--navbg:#1d2329;--navtx:var(--fx-mut);--navon:#fff4ea;--navgl:none;--bad:#e5534b}
-html.fcx:not(.hubm):not(.fxapp) body{background-image:radial-gradient(90% 40% at 50% -8%,rgba(217,121,53,.06),transparent 60%)!important}
-/* cabeçalho */
-html.fcx:not(.hubm):not(.fxapp) .top{background:#20262d!important;background-image:none!important;clip-path:none!important;margin-bottom:0!important;padding:12px 14px!important;border-bottom:1px solid var(--fx-line);color:var(--fx-ink)}
-html.fcx:not(.hubm):not(.fxapp) .top h1{color:var(--fx-ink);text-shadow:none!important;font-size:24px}
-html.fcx:not(.hubm):not(.fxapp) .top button{color:var(--fx-ink);text-shadow:none}
-/* abas em blocos: a aberta fica laranja */
-html.fcx:not(.hubm):not(.fxapp) nav#nav{background:var(--fx-bg)!important;border-bottom:1px solid var(--fx-line)!important;padding:10px 8px 0!important;gap:4px}
-html.fcx:not(.hubm):not(.fxapp) nav#nav:not(.gmnav)>button{background:var(--fx-card)!important;color:var(--fx-mut)!important;border:1px solid var(--fx-line)!important;border-bottom:0!important;border-radius:8px 8px 0 0!important;box-shadow:none!important;padding:9px 6px 10px!important}
-html.fcx:not(.hubm):not(.fxapp) nav#nav:not(.gmnav)>button.on{background:linear-gradient(180deg,#d97935,#b8612a)!important;border-color:#d97935!important;color:#fff4ea!important;box-shadow:inset 0 -2px 0 #f2b27f!important}
-/* caixas: fundo dos cards, borda discreta, sem a sombra colorida */
-html.fcx:not(.hubm):not(.fxapp) :is(.box,.ac,.card,.at){filter:drop-shadow(0 6px 14px rgba(0,0,0,.28))!important}
-html.fcx:not(.hubm):not(.fxapp) :is(.box,.ac,.card,.at)::before{background:var(--fx-line)!important}
-html.fcx:not(.hubm):not(.fxapp) :is(.box,.ac,.card)::after{inset:1px!important;background:var(--fx-card)!important}
-html.fcx:not(.hubm):not(.fxapp) .at::after{inset:1px!important;background:#2b333c!important}
-/* faixa do título de cada caixa (como "Atributos", "Perícias" no modelo) */
-html.fcx:not(.hubm):not(.fxapp) .box>.lb{background:linear-gradient(180deg,#d97935,#a9531f)!important;color:#fff4ea!important;border:0!important;outline:0!important;transform:none!important;text-shadow:0 1px 0 rgba(0,0,0,.35)!important;box-shadow:none!important;
- clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,8px 50%)!important;padding:4px 26px 4px 18px!important;letter-spacing:.04em}
-html.fcx:not(.hubm):not(.fxapp) .box>.lb::after{display:none!important}
-html.fcx:not(.hubm):not(.fxapp) .at b{color:var(--fx-ink)}
-/* campos e botões pequenos dentro da ficha */
-html.fcx:not(.hubm):not(.fxapp) :is(input,select,textarea){accent-color:var(--fx-em)}
-html.fcx:not(.hubm):not(.fxapp) .fchero{box-shadow:0 0 0 1px var(--fx-line),0 12px 26px -14px rgba(0,0,0,.7)!important;border:0!important;outline:0!important;border-radius:10px!important;clip-path:none!important}
-
 /* ===== cores fixas de telas do index.html que ainda eram verdes (Livro de bolso, Complementos) ===== */
 html.fcx .lbb.lbgo{background:linear-gradient(135deg,#e8914f,#b8612a)!important;color:#2a1405!important}
 html.fcx .lbzb{background:linear-gradient(160deg,rgba(217,121,53,.10),rgba(25,30,36,.6))!important}
@@ -477,15 +447,6 @@ html.fcx .lbzb:hover{border-color:rgba(232,145,79,.6)!important}
 html.fcx .lbzc i{color:#e8914f!important}
 html.fcx .cpp-card{border-color:rgba(232,145,79,.4)!important;background:rgba(217,121,53,.08)!important}
 html.fcx .msdots i{background:var(--fx-mut)}
-/* fichas: atributos como no modelo (sigla em cima, valor grande, sem a tarja colorida) e botões discretos */
-html.fcx:not(.hubm):not(.fxapp) .ac>.an{background:none!important;color:var(--fx-ink)!important;clip-path:none!important;letter-spacing:.14em;padding:8px 0 0!important;font-size:17px;text-shadow:none!important}
-html.fcx:not(.hubm):not(.fxapp) :is(.st button,.btn:not(.r)){border:1px solid var(--fx-line2)!important;background:#2b333c!important;color:var(--fx-ink)!important;box-shadow:none!important;border-radius:7px!important}
-html.fcx:not(.hubm):not(.fxapp) .btn.r{border:1px solid #d97935!important;background:linear-gradient(180deg,#d97935,#b8612a)!important;color:#fff4ea!important;box-shadow:none!important;border-radius:8px!important}
-html.fcx:not(.hubm):not(.fxapp) :is(.st button,.btn):hover{border-color:var(--fx-em)!important}
-html.fcx:not(.hubm):not(.fxapp) :is(.st button,.btn):active{transform:scale(.97)}
-html.fcx:not(.hubm):not(.fxapp) .sk .v{border:1px solid var(--fx-line2)!important;border-radius:6px!important;background:#2b333c!important}
-html.fcx:not(.hubm):not(.fxapp) input[type=checkbox]:not(.cp-sw){border:1.5px solid #6b747e!important}
-html.fcx:not(.hubm):not(.fxapp) input[type=checkbox]:not(.cp-sw):checked{border-color:var(--fx-em)!important}
 html.fcx .cp-b input.cp-sw[type=checkbox]{border-color:#5a636d!important;background:#2b333c!important}
 html.fcx .cp-b input.cp-sw[type=checkbox]:checked{background:var(--fx-em)!important;border-color:var(--fx-em)!important}
 
@@ -674,8 +635,6 @@ html.fcx .card.nov.on{border-color:#d97935;box-shadow:0 0 0 1px #d97935 inset}
 html.fcx .nov-b{background:#d97935;color:#2a1405}
 html.fcx .cp-ec{border-color:#d97935}
 html.fcx .cp-b input.cp-sw[type=checkbox]:focus-visible{outline-color:#d97935}
-/* Mestre: a campanha também fica na paleta nova, em qualquer sistema */
-html.fcx.hubm[class*="gms-"]:root:root{--red:var(--fx-em);--redd:var(--fx-em2);--gtx:#fff4ea;--gbtn:var(--fx-em);--hbic:var(--fx-em2);--hbhd:linear-gradient(180deg,#20262d 0%,#1b2026 100%)}
 
 /* ===== Telas do menu novo: Início, Minhas fichas, Biblioteca, Ferramentas (por cima da tela inicial) ===== */
 html.fxhub[data-fxv="inicio"] #app .hubg>:not([data-v~="inicio"]){display:none!important}
@@ -740,7 +699,15 @@ html.fxhub[data-fxv="ferr"] #app .hubg>.card.sys.gm{display:none!important}
 .fxh-i dd{margin:0;font:500 14px var(--fx-sans);color:var(--fx-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:900px){#fxfhd{grid-template-columns:auto minmax(0,1fr);gap:16px;margin:10px 10px 2px;padding:14px}.fxh-i{grid-column:1/-1}.fxh-p{width:96px;height:96px}.fxh-p span{font-size:42px}.fxh-t h2{font-size:27px}.fxh-s{font-size:15.5px}.fxh-o{margin:10px 0 6px}.fxh-d{font-size:13.5px}
  .fxh-i{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:6px 12px}.fxh-i div{grid-template-columns:18px auto minmax(0,1fr);gap:7px;padding:7px 0}.fxh-i div:nth-child(2){border-top:0}.fxh-i dt{font-size:12.5px}.fxh-i dd{font-size:13px}}
-html.fcx:not(.hubm):not(.fxapp) nav#nav{top:0}
 /* celular: seis itens na barra de baixo (Início, Minhas fichas, Biblioteca, Comunidade, Chat, Ferramentas) */
 @media (max-width:480px){html:not(.pc) #fxbar{padding-left:2px;padding-right:2px}html:not(.pc) #fxbar button{font-size:10.5px;gap:4px;letter-spacing:-.01em;white-space:nowrap}html:not(.pc) #fxbar button svg{width:24px;height:24px}}
 @media (max-width:360px){html:not(.pc) #fxbar button{font-size:9.5px}}
+
+/* cabeçalho da ficha com a cor e a letra de cada sistema (Tormenta vermelho, F&M roxo, Clarissima dourado...) */
+#fxfhd{background:linear-gradient(135deg,color-mix(in srgb,var(--red) 14%,var(--card)),var(--card) 62%);border-color:color-mix(in srgb,var(--red) 35%,var(--line));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 18%,transparent),0 16px 30px -20px rgba(0,0,0,.8)}
+#fxfhd::before{border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.fxh-p{border-color:var(--line);box-shadow:0 0 0 1px color-mix(in srgb,var(--red) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--red) 30%,#111),var(--card))}
+.fxh-p span{color:var(--redd,var(--red))}
+.fxh-t h2{font-family:var(--orn,var(--display))}
+.fxh-o{color:var(--red)}.fxh-o i{background:linear-gradient(90deg,var(--red),transparent)}.fxh-o i:last-child{background:linear-gradient(90deg,transparent,var(--red))}
+.fxh-i{background:color-mix(in srgb,var(--bg) 60%,transparent);border-color:var(--line)}

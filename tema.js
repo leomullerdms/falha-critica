@@ -890,6 +890,8 @@ function place(h){const ap=D.getElementById('app');const sl=h.querySelector('.fx
  else if(MV&&!MV.ph.isConnected){MV.b.remove();MV=null}
  if(MV&&H.classList.contains('ro')){MV.b.querySelectorAll('input,textarea').forEach(i=>{i.readOnly=true;if(/^(checkbox|radio|file)$/.test(i.type))i.disabled=true});MV.b.querySelectorAll('select').forEach(x=>x.disabled=true)}
  h.classList.toggle('fxh-on',!!MV)}
+// no D&D a ficha guarda a versão das regras (2014 ou 2024)
+const sysN=(s,c)=>s==='dnd'&&c&&c.ed?NM[s]+' · '+(/14/.test(String(c.ed))?'2014':'2024'):NM[s];
 let last='';
 function upd(){const s=G('SYS'),nav=D.getElementById('nav'),c=sheet();let h=D.getElementById('fxfhd');
  const on=!!(c&&nav&&!nav.hidden&&!nav.classList.contains('gmnav')&&!H.classList.contains('hubm')&&!H.classList.contains('fxapp'));
@@ -897,11 +899,11 @@ function upd(){const s=G('SYS'),nav=D.getElementById('nav'),c=sheet();let h=D.ge
  if(!h){h=D.createElement('section');h.id='fxfhd';h.setAttribute('aria-label','Personagem');h.innerHTML='<div class="fxh-h"></div><div class="fxh-f"></div><button type="button" class="fxh-sh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Mostrar card do personagem</span></button>'}
  if(h.nextElementSibling!==nav)nav.before(h);
  place(h);
- const i=info(c,s),k=JSON.stringify([s,i]);if(k===last)return;last=k;
+ const i=info(c,s),k=JSON.stringify([s,i,c.ed||'']);if(k===last)return;last=k;
  const sub=[i.raca,i.nv?(/^\d+$/.test(i.nv)?'Nível '+i.nv:i.nv):'',i.cl].filter(Boolean);
- const L=i.L||{};const rows=[['org','Origem',i.org],['cl',L.cl||'Classe',i.cl],['nv',L.nv||'Nível',i.nv],['rc',L.rc||'Raça',i.raca],['sy','Sistema',NM[s]]].filter(r=>r[2]);
+ const L=i.L||{};const rows=[['org','Origem',i.org],['cl',L.cl||'Classe',i.cl],['nv',L.nv||'Nível',i.nv],['rc',L.rc||'Raça',i.raca],['sy','Sistema',sysN(s,c)]].filter(r=>r[2]);
  h.querySelector('.fxh-h').innerHTML=`<div class="fxh-p">${i.foto?`<img src="${E(i.foto)}" alt="">`:`<span>${E(i.nome.charAt(0).toUpperCase())}</span>`}</div>`+
-  `<div class="fxh-t"><h2>${E(i.nome)}</h2><p class="fxh-s">${sub.length?E(sub.join(' • ')):'Preencha raça, classe e nível na ficha'}</p><div class="fxh-o" aria-hidden="true"><i></i><b>◆</b><i></i></div><p class="fxh-d">${i.jog?'Jogado por '+E(i.jog)+' · ':''}${E(NM[s])}</p></div>`+
+  `<div class="fxh-t"><h2>${E(i.nome)}</h2><p class="fxh-s">${sub.length?E(sub.join(' • ')):'Preencha raça, classe e nível na ficha'}</p><div class="fxh-o" aria-hidden="true"><i></i><b>◆</b><i></i></div><p class="fxh-d">${i.jog?'Jogado por '+E(i.jog)+' · ':''}${E(sysN(s,c))}</p></div>`+
   `<dl class="fxh-i">${rows.map(([ic,l,v])=>`<div>${IC[ic]}<dt>${l}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`;
  const t=h.querySelector('.fxh-t');if(t){const x=D.createElement('button');x.type='button';x.className='fxh-x';x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg><span></span>';t.appendChild(x);minTx()}
  const hd=D.createElement('button');hd.type='button';hd.className='fxh-hd';hd.title='Esconder o card';hd.setAttribute('aria-label','Esconder o card do personagem');hd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><span>Esconder</span>';(t||h.querySelector('.fxh-h')).appendChild(hd)}

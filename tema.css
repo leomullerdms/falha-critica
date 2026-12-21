@@ -782,3 +782,11 @@ html.fxh-off #fxfhd .fxh-sh{display:inline-flex;align-items:center;gap:7px;paddi
 /* botão do criador de fichas: só no Início e em Minhas fichas, para não ficar na frente de campos e botões das outras telas (chat, ficha, mestre…) */
 #fxcf{display:none!important}
 html.fxhub:is([data-fxv="inicio"],[data-fxv="fichas"],:not([data-fxv])) #fxcf{display:inline-flex!important}
+@media (max-width:900px){#fxfhd .fxh-h{grid-template-columns:auto minmax(0,1fr);gap:16px}#fxfhd .fxh-i{grid-column:1/-1}}
+/* Vampiro, aba Disciplinas: o botão Usar e o ✕ ficam na mesma linha do nome do poder (sem o espaço vazio embaixo); com o texto aberto, os botões descem */
+.vpwh{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 10px!important}
+.vpwh>.ydet{flex:1 1 0;min-width:0}
+.vpwh>.ydet[open]{flex-basis:100%}
+.vpwh>.row{margin:0!important;flex:0 0 auto}
+.vpwh>.ydet[open]+.row{margin:0 0 4px auto!important}
+@media (min-width:901px){#fxfhd .fxh-t{padding-right:0}#fxfhd .fxh-hd{position:static;margin:8px 0 0;vertical-align:top}#fxfhd.fxh-on .fxh-hd{margin-left:6px}}

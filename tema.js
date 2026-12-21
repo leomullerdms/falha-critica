@@ -107,7 +107,7 @@ const ago=t=>{const s=(Date.now()-t)/1000;if(!(s>=0))return '';if(s<60)return 'a
  const d=h/24|0;if(d<2)return 'ontem';if(d<30)return 'há '+d+' dias';const ms=d/30|0;return ms<12?'há '+ms+(ms>1?' meses':' mês'):'há mais de um ano'};
 const dm=t=>{try{return new Date(+t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}catch(e){return ''}};
 const sysImg=id=>{const s=SYS().find(x=>x.id===id);return s&&s.img?s.img:''};
-const sysSig=id=>({t20:'T20',dnd:'D&D',op:'OP',fm:'F&M',cl:'CL',rup:'RUP',opr:'OPR',ij:'IJ',fu:'FU',rn:'RN'}[id]||'RPG');
+const sysSig=id=>({t20:'T20',dnd:'D&D',op:'OP',fm:'F&M',cl:'CL',rup:'RUP',opr:'OPR',ij:'IJ',fu:'FU',rn:'RN',vm:'VAM'}[id]||'RPG');
 const I1=(i,t)=>t?`<span>${i}${E(t)}</span>`:'';
 function welcome(){const w=D.createElement('section');w.className='fx-wel';const n=(G('db')||[]).length;
  w.innerHTML=`<i class="fx-wi" aria-hidden="true">${IC.d20}</i><div><h2>Seu espaço de jogo</h2><p>${n?'Tudo pronto para a próxima sessão.':'Crie a sua primeira ficha e comece a jogar.'}</p></div>`;return w}
@@ -853,13 +853,15 @@ const D=document,H=D.documentElement;
 const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const str=v=>typeof v==='string'?v.trim():(typeof v==='number'?String(v):'');
-const NM={t20:'Tormenta20',dnd:'D&D 5e',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',cl:'Clarissima Luceat',rup:'A Ruptura',opr:'OP RPG',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana'};
+const NM={t20:'Tormenta20',dnd:'D&D 5e',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',cl:'Clarissima Luceat',rup:'A Ruptura',opr:'OP RPG',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',vm:'Vampiro: A Máscara'};
 const sheet=()=>{const s=G('SYS');if(!s||!NM[s])return null;try{if(s==='t20')return G('cur')||null;const f=window[s+'Cur'];return typeof f==='function'?f()||null:null}catch(e){return null}};
 const pick=(c,...k)=>{for(const x of k){const v=str(c[x]);if(v&&v!=='—')return v}return ''};
 // os sistemas guardam alguns campos como código (ex.: "hum"); o nome que aparece vem da própria lista da ficha
-const lab=v=>{if(!v)return '';try{for(const o of D.querySelectorAll('#fxfhd select option,#app select option'))if(o.value===v&&o.textContent.trim()&&!/^—/.test(o.textContent.trim()))return o.textContent.trim()}catch(e){}return v};
+const LC=new Map();// guarda o nome já visto de cada código, para as abas que não têm a lista na tela
+const lab=v=>{if(!v)return '';try{for(const o of D.querySelectorAll('#fxfhd select option,#app select option'))if(o.value===v&&o.textContent.trim()&&!/^—/.test(o.textContent.trim())){const t=o.textContent.trim();LC.set(v,t);return t}}catch(e){}return LC.get(v)||v};
 const arr=a=>Array.isArray(a)?a.map(x=>typeof x==='string'?x:x&&str(x.n||x.c||x.id||x.k||'')).filter(Boolean):[];
 function info(c,s){
+ if(s==='vm'){const g=str(c.ger);return {nome:pick(c,'nome')||'Sem nome',raca:lab(pick(c,'cla')),cl:lab(pick(c,'pred')),nv:g?(/^\d+$/.test(g)?g+'ª geração':g):'',org:'',foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador'),L:{rc:'Clã',cl:'Predador',nv:'Geração'}}}
  let cl=pick(c,'classe','cls','esp');if(!cl)for(const k of ['cls','cl','classes']){const L=arr(c[k]);if(L.length){cl=L.map(lab).join(' / ');break}}
  let nv=c.nivel!=null?c.nivel:c.nv;nv=str(nv);if(Array.isArray(c.cls)&&c.cls.length>1){const t=c.cls.reduce((a,x)=>a+(+x.l||0),0);if(t)nv=String(t)}
  if(!nv)for(const k of ['cls','cl','classes'])if(Array.isArray(c[k])&&c[k].length){const t=c[k].reduce((a,x)=>a+(+(x&&(x.l||x.nv))||0),0);if(t){nv=String(t);break}}
@@ -873,7 +875,7 @@ const IC={
  sy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5zM10 4h4v16h-4zM14 5l4-1 3 15-4 1z"/></svg>'};
 // a caixa "Personagem" (nome, jogador, raça, origem, classes…) vai para dentro do card do cabeçalho.
 // Os campos são os mesmos da ficha (só mudam de lugar), então as escolhas, listas e regras de cada sistema continuam iguais.
-const NK=['data-k','data-fk','data-clk','data-ok','data-zk','data-jk','data-uk','data-rnk','data-yk','data-rk'];
+const NK=['data-vk','data-k','data-fk','data-clk','data-ok','data-zk','data-jk','data-uk','data-rnk','data-yk','data-rk'];
 let MV=null;// {b: caixa levada, ph: marcador no lugar dela dentro do #app}
 const NQ=NK.map(a=>'input['+a+'="nome"]').join(',');
 const idBox=ap=>{const i=ap&&ap.querySelector(NQ),b=i&&i.closest('.box');return b&&ap.contains(b)?b:null};
@@ -897,7 +899,7 @@ function upd(){const s=G('SYS'),nav=D.getElementById('nav'),c=sheet();let h=D.ge
  place(h);
  const i=info(c,s),k=JSON.stringify([s,i]);if(k===last)return;last=k;
  const sub=[i.raca,i.nv?(/^\d+$/.test(i.nv)?'Nível '+i.nv:i.nv):'',i.cl].filter(Boolean);
- const rows=[['org','Origem',i.org],['cl','Classe',i.cl],['nv','Nível',i.nv],['rc','Raça',i.raca],['sy','Sistema',NM[s]]].filter(r=>r[2]);
+ const L=i.L||{};const rows=[['org','Origem',i.org],['cl',L.cl||'Classe',i.cl],['nv',L.nv||'Nível',i.nv],['rc',L.rc||'Raça',i.raca],['sy','Sistema',NM[s]]].filter(r=>r[2]);
  h.querySelector('.fxh-h').innerHTML=`<div class="fxh-p">${i.foto?`<img src="${E(i.foto)}" alt="">`:`<span>${E(i.nome.charAt(0).toUpperCase())}</span>`}</div>`+
   `<div class="fxh-t"><h2>${E(i.nome)}</h2><p class="fxh-s">${sub.length?E(sub.join(' • ')):'Preencha raça, classe e nível na ficha'}</p><div class="fxh-o" aria-hidden="true"><i></i><b>◆</b><i></i></div><p class="fxh-d">${i.jog?'Jogado por '+E(i.jog)+' · ':''}${E(NM[s])}</p></div>`+
   `<dl class="fxh-i">${rows.map(([ic,l,v])=>`<div>${IC[ic]}<dt>${l}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`;

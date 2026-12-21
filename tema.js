@@ -900,7 +900,12 @@ function upd(){const s=G('SYS'),nav=D.getElementById('nav'),c=sheet();let h=D.ge
  const rows=[['org','Origem',i.org],['cl','Classe',i.cl],['nv','Nível',i.nv],['rc','Raça',i.raca],['sy','Sistema',NM[s]]].filter(r=>r[2]);
  h.querySelector('.fxh-h').innerHTML=`<div class="fxh-p">${i.foto?`<img src="${E(i.foto)}" alt="">`:`<span>${E(i.nome.charAt(0).toUpperCase())}</span>`}</div>`+
   `<div class="fxh-t"><h2>${E(i.nome)}</h2><p class="fxh-s">${sub.length?E(sub.join(' • ')):'Preencha raça, classe e nível na ficha'}</p><div class="fxh-o" aria-hidden="true"><i></i><b>◆</b><i></i></div><p class="fxh-d">${i.jog?'Jogado por '+E(i.jog)+' · ':''}${E(NM[s])}</p></div>`+
-  `<dl class="fxh-i">${rows.map(([ic,l,v])=>`<div>${IC[ic]}<dt>${l}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`}
+  `<dl class="fxh-i">${rows.map(([ic,l,v])=>`<div>${IC[ic]}<dt>${l}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`;
+ const t=h.querySelector('.fxh-t');if(t){const x=D.createElement('button');x.type='button';x.className='fxh-x';x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg><span></span>';t.appendChild(x);minTx()}}
+// no PC dá para recolher os campos do personagem e deixar o card só com o resumo (fica guardado)
+const MK='fx_fhmin';const minTx=()=>{const on=H.classList.contains('fxh-min'),x=D.querySelector('#fxfhd .fxh-x');if(x){x.querySelector('span').textContent=on?'Mostrar dados do personagem':'Recolher';x.setAttribute('aria-expanded',on?'false':'true')}};
+try{if(localStorage.getItem(MK)==='1')H.classList.add('fxh-min')}catch(e){}
+D.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#fxfhd .fxh-x');if(!x)return;const on=H.classList.toggle('fxh-min');try{localStorage.setItem(MK,on?'1':'0')}catch(er){}minTx()});
 setInterval(upd,1200);D.addEventListener('input',()=>setTimeout(upd,250));D.addEventListener('change',()=>setTimeout(upd,250));
 // quando a ficha redesenha, a caixa nova entra no card na mesma hora (sem piscar e sem perder o campo em que a pessoa está digitando)
 const st=()=>{upd();const ap=D.getElementById('app');let t=0;if(ap)new MutationObserver(()=>{const h=D.getElementById('fxfhd');if(h&&h.nextElementSibling===D.getElementById('nav'))place(h);clearTimeout(t);t=setTimeout(upd,80)}).observe(ap,{childList:true,subtree:true})};

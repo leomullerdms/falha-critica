@@ -733,15 +733,31 @@ html.ro #fxfhd button{opacity:.55;pointer-events:none}
 html.ro #fxfhd input,html.ro #fxfhd textarea,html.ro #fxfhd select{-webkit-user-select:text;user-select:text}
 html.ro #fxfhd input:disabled,html.ro #fxfhd select:disabled,html.ro #fxfhd textarea:disabled{opacity:1}
 @media (min-width:901px){
- #fxfhd.fxh-on{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:0 26px;align-items:start}
- #fxfhd.fxh-on .fxh-h{grid-template-columns:auto minmax(0,1fr);gap:18px}
- #fxfhd.fxh-on .fxh-p{width:112px;height:112px}#fxfhd.fxh-on .fxh-p span{font-size:48px}
- #fxfhd.fxh-on .fxh-t h2{font-size:31px}#fxfhd.fxh-on .fxh-s{font-size:16px}
- #fxfhd.fxh-on .fxh-f{margin:0;padding:0 0 0 26px;border-left:1px solid color-mix(in srgb,var(--red) 35%,var(--line))}
+ #fxfhd.fxh-on{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:0 20px;align-items:start;padding:12px 16px;margin:10px 12px 2px}
+ #fxfhd.fxh-on .fxh-h{grid-template-columns:auto minmax(0,1fr);gap:14px}
+ #fxfhd.fxh-on .fxh-p{width:76px;height:76px}#fxfhd.fxh-on .fxh-p span{font-size:34px}
+ #fxfhd.fxh-on .fxh-t h2{font-size:23px}#fxfhd.fxh-on .fxh-s{font-size:13.5px;margin-top:4px}
+ #fxfhd.fxh-on .fxh-o{margin:7px 0 5px;max-width:220px}#fxfhd.fxh-on .fxh-d{font-size:12.5px}
+ #fxfhd.fxh-on .fxh-f{margin:0;padding:0 0 0 20px;border-left:1px solid color-mix(in srgb,var(--red) 35%,var(--line))}
  #fxfhd.fxh-on .fxh-f::before{display:none}
- #fxfhd.fxh-on .fxh-f>.box{columns:2;column-gap:22px}
+ #fxfhd.fxh-on .fxh-f>.box{columns:3;column-gap:16px}
  #fxfhd.fxh-on .fxh-f>.box>*{break-inside:avoid}
  #fxfhd.fxh-on .fxh-f>.box>.grp{break-after:avoid;break-after:avoid-column}
  #fxfhd.fxh-on .fxh-f>.box>:first-child,#fxfhd.fxh-on .fxh-f>.box>.lb+*{margin-top:0!important}
+ #fxfhd.fxh-on .fxh-f .box>*,#fxfhd.fxh-on .fxh-f .row,#fxfhd.fxh-on .fxh-f .g2,#fxfhd.fxh-on .fxh-f .g3{margin-top:4px!important;margin-bottom:0!important;gap:8px!important}
+ #fxfhd.fxh-on .fxh-f label{font-size:10px!important;margin:0 0 2px!important}
+ #fxfhd.fxh-on .fxh-f .grp{margin:6px 0 3px!important}
+ #fxfhd.fxh-on .fxh-f input:not([type=checkbox]):not([type=radio]):not([type=file]),#fxfhd.fxh-on .fxh-f select{min-height:31px;padding:5px 10px!important;font-size:13.5px!important;border-radius:7px!important}
+ #fxfhd.fxh-on .fxh-f .btn{padding:4px 12px!important;min-height:30px;font-size:12.5px!important}
+ #fxfhd.fxh-on .fxh-f p.mut,#fxfhd.fxh-on .fxh-f .mut{font-size:11.5px;margin:4px 0 0!important}
+ /* recolher os campos no PC */
+ #fxfhd .fxh-x{display:none}
+ #fxfhd.fxh-on .fxh-x{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--fx-mut);font:600 11.5px var(--fx-sans);cursor:pointer}
+ #fxfhd.fxh-on .fxh-x:hover{color:var(--fx-ink);border-color:var(--red)}
+ #fxfhd.fxh-on .fxh-x svg{width:12px;height:12px;transition:transform .2s}
+ html.fxh-min #fxfhd.fxh-on{grid-template-columns:1fr}
+ html.fxh-min #fxfhd.fxh-on .fxh-f{display:none}
+ html.fxh-min #fxfhd.fxh-on .fxh-x svg{transform:rotate(180deg)}
+ html.fxh-min #fxfhd.fxh-on .fxh-h{grid-template-columns:auto minmax(0,1fr) auto}
 }
 #fxfhd .fxh-t h2{word-spacing:.18em}

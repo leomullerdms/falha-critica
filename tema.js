@@ -183,10 +183,10 @@ function fichasView(){const w=D.createElement('section');w.className='fx-fv';w.d
 function viewHead(v,t,p){const w=D.createElement('section');w.className='fx-vh fx-vh2';w.dataset.v=v;w.innerHTML=`<div><h2>${E(t)}</h2><p>${E(p)}</p></div>`;return w}
 function ferrView(){const S=SYS(),has=id=>S.some(x=>x.id===id);const w=D.createElement('section');w.className='fx-tg2';w.dataset.v='ferr';
  const T=[['gm','Mestre','Campanhas, combate, tabletop, bestiário e diário da mesa.',IC.crown],has('mapa')&&['mapa','Criador de mapas','Terreno, rios, construções e vegetação para levar ao tabletop.',IC.map,'Beta'],
-  ['cf','Criador de fichas','Monte a sua ficha passo a passo, em qualquer sistema.',IC.fplus,'Em breve'],has('mesa')&&['mesa','Mesas','Ache gente para jogar ou anuncie a sua mesa.',IC.mesa],
+  ['cf','Criador de fichas','Monte a sua ficha do zero ou com assistência, passo a passo.',IC.fplus],has('mesa')&&['mesa','Mesas','Ache gente para jogar ou anuncie a sua mesa.',IC.mesa],
   has('tut')&&['tut','Tutorial','Vídeos ensinando a usar o app.',IC.play],has('road')&&['road','Roadmap','O que já chegou e o que vem por aí.',IC.info]].filter(Boolean);
  w.innerHTML=T.map(([k,l,p,i,bd])=>`<button type="button" class="fx-tk" data-fxt="${k}"><i aria-hidden="true">${i}</i><span><b>${E(l)}${bd?`<em>${E(bd)}</em>`:''}</b><small>${E(p)}</small></span><span class="fx-tkg" aria-hidden="true">${IC.r}</span></button>`).join('');
- w.addEventListener('click',e=>{const b=e.target.closest('[data-fxt]');if(!b)return;const k=b.dataset.fxt;if(k==='cf'){const f=D.getElementById('fxcf');if(f)f.click();return}G('openSys')&&G('openSys')(k)});return w}
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-fxt]');if(!b)return;const k=b.dataset.fxt;if(k==='cf'){if(window.fcCriador)window.fcCriador();return}G('openSys')&&G('openSys')(k)});return w}
 
 // ---------- organizar sistemas (lápis ao lado de "Escolha o sistema") ----------
 // Cada pessoa escolhe quais sistemas aparecem na tela inicial e em que ordem.
@@ -816,9 +816,10 @@ if(D.readyState==='complete')ini();else addEventListener('load',ini);
 })();
 
 // ===== Botão flutuante do Criador de fichas =====
-// Fica no canto de baixo, por cima do site. Por enquanto abre só um aviso: o criador vem depois.
-// Quando o criador existir, basta definir window.fcCriadorAbrir = () => {...} que o botão passa a chamar ele.
+// Fica no canto de baixo, por cima do site. No primeiro toque baixa o criador.js (Ficha do zero ou Assistência, passo a passo).
+// O criador.js define window.fcCriadorAbrir; se ele não carregar, o botão mostra um aviso.
 (()=>{
+const CFV='1';// versão do criador.js: troque quando mudar o criador.js
 const D=document;
 const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>';
 let fab=null;
@@ -826,8 +827,8 @@ function fechar(){const p=D.getElementById('fxcfp');if(!p)return;p.classList.rem
 function aviso(){if(D.getElementById('fxcfp'))return;const p=D.createElement('div');p.id='fxcfp';
  p.innerHTML='<div class="fxcf-c" role="dialog" aria-modal="true" aria-labelledby="fxcft"><button type="button" class="fxcf-x" aria-label="Fechar">✕</button>'
   +'<div class="fxcf-i">'+IC+'</div><h3 id="fxcft">Criador de fichas</h3>'
-  +'<p>Em breve você vai montar a sua ficha aqui, passo a passo, em qualquer sistema do site.</p>'
-  +'<p class="fxcf-m">Enquanto isso, crie fichas pelo sistema que quiser na tela inicial.</p>'
+  +'<p>Não deu para abrir o criador agora. Confira a internet e tente de novo.</p>'
+  +'<p class="fxcf-m">Você também pode criar fichas pelo sistema que quiser na tela inicial.</p>'
   +'<button type="button" class="fxcf-ok">Entendi</button></div>';
  D.body.appendChild(p);requestAnimationFrame(()=>p.classList.add('on'));
  p.addEventListener('click',e=>{if(e.target===p||e.target.closest('.fxcf-x,.fxcf-ok'))fechar()});
@@ -837,9 +838,14 @@ D.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.getElementById('fxcfp'))
 function pos(){if(!fab)return;const b=D.getElementById('fxbar');let y='';
  if(b&&!b.hidden){const r=b.getBoundingClientRect();if(r.height&&r.top>innerHeight/2&&r.width>innerWidth/2)y=Math.round(innerHeight-r.top+12)+'px'}
  fab.style.bottom=y}
+// o criador (criador.js) só é baixado no primeiro toque; se não carregar (sem internet), mostra o aviso
+let carregando=0;
+function abrirCriador(){if(typeof window.fcCriadorAbrir==='function'){window.fcCriadorAbrir();return}if(carregando)return;carregando=1;
+ const s=D.createElement('script');s.src='criador.js?v='+CFV;s.onload=()=>{carregando=0;if(typeof window.fcCriadorAbrir==='function')window.fcCriadorAbrir();else aviso()};s.onerror=()=>{carregando=0;s.remove();aviso()};D.head.appendChild(s)}
+window.fcCriador=abrirCriador;
 function mk(){if(fab)return;fab=D.createElement('button');fab.type='button';fab.id='fxcf';fab.setAttribute('aria-label','Abrir o criador de fichas');fab.title='Criador de fichas';
  fab.innerHTML=IC+'<span>Criador de fichas</span>';
- fab.addEventListener('click',()=>{if(typeof window.fcCriadorAbrir==='function')window.fcCriadorAbrir();else aviso()});
+ fab.addEventListener('click',abrirCriador);
  D.body.appendChild(fab);pos();
  new MutationObserver(pos).observe(D.body,{childList:true,subtree:false});
  const wb=()=>{const b=D.getElementById('fxbar');if(!b){setTimeout(wb,300);return}new MutationObserver(pos).observe(b,{attributes:true,attributeFilter:['hidden','class','style']});pos()};wb();

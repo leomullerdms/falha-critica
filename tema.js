@@ -8,6 +8,18 @@ try{const m=D.querySelector('meta[name="theme-color"]');if(m)m.content='#191e24'
 const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC={
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h5v-5.5h3V20h5V9.5"/></svg>',
+ sheet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+ fplus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><path d="M12 5.2a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6z"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5 5 13.5h6.2L10 21.5l9-11.5h-6.3z"/></svg>',
+ hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4M12 7.5V12l3 2"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ gplay:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
  d20:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1M7.6 14.4 12 21.5l4.4-7.1"/></svg>',
  stack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 4.6-9 4.6-9-4.6z"/><path d="m3 12 9 4.6 9-4.6M3 16.4 12 21l9-4.6"/></svg>',
  crown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 8 8 12l4-7 4 7 4.5-4-1.8 10.5H5.3z"/><path d="M5.5 21h13"/></svg>',
@@ -81,13 +93,62 @@ function hero(){const sl=heroSlides();if(!sl.length)return null;const w=D.create
    const cw=Math.max(1,tr.clientWidth),off=tr.scrollLeft%cw;if(off>2&&cw-off>2)return;go(at()+1)},6500)}
  return w}
 
-function recentBox(all){const {L,n}=recentes(all);const w=D.createElement('section');w.className='fx-recent';
- w.innerHTML=`<div class="fx-sh"><b>${IC.users}Fichas recentes</b>${n>3?`<button type="button" data-fxall>${all?'Mostrar menos':`Ver todas (${n})`}</button>`:''}</div>`+
+function recentBox(all){const {L,n}=recentes(all);const w=D.createElement('section');w.className='fx-recent fx-mine';
+ w.innerHTML=`<div class="fx-sh"><b>${IC.sheet}Minhas fichas</b>${n>3?`<button type="button" data-fxall>${all?'Mostrar menos':`Ver todas (${n})`}</button>`:''}</div>`+
  (L.length?`<div class="fx-rc">${L.map(c=>{const s=sysOf(c),nm=str(c.nome)||'Sem nome';return `<button type="button" class="fx-fc" data-fxf="${E(c.id)}"><span class="fx-av ${E(s)}" aria-hidden="true">${E(nm.charAt(0).toUpperCase())}</span><span><b>${E(nm)}</b><small>${E(subOf(c))}</small></span><span class="fx-go" aria-hidden="true">Abrir ›</span></button>`}).join('')}</div>`
  :`<div class="fx-empty"><b>Nenhuma ficha ainda</b>Escolha um sistema abaixo e toque em “Nova ficha”.</div>`);
  w.addEventListener('click',e=>{const a=e.target.closest('[data-fxall]');if(a){w.replaceWith(recentBox(!all));return}
   const f=e.target.closest('[data-fxf]');if(f){const c=(G('db')||[]).find(x=>x.id===f.dataset.fxf);if(c)abrirFicha(c)}});
  return w}
+
+// ---------- tela inicial no modelo novo: "Seu espaço de jogo" ----------
+const ago=t=>{const s=(Date.now()-t)/1000;if(!(s>=0))return '';if(s<60)return 'agora';const m=s/60|0;if(m<60)return 'há '+m+' min';const h=m/60|0;if(h<24)return 'há '+h+(h>1?' horas':' hora');
+ const d=h/24|0;if(d<2)return 'ontem';if(d<30)return 'há '+d+' dias';const ms=d/30|0;return ms<12?'há '+ms+(ms>1?' meses':' mês'):'há mais de um ano'};
+const dm=t=>{try{return new Date(+t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}catch(e){return ''}};
+const sysImg=id=>{const s=SYS().find(x=>x.id===id);return s&&s.img?s.img:''};
+const sysSig=id=>({t20:'T20',dnd:'D&D',op:'OP',fm:'F&M',cl:'CL',rup:'RUP',opr:'OPR',ij:'IJ',fu:'FU',rn:'RN'}[id]||'RPG');
+const I1=(i,t)=>t?`<span>${i}${E(t)}</span>`:'';
+function welcome(){const w=D.createElement('section');w.className='fx-wel';const n=(G('db')||[]).length;
+ w.innerHTML=`<i class="fx-wi" aria-hidden="true">${IC.d20}</i><div><h2>Seu espaço de jogo</h2><p>${n?'Tudo pronto para a próxima sessão.':'Crie a sua primeira ficha e comece a jogar.'}</p></div>`;return w}
+function dash(){const {L}=recentes(false),c=L[0];const w=D.createElement('section');w.className='fx-dash';const hasS=id=>SYS().some(x=>x.id===id);
+ let cont;
+ if(c){const s=sysOf(c),nm=str(c.nome)||'Sem nome',im=sysImg(s),lv=level(c),r=rec()[c.id];
+  cont=`<div class="fx-cbody">${im?`<img class="fx-cth" src="${E(im)}" alt="" loading="lazy">`:`<span class="fx-cth fx-ctx">${E(sysSig(s))}</span>`}<div class="fx-cinf"><b>${E(nm)}</b><small>${E([sysName(s),lv].filter(Boolean).join(' • '))}</small>`+
+   `<div class="fx-cmeta">${I1(IC.user,str(c.raca)||str(c.origem))}${I1(IC.crown.replace('<svg','<svg data-x'),str(c.classe))}${r?I1(IC.hist,'Aberta '+ago(r)):''}</div>`+
+   `<button type="button" class="fx-ob" data-fxf="${E(c.id)}">Abrir ficha ${IC.r}</button></div></div>`}
+ else cont=`<div class="fx-cbody"><span class="fx-cth fx-ctx" aria-hidden="true">${IC.d20}</span><div class="fx-cinf"><b>Nenhuma ficha ainda</b><small>Escolha um sistema e crie a sua primeira ficha.</small><button type="button" class="fx-ob" data-fxq="nova">Criar ficha ${IC.r}</button></div></div>`;
+ const q=[['nova','Nova ficha',IC.fplus],hasS('mesa')&&['mesa','Criar mesa',IC.users],hasS('hb')&&['hb','Explorar biblioteca',IC.book],!hasS('hb')&&hasS('com')&&['com','Explorar a Comunidade',IC.book]].filter(Boolean);
+ w.innerHTML=`<div class="fx-cont"><button type="button" class="fx-ch"${c?` data-fxf="${E(c.id)}"`:' data-fxq="nova"'}>${IC.gplay}<b>Continuar de onde parou</b><em aria-hidden="true">${IC.r}</em></button>${cont}</div>`+
+  `<div class="fx-quick"><div class="fx-ch fx-chs">${IC.bolt}<b>Acesso rápido</b></div>${q.map(([k,l,i])=>`<button type="button" class="fx-qi" data-fxq="${k}"><i aria-hidden="true">${i}</i><span>${l}</span><em aria-hidden="true">${IC.r}</em></button>`).join('')}</div>`;
+ w.addEventListener('click',e=>{const f=e.target.closest('[data-fxf]');if(f){const x=(G('db')||[]).find(y=>y.id===f.dataset.fxf);if(x)abrirFicha(x);return}
+  const k=e.target.closest('[data-fxq]');if(!k)return;const v=k.dataset.fxq;if(v==='nova')scrollSys();else G('openSys')&&G('openSys')(v)});
+ return w}
+// mesas: campanhas que a pessoa mestra (Mestre) e mesas online em que entrou com uma ficha
+function mesaList(){const out=[];const gd=window.gmData,db=G('db')||[];
+ try{(gd&&gd.camps()||[]).forEach(c=>{if(!c||!c.id)return;const n=Object.keys(c.pl||{}).length,ag=c.ag&&+c.ag.t>0?+c.ag.t:0;
+  out.push({k:'gm',id:c.id,sy:c.sy||'t20',nome:str(c.nome)||'Campanha',sub:[sysName(c.sy||'t20'),n?n+(n>1?' jogadores':' jogador'):'sem jogadores'].join(' • '),ag,t:Math.max(+c.mt||0,+c.cr||0,ag&&ag<Date.now()?ag:0),pap:'Mestre'})})}catch(e){}
+ try{const lk=gd&&gd.links()||{};Object.keys(lk).forEach(fid=>{const l=lk[fid],f=db.find(x=>x.id===fid);if(!l||!f)return;
+  out.push({k:'pl',id:fid,sy:sysOf(f),nome:str(l.cn)||'Mesa online',sub:[sysName(sysOf(f)),'com '+(str(f.nome)||'sua ficha')].join(' • '),ag:0,t:+l.t||0,pap:'Jogador'})})}catch(e){}
+ return out.sort((a,b)=>b.t-a.t)}
+function abrirCamp(id,sy){const os=G('openSys');if(!os)return;if(G('SYS')!=='gm')os('gm');let t=0;
+ const tk=()=>{const c=D.querySelector(`#app [data-gm="open"][data-id="${CSS.escape(id)}"]`);if(c){c.click();return}
+  const s=D.querySelector(`#app [data-gm="sys"][data-sy="${CSS.escape(sy)}"]`);if(s&&t%4===0)s.click();if(++t<40)setTimeout(tk,90)};setTimeout(tk,150)}
+function mesas(){const L=mesaList(),hasM=SYS().some(x=>x.id==='mesa');const w=D.createElement('section');w.className='fx-mesas';
+ const st=m=>{if(m.ag&&m.ag>Date.now()-4*36e5)return m.ag<Date.now()+12*36e5?'<i class="fx-st on">Hoje</i>':'<i class="fx-st">Agendada</i>';return m.t&&Date.now()-m.t<7*864e5?'<i class="fx-st on">Ativa</i>':''};
+ w.innerHTML=`<div class="fx-sh"><b>${IC.users}Suas mesas</b><button type="button" data-fxm="all">Ver todas ${IC.r}</button></div>`+
+  (L.length?`<div class="fx-mg">${L.slice(0,4).map((m,i)=>`<button type="button" class="fx-mc" data-fxm="${i}"><i class="fx-md" aria-hidden="true">${IC.d20}</i><span class="fx-mi"><b>${E(m.nome)}</b><small>${E(m.sub)}</small><span class="fx-mm">${m.ag?`<span>${IC.cal}Sessão: ${E(dm(m.ag))}</span>`:`<span>${IC.crown}${E(m.pap)}</span>`}${st(m)}</span></span><em aria-hidden="true">${IC.r}</em></button>`).join('')}</div>`
+  :`<div class="fx-empty"><b>Você ainda não tem mesas</b>Mestre uma campanha${hasM?' ou procure uma mesa para jogar':''}.<span class="fx-eb">${hasM?'<button type="button" data-fxm="mesa">Procurar mesas</button>':''}<button type="button" data-fxm="gm">Mestrar uma campanha</button></span></div>`);
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-fxm]');if(!b)return;const v=b.dataset.fxm,os=G('openSys');
+  if(v==='all'||v==='gm'){os&&os('gm');return}if(v==='mesa'){os&&os('mesa');return}
+  const m=L[+v];if(!m)return;if(m.k==='gm')abrirCamp(m.id,m.sy);else{const f=(G('db')||[]).find(x=>x.id===m.id);if(f)abrirFicha(f)}});
+ return w}
+function ativ(){const r=rec(),db=G('db')||[],L=[];
+ Object.keys(r).forEach(id=>{const c=db.find(x=>x.id===id);if(c&&visible(c))L.push({t:r[id],ic:IC.sheet,tx:'Você abriu a ficha de '+(str(c.nome)||'Sem nome'),go:()=>abrirFicha(c)})});
+ mesaList().forEach(m=>{if(m.t)L.push({t:m.t,ic:IC.users,tx:(m.k==='gm'?'Você mexeu na campanha ':'Você jogou na mesa ')+m.nome,go:()=>{if(m.k==='gm')abrirCamp(m.id,m.sy);else{const f=db.find(x=>x.id===m.id);if(f)abrirFicha(f)}}})});
+ L.sort((a,b)=>b.t-a.t);const S=L.filter(x=>x.t<=Date.now()+6e4).slice(0,4);if(!S.length)return null;
+ const w=D.createElement('section');w.className='fx-ativ';
+ w.innerHTML=`<div class="fx-sh"><b>${IC.hist}Atividade recente</b></div><div class="fx-al">${S.map((a,i)=>`<button type="button" data-fxa="${i}"><i aria-hidden="true">${a.ic}</i><span>${E(a.tx)}</span><small>${E(ago(a.t))}</small></button>`).join('')}</div>`;
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-fxa]');if(b)S[+b.dataset.fxa].go()});return w}
 
 // ---------- organizar sistemas (lápis ao lado de "Escolha o sistema") ----------
 // Cada pessoa escolhe quais sistemas aparecem na tela inicial e em que ordem.
@@ -159,8 +220,8 @@ function enhanceHub(g){if(g.dataset.fx)return;g.dataset.fx='1';
   el.appendChild(b)});
  if(ml){ml.classList.add('fx-sys');const b=ml.querySelector('b');if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',IC.stack);
   const sp=ml.querySelector('span');if(sp)sp.remove();
-  const h=hero(),r=recentBox(false);const hint=D.createElement('p');hint.className='fx-hint';hint.textContent='Escolha um sistema para criar ou abrir as suas fichas.';
-  ml.before(...[h,r].filter(Boolean));ml.after(hint);
+  const h=hero(),r=recentBox(false),wl=welcome(),da=dash(),me=mesas(),at=ativ();const hint=D.createElement('p');hint.className='fx-hint';hint.textContent='Escolha um sistema para criar ou abrir as suas fichas.';
+  ml.before(...[wl,da,me,at,r,h].filter(Boolean));ml.after(hint);
   ml.insertAdjacentHTML('beforeend',`<button type="button" class="fx-pen" data-fxsv aria-label="Organizar sistemas" title="Organizar sistemas">${IC_PEN}</button>`);
   const sg=sysSeg(0);if(sg)ml.before(sg)}
  svApply(g);
@@ -176,21 +237,31 @@ function enhanceTitle(){const t=D.getElementById('ttl');if(!t)return;
 
 // ---------- barra inferior ----------
 let bar=null;
-function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Atalhos');bar.hidden=true;
+function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Menu');bar.hidden=true;
  const hasS=id=>SYS().some(x=>x.id===id);
- bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],hasS('mapa')&&['ma','Mapas',IC.map,1],['m','Mestre',IC.crown]].filter(Boolean).map(([k,l,i,bt])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span>${bt?'<em class="fx-bt">Beta</em>':''}${k==='ch'?'<i class="fx-nb" aria-hidden="true" hidden></i>':''}</button>`).join('');
+ // no computador é o menu lateral (com a marca em cima e Configurações/Sobre embaixo); no celular é a barra de baixo,
+ // só com Início, Minhas fichas, Sistemas, Mesas e Mestre (o resto fica no menu das três barrinhas)
+ const it=(k,l,i,o)=>`<button type="button" data-fxb="${k}"${o&&o.pc?' class="fx-pco"':''}>${i}<span>${l}</span>${o&&o.bt?'<em class="fx-bt">Beta</em>':''}${k==='ch'?'<i class="fx-nb" aria-hidden="true" hidden></i>':''}</button>`;
+ bar.innerHTML=`<div class="fx-brand" aria-hidden="true"><b>Falha<br>Crítica</b></div>`+
+  [['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['s','Sistemas',IC.book],['c','Comunidade',IC.users,{pc:1}],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat,{pc:1}],hasS('mapa')&&['ma','Mapas',IC.map,{pc:1,bt:1}],['m','Mestre',IC.crown]]
+  .filter(Boolean).map(([k,l,i,o])=>it(k,l,i,o)).join('')+
+  `<div class="fx-bfoot">${hasS('perfil')?it('pf','Configurações',IC.gear,{pc:1}):''}${hasS('road')?`<button type="button" class="fx-pco fx-sobre" data-fxo="road">${IC.info}<span>Sobre o Falha Crítica</span></button>`:''}</div>`;
  D.body.appendChild(bar);chatBadge(G('fcChatUnread')?G('fcChatUnread')():0,true);
- bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
-  const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
-  if(k==='f'||k==='s'){hubSec=k;hubLock=performance.now();updBar()}
-  if(k==='f')toHub(()=>{const r=D.querySelector('#app .fx-recent');if(r&&window.scrollY>40)r.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
-  else if(k==='s')toHub(scrollSys);
-  else if(k==='m'){if(G('SYS')!=='gm'&&G('openSys'))G('openSys')('gm')}
-  else if(k==='c'){if(SYS().some(x=>x.id==='com')&&!COMG.includes(G('SYS'))&&G('openSys'))G('openSys')('com')}
-  else if(k==='me'){if(G('SYS')!=='mesa'&&G('openSys'))G('openSys')('mesa')}
-  else if(k==='ma'){if(G('SYS')!=='mapa'&&G('openSys'))G('openSys')('mapa')}
-  else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}});
+ bar.addEventListener('click',e=>{const so=e.target.closest('[data-fxo]');if(so){G('openSys')&&G('openSys')(so.dataset.fxo);return}
+  const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb;fxNav(k)});
  return bar}
+// leva para uma parte do site (usado pela barra, pelo menu das três barrinhas e pela tela inicial)
+function fxNav(k){const onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
+ const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
+ const os=id=>{if(G('SYS')!==id&&G('openSys'))G('openSys')(id)};
+ if(k==='i'||k==='f'||k==='s'){hubSec=k;hubLock=performance.now();updBar()}
+ if(k==='i')toHub(()=>window.scrollTo({top:0,behavior:'smooth'}));
+ else if(k==='f')toHub(()=>{const r=D.querySelector('#app .fx-mine');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})});
+ else if(k==='s')toHub(scrollSys);
+ else if(k==='m')os('gm');
+ else if(k==='c'){if(SYS().some(x=>x.id==='com')&&!COMG.includes(G('SYS')))os('com')}
+ else if(k==='me')os('mesa');else if(k==='ma')os('mapa');else if(k==='ch')os('chat');else if(k==='pf')os('perfil');else if(k==='hb')os('hb')}
+window.fxNav=fxNav;
 // selo de mensagens não lidas em cima do Chat (o chat avisa pelo evento 'fc-chat-unread')
 function chatBadge(n,first){if(!bar)return;const btn=bar.querySelector('[data-fxb="ch"]'),nb=btn&&btn.querySelector('.fx-nb');if(!nb)return;
  n=Math.max(0,n|0);const was=nb.hidden?0:+(nb.dataset.n||0);nb.dataset.n=n;nb.textContent=n>99?'99+':String(n);nb.hidden=!n;
@@ -199,10 +270,12 @@ function chatBadge(n,first){if(!bar)return;const btn=bar.querySelector('[data-fx
 window.addEventListener('fc-chat-unread',e=>chatBadge(e.detail));
 let barTap=-1e9,barRe=0;
 // na tela inicial, Fichas e Sistemas levam à mesma tela: a parte que está à vista decide qual fica marcada
-let hubSec='f',hubLock=-1e9;
-function secHub(){const h=D.querySelector('#app .fx-hseg')||D.querySelector('#app .hml.fx-sys');if(!h)return 'f';const se=D.scrollingElement||H;
- const fim=window.scrollY>40&&window.innerHeight+window.scrollY>=se.scrollHeight-4;
- const t=h.getBoundingClientRect().top;return window.scrollY>40&&(t<=150||(fim&&t<=window.innerHeight*.5))?'s':'f'}
+let hubSec='i',hubLock=-1e9;
+// em que parte da tela inicial a pessoa está: Início (topo), Minhas fichas ou Sistemas
+function secHub(){if(window.scrollY<=40)return 'i';const se=D.scrollingElement||H,fim=window.innerHeight+window.scrollY>=se.scrollHeight-4;
+ const at=el=>{if(!el)return false;const t=el.getBoundingClientRect().top;return t<=150||(fim&&t<=window.innerHeight*.5)};
+ if(at(D.querySelector('#app .fx-hseg')||D.querySelector('#app .hml.fx-sys')))return 's';
+ if(at(D.querySelector('#app .fx-mine')))return 'f';return 'i'}
 function hubScroll(){if(bar&&!bar.hidden&&performance.now()-hubLock>1200){const n=secHub();if(n!==hubSec){hubSec=n;updBar()}}}
 window.addEventListener('scroll',hubScroll,{passive:true});
 window.addEventListener('scrollend',()=>{hubLock=-1e9;hubScroll()});
@@ -215,8 +288,9 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
  // trocando de aba pela barra, a tela passa por um instante "no meio" (título ainda carregando): a barra não desce e sobe nesse meio-tempo
  if(!show&&!b.hidden&&(H.classList.contains('trn')||performance.now()-barTap<900)){clearTimeout(barRe);barRe=setTimeout(updBar,120);return}
  b.hidden=!show;H.classList.toggle('fxb',show);
- if(!onHub&&performance.now()-hubLock>1200)hubSec='f';
- const cur={f:onHub&&hubSec==='f',s:(onHub&&hubSec==='s')||onHb,m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa};
+ H.classList.toggle('fxhub',onHub);
+ if(!onHub&&performance.now()-hubLock>1200)hubSec='i';
+ const cur={i:onHub&&hubSec==='i',f:onHub&&hubSec==='f',pf:onPf,s:(onHub&&hubSec==='s')||onHb,m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Homebrews, Chat, Perfil, Tutorial, Roadmap) ----------
@@ -296,8 +370,50 @@ function updPf(){const t=D.querySelector('.top');if(!t)return;let b=D.getElement
  if(ph===lastPh)return;lastPh=ph;const old=b.querySelector('svg,.fx-ph');
  const nw=ph?(()=>{const im=D.createElement('img');im.className='fx-ph';im.alt='';im.referrerPolicy='no-referrer';im.src=ph;im.onerror=()=>{im.replaceWith(mkIc());lastPh=''};return im})():mkIc();
  if(old)old.replaceWith(nw);else b.appendChild(nw)}
-setInterval(updPf,2000);
-function tick(){const g=D.querySelector('#app .hubg');if(g){enhanceHub(g);svPull()}enhanceTitle();enhanceApp();updBar();updPf()}
+setInterval(()=>{updPf();updTop()},2000);
+// ---------- topo: busca, sino (mensagens do chat) e, no celular, o menu das três barrinhas ----------
+let bellN=0;try{const f=G('fcChatUnread');if(f)bellN=f()|0}catch(e){}
+function mkTopBtn(id,ic,lb,fn){let b=D.getElementById(id);if(b)return b;b=D.createElement('button');b.type='button';b.id=id;b.className='fx-tb';b.setAttribute('aria-label',lb);b.title=lb;b.innerHTML=ic;b.addEventListener('click',fn);return b}
+function updTop(){const t=D.querySelector('.top');if(!t)return;const on=H.classList.contains('fxb');
+ const sr=mkTopBtn('fxsr',IC.search,'Buscar',openSearch),hasCh=SYS().some(x=>x.id==='chat');
+ const bl=mkTopBtn('fxbl',IC.bell+'<i class="fx-nb" hidden></i>','Mensagens do chat',()=>{if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')});
+ const ref=D.getElementById('fxap')||D.getElementById('fxpf');
+ if(on&&ref&&ref.parentNode===t){if(bl.nextElementSibling!==ref)t.insertBefore(bl,ref);if(sr.nextElementSibling!==bl)t.insertBefore(sr,bl)}
+ sr.hidden=!on;bl.hidden=!on||!hasCh;bellSet(bellN);
+ const mn=mkTopBtn('fxmn',IC.menu,'Abrir menu',openDrawer);if(mn.parentNode!==t||t.firstElementChild!==mn)t.insertBefore(mn,t.firstElementChild);mn.hidden=!H.classList.contains('fxhub')}
+function bellSet(n){bellN=Math.max(0,n|0);const b=D.getElementById('fxbl'),i=b&&b.querySelector('.fx-nb');if(!i)return;i.textContent=bellN>99?'99+':String(bellN);i.hidden=!bellN;
+ b.setAttribute('aria-label',bellN?`Mensagens do chat, ${bellN} não ${bellN>1?'lidas':'lida'}`:'Mensagens do chat')}
+window.addEventListener('fc-chat-unread',e=>bellSet(e.detail));
+// menu das três barrinhas (celular): tudo o que não cabe na barra de baixo
+function openDrawer(){let m=D.getElementById('fxdr');if(m)m.remove();const S=SYS(),has=id=>S.some(x=>x.id===id);
+ const it=[['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['s','Sistemas',IC.book],has('hb')&&['hb','Homebrews',IC.stack],has('com')&&['c','Comunidade',IC.users],has('mesa')&&['me','Mesas',IC.mesa],has('chat')&&['ch','Chat',IC.chat],has('mapa')&&['ma','Mapas',IC.map],['m','Mestre',IC.crown],
+  has('perfil')&&['pf','Configurações',IC.gear],has('tut')&&['o:tut','Tutorial',IC.play],window.doaOpen&&['doa','Apoie o site',IC.heart],D.getElementById('fxap')&&['app','Baixar o app',IC.dl||IC.fplus],has('road')&&['o:road','Sobre o Falha Crítica',IC.info]].filter(Boolean);
+ m=D.createElement('div');m.id='fxdr';
+ m.innerHTML=`<nav class="fxdr-p" aria-label="Menu"><div class="fxdr-h"><b>Falha<br>Crítica</b><button type="button" data-fxdx aria-label="Fechar menu">✕</button></div>${it.map(([k,l,i])=>`<button type="button" class="fxdr-i" data-fxdk="${k}">${i}<span>${l}</span></button>`).join('')}</nav>`;
+ D.body.appendChild(m);D.body.style.overflow='hidden';requestAnimationFrame(()=>m.classList.add('on'));const f=m.querySelector('.fxdr-i');if(f)f.focus();
+ m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-fxdx]')){closeDrawer();return}const b=e.target.closest('[data-fxdk]');if(!b)return;const k=b.dataset.fxdk;closeDrawer();
+  setTimeout(()=>{if(k.startsWith('o:'))G('openSys')&&G('openSys')(k.slice(2));else if(k==='doa')window.doaOpen&&window.doaOpen();else if(k==='app'){const a=D.getElementById('fxap');if(a)a.click()}else fxNav(k)},60)})}
+function closeDrawer(){const m=D.getElementById('fxdr');if(!m)return;m.classList.remove('on');D.body.style.overflow='';setTimeout(()=>m.remove(),220)}
+D.addEventListener('keydown',e=>{if(e.key==='Escape'){if(D.getElementById('fxdr'))closeDrawer();if(D.getElementById('fxsch'))closeSearch()}});
+// busca: fichas, sistemas e partes do site
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function openSearch(){if(D.getElementById('fxsch'))return;const m=D.createElement('div');m.id='fxsch';
+ m.innerHTML=`<div class="fxs-p" role="dialog" aria-modal="true" aria-label="Buscar"><div class="fxs-b">${IC.search}<input type="text" placeholder="Buscar fichas, sistemas e telas" aria-label="Buscar" autocomplete="off" enterkeyhint="search"><button type="button" data-fxsx aria-label="Fechar busca">✕</button></div><div class="fxs-r" role="list"></div></div>`;
+ D.body.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));const inp=m.querySelector('input'),res=m.querySelector('.fxs-r');let R=[];
+ const S=SYS(),has=id=>S.some(x=>x.id===id);
+ const telas=[['Início','i',IC.home],['Minhas fichas','f',IC.sheet],['Sistemas','s',IC.book],has('hb')&&['Homebrews','hb',IC.stack],has('com')&&['Comunidade','c',IC.users],has('mesa')&&['Mesas','me',IC.mesa],has('chat')&&['Chat','ch',IC.chat],has('mapa')&&['Mapas','ma',IC.map],['Mestre','m',IC.crown],has('perfil')&&['Configurações e perfil','pf',IC.gear]].filter(Boolean);
+ const draw=()=>{const q=norm(inp.value.trim());const fic=(G('db')||[]).filter(c=>c&&c.id&&visible(c));
+  const F=fic.filter(c=>!q||norm([c.nome,c.classe,c.raca,sysName(sysOf(c))].join(' ')).includes(q)).slice(0,q?30:5).map(c=>({g:'Fichas',ic:IC.sheet,t:str(c.nome)||'Sem nome',s:subOf(c),go:()=>abrirFicha(c)}));
+  const Y=S.filter(x=>!x.menu&&!x.lock&&!(x.hid&&x.hid())&&x.img&&(!q||norm(x.nome+' '+(x.sub||'')).includes(q))).slice(0,q?20:0).map(x=>({g:'Sistemas',ic:IC.book,t:x.nome,s:x.sub||'',go:()=>G('openSys')&&G('openSys')(x.id)}));
+  const T=telas.filter(([l])=>!q||norm(l).includes(q)).slice(0,q?20:0).map(([l,k,i])=>({g:'Telas',ic:i,t:l,s:'',go:()=>fxNav(k)}));
+  R=[...F,...Y,...T];let g='';
+  res.innerHTML=R.length?R.map((r,i)=>{const h=r.g!==g?`<div class="fxs-g">${E(r.g===(g=r.g)?r.g:r.g)}</div>`:'';return h+`<button type="button" role="listitem" data-fxsi="${i}"><i aria-hidden="true">${r.ic}</i><span><b>${E(r.t)}</b>${r.s?`<small>${E(r.s)}</small>`:''}</span></button>`}).join('')
+   :`<p class="fxs-e">${q?'Nada encontrado para essa busca.':'Você ainda não tem fichas. Busque um sistema ou uma tela.'}</p>`};
+ inp.addEventListener('input',draw);inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&R[0]){closeSearch();setTimeout(R[0].go,60)}});
+ m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-fxsx]')){closeSearch();return}const b=e.target.closest('[data-fxsi]');if(b){const r=R[+b.dataset.fxsi];closeSearch();setTimeout(r.go,60)}});
+ draw();setTimeout(()=>inp.focus(),30)}
+function closeSearch(){const m=D.getElementById('fxsch');if(!m)return;m.classList.remove('on');setTimeout(()=>m.remove(),180)}
+function tick(){const g=D.querySelector('#app .hubg');if(g){enhanceHub(g);svPull()}enhanceTitle();enhanceApp();updBar();updPf();updTop()}
 let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;tick()})};
 function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true});
  new MutationObserver(sched).observe(H,{attributes:true,attributeFilter:['class']});

@@ -229,7 +229,7 @@ function nRun(c,R){const d=D();let h='';
  for(let i=0;i<3;i++){const r=c.runas[i]||{n:'',m:['','']};const lock=i>=R.nRun;const X=d.RU[r.n];const I=R.ru[i];
   if(lock){rh+=`<div class="nrun lock"><b>${ord(RUNLV[i])} nível</b><small>Nova Runa ao chegar no ${ord(RUNLV[i])} nível.</small></div>`;continue}
   const k='run'+i,l=I?left(c,k,I.max):0;
-  rh+=`<div class="nrun${X?' on':''}"><div class="ywh"><button type="button" class="btn${X?'':' r'}" data-rnx="runpk" data-i="${i}">${X?esc(X[0]):'Escolher Runa'}</button>${X?`<span class="nrp">${esc(X[2])}${I.syn?' · <b>Sinergia</b>':''}</span>`:''}</div>
+  rh+=`<div class="nrun${X?' on':''}"><div class="ywh"><button type="button" class="btn${X?'':' r'}" data-rnx="runpk" data-i="${i}">${X?esc(X[0]):'Escolher Runa'}</button>${X?`<span class="nrp">${esc(X[2])}${I.syn?' · <b>Sinergia</b>':''}</span><button type="button" class="fsx" data-rnx="rundel" data-i="${i}" style="margin-left:auto" aria-label="Remover Runa" title="Remover Runa">✕</button>`:''}</div>
    ${X?`<p class="ytip">${esc(X[5])}</p><p class="ytip"><b>Sinergia:</b> ${esc(X[3])}</p>
    <div class="g2">${[0,1].map(j=>`<div><label>${j+1}ª Maestria</label>${nSel('runas.'+i+'.m.'+j,r.m[j],[['','— escolha —'],['ef',X[4]],['uso','+1 uso']],'Maestria')}</div>`).join('')}</div>
    <div class="zres"><div><b>Usos</b><small>${I.max} por descanso pleno</small></div><div class="zresr"><button type="button" class="btn r" data-rnx="runuse" data-i="${i}"${l?'':' disabled'}>Ativar</button>${pips(k,l,I.max,'Uso')}</div></div>
@@ -363,6 +363,7 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
  if(a==='pul'||a==='pulr'){const x=nDmg('Dado de Pulso',R.pd[1]);if(a==='pulr'&&x!=null){c.pr=x;save();nRender()}return}
  if(a==='saf'){if(c.pr>0){c.pr--;save();nRender();toast('1 ponto de Pulso gasto ('+sg(R.pb)+' no dano ou +1 na rolagem)')}return}
  if(a==='runpk'){const i=+d.i;const mine=c.runas.map(r=>r.n);const P=(D().pulso.find(p=>p[0]===c.pulso)||[])[1];nPk({t:'Escolher Runa',cats:['Esmeralda','Rubi','Diamante','Ametista','Safira'],note:'Runas do seu Pulso'+(P?' ('+P+')':'')+' ganham Sinergia. Runas de nível 8 e 15 pedem esse nível de personagem.',items:D().run.map(X=>({k:X[0],n:X[0],c:X[2],cs:X[2],r:X[1]?'nível '+X[1]:'',html:`<p>${esc(X[5])}</p><p><b>Sinergia:</b> ${esc(X[3])}</p><p><b>Maestria:</b> ${esc(X[4])} ou +1 uso.</p>`,dis:mine.includes(X[0])&&c.runas[i].n!==X[0]?'Já tem':X[1]>R.nv?'Nível '+X[1]:''})),on:k=>{while(c.runas.length<=i)c.runas.push({n:'',m:['','']});if(c.runas[i].n!==k)c.runas[i]={n:k,m:['','']};delete c.ru['run'+i];save();nPkClose();nRender()}});return}
+ if(a==='rundel'){const i=+d.i,r=c.runas[i];if(!r||!r.n)return;const n=r.n;c.runas[i]={n:'',m:['','']};delete c.ru['run'+i];save();nRender();toast('Runa '+n+' removida');return}
  if(a==='runuse'){const I=R.ru[+d.i];if(!I||!I.X)return;const k='run'+I.i;if(!left(c,k,I.max)){toast('Sem usos');return}c.ru[k]=nn(c.ru[k])+1;save();nRender();toast(I.X[0]+' ativada · '+left(c,k,I.max)+' uso'+(left(c,k,I.max)===1?'':'s')+' restante'+(left(c,k,I.max)===1?'':'s')+' · Dado de Pulso '+R.pd[1]);return}
  if(a==='spdel'){c.sp=c.sp.filter(n=>n!==d.n);save();nRender();return}
  if(a==='spadd'){const mine=new Set(c.cls.map(x=>x.id));const NM={};D().cls.forEach(k=>NM[k.id]=k.n);

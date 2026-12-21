@@ -33,6 +33,7 @@ const nLoad=()=>{if(ND)return Promise.resolve(ND);if(NLD)return NLD;
   ND=JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   ND.SP={};ND.sp.forEach(s=>{s={n:s[0],lv:s[1],my:s[2],cl:s[3],or:s[4]};ND.SP[s.n]=s});ND.spl=Object.values(ND.SP);
   ND.RU={};ND.run.forEach(r=>ND.RU[r[0]]=r);
+  ND.HZ={};(ND.her||[]).forEach(h=>ND.HZ[h[0]]=h);ND.pas??=[];ND.orx??={};ND.rgx??={};
   return ND})();
  NLD.catch(e=>{NLD=null;NERR=e&&e.message||'erro'});return NLD};
 window.rnLoad=nLoad;window.rnData=()=>ND;
@@ -56,6 +57,9 @@ const nFix=c=>{c.sis='rn';
  if(!Array.isArray(c.wp))c.wp=[{id:nUid(),n:'Desarmado',dn:'1',ty:'contundente',cr:'x2',at:'for',p:true,o:0}];
  if(!Array.isArray(c.sp))c.sp=[];c.ru??={};if(!Array.isArray(c.rx))c.rx=[];
  if(!Array.isArray(c.runas))c.runas=[];c.runas=c.runas.slice(0,3).map(r=>({n:String(r&&r.n||''),m:Array.isArray(r&&r.m)?[String(r.m[0]||''),String(r.m[1]||'')]:['','']}));
+ c.am??=(String(c.her||'').trim()||String(c.prof||'').trim()||String(c.idi||'').trim())?'man':'auto';if(c.am!=='man')c.am='auto';
+ c.au??={};['cp','op','pc'].forEach(k=>{if(!Array.isArray(c.au[k]))c.au[k]=[]});['rl','rk'].forEach(k=>{c.au[k]=String(c.au[k]||'')});if(!Array.isArray(c.au.ra))c.au.ra=['',''];while(c.au.ra.length<2)c.au.ra.push('');
+ if(!Array.isArray(c.hz))c.hz=[];c.hz=c.hz.filter(h=>h&&h.n).map(h=>({n:String(h.n),c:Array.isArray(h.c)?h.c.map(String):[],q:String(h.q||'')}));
  if(!Array.isArray(c.inv))c.inv=[];c.mo??={};['pc','pp','po','pl'].forEach(k=>{c.mo[k]=nn(c.mo[k])});
  return c};
 const lvOf=(c,id)=>c.cls.filter(k=>k.id===id).reduce((s,x)=>s+x.nv,0);
@@ -68,11 +72,13 @@ function nCalc(c){const R={},d=ND;
  R.ex=c.exa?2*c.exa:0;
  const C0=CLS(c.cls[0].id);R.C0=C0;
  const svs=C0?[...C0.sv,...(C0.svc&&C0.svc.includes(c.svc)?[c.svc]:[])]:[];if(lvOf(c,'mer')>=15)svs.push('sab');
+ const AU=R.au=c.am==='auto'?nAuto(c,R):null;if(AU)AU.sv.forEach(k=>{if(!svs.includes(k))svs.push(k)});
  R.sv={};AK.forEach(k=>{const st=svs.includes(k),p=st||!!c.svx[k];R.sv[k]={p,st,b:M[k]+(p?R.pb:0)-R.ex}});
- R.sk={};SKL.forEach(([n,a])=>{const s=c.pk[n];R.sk[n]={a,p:s.p,b:M[a]+(s.p===2?2*R.pb:s.p===1?R.pb:0)+s.o-R.ex}});
+ R.sk={};SKL.forEach(([n,a])=>{const s=c.pk[n],A=AU&&AU.sk[n],ap=A?A.p:0,p=Math.max(s.p,ap);R.sk[n]={a,p,ap,src:A?A.src:[],b:M[a]+(p===2?2*R.pb:p===1?R.pb:0)+s.o-R.ex}});
  // PV: dado máximo no 1º nível, média nos seguintes
  let pv=0,first=true;R.dvs={};
  c.cls.forEach(x=>{const K=CLS(x.id);if(!K)return;R.dvs[K.dv]=(R.dvs[K.dv]||0)+x.nv;for(let i=0;i<x.nv;i++){pv+=(first?K.dv:Math.floor(K.dv/2)+1)+M.con;first=false}});
+ if(AU&&AU.pvh)pv+=Math.floor(R.pb/2)*R.nv;
  R.pvMax=Math.max(1,pv+c.x.pv);R.pv=c.r.pv==null?R.pvMax:cl(c.r.pv,0,R.pvMax);
  // CA e RD
  const A=d.arm.find(x=>x[0]===c.arm)||d.arm[0],S=d.esc.find(x=>x[0]===c.esc)||d.esc[0];R.A=A;R.S=S;
@@ -81,8 +87,8 @@ function nCalc(c){const R={},d=ND;
  R.forOk=!(A[5]&&R.a.for<A[5]);
  R.ini=M.des+c.x.ini-R.ex;
  let ds=30;const bod=lvOf(c,'bod');if(bod>=2&&A[0]==='Sem armadura'&&S[0]==='Sem escudo')ds+=10+5*[6,10,14,18].filter(l=>bod>=l).length;
- if(!R.forOk)ds-=10;R.desl=Math.max(0,ds+c.x.desl-(c.exa>=2?10*Math.floor(c.exa/2):0));if(c.exa>=5)R.desl=0;
- R.pp=10+R.sk['Percepção'].b+R.ex;
+ if(!R.forOk)ds-=10;R.desl=Math.max(0,ds+c.x.desl+(AU?AU.desl:0)-(c.exa>=2?10*Math.floor(c.exa/2):0));if(c.exa>=5)R.desl=0;
+ R.pp=10+R.sk['Percepção'].b+R.ex+(AU?AU.pp:0);
  // runas
  R.half=Math.max(1,Math.floor(R.nv/2));R.rcd=8+R.pb+R.half;R.ratk=R.pb+R.half;
  R.pd=d.pd[R.pb]||d.pd[2];
@@ -99,7 +105,7 @@ function nCalc(c){const R={},d=ND;
  // recursos de classe
  R.res=[];let x;
  const bodK=lvOf(c,'bod');if(bodK)R.kiMax+=at(CLS('bod').res[0][2],bodK);
- R.kiMax+=c.x.ki;
+ R.kiMax+=c.x.ki;if(AU){if(AU.ki.af)R.kiMax+=Math.floor(R.nv/5);if(AU.ki.fl)R.kiMax+=lvOf(c,'bod');if(AU.ki.cu)R.kiMax+=R.kiMax>0?1:2}
  R.mana=c.r.mana==null?R.manaMax:cl(c.r.mana,0,R.manaMax);R.ki=c.r.ki==null?R.kiMax:cl(c.r.ki,0,R.kiMax);
  if((x=lvOf(c,'com'))){R.res.push({k:'folego',n:'Retomar o Fôlego',max:1,rec:'curto',sub:'1d10 + '+(M.con+x)+' PV',roll:'1d10+'+(M.con+x),heal:1});R.res.push(x>=2&&{k:'surto',n:'Surto de Ação',max:x>=17?3:x>=10?2:1,rec:'curto'});if(x>=9)R.res.push({k:'indo',n:'Indomável',max:x>=17?3:x>=13?2:1,rec:'pleno'})}
  if((x=lvOf(c,'arc'))>=2)R.res.push({k:'arcana',n:'Pontos de Arcana',max:x,rec:'pleno',sub:'Metamagia'});
@@ -124,7 +130,7 @@ const nChk=(p,on,lb)=>`<label class="fck"><input type="checkbox" data-rnk="${p}"
 const nRoll=(b,n)=>`data-rnx="roll" data-b="${b}" data-n="${esc(n)}"`;
 const nTheme=on=>{const L=document.documentElement.classList;L.toggle('rn',!!on);if(on){L.remove('hubm','cl','rup','op','fm','opr','dnd','ij','fu')}};
 const nTxt=t=>{let h='';String(t||'').split('\n').forEach(l=>{if(!l.trim())return;if(l.startsWith('■ ')){h+=`<h5 class="zh5">${esc(l.slice(2))}</h5>`;return}if(l.startsWith('• ')){h+=`<p class="zli">• ${esc(l.slice(2))}</p>`;return}h+=`<p>${esc(l)}</p>`});return h};
-const nDet=(n,t,o={})=>`<details class="ydet"${o.open?' open':''}><summary><span class="ydn">${o.pre||''}<b>${esc(n)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</span>${o.right||''}</summary><div class="ytx">${o.html||nTxt(t)}</div>${o.foot||''}</details>`;
+const nDet=(n,t,o={})=>`<details class="ydet"${o.open?' open':''}${o.da||''}><summary><span class="ydn">${o.pre||''}<b>${esc(n)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</span>${o.right||''}</summary><div class="ytx">${o.html||nTxt(t)}</div>${o.foot||''}</details>`;
 const loading=msg=>`<div class="yload"><div class="yspin" aria-hidden="true"></div><p>${esc(msg||'Abrindo as regras…')}</p></div>`;
 const NOTA=`<p class="zsrd">Runarcana é um RPG gratuito feito por fãs, de Arddhu e colaboradores (<a href="https://runarcana.org" target="_blank" rel="noopener">runarcana.org</a>), criado sob a política “Legal Jibber Jabber” da Riot Games usando material da Riot Games. A Riot Games não endossa nem patrocina este projeto. Os textos desta ficha são resumos com palavras próprias; a wiki do Runarcana tem as regras completas.</p>`;
 const bar=(v,m,k)=>`<div class="rbar ${k}"><i style="width:${Math.max(0,Math.min(100,m?v/m*100:0))}%"></i></div>`;
@@ -156,7 +162,7 @@ function nGeral(c,R){const d=D(),O=ORG(c.org);let h=window.mesaRow?mesaRow(c):''
   <div class="g2"><div><label>Origem</label>${nSel('org',c.org,d.org.map(o=>[o.id,o.n]),'Origem')}</div><div><label>Região</label>${nSel('reg',c.reg,[['','— escolha —'],...d.reg.map(r=>[r,r])],'Região')}</div></div>
   ${O&&O.vo.length?`<div><label>${esc(O.vt)}</label>${nSel('orv',c.orv,[['','— escolha —'],...O.vo.map(v=>[v,v])],O.vt)}</div>`:''}
   <div class="g2"><div><label>+2 em</label>${nSel('ob.0',c.ob[0],[['','— escolha —'],...AK.map(k=>[k,AN[k],k===c.ob[1]])],'+2 da origem')}</div><div><label>+1 em</label>${nSel('ob.1',c.ob[1],[['','— escolha —'],...AK.map(k=>[k,AN[k],k===c.ob[0]])],'+1 da origem')}</div></div>
-  ${O?`<p class="ytip">${esc(O.n)}: ${O.her} ponto${O.her===1?'':'s'} de Herança de Origem (+1 nos níveis 5, 9, 13 e 17)${O.nt?'. '+esc(O.nt):''} ${lnk('personagens/origens/'+O.sl+'/index.html','Origem completa')}</p>`:''}
+  ${O?`<p class="ytip">${esc(O.n)}: ${O.her} ponto${O.her===1?'':'s'} de Herança de Origem (+1 nos níveis 5, 9, 13 e 17)${O.nt?'. '+esc(O.nt):''}.${c.am==='auto'?' Escolha as Heranças e as perícias na aba <b>Perícias</b>.':''} ${lnk('personagens/origens/'+O.sl+'/index.html','Origem completa')}</p>`:''}
   <label style="margin-top:8px">Classe e nível</label>${clsRows}
   ${R.nv<20?`<button type="button" class="btn" data-rnx="cadd" style="margin-top:6px">+ Multiclasse</button>`:''}
   <div class="cla"><div class="cla-n"><b>Nível ${R.nv}</b><small>Proficiência ${sg(R.pb)}</small></div><div class="g2" style="flex:1;margin-left:12px">${nIn('Experiência','xp',c.xp,{n:1,ph:'0'})}<div><label>Próximo</label><input value="${R.xpNext==null?'Máximo':R.xpNext.toLocaleString('pt-BR')+' XP'}" readonly tabindex="-1"></div></div></div>`);
@@ -183,11 +189,96 @@ function nGeral(c,R){const d=D(),O=ORG(c.org);let h=window.mesaRow?mesaRow(c):''
   ${R.rd?`<div><small>Redução de dano</small><b>${esc(R.rd)}</b></div>`:''}${R.cast[0]?`<div><small>CD de magia</small><b>${R.cast[0].cd}</b></div>`:''}</div>
   <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa>=6?'Morte':c.exa?'−'+R.ex+' nos testes':'Sem exaustão'}</small></div>${nStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>=6,lb:'Exaustão'})}</div>`);
  return h}
-function nPer(c,R){
- let h=nBox('Perícias',`<p class="ytip">Toque no valor para rolar. P = proficiente, E = especialização (proficiência dobrada).${c.exa?' Exaustão já descontada.':''}</p>`+
-  AK.filter(a=>SKL.some(s=>s[1]===a)).map(a=>`<div class="ypg"><div class="ypgh">${AN[a]}</div>${SKL.filter(s=>s[1]===a).map(([n])=>{const s=R.sk[n];return `<div class="ysk"><button type="button" class="ysv2" ${nRoll(s.b,n)}>${sg(s.b)}</button><span class="ysn"><b>${n}</b></span><span class="ytg"><button type="button" class="ftg${s.p===1?' on':''}" data-rnx="prof" data-n="${esc(n)}" data-v="1" aria-pressed="${s.p===1}" aria-label="Proficiente em ${n}">P</button><button type="button" class="ftg${s.p===2?' on':''}" data-rnx="prof" data-n="${esc(n)}" data-v="2" aria-pressed="${s.p===2}" aria-label="Especialista em ${n}">E</button></span><input class="yso" data-rnk="pk.${esc(n)}.o" data-rnn="1" type="number" inputmode="numeric" value="${c.pk[n].o||''}" placeholder="+0" aria-label="Outros bônus em ${n}"></div>`}).join('')}</div>`).join(''));
+// ---------- heranças e proficiências (automático ou manual) ----------
+// Automático: perícias da classe, origem, região, passado e heranças entram sozinhas nas perícias;
+// as heranças são escolhidas de uma lista e aplicam o que dá para calcular (perícias, salvaguarda, Ki, PV, deslocamento, Percepção passiva).
+// Manual: só os campos de texto e os botões P/E, como antes. A ficha guarda: c.am ('auto'|'man'), c.au (escolhas), c.hz (heranças).
+const SKN=SKL.map(s=>s[0]);const NHZO=new Set();
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.hzo!=null){if(t.open)NHZO.add(t.dataset.hzo);else NHZO.delete(t.dataset.hzo)}},true);
+const HZ=n=>ND&&ND.HZ[n]||null;
+const HZG={g:'Gerais',o:'Da sua origem',r:'Da sua região'};
+const nPas=c=>ND&&ND.pas.find(p=>norm(p[0])===norm(c.pas))||null;
+const nOrx=c=>ND&&ND.orx[c.org]||[1,'',0,''];
+const nRgx=c=>c.reg&&c.org!=='run'&&ND&&ND.rgx[c.reg]||null;
+function nAuto(c,R){const A={sk:{},sv:[],pp:0,ki:{},desl:0,pvh:0,lg:[],lgN:0,prof:[],warn:[]};
+ const get=n=>A.sk[n]||(A.sk[n]={p:0,src:[]});
+ const base=(n,src)=>{if(!SKN.includes(n))return;const x=get(n);if(x.p>=1&&x.src.length&&!x.src.includes(src))A.warn.push(n+' veio de '+x.src[0]+' e de '+src+': troque uma delas');if(x.p<1)x.p=1;x.src.push(src)};
+ const up=(n,src,esp)=>{if(!SKN.includes(n))return;const x=get(n);const had=Math.max(x.p,c.pk[n].p);x.p=Math.min(2,esp?2:had>=1?2:1);x.src.push(src)};
  const K=R.C0;
- h+=nBox('Proficiências e idiomas',`${K?`<p class="ytip"><b>${esc(K.n)}.</b> Armaduras: ${esc(K.arm)}. Armas: ${esc(K.wp)}. Ofício: ${esc(K.of)}. Perícias: ${K.pk[2]?esc(K.pk[2])+' e ':''}${K.pk[0]} entre ${esc(K.pk[1].join(', '))}.</p>`:''}${nTx('Armas, armaduras, ofícios e ferramentas','prof',c.prof,'Ex.: armas simples e marciais, Ofício de Armeiro',2)}${nTx('Idiomas','idi',c.idi,'O idioma da sua região e…',2)}${nTx('Heranças','her',c.her,'As Heranças de Origem e de Região que você escolheu',3)}`);
+ if(K){c.au.cp.filter(n=>K.pk[1].includes(n)).slice(0,K.pk[0]).forEach(n=>base(n,'Classe'));if(K.pk[2])base(K.pk[2],'Classe')}
+ const OX=nOrx(c);if(OX[2])c.au.op.slice(0,OX[2]).forEach(n=>base(n,'Origem'));if(OX[1])A.lg.push(OX[1]);
+ const RX=nRgx(c);if(RX){if(RX[0])A.lg.push(RX[0]);if(c.au.rl&&RX[1].includes(c.au.rl))A.lg.push(c.au.rl);if(c.au.rk&&(!RX[2]||RX[2].includes(c.au.rk)))base(c.au.rk,'Região');c.au.ra.forEach(x=>{if(String(x).trim())A.prof.push(String(x).trim())})}
+ const P=nPas(c);if(P){P[1].forEach(n=>base(n,'Passado'));if(P[2])c.au.pc.filter(n=>!P[2][1]||P[2][1].includes(n)).slice(0,P[2][0]).forEach(n=>base(n,'Passado'));if(P[3])A.prof.push('Ofício: '+P[3]);A.lgN+=P[4];if(P[5])A.prof.push(P[5])}
+ const pts={oMax:(ORG(c.org)||{her:0}).her+[5,9,13,17].filter(l=>R.nv>=l).length,rMax:OX[0],o:0,r:0,g:0};
+ c.hz.forEach(h=>{const H=HZ(h.n);if(!H){pts.g++;return}const fx=H[5];pts[H[1]]++;
+  (fx.sk||[]).forEach(n=>up(n,h.n,fx.esp));
+  if(fx.ch)h.c.filter(n=>!fx.ch[1]||fx.ch[1].includes(n)).slice(0,fx.ch[0]).forEach(n=>up(n,h.n));
+  if(fx.sv&&!A.sv.includes(fx.sv))A.sv.push(fx.sv);
+  if(fx.pp)A.pp+=fx.pp==='h'?Math.floor(R.pb/2):fx.pp;
+  if(fx.ki)A.ki[fx.ki]=1;if(fx.desl)A.desl+=fx.desl;if(fx.pv)A.pvh=1;
+  if(fx.lg)A.lgN+=fx.lg;if(fx.lgf)A.lg.push(fx.lgf);
+  if(fx.prof)A.prof.push(fx.prof);if(fx.q&&h.q.trim())A.prof.push(h.n+': '+h.q.trim())});
+ const rl=Math.max(0,pts.rMax-pts.r);pts.gr=Math.min(rl,pts.g);pts.go=pts.g-pts.gr;pts.oUsed=pts.o+pts.go;pts.rUsed=pts.r+pts.gr;A.pts=pts;
+ return A}
+// pré-requisito de classe que dá para conferir
+const hzPreOk=(c,pre)=>{if(!ND||!pre)return true;const K=ND.cls.find(k=>norm(pre)===norm(k.n));return K?lvOf(c,K.id)>0:true};
+const chips=(path,sel,opts,max)=>`<div class="chips">${opts.map(n=>{const on=sel.includes(n);return `<button type="button" class="chip${on?' on':''}" data-rnx="auch" data-p="${path}" data-n="${esc(n)}" data-m="${max}" aria-pressed="${on}">${esc(n)}</button>`}).join('')}</div>`;
+function nProfAuto(c,R){const A=R.au,K=R.C0,d=D();let h='';
+ h+=`<h4 class="zsubh">Classe${K?' · '+esc(K.n):''}</h4>`;
+ if(K){const sel=c.au.cp.filter(n=>K.pk[1].includes(n));h+=`<p class="ytip">Armaduras: ${esc(K.arm)}. Armas: ${esc(K.wp)}. Ofício: ${esc(K.of)}.${K.pk[2]?' Perícia: '+esc(K.pk[2])+'.':''}${c.cls.length>1?' Classes de multiclasse dão menos proficiências; anote em "Outras proficiências".':''}</p><label>Perícias da classe: escolha ${K.pk[0]} <b>(${Math.min(sel.length,K.pk[0])} de ${K.pk[0]})</b></label>${chips('cp',sel,K.pk[1],K.pk[0])}`}
+ const O=ORG(c.org),OX=nOrx(c);
+ h+=`<h4 class="zsubh">Origem${O?' · '+esc(O.n):''}</h4>`;
+ if(OX[2])h+=`<label>${esc(OX[3])}</label>${nSel('au.op.0',c.au.op[0]||'',[['','— escolha uma perícia —'],...SKN.map(n=>[n,n])],'Perícia da origem')}`;
+ h+=`<p class="ytip">${OX[1]?'Idioma: '+esc(OX[1])+'. ':''}${O&&O.nt?esc(O.nt):''}</p>`;
+ const RX=nRgx(c);
+ h+=`<h4 class="zsubh">Região${c.reg?' · '+esc(c.reg):''}</h4>`;
+ if(!c.reg)h+=`<p class="ytip">Escolha a Região na aba Ficha para ver o idioma, a perícia e as atividades dela.</p>`;
+ else if(c.org==='run')h+=`<p class="ytip">Runinatas não recebem as proficiências da região (a não ser com o traço Oriundo). Anote em "Outras proficiências".</p>`;
+ else if(RX&&!RX[0]&&!RX[1].length)h+=`<p class="ytip">Esta região não dá proficiências na criação.</p>`;
+ else if(RX){h+=`<div class="g2"><div><label>Idioma</label>${RX[1].length?nSel('au.rl',c.au.rl,[['',(RX[0]?RX[0]+' e mais um':'— escolha —')],...RX[1].map(x=>[x,(RX[0]?RX[0]+' e ':'')+x])],'Idioma da região'):`<input value="${esc(RX[0])}" readonly tabindex="-1">`}</div><div><label>Perícia</label>${nSel('au.rk',c.au.rk,[['','— escolha —'],...(RX[2]||SKN).map(n=>[n,n])],'Perícia da região')}</div></div>
+  <label>Atividade: escolha duas</label><p class="ytip" style="margin-top:0">${esc(RX[3])}.</p><div class="g2">${nIn('','au.ra.0',c.au.ra[0],{ph:'1ª escolha'})}${nIn('','au.ra.1',c.au.ra[1],{ph:'2ª escolha'})}</div>`}
+ const P=nPas(c);
+ h+=`<h4 class="zsubh">Passado</h4><div>${nSel('pas',P?P[0]:c.pas,[[c.pas&&!P?c.pas:'',c.pas&&!P?c.pas+' (escrito à mão)':'— escolha —'],...d.pas.map(x=>[x[0],x[0]])],'Passado')}</div>`;
+ if(P){const parts=[];if(P[1].length)parts.push('Perícias: '+P[1].join(' e '));if(P[3])parts.push('Ofício: '+P[3]);if(P[4])parts.push(P[4]+(P[4]>1?' idiomas':' idioma')+' à escolha');if(P[5])parts.push(P[5]);h+=`<p class="ytip">${esc(parts.join('. '))}.</p>`;
+  if(P[2]){const opts=P[2][1]||SKN;const sel=c.au.pc.filter(n=>opts.includes(n));h+=`<label>Perícia${P[2][0]>1?'s':''} do passado: escolha ${P[2][0]} <b>(${Math.min(sel.length,P[2][0])} de ${P[2][0]})</b></label>${chips('pc',sel,opts,P[2][0])}`}}
+ else h+=`<p class="ytip">${lnk('personagens/detalhamento/passados/index.html','Passados na wiki')}</p>`;
+ h+=`<h4 class="zsubh">Idiomas e outras proficiências</h4><p class="ytip"><b>Idiomas:</b> ${A.lg.length?esc(A.lg.join(', ')):'—'}${A.lgN?` e mais <b>${A.lgN}</b> à sua escolha (escreva abaixo)`:''}.${A.prof.length?'<br><b>Proficiências:</b> '+esc(A.prof.join('; '))+'.':''}</p>`;
+ if(A.warn.length)h+=`<p class="ytip zhzw">⚠ ${esc(A.warn.join('. '))}.</p>`;
+ h+=nTx('Outros idiomas','idi',c.idi,'Os idiomas que você escolheu',2)+nTx('Outras proficiências','prof',c.prof,'Armas, ofícios e ferramentas que faltaram acima',2);
+ return h}
+function nHzBox(c,R){const A=R.au,p=A.pts;
+ const ptx=`Origem: <b>${p.oUsed} de ${p.oMax}</b>${p.rMax?` · Região: <b>${p.rUsed} de ${p.rMax}</b>`:''}`;
+ const over=p.oUsed>p.oMax||p.rUsed>p.rMax;
+ let h=`<p class="ytip">Pontos de Herança gastos: ${ptx}${over?' <b class="zhzw">(passou do limite)</b>':''}. A Origem dá +1 ponto nos níveis 5, 9, 13 e 17; os de Região são só na criação. Heranças gerais usam qualquer ponto.</p>`;
+ h+=c.hz.map((x,i)=>{const H=HZ(x.n);if(!H)return nDet(x.n,'',{sub:'Herança que não está na lista',right:`<button type="button" class="fsx" data-rnx="hzdel" data-i="${i}" aria-label="Tirar herança">✕</button>`,html:''});const fx=H[5];
+  let body=`<p>${esc(H[4])}</p>`;
+  if(H[3])body+=`<p class="mut"><b>Pré-requisito:</b> ${esc(H[3])}${hzPreOk(c,H[3])?'':' (você não tem essa classe)'}</p>`;
+  if(fx.ch){const opts=fx.ch[1]||SKN,n=fx.ch[0];body+=`<label>Escolha ${n>1?n+' perícias':'a perícia'}</label>`+(n===1?nSel('hz.'+i+'.c.0',x.c[0]||'',[['','— escolha —'],...opts.map(s=>[s,s])],'Perícia da herança'):chips('hz.'+i,x.c.filter(s=>opts.includes(s)),opts,n))}
+  if(fx.q)body+=nIn(esc(fx.q),'hz.'+i+'.q',x.q);
+  if(fx.lg)body+=`<p class="mut">Mais ${fx.lg} idioma${fx.lg>1?'s':''}: escreva em "Outros idiomas".</p>`;
+  body+=`<p>${lnk('personagens/personalizacao/herancas/index.html#'+encodeURIComponent(H[6]),'Texto completo na wiki')}</p>`;
+  const tag=H[1]==='g'?'Geral':H[1]==='o'?'Origem':'Região';
+  const falta=(fx.ch&&x.c.filter(s=>!fx.ch[1]||fx.ch[1].includes(s)).length<fx.ch[0])||(fx.q&&!x.q.trim());
+  return nDet(x.n,'',{open:falta||NHZO.has(x.n),da:` data-hzo="${esc(x.n)}"`,sub:tag+(falta?' · falta escolher':'')+(fx.ini?' · só na criação':''),right:`<button type="button" class="fsx" data-rnx="hzdel" data-i="${i}" aria-label="Tirar ${esc(x.n)}">✕</button>`,html:body})}).join('');
+ h+=`<button type="button" class="btn r" data-rnx="hzadd" style="margin-top:8px">+ Escolher Herança</button>`;
+ return h}
+function nHzPick(c,R){const d=D();const mine={};c.hz.forEach(x=>mine[x.n]=(mine[x.n]||0)+1);
+ const items=d.her.map(H=>{const fx=H[5];const own=H[1]==='g'||(H[1]==='o'&&H[2].includes(c.org))||(H[1]==='r'&&H[2].includes(c.reg));
+  const cs=[own?'Para você':'Outras origens e regiões',own?HZG[H[1]]:''];const rep=fx.rep||1;
+  const grp=H[1]==='g'?'Geral':(H[1]==='o'?'Origem: ':'Região: ')+H[2].map(k=>{const O=ORG(k);return O?O.n:k==='run'?'Runinata':k}).join(', ');
+  return {k:H[0],n:H[0],c:own?HZG[H[1]]:cs[0],cs,r:H[1]==='g'?(H[3]?'pede '+H[3]:''):(H[3]&&norm(H[3]).split(' ').length>2&&!/ ou |,/.test(H[3])?'pede '+H[3]:grp),html:`<p>${esc(H[4])}</p>${H[3]?`<p class="mut"><b>Pré-requisito:</b> ${esc(H[3])}</p>`:''}${fx.ini?'<p class="mut">Só pode ser escolhida na criação do personagem.</p>':''}`,dis:(mine[H[0]]||0)>=rep?'Já tem':''}});
+ const GO={'Da sua origem':0,'Da sua região':1,'Gerais':2};items.sort((a,b)=>(GO[a.c]??3)-(GO[b.c]??3)||a.n.localeCompare(b.n));
+ nPk({t:'Escolher Herança',cat:'Para você',cats:['Para você','Da sua origem','Da sua região','Gerais','Outras origens e regiões'],note:'A lista começa com as Heranças da sua origem, da sua região e as gerais. Confira os pré-requisitos com o mestre.',items,
+  on:(k,b)=>{c.hz.push({n:k,c:[],q:''});save();const H=HZ(k),rep=H&&H[5].rep||1,cnt=c.hz.filter(x=>x.n===k).length;if(cnt>=rep){b.disabled=true;b.textContent='Escolhida';const it=NPK.items.find(x=>x.k===k);if(it)it.dis='Já tem'}toast(k+' adicionada')}})}
+(()=>{if(document.getElementById('rnhzcss'))return;const st=document.createElement('style');st.id='rnhzcss';st.textContent='html.rn .zhzw{color:var(--bad,#c0392b)}html.rn .ysn small.zsrc{display:block;font-size:11.5px;color:var(--mut);font-weight:500}html.rn .ftg.au{opacity:.75;cursor:default}html.rn .ydet .chips{margin:6px 0}html.rn .ydet .chip{padding:5px 9px;font-size:14px}';document.head.append(st)})();
+function nPer(c,R){
+ let h=nBox('Perícias',`<p class="ytip">Toque no valor para rolar. P = proficiente, E = especialização (proficiência dobrada).${c.am==='auto'?' No modo automático, o que vem da classe, origem, região, passado e heranças já fica marcado (embaixo do nome diz de onde veio).':''}${c.exa?' Exaustão já descontada.':''}</p>`+
+  AK.filter(a=>SKL.some(s=>s[1]===a)).map(a=>`<div class="ypg"><div class="ypgh">${AN[a]}</div>${SKL.filter(s=>s[1]===a).map(([n])=>{const s=R.sk[n];const lk=v=>s.ap>=v?' au" disabled title="Vem de: '+esc(s.src.join(', ')):'';return `<div class="ysk"><button type="button" class="ysv2" ${nRoll(s.b,n)}>${sg(s.b)}</button><span class="ysn"><b>${n}</b>${s.src.length?`<small class="zsrc">${esc([...new Set(s.src)].join(' · '))}</small>`:''}</span><span class="ytg"><button type="button" class="ftg${s.p===1?' on':''}${lk(1)}" data-rnx="prof" data-n="${esc(n)}" data-v="1" aria-pressed="${s.p===1}" aria-label="Proficiente em ${n}">P</button><button type="button" class="ftg${s.p===2?' on':''}${lk(2)}" data-rnx="prof" data-n="${esc(n)}" data-v="2" aria-pressed="${s.p===2}" aria-label="Especialista em ${n}">E</button></span><input class="yso" data-rnk="pk.${esc(n)}.o" data-rnn="1" type="number" inputmode="numeric" value="${c.pk[n].o||''}" placeholder="+0" aria-label="Outros bônus em ${n}"></div>`}).join('')}</div>`).join(''));
+ const K=R.C0;
+ const auto=c.am==='auto';
+ const seg=`<div class="yseg" role="group" aria-label="Modo">${[['auto','Automático'],['man','Manual']].map(([k,l])=>`<button type="button" class="${c.am===k?'on':''}" aria-pressed="${c.am===k}" data-rnx="amode" data-m="${k}">${l}</button>`).join('')}</div><p class="ytip" style="margin-top:0">${auto?'Escolha nas listas: as perícias, idiomas e efeitos das heranças entram sozinhos na ficha.':'Você escreve tudo e marca as perícias à mão. Nada é somado sozinho.'}</p>`;
+ if(auto){h=nBox('Heranças e proficiências',seg)+h;h+=nBox('Proficiências e idiomas',nProfAuto(c,R));h+=nBox('Heranças',nHzBox(c,R)+(String(c.her||'').trim()?nTx('Anotações de heranças','her',c.her,'',2):''))}
+ else{h=nBox('Heranças e proficiências',seg)+h;h+=nBox('Proficiências e idiomas',`${K?`<p class="ytip"><b>${esc(K.n)}.</b> Armaduras: ${esc(K.arm)}. Armas: ${esc(K.wp)}. Ofício: ${esc(K.of)}. Perícias: ${K.pk[2]?esc(K.pk[2])+' e ':''}${K.pk[0]} entre ${esc(K.pk[1].join(', '))}.</p>`:''}${nTx('Armas, armaduras, ofícios e ferramentas','prof',c.prof,'Ex.: armas simples e marciais, Ofício de Armeiro',2)}${nTx('Idiomas','idi',c.idi,'O idioma da sua região e…',2)}${nTx('Heranças','her',c.her,'As Heranças de Origem e de Região que você escolheu',3)}`)}
  return h}
 // ---------- combate ----------
 const crOf=s=>{const m=String(s||'').match(/(\d+)?\s*x(\d)/);return m?{mg:+(m[1]||20),mu:+m[2]}:{mg:20,mu:2}};
@@ -280,9 +371,11 @@ function nPers(c,R){let h='';
  h+=(window.fcFotoBox?fcFotoBox(c):'')+nBox('Anotações',nTx('','notas',c.notas,'Aliados, segredos, objetivos…',6));
  return h}
 function nLiv(){const d=D();
- const tabs=`<div class="yseg" role="tablist">${[['reg','Regras'],['cls','Classes'],['org','Origens'],['run','Runas'],['sp','Feitiços']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${NL.mode===k}" class="${NL.mode===k?'on':''}" data-rnx="lm" data-m="${k}">${l}</button>`).join('')}</div>`;
+ const tabs=`<div class="yseg" role="tablist">${[['reg','Regras'],['cls','Classes'],['org','Origens'],['her','Heranças'],['run','Runas'],['sp','Feitiços']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${NL.mode===k}" class="${NL.mode===k?'on':''}" data-rnx="lm" data-m="${k}">${l}</button>`).join('')}</div>`;
  if(NL.mode==='cls')return `<div class="yliv">${tabs}${d.cls.map(K=>nDet(K.n,'',{sub:'d'+K.dv+' · '+K.sv.map(k=>AB[k]).join('/')+(K.cast?' · conjura com '+AB[K.cast]:''),html:`<p>Armaduras: ${esc(K.arm)}. Armas: ${esc(K.wp)}.</p>`+K.ft.map(f=>`<p><b>${ord(f[0])} · ${esc(f[1])}.</b> ${esc(f[2])}</p>`).join('')+`<p><b>${esc(K.sub[0])}:</b> ${esc(K.sub[1].map(s=>s[0]).join(', '))}.</p><p>${lnk('personagens/classes/'+K.sl+'/index.html')}</p>`})).join('')}${NOTA}</div>`;
  if(NL.mode==='org')return `<div class="yliv">${tabs}${d.org.map(O=>nDet(O.n,'',{sub:O.her+' pontos de Herança',html:`<p>+2 em um atributo e +1 em outro. Deslocamento 30 pés.${O.nt?' '+esc(O.nt):''}</p>${O.vo.length?`<p><b>${esc(O.vt)}:</b> ${esc(O.vo.join(', '))}.</p>`:''}<p>${lnk('personagens/origens/'+O.sl+'/index.html')}</p>`})).join('')}<h4 class="zsubh">Regiões</h4><p class="ytip">${esc(d.reg.join(', '))}. Cada uma dá Heranças de Região e um idioma.</p>${NOTA}</div>`;
+ if(NL.mode==='her'){const q=norm(NL.q);const L=d.her.filter(H=>!q||norm(H[0]+' '+H[3]+' '+H[4]).includes(q));const gn=H=>H[1]==='g'?'Geral':(H[1]==='o'?'Origem: ':'Região: ')+H[2].map(k=>{const O=ORG(k);return O?O.n:k==='run'?'Runinata':k}).join(', ');
+  return `<div class="yliv">${tabs}<input id="rnq" type="search" placeholder="Buscar herança" value="${esc(NL.q)}" aria-label="Buscar herança" style="margin-bottom:8px"><p class="ytip">Cada Herança custa 1 ponto. A Origem dá os pontos de Herança de Origem (+1 nos níveis 5, 9, 13 e 17) e a Região dá os de Região, só na criação. Heranças gerais usam qualquer ponto.</p>${L.map(H=>nDet(H[0],'',{sub:gn(H),html:`<p>${esc(H[4])}</p>${H[3]?`<p class="mut"><b>Pré-requisito:</b> ${esc(H[3])}</p>`:''}<p>${lnk('personagens/personalizacao/herancas/index.html#'+encodeURIComponent(H[6]),'Texto completo na wiki')}</p>`})).join('')||'<p class="mut">Nada encontrado.</p>'}${NOTA}</div>`}
  if(NL.mode==='run')return `<div class="yliv">${tabs}${d.pulso.map(P=>nDet('Pulso '+P[1],P[3],{sub:P[2]})).join('')}${d.run.map(X=>nDet(X[0],'',{sub:X[2]+(X[1]?' · nível '+X[1]:''),html:`<p>${esc(X[5])}</p><p><b>Sinergia:</b> ${esc(X[3])}</p><p><b>Maestria:</b> ${esc(X[4])} ou +1 uso.</p>`})).join('')}<p>${lnk('personagens/personalizacao/runas/lista-de-runas/index.html')}</p>${NOTA}</div>`;
  if(NL.mode==='sp'){const q=norm(NL.q);const L=d.spl.filter(s=>!q||norm(s.n+' '+s.my.join(' ')).includes(q)).slice(0,300);
   return `<div class="yliv">${tabs}<input id="rnq" type="search" placeholder="Buscar feitiço ou mistério" value="${esc(NL.q)}" aria-label="Buscar feitiço" style="margin:8px 0">${L.map(s=>nDet(s.n,'',{sub:(s.lv?ord(s.lv)+' nível':'Truque')+(s.my.length?' · '+s.my.join(', '):''),html:`<p>${s.cl.length?'Classes: '+esc(s.cl.map(k=>(CLS(k)||{}).n).join(', '))+'. ':''}${s.or.length?'Origens: '+esc(s.or.join(', '))+'. ':''}${!s.cl.length&&s.my.length?'Lista de Mistérios (Arcanista). ':''}</p><p>${lnk('magia/feiticos/'+slug(s.n)+'/index.html','Descrição completa')}</p>`})).join('')}${NOTA}</div>`}
@@ -333,6 +426,10 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
   else if(/^cls\.\d+$/.test(p)){const x=c.cls[+p.split('.')[1]];if(dv>0&&R.nv>=20)return;x.nv=cl(x.nv+dv,1,20)}
   save();nRender();return}
  if(a==='prof'){const s=c.pk[d.n];const v=+d.v;s.p=s.p===v?0:v;save();nRender();return}
+ if(a==='amode'){if(c.am===d.m)return;c.am=d.m;save();nRender();toast(d.m==='auto'?'Modo automático: escolha nas listas':'Modo manual: escreva e marque à mão');return}
+ if(a==='auch'){const p=d.p,n=d.n,mx=+d.m||1;let L;if(/^hz\.\d+$/.test(p)){const x=c.hz[+p.split('.')[1]];if(!x)return;L=x.c}else L=c.au[p];if(!L)return;const i=L.indexOf(n);if(i>=0)L.splice(i,1);else{if(L.length>=mx){if(mx===1)L.length=0;else{toast('Já escolheu '+mx+'. Tire uma antes.');return}}L.push(n)}save();nRender();return}
+ if(a==='hzadd'){nHzPick(c,R);return}
+ if(a==='hzdel'){const x=c.hz[+d.i];if(!x)return;c.hz.splice(+d.i,1);save();nRender();toast(x.n+' removida');return}
  if(a==='ds'){const k=d.k,v=+d.v;c.ds[k]=c.ds[k]===v?v-1:v;save();nRender();return}
  if(a==='dsr'){const r=nRnd();if(r===20){c.ds={s:0,f:0};setR(c,R,'pv',1)}else if(r===1)c.ds.f=Math.min(3,c.ds.f+2);else if(r>=10)c.ds.s=Math.min(3,c.ds.s+1);else c.ds.f=Math.min(3,c.ds.f+1);save();nRender();if(window.fcRoll)fcRoll({t:'Teste contra a morte',d:[{f:20,v:r}],b:0,tot:r,tone:r===20?'crit':r===1?'fail':'',note:r===20?'20 natural: volta com 1 PV!':r===1?'1 natural: duas falhas':r>=10?'Sucesso':'Falha',sys:'rn'});return}
  if(a==='dano'){nAsk('Sofrer dano','Quanto de dano?',0,(v,fis)=>{const rd=fis?n0(String(R.A[4]).split('/')[0])+c.x.rd:0;let real=Math.max(0,v-rd);const tp=Math.min(c.r.tpv,real);c.r.tpv-=tp;real-=tp;setR(c,R,'pv',R.pv-real);save();nRender();toast('−'+real+' PV'+(tp?' (−'+tp+' temporários)':'')+(rd&&v?' · RD '+Math.min(v,rd):'')+(R.pv-real<=0?' · 0 PV: você cai':''))},{ok:'Aplicar',chk:R.A[4]||c.x.rd?'Dano físico (aplica a RD)':'',chkOn:true});return}
@@ -384,7 +481,7 @@ document.addEventListener('input',e=>{const t=e.target;if(typeof SYS==='undefine
 document.addEventListener('change',e=>{const t=e.target;if(typeof SYS==='undefined'||SYS!=='rn')return;
  const p=t.dataset&&t.dataset.rnk;if(!p||!nc)return;
  if(t.type==='checkbox'){nSet(nc,p,!!t.checked);save();nRender();return}
- if(t.tagName==='SELECT'){nSet(nc,p,t.value);if(/^cls\.\d+\.id$/.test(p))nc.cls[+p.split('.')[1]].sub='';if(p==='org')nc.orv='';save();nRender();return}
+ if(t.tagName==='SELECT'){nSet(nc,p,t.value);if(/^cls\.\d+\.id$/.test(p))nc.cls[+p.split('.')[1]].sub='';if(p==='org')nc.orv='';if(p==='pas')nc.au.pc=[];if(p==='reg'){nc.au.rl='';nc.au.rk=''}save();nRender();return}
  if(t.dataset.rnn){save();nRender()}});
 window.rnSum=c=>{c=nFix(c);let R=null;try{if(ND)R=nCalc(c)}catch(e){}const k=c._c||{};const hM=R?R.pvMax:k.pvMax||0;const mM=R?(R.manaMax||R.kiMax):(k.manaMax||k.kiMax||0);
  const hp=c.r.pv==null?hM:n0(c.r.pv),mp=R?(R.manaMax?R.mana:R.ki):(c.r.mana==null?mM:n0(c.r.mana));

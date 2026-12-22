@@ -330,7 +330,7 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
 
 // ---------- telas do app (Comunidade, Homebrews, Chat, Perfil, Tutorial, Roadmap) ----------
 // Os Homebrews (id 'hb') moram na aba Sistemas, num seletor Sistemas | Homebrews; a Comunidade fica só com o Explorar.
-const APPS=['com','hb','mesa','chat','mapa','perfil','tut','road','adm','doa'],COMG=['com','mesa'];
+const APPS=['com','hb','cs','mesa','chat','mapa','perfil','tut','road','adm','doa'],COMG=['com','mesa'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 window.FC_TOPAPP=topApp;window.FC_APPS=APPS;

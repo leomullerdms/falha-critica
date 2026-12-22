@@ -419,7 +419,7 @@ function updPf(){const t=D.querySelector('.top');if(!t)return;let b=D.getElement
  const nw=ph?(()=>{const im=D.createElement('img');im.className='fx-ph';im.alt='';im.referrerPolicy='no-referrer';im.src=ph;im.onerror=()=>{im.replaceWith(mkIc());lastPh=''};return im})():mkIc();
  if(old)old.replaceWith(nw);else b.appendChild(nw)}
 setInterval(()=>{updPf();updTop()},2000);
-// ---------- topo: busca, sino (mensagens do chat) e, no celular, o menu das três barrinhas ----------
+// ---------- topo: busca, sino (mensagens do chat) e, no celular, a logo do site, que abre o menu ----------
 let bellN=0;try{const f=G('fcChatUnread');if(f)bellN=f()|0}catch(e){}
 function mkTopBtn(id,ic,lb,fn){let b=D.getElementById(id);if(b)return b;b=D.createElement('button');b.type='button';b.id=id;b.className='fx-tb';b.setAttribute('aria-label',lb);b.title=lb;b.innerHTML=ic;b.addEventListener('click',fn);return b}
 function updTop(){const t=D.querySelector('.top');if(!t)return;const on=H.classList.contains('fxb');
@@ -428,11 +428,11 @@ function updTop(){const t=D.querySelector('.top');if(!t)return;const on=H.classL
  const ref=D.getElementById('fxap')||D.getElementById('fxpf');
  if(on&&ref&&ref.parentNode===t){if(bl.nextElementSibling!==ref)t.insertBefore(bl,ref);if(sr.nextElementSibling!==bl)t.insertBefore(sr,bl)}
  sr.hidden=!on;bl.hidden=true;bellSet(bellN);
- const mn=mkTopBtn('fxmn',IC.menu,'Abrir menu',openDrawer);if(mn.parentNode!==t||t.firstElementChild!==mn)t.insertBefore(mn,t.firstElementChild);mn.hidden=!H.classList.contains('fxhub')}
+ const mn=mkTopBtn('fxmn','<img src="img/logo.webp?v=099d23e198" alt="" width="40" height="45">','Abrir menu',openDrawer);if(mn.parentNode!==t||t.firstElementChild!==mn)t.insertBefore(mn,t.firstElementChild);mn.hidden=!H.classList.contains('fxhub')}
 function bellSet(n){bellN=Math.max(0,n|0);const b=D.getElementById('fxbl'),i=b&&b.querySelector('.fx-nb');if(!i)return;i.textContent=bellN>99?'99+':String(bellN);i.hidden=!bellN;
  b.setAttribute('aria-label',bellN?`Mensagens do chat, ${bellN} não ${bellN>1?'lidas':'lida'}`:'Mensagens do chat')}
 window.addEventListener('fc-chat-unread',e=>bellSet(e.detail));
-// menu das três barrinhas (celular): tudo o que não cabe na barra de baixo
+// menu que abre pela logo do topo (celular): tudo o que não cabe na barra de baixo
 function openDrawer(){let m=D.getElementById('fxdr');if(m)m.remove();const S=SYS(),has=id=>S.some(x=>x.id===id);
  const it=[['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['b','Biblioteca',IC.book],has('hb')&&['hb','Homebrews',IC.stack],has('com')&&['c','Comunidade',IC.users],has('mesa')&&['me','Mesas',IC.mesa],has('chat')&&['ch','Chat',IC.chat],['t','Ferramentas',IC.tool],['m','Mestre',IC.crown],has('mapa')&&['ma','Criador de mapas',IC.map],
   has('perfil')&&['pf','Configurações',IC.gear],has('tut')&&['o:tut','Tutorial',IC.play],window.doaOpen&&['doa','Apoie o site',IC.heart],D.getElementById('fxap')&&['app','Baixar o app',IC.dl||IC.fplus],has('road')&&['o:road','Sobre o Falha Crítica',IC.info]].filter(Boolean);

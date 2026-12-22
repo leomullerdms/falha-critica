@@ -562,7 +562,10 @@ html.fcx.fxhub #fcmn{display:none!important}
 .fx-qi em{margin-left:auto;display:flex;color:var(--fx-mut)}
 .fx-qi em svg{width:20px;height:20px}
 .fx-qi:hover{border-color:rgba(217,121,53,.6)}
-@media (max-width:860px){.fx-dash{grid-template-columns:1fr}.fx-quick{display:none}
+/* celular: o Acesso rápido entra no lugar da Atividade recente */
+.fx-quickm{display:none;margin:22px 0 8px}
+@media (max-width:860px){html .fx-quickm:not([hidden]){display:block}html .fx-ativ{display:none!important}}
+@media (max-width:860px){.fx-dash{grid-template-columns:1fr}.fx-dash .fx-quick{display:none}
  .fx-cont{padding:0;overflow:hidden}.fx-cont>.fx-ch{padding:18px 18px;background:#2a3139;border-bottom:1px solid var(--fx-line)}.fx-cont>.fx-ch>svg{color:#d97935}.fx-ch em{display:flex}
  .fx-cbody{margin:0;padding:18px;gap:18px}.fx-cth{width:104px;height:104px}.fx-cinf>b{font-size:23px}.fx-cinf>small{font-size:16px}
  .fx-cmeta{border-top:0;padding-top:0;margin:10px 0 14px;gap:8px 14px}
@@ -602,10 +605,10 @@ html.fcx.hubm .hubg>.fx-hero{margin-top:30px}
 #fxdr.on{opacity:1}
 #fxdr .fxdr-p{position:absolute;left:0;top:0;bottom:0;width:min(300px,84vw);box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;overflow-y:auto;background:#1b2026;border-right:1px solid var(--fx-line);display:flex;flex-direction:column;gap:4px;transform:translateX(-100%);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 #fxdr.on .fxdr-p{transform:none}
-#fxdr .fxdr-h{display:flex;align-items:flex-start;justify-content:space-between;padding:4px 6px 18px}
+#fxdr .fxdr-h{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 18px}
 #fxdr .fxdr-h b{font:900 25px/.92 var(--fx-sans);text-transform:uppercase;color:#e8e5df}
 #fxdr .fxdr-h b::after{content:'';display:block;width:54px;height:4px;margin-top:8px;border-radius:2px;background:#d97935}
-#fxdr .fxdr-h button{width:40px;height:40px;border:1px solid var(--fx-line);border-radius:10px;background:#272e36;color:var(--fx-mut);font-size:16px}
+#fxdr .fxdr-h img{width:74px;height:auto;margin:-6px 4px -8px 0;flex:none}
 #fxdr .fxdr-i{display:flex;align-items:center;gap:14px;width:100%;padding:13px 12px;border:0;border-radius:10px;background:none;color:#d6d9dd;font:600 16px var(--fx-sans);text-align:left}
 #fxdr .fxdr-i svg{width:22px;height:22px;flex:none;color:var(--fx-mut)}
 #fxdr .fxdr-i:active,#fxdr .fxdr-i:hover{background:rgba(255,255,255,.05)}

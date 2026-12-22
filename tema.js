@@ -1,13 +1,26 @@
-// ===== Falha Crítica · tema "Noite Esmeralda" =====
-// Monta a tela inicial nova (destaques, fichas recentes, cards dos sistemas) e a barra inferior.
+// ===== Falha Crítica · tema "Grafite & Laranja" =====
+// Visual grafite escuro com destaque laranja queimado. Monta a tela inicial nova (destaques, fichas recentes, cards dos sistemas) e a barra inferior.
 // Só usa o que o app já tem (db, SYSTEMS, openSys, NOVID...), sem mudar dados nem regras.
 (()=>{
 const D=document,H=D.documentElement;
 H.classList.add('fcx');H.setAttribute('data-theme','dark');
-try{const m=D.querySelector('meta[name="theme-color"]');if(m)m.content='#0a101c'}catch(e){}
+try{const m=D.querySelector('meta[name="theme-color"]');if(m)m.content='#191e24'}catch(e){}
 const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC={
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',
+ tool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1l-5.8 5.8a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.3-.6-.6-2.3z"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h5v-5.5h3V20h5V9.5"/></svg>',
+ sheet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+ fplus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><path d="M12 5.2a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6z"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5 5 13.5h6.2L10 21.5l9-11.5h-6.3z"/></svg>',
+ hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4M12 7.5V12l3 2"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ gplay:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
  d20:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1M7.6 14.4 12 21.5l4.4-7.1"/></svg>',
  stack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 4.6-9 4.6-9-4.6z"/><path d="m3 12 9 4.6 9-4.6M3 16.4 12 21l9-4.6"/></svg>',
  crown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 8 8 12l4-7 4 7 4.5-4-1.8 10.5H5.3z"/><path d="M5.5 21h13"/></svg>',
@@ -60,7 +73,7 @@ function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id
  const sist=S.filter(x=>!x.menu&&x.img&&!x.lock&&!svHidden(x.id));
  if(sist.length)out.push({cls:'fic',pill:'🔥 Fichas',t:'Crie a sua ficha',p:sist.map(x=>x.nome).join(', ').replace(/, ([^,]*)$/,' e $1')+'. A ficha faz as contas sozinha.',b:'Criar ficha agora',ic:IC.d20,bg:'',go:()=>scrollSys()});
  return out}
-function scrollSys(){const h=D.querySelector('#app .fx-hseg')||D.querySelector('#app .hml.fx-sys');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
+function scrollSys(){setView('bib')}
 
 let heroTimer=null;
 function hero(){const sl=heroSlides();if(!sl.length)return null;const w=D.createElement('section');w.className='fx-hero';w.setAttribute('aria-label','Destaques');
@@ -81,13 +94,99 @@ function hero(){const sl=heroSlides();if(!sl.length)return null;const w=D.create
    const cw=Math.max(1,tr.clientWidth),off=tr.scrollLeft%cw;if(off>2&&cw-off>2)return;go(at()+1)},6500)}
  return w}
 
-function recentBox(all){const {L,n}=recentes(all);const w=D.createElement('section');w.className='fx-recent';
- w.innerHTML=`<div class="fx-sh"><b>${IC.users}Fichas recentes</b>${n>3?`<button type="button" data-fxall>${all?'Mostrar menos':`Ver todas (${n})`}</button>`:''}</div>`+
+function recentBox(all){const {L,n}=recentes(all);const w=D.createElement('section');w.className='fx-recent fx-mine';
+ w.innerHTML=`<div class="fx-sh"><b>${IC.sheet}Minhas fichas</b>${n>3?`<button type="button" data-fxall>${all?'Mostrar menos':`Ver todas (${n})`}</button>`:''}</div>`+
  (L.length?`<div class="fx-rc">${L.map(c=>{const s=sysOf(c),nm=str(c.nome)||'Sem nome';return `<button type="button" class="fx-fc" data-fxf="${E(c.id)}"><span class="fx-av ${E(s)}" aria-hidden="true">${E(nm.charAt(0).toUpperCase())}</span><span><b>${E(nm)}</b><small>${E(subOf(c))}</small></span><span class="fx-go" aria-hidden="true">Abrir ›</span></button>`}).join('')}</div>`
  :`<div class="fx-empty"><b>Nenhuma ficha ainda</b>Escolha um sistema abaixo e toque em “Nova ficha”.</div>`);
  w.addEventListener('click',e=>{const a=e.target.closest('[data-fxall]');if(a){w.replaceWith(recentBox(!all));return}
   const f=e.target.closest('[data-fxf]');if(f){const c=(G('db')||[]).find(x=>x.id===f.dataset.fxf);if(c)abrirFicha(c)}});
  return w}
+
+// ---------- tela inicial no modelo novo: "Seu espaço de jogo" ----------
+const ago=t=>{const s=(Date.now()-t)/1000;if(!(s>=0))return '';if(s<60)return 'agora';const m=s/60|0;if(m<60)return 'há '+m+' min';const h=m/60|0;if(h<24)return 'há '+h+(h>1?' horas':' hora');
+ const d=h/24|0;if(d<2)return 'ontem';if(d<30)return 'há '+d+' dias';const ms=d/30|0;return ms<12?'há '+ms+(ms>1?' meses':' mês'):'há mais de um ano'};
+const dm=t=>{try{return new Date(+t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}catch(e){return ''}};
+const sysImg=id=>{const s=SYS().find(x=>x.id===id);return s&&s.img?s.img:''};
+const sysSig=id=>({t20:'T20',dnd:'D&D',op:'OP',fm:'F&M',cl:'CL',rup:'RUP',opr:'OPR',ij:'IJ',fu:'FU',rn:'RN',vm:'VAM'}[id]||'RPG');
+const I1=(i,t)=>t?`<span>${i}${E(t)}</span>`:'';
+function welcome(){const w=D.createElement('section');w.className='fx-wel';const n=(G('db')||[]).length;
+ w.innerHTML=`<i class="fx-wi" aria-hidden="true">${IC.d20}</i><div><h2>Seu espaço de jogo</h2><p>${n?'Tudo pronto para a próxima sessão.':'Crie a sua primeira ficha e comece a jogar.'}</p></div>`;return w}
+function dash(){const {L}=recentes(false),c=L[0];const w=D.createElement('section');w.className='fx-dash';const hasS=id=>SYS().some(x=>x.id===id);
+ let cont;
+ if(c){const s=sysOf(c),nm=str(c.nome)||'Sem nome',im=sysImg(s),lv=level(c),r=rec()[c.id];
+  cont=`<div class="fx-cbody">${im?`<img class="fx-cth" src="${E(im)}" alt="" loading="lazy">`:`<span class="fx-cth fx-ctx">${E(sysSig(s))}</span>`}<div class="fx-cinf"><b>${E(nm)}</b><small>${E([sysName(s),lv].filter(Boolean).join(' • '))}</small>`+
+   `<div class="fx-cmeta">${I1(IC.user,str(c.raca)||str(c.origem))}${I1(IC.crown.replace('<svg','<svg data-x'),str(c.classe))}${r?I1(IC.hist,'Aberta '+ago(r)):''}</div>`+
+   `<button type="button" class="fx-ob" data-fxf="${E(c.id)}">Abrir ficha ${IC.r}</button></div></div>`}
+ else cont=`<div class="fx-cbody"><span class="fx-cth fx-ctx" aria-hidden="true">${IC.d20}</span><div class="fx-cinf"><b>Nenhuma ficha ainda</b><small>Escolha um sistema e crie a sua primeira ficha.</small><button type="button" class="fx-ob" data-fxq="nova">Criar ficha ${IC.r}</button></div></div>`;
+ const q=[['nova','Nova ficha',IC.fplus],hasS('mesa')&&['mesa','Criar mesa',IC.users],hasS('hb')&&['hb','Explorar biblioteca',IC.book],!hasS('hb')&&hasS('com')&&['com','Explorar a Comunidade',IC.book]].filter(Boolean);
+ w.innerHTML=`<div class="fx-cont"><button type="button" class="fx-ch"${c?` data-fxf="${E(c.id)}"`:' data-fxq="nova"'}>${IC.gplay}<b>Continuar de onde parou</b><em aria-hidden="true">${IC.r}</em></button>${cont}</div>`+
+  `<div class="fx-quick"><div class="fx-ch fx-chs">${IC.bolt}<b>Acesso rápido</b></div>${q.map(([k,l,i])=>`<button type="button" class="fx-qi" data-fxq="${k}"><i aria-hidden="true">${i}</i><span>${l}</span><em aria-hidden="true">${IC.r}</em></button>`).join('')}</div>`;
+ w.addEventListener('click',e=>{const f=e.target.closest('[data-fxf]');if(f){const x=(G('db')||[]).find(y=>y.id===f.dataset.fxf);if(x)abrirFicha(x);return}
+  const k=e.target.closest('[data-fxq]');if(!k)return;const v=k.dataset.fxq;if(v==='nova')scrollSys();else G('openSys')&&G('openSys')(v)});
+ return w}
+// mesas: campanhas que a pessoa mestra (Mestre) e mesas online em que entrou com uma ficha
+function mesaList(){const out=[];const gd=window.gmData,db=G('db')||[];
+ try{(gd&&gd.camps()||[]).forEach(c=>{if(!c||!c.id)return;const n=Object.keys(c.pl||{}).length,ag=c.ag&&+c.ag.t>0?+c.ag.t:0;
+  out.push({k:'gm',id:c.id,sy:c.sy||'t20',nome:str(c.nome)||'Campanha',sub:[sysName(c.sy||'t20'),n?n+(n>1?' jogadores':' jogador'):'sem jogadores'].join(' • '),ag,t:Math.max(+c.mt||0,+c.cr||0,ag&&ag<Date.now()?ag:0),pap:'Mestre'})})}catch(e){}
+ try{const lk=gd&&gd.links()||{};Object.keys(lk).forEach(fid=>{const l=lk[fid],f=db.find(x=>x.id===fid);if(!l||!f)return;
+  out.push({k:'pl',id:fid,sy:sysOf(f),nome:str(l.cn)||'Mesa online',sub:[sysName(sysOf(f)),'com '+(str(f.nome)||'sua ficha')].join(' • '),ag:0,t:+l.t||0,pap:'Jogador'})})}catch(e){}
+ return out.sort((a,b)=>b.t-a.t)}
+function abrirCamp(id,sy){const os=G('openSys');if(!os)return;if(G('SYS')!=='gm')os('gm');let t=0;
+ const tk=()=>{const c=D.querySelector(`#app [data-gm="open"][data-id="${CSS.escape(id)}"]`);if(c){c.click();return}
+  const s=D.querySelector(`#app [data-gm="sys"][data-sy="${CSS.escape(sy)}"]`);if(s&&t%4===0)s.click();if(++t<40)setTimeout(tk,90)};setTimeout(tk,150)}
+function mesas(){const L=mesaList(),hasM=SYS().some(x=>x.id==='mesa');const w=D.createElement('section');w.className='fx-mesas';
+ const st=m=>{if(m.ag&&m.ag>Date.now()-4*36e5)return m.ag<Date.now()+12*36e5?'<i class="fx-st on">Hoje</i>':'<i class="fx-st">Agendada</i>';return m.t&&Date.now()-m.t<7*864e5?'<i class="fx-st on">Ativa</i>':''};
+ w.innerHTML=`<div class="fx-sh"><b>${IC.users}Suas mesas</b><button type="button" data-fxm="all">Ver todas ${IC.r}</button></div>`+
+  (L.length?`<div class="fx-mg">${L.slice(0,4).map((m,i)=>`<button type="button" class="fx-mc" data-fxm="${i}"><i class="fx-md" aria-hidden="true">${IC.d20}</i><span class="fx-mi"><b>${E(m.nome)}</b><small>${E(m.sub)}</small><span class="fx-mm">${m.ag?`<span>${IC.cal}Sessão: ${E(dm(m.ag))}</span>`:`<span>${IC.crown}${E(m.pap)}</span>`}${st(m)}</span></span><em aria-hidden="true">${IC.r}</em></button>`).join('')}</div>`
+  :`<div class="fx-empty"><b>Você ainda não tem mesas</b>Mestre uma campanha${hasM?' ou procure uma mesa para jogar':''}.<span class="fx-eb">${hasM?'<button type="button" data-fxm="mesa">Procurar mesas</button>':''}<button type="button" data-fxm="gm">Mestrar uma campanha</button></span></div>`);
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-fxm]');if(!b)return;const v=b.dataset.fxm,os=G('openSys');
+  if(v==='all'||v==='gm'){os&&os('gm');return}if(v==='mesa'){os&&os('mesa');return}
+  const m=L[+v];if(!m)return;if(m.k==='gm')abrirCamp(m.id,m.sy);else{const f=(G('db')||[]).find(x=>x.id===m.id);if(f)abrirFicha(f)}});
+ return w}
+function ativ(){const r=rec(),db=G('db')||[],L=[];
+ Object.keys(r).forEach(id=>{const c=db.find(x=>x.id===id);if(c&&visible(c))L.push({t:r[id],ic:IC.sheet,tx:'Você abriu a ficha de '+(str(c.nome)||'Sem nome'),go:()=>abrirFicha(c)})});
+ mesaList().forEach(m=>{if(m.t)L.push({t:m.t,ic:IC.users,tx:(m.k==='gm'?'Você mexeu na campanha ':'Você jogou na mesa ')+m.nome,go:()=>{if(m.k==='gm')abrirCamp(m.id,m.sy);else{const f=db.find(x=>x.id===m.id);if(f)abrirFicha(f)}}})});
+ L.sort((a,b)=>b.t-a.t);const S=L.filter(x=>x.t<=Date.now()+6e4).slice(0,4);if(!S.length)return null;
+ const w=D.createElement('section');w.className='fx-ativ';
+ w.innerHTML=`<div class="fx-sh"><b>${IC.hist}Atividade recente</b></div><div class="fx-al">${S.map((a,i)=>`<button type="button" data-fxa="${i}"><i aria-hidden="true">${a.ic}</i><span>${E(a.tx)}</span><small>${E(ago(a.t))}</small></button>`).join('')}</div>`;
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-fxa]');if(b)S[+b.dataset.fxa].go()});return w}
+
+// ---------- telas da tela inicial: Início, Minhas fichas, Biblioteca e Ferramentas ----------
+// São quatro telas de verdade no menu; por baixo continuam sendo a tela inicial do app (as mesmas peças),
+// só muda o que aparece. A escolha fica guardada para voltar à mesma tela depois de abrir uma ficha.
+let fxView='inicio';try{const v=sessionStorage.getItem('fx_view');if(['inicio','fichas','bib','ferr'].includes(v))fxView=v}catch(e){}
+H.dataset.fxv=fxView;
+function setView(v,cb){const go=()=>{fxView=v;H.dataset.fxv=v;try{sessionStorage.setItem('fx_view',v)}catch(e){}window.scrollTo(0,0);updBar();if(cb)setTimeout(cb,40)};
+ if(G('SYS')==null&&D.querySelector('#app .hubg')){go();return}
+ const gh=G('goHub');if(!gh)return;fxView=v;H.dataset.fxv=v;gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))go();else if(++t<30)setTimeout(w,80)};w()}
+window.fxView=()=>fxView;
+// botão voltar do celular: numa das telas (Minhas fichas, Biblioteca, Ferramentas) volta para o Início antes de sair
+(()=>{let tries=0;const wrap=()=>{const o=window.FC_VOLTAR;if(typeof o!=='function'){if(++tries<50)setTimeout(wrap,200);return}if(o.fx)return;
+ const f=function(){if(D.getElementById('fxdr')){closeDrawer();return true}if(D.getElementById('fxsch')){closeSearch();return true}
+  const r=o.apply(this,arguments);if(r)return r;if(G('SYS')==null&&fxView!=='inicio'){setView('inicio');return true}return r};f.fx=1;window.FC_VOLTAR=f};wrap()})();
+const fotoOf=c=>c&&typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'';
+function fichasView(){const w=D.createElement('section');w.className='fx-fv';w.dataset.v='fichas';let fs='',q='';
+ const draw=()=>{const db=(G('db')||[]).filter(c=>c&&c.id&&visible(c)),r=rec();
+  const L=db.slice().sort((a,b)=>(r[b.id]||0)-(r[a.id]||0)).filter(c=>(!fs||sysOf(c)===fs)&&(!q||norm([c.nome,c.classe,c.raca,sysName(sysOf(c))].join(' ')).includes(norm(q))));
+  const ss=[...new Set(db.map(sysOf))];
+  w.querySelector('.fx-vc').textContent=db.length?db.length+(db.length>1?' fichas':' ficha'):'';
+  w.querySelector('.fx-chips').innerHTML=ss.length>1?[['','Todos'],...ss.map(s=>[s,sysName(s)])].map(([k,l])=>`<button type="button" data-fxfs="${E(k)}" class="${k===fs?'on':''}">${E(l)}</button>`).join(''):'';
+  w.querySelector('.fx-fg').innerHTML=L.length?L.map(c=>{const s=sysOf(c),nm=str(c.nome)||'Sem nome',ft=fotoOf(c),im=sysImg(s),lv=level(c);
+   return `<button type="button" class="fx-fk" data-fxf="${E(c.id)}">${ft?`<img class="fx-fkp" src="${E(ft)}" alt="">`:`<span class="fx-fkp fx-fki">${E(nm.charAt(0).toUpperCase())}</span>`}<span class="fx-fkt"><b>${E(nm)}</b><small>${E([sysName(s),lv].filter(Boolean).join(' • '))}</small><span class="fx-cmeta">${I1(IC.user,str(c.raca)||str(c.origem))}${I1(IC.crown,str(c.classe))}${r[c.id]?I1(IC.hist,ago(r[c.id])):''}</span></span>${im?`<img class="fx-fks" src="${E(im)}" alt="" loading="lazy">`:''}</button>`}).join('')
+   :`<div class="fx-empty"><b>${db.length?'Nenhuma ficha encontrada':'Nenhuma ficha ainda'}</b>${db.length?'Tente outra busca ou outro sistema.':'Escolha um sistema na Biblioteca e crie a sua primeira ficha.'}</div>`};
+ w.innerHTML=`<div class="fx-vh"><div><h2>Minhas fichas</h2><p class="fx-vc"></p></div><button type="button" class="fx-pb" data-fxq="nova">${IC.fplus}Nova ficha</button></div>
+  <div class="fx-tools"><label class="fx-sb2">${IC.search}<input type="text" placeholder="Buscar ficha por nome, classe ou raça" aria-label="Buscar ficha"></label><div class="fx-chips" role="group" aria-label="Filtrar por sistema"></div></div><div class="fx-fg"></div>`;
+ w.querySelector('input').addEventListener('input',e=>{q=e.target.value;draw()});
+ w.addEventListener('click',e=>{const c=e.target.closest('[data-fxfs]');if(c){fs=c.dataset.fxfs;draw();return}const f=e.target.closest('[data-fxf]');if(f){const x=(G('db')||[]).find(y=>y.id===f.dataset.fxf);if(x)abrirFicha(x);return}
+  if(e.target.closest('[data-fxq="nova"]'))setView('bib')});
+ draw();return w}
+function viewHead(v,t,p){const w=D.createElement('section');w.className='fx-vh fx-vh2';w.dataset.v=v;w.innerHTML=`<div><h2>${E(t)}</h2><p>${E(p)}</p></div>`;return w}
+function ferrView(){const S=SYS(),has=id=>S.some(x=>x.id===id);const w=D.createElement('section');w.className='fx-tg2';w.dataset.v='ferr';
+ const T=[['gm','Mestre','Campanhas, combate, tabletop, bestiário e diário da mesa.',IC.crown],has('mapa')&&['mapa','Criador de mapas','Terreno, rios, construções e vegetação para levar ao tabletop.',IC.map,'Beta'],
+  ['cf','Criador de fichas','Monte a sua ficha passo a passo, em qualquer sistema.',IC.fplus,'Em breve'],has('mesa')&&['mesa','Mesas','Ache gente para jogar ou anuncie a sua mesa.',IC.mesa],
+  has('tut')&&['tut','Tutorial','Vídeos ensinando a usar o app.',IC.play],has('road')&&['road','Roadmap','O que já chegou e o que vem por aí.',IC.info]].filter(Boolean);
+ w.innerHTML=T.map(([k,l,p,i,bd])=>`<button type="button" class="fx-tk" data-fxt="${k}"><i aria-hidden="true">${i}</i><span><b>${E(l)}${bd?`<em>${E(bd)}</em>`:''}</b><small>${E(p)}</small></span><span class="fx-tkg" aria-hidden="true">${IC.r}</span></button>`).join('');
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-fxt]');if(!b)return;const k=b.dataset.fxt;if(k==='cf'){const f=D.getElementById('fxcf');if(f)f.click();return}G('openSys')&&G('openSys')(k)});return w}
 
 // ---------- organizar sistemas (lápis ao lado de "Escolha o sistema") ----------
 // Cada pessoa escolhe quais sistemas aparecem na tela inicial e em que ordem.
@@ -159,11 +258,12 @@ function enhanceHub(g){if(g.dataset.fx)return;g.dataset.fx='1';
   el.appendChild(b)});
  if(ml){ml.classList.add('fx-sys');const b=ml.querySelector('b');if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',IC.stack);
   const sp=ml.querySelector('span');if(sp)sp.remove();
-  const h=hero(),r=recentBox(false);const hint=D.createElement('p');hint.className='fx-hint';hint.textContent='Escolha um sistema para criar ou abrir as suas fichas.';
-  ml.before(...[h,r].filter(Boolean));ml.after(hint);
+  const h=hero(),wl=welcome(),da=dash(),me=mesas(),at=ativ(),fv=fichasView(),bh=viewHead('bib','Biblioteca','Sistemas e homebrews para as suas fichas.'),th=viewHead('ferr','Ferramentas','Tudo o que ajuda a mestrar e a jogar.'),tv=ferrView();[wl,da,me,at,h].forEach(x=>x&&(x.dataset.v='inicio'));const hint=D.createElement('p');hint.className='fx-hint';hint.textContent='Escolha um sistema para criar ou abrir as suas fichas.';
+  ml.before(...[wl,da,me,at,h,fv,th,tv,bh].filter(Boolean));ml.after(hint);
   ml.insertAdjacentHTML('beforeend',`<button type="button" class="fx-pen" data-fxsv aria-label="Organizar sistemas" title="Organizar sistemas">${IC_PEN}</button>`);
   const sg=sysSeg(0);if(sg)ml.before(sg)}
  svApply(g);
+ g.querySelectorAll(':scope>.card.nov.on,:scope>.bkn').forEach(x=>x.dataset.v='inicio');g.querySelectorAll(':scope>.card.sys.gm').forEach(x=>x.dataset.v='ferr');
  const rd=S.find(x=>x.id==='road');if(rd&&!g.querySelector('.fx-li.road')){const a=D.createElement('button');a.type='button';a.className='fx-li road';a.dataset.fxo='road';
   a.innerHTML=`<i aria-hidden="true">${IC.map}</i><span><b>${E(rd.nome)}</b><small>${E(rd.sub)}</small></span><em aria-hidden="true">›</em>`;a.addEventListener('click',()=>G('openSys')&&G('openSys')('road'));
   const lic=g.querySelector(':scope>.lic-h');if(lic)lic.before(a);else g.appendChild(a)}}
@@ -176,21 +276,29 @@ function enhanceTitle(){const t=D.getElementById('ttl');if(!t)return;
 
 // ---------- barra inferior ----------
 let bar=null;
-function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Atalhos');bar.hidden=true;
+function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Menu');bar.hidden=true;
  const hasS=id=>SYS().some(x=>x.id===id);
- bar.innerHTML=[['f','Fichas',IC.d20],['s','Sistemas',IC.stack],['c','Comunidade',IC.users],hasS('mesa')&&['me','Mesas',IC.mesa],hasS('chat')&&['ch','Chat',IC.chat],hasS('mapa')&&['ma','Mapas',IC.map,1],['m','Mestre',IC.crown]].filter(Boolean).map(([k,l,i,bt])=>`<button type="button" data-fxb="${k}">${i}<span>${l}</span>${bt?'<em class="fx-bt">Beta</em>':''}${k==='ch'?'<i class="fx-nb" aria-hidden="true" hidden></i>':''}</button>`).join('');
+ // no computador é o menu lateral (com a marca em cima e Configurações/Sobre embaixo); no celular é a barra de baixo,
+ // só com Início, Minhas fichas, Sistemas, Mesas e Mestre (o resto fica no menu das três barrinhas)
+ const it=(k,l,i,o)=>`<button type="button" data-fxb="${k}"${o&&o.pc?' class="fx-pco"':''}>${i}<span>${l}</span>${o&&o.bt?'<em class="fx-bt">Beta</em>':''}${k==='ch'?'<i class="fx-nb" aria-hidden="true" hidden></i>':''}</button>`;
+ bar.innerHTML=`<div class="fx-brand" aria-hidden="true"><b>Falha<br>Crítica</b></div>`+
+  [['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['b','Biblioteca',IC.book],['c','Comunidade',IC.users],hasS('chat')&&['ch','Chat',IC.chat],['t','Ferramentas',IC.tool]]
+  .filter(Boolean).map(([k,l,i,o])=>it(k,l,i,o)).join('')+
+  `<div class="fx-bfoot">${hasS('perfil')?it('pf','Configurações',IC.gear):''}${hasS('road')?`<button type="button" class="fx-pco fx-sobre" data-fxo="road">${IC.info}<span>Sobre o Falha Crítica</span></button>`:''}</div>`;
  D.body.appendChild(bar);chatBadge(G('fcChatUnread')?G('fcChatUnread')():0,true);
- bar.addEventListener('click',e=>{const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb,onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
-  const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
-  if(k==='f'||k==='s'){hubSec=k;hubLock=performance.now();updBar()}
-  if(k==='f')toHub(()=>{const r=D.querySelector('#app .fx-recent');if(r&&window.scrollY>40)r.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
-  else if(k==='s')toHub(scrollSys);
-  else if(k==='m'){if(G('SYS')!=='gm'&&G('openSys'))G('openSys')('gm')}
-  else if(k==='c'){if(SYS().some(x=>x.id==='com')&&!COMG.includes(G('SYS'))&&G('openSys'))G('openSys')('com')}
-  else if(k==='me'){if(G('SYS')!=='mesa'&&G('openSys'))G('openSys')('mesa')}
-  else if(k==='ma'){if(G('SYS')!=='mapa'&&G('openSys'))G('openSys')('mapa')}
-  else if(k==='ch'){if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')}});
+ bar.addEventListener('click',e=>{const so=e.target.closest('[data-fxo]');if(so){G('openSys')&&G('openSys')(so.dataset.fxo);return}
+  const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb;fxNav(k)});
  return bar}
+// leva para uma parte do site (usado pela barra, pelo menu das três barrinhas e pela tela inicial)
+function fxNav(k){const onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
+ const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
+ const os=id=>{if(G('SYS')!==id&&G('openSys'))G('openSys')(id)};
+ const V={i:'inicio',f:'fichas',b:'bib',s:'bib',t:'ferr'};
+ if(V[k]){setView(V[k]);return}
+ else if(k==='m')os('gm');
+ else if(k==='c'){if(SYS().some(x=>x.id==='com')&&!COMG.includes(G('SYS')))os('com')}
+ else if(k==='me')os('mesa');else if(k==='ma')os('mapa');else if(k==='ch')os('chat');else if(k==='pf')os('perfil');else if(k==='hb')os('hb')}
+window.fxNav=fxNav;
 // selo de mensagens não lidas em cima do Chat (o chat avisa pelo evento 'fc-chat-unread')
 function chatBadge(n,first){if(!bar)return;const btn=bar.querySelector('[data-fxb="ch"]'),nb=btn&&btn.querySelector('.fx-nb');if(!nb)return;
  n=Math.max(0,n|0);const was=nb.hidden?0:+(nb.dataset.n||0);nb.dataset.n=n;nb.textContent=n>99?'99+':String(n);nb.hidden=!n;
@@ -199,13 +307,13 @@ function chatBadge(n,first){if(!bar)return;const btn=bar.querySelector('[data-fx
 window.addEventListener('fc-chat-unread',e=>chatBadge(e.detail));
 let barTap=-1e9,barRe=0;
 // na tela inicial, Fichas e Sistemas levam à mesma tela: a parte que está à vista decide qual fica marcada
-let hubSec='f',hubLock=-1e9;
-function secHub(){const h=D.querySelector('#app .fx-hseg')||D.querySelector('#app .hml.fx-sys');if(!h)return 'f';const se=D.scrollingElement||H;
- const fim=window.scrollY>40&&window.innerHeight+window.scrollY>=se.scrollHeight-4;
- const t=h.getBoundingClientRect().top;return window.scrollY>40&&(t<=150||(fim&&t<=window.innerHeight*.5))?'s':'f'}
+let hubSec='i',hubLock=-1e9;
+// em que parte da tela inicial a pessoa está: Início (topo), Minhas fichas ou Sistemas
+function secHub(){if(window.scrollY<=40)return 'i';const se=D.scrollingElement||H,fim=window.innerHeight+window.scrollY>=se.scrollHeight-4;
+ const at=el=>{if(!el)return false;const t=el.getBoundingClientRect().top;return t<=150||(fim&&t<=window.innerHeight*.5)};
+ if(at(D.querySelector('#app .fx-hseg')||D.querySelector('#app .hml.fx-sys')))return 's';
+ if(at(D.querySelector('#app .fx-mine')))return 'f';return 'i'}
 function hubScroll(){if(bar&&!bar.hidden&&performance.now()-hubLock>1200){const n=secHub();if(n!==hubSec){hubSec=n;updBar()}}}
-window.addEventListener('scroll',hubScroll,{passive:true});
-window.addEventListener('scrollend',()=>{hubLock=-1e9;hubScroll()});
 function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav');
  const onHub=sys==null&&!!D.querySelector('#app .hubg');
  // na lista de campanhas do Mestre (sem abas abertas) a barra também aparece
@@ -215,13 +323,14 @@ function updBar(){const b=mkBar();const sys=G('SYS'),nav=D.getElementById('nav')
  // trocando de aba pela barra, a tela passa por um instante "no meio" (título ainda carregando): a barra não desce e sobe nesse meio-tempo
  if(!show&&!b.hidden&&(H.classList.contains('trn')||performance.now()-barTap<900)){clearTimeout(barRe);barRe=setTimeout(updBar,120);return}
  b.hidden=!show;H.classList.toggle('fxb',show);
- if(!onHub&&performance.now()-hubLock>1200)hubSec='f';
- const cur={f:onHub&&hubSec==='f',s:(onHub&&hubSec==='s')||onHb,m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa};
+ H.classList.toggle('fxhub',onHub);
+ if(!onHub&&performance.now()-hubLock>1200)hubSec='i';
+ const cur={i:onHub&&fxView==='inicio',f:onHub&&fxView==='fichas',b:(onHub&&fxView==='bib')||onHb,t:(onHub&&fxView==='ferr')||onGm||onMa,pf:onPf,s:(onHub&&hubSec==='s')||onHb,m:onGm,c:onCom,me:onMe,ch:onCh,ma:onMa};
  b.querySelectorAll('[data-fxb]').forEach(x=>x.classList.toggle('on',!!cur[x.dataset.fxb]))}
 
 // ---------- telas do app (Comunidade, Homebrews, Chat, Perfil, Tutorial, Roadmap) ----------
 // Os Homebrews (id 'hb') moram na aba Sistemas, num seletor Sistemas | Homebrews; a Comunidade fica só com o Explorar.
-const APPS=['com','hb','mesa','chat','mapa','perfil','tut','road','adm','doa'],COMG=['com'];
+const APPS=['com','hb','mesa','chat','mapa','perfil','tut','road','adm','doa'],COMG=['com','mesa'];
 // tela principal de cada uma (e não as telas de dentro): o título começa com o nome dela
 const topApp=()=>{const sys=G('SYS');if(!APPS.includes(sys))return false;const s=SYS().find(x=>x.id===sys),t=D.getElementById('ttl');const tx=t?t.textContent.trim():'';return !!(s&&(tx.startsWith(s.nome)||(COMG.includes(sys)&&tx.startsWith('Comunidade'))))};
 window.FC_TOPAPP=topApp;window.FC_APPS=APPS;
@@ -241,10 +350,10 @@ function sysSeg(ix){if(!SYS().some(x=>x.id==='hb'))return null;const sg=D.create
  ind.style.setProperty('--i',from);if(from!==ix)requestAnimationFrame(()=>requestAnimationFrame(()=>ind.style.setProperty('--i',ix)));
  sg.addEventListener('click',e=>{const x=e.target.closest('[data-fxhs]');if(!x)return;const to=x.dataset.fxhs==='hb'?1:0;if(to===ix)return;sysFrom=ix;
   if(to===1){G('openSys')&&G('openSys')('hb');return}
-  hubSec='s';hubLock=performance.now();const gh=G('goHub');if(!gh){sysFrom=null;return}gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(()=>{const h=D.querySelector('#app .fx-hseg');if(h)h.scrollIntoView({block:'start'});updBar()},60);else if(++t<30)setTimeout(w,80)};w()});
+  fxView='bib';H.dataset.fxv='bib';try{sessionStorage.setItem('fx_view','bib')}catch(e){}const gh=G('goHub');if(!gh){sysFrom=null;return}gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(()=>{const h=D.querySelector('#app .fx-hseg');if(h)h.scrollIntoView({block:'start'});updBar()},60);else if(++t<30)setTimeout(w,80)};w()});
  return sg}
 function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.includes(sys));if(!topApp())return;const ap=D.getElementById('app');if(!ap||!ap.firstElementChild)return;
- if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users]].filter(([id])=>SYS().some(x=>x.id===id));
+ if(COMG.includes(sys)&&!ap.querySelector(':scope>.fx-seg')){const it=[['com','Explorar',IC.users],['mesa','Mesas',IC.mesa]].filter(([id])=>SYS().some(x=>x.id===id));
   if(it.length>1){const sg=D.createElement('div');sg.className='fx-seg';sg.setAttribute('role','tablist');sg.setAttribute('aria-label','Comunidade');
    const ix=it.findIndex(([id])=>id===sys);sg.style.setProperty('--n',it.length);
    sg.innerHTML=`<span class="fx-ind" aria-hidden="true"></span>`+it.map(([id,l,i])=>`<button type="button" role="tab" aria-selected="${id===sys}" class="${id===sys?'on':''}" data-fxseg="${id}">${i}${l}</button>`).join('');
@@ -256,8 +365,8 @@ function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.include
   const t=D.getElementById('ttl');if(t&&sys!=='com'&&!t.textContent.trim().startsWith('Comunidade')){const bt=t.querySelector('.fcbeta');t.textContent='Comunidade';if(bt)t.appendChild(bt)}}
  if(sys==='hb'&&!ap.querySelector(':scope>.fx-seg')){const sg=sysSeg(1);if(sg)ap.prepend(sg)}
  if(sys==='perfil'&&!ap.querySelector(':scope>.fx-xl')){const S=SYS(),x=D.createElement('section');x.className='fx-xl';const adm=S.find(s=>s.id==='adm'&&!(s.hid&&s.hid()));
-  x.innerHTML=`<b>Mais</b>${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace('class="fcdcode"','class="fx-code"'):''}`;
-  x.addEventListener('click',e=>{const o=e.target.closest('[data-fxo]');if(o&&G('openSys'))G('openSys')(o.dataset.fxo)});ap.appendChild(x)}
+  x.innerHTML=`<b>Mais</b>${D.getElementById('fxap')?`<button type="button" class="fx-li app" data-fxx="app"><i aria-hidden="true">${IC.dl}</i><span><b>Baixar o app</b><small>Android e computador</small></span><em aria-hidden="true">›</em></button>`:''}${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace('class="fcdcode"','class="fx-code"'):''}`;
+  x.addEventListener('click',e=>{const xx=e.target.closest('[data-fxx]');if(xx){if(xx.dataset.fxx==='doa')window.doaOpen&&window.doaOpen();else{const a=D.getElementById('fxap');if(a)a.click()}return}const o=e.target.closest('[data-fxo]');if(o&&G('openSys'))G('openSys')(o.dataset.fxo)});ap.appendChild(x)}
  if(sys==='adm')ownTools(ap)}
 
 // ---------- Controle do código e Sugestões recebidas: dentro do painel de Administração (só o dono) ----------
@@ -296,8 +405,50 @@ function updPf(){const t=D.querySelector('.top');if(!t)return;let b=D.getElement
  if(ph===lastPh)return;lastPh=ph;const old=b.querySelector('svg,.fx-ph');
  const nw=ph?(()=>{const im=D.createElement('img');im.className='fx-ph';im.alt='';im.referrerPolicy='no-referrer';im.src=ph;im.onerror=()=>{im.replaceWith(mkIc());lastPh=''};return im})():mkIc();
  if(old)old.replaceWith(nw);else b.appendChild(nw)}
-setInterval(updPf,2000);
-function tick(){const g=D.querySelector('#app .hubg');if(g){enhanceHub(g);svPull()}enhanceTitle();enhanceApp();updBar();updPf()}
+setInterval(()=>{updPf();updTop()},2000);
+// ---------- topo: busca, sino (mensagens do chat) e, no celular, o menu das três barrinhas ----------
+let bellN=0;try{const f=G('fcChatUnread');if(f)bellN=f()|0}catch(e){}
+function mkTopBtn(id,ic,lb,fn){let b=D.getElementById(id);if(b)return b;b=D.createElement('button');b.type='button';b.id=id;b.className='fx-tb';b.setAttribute('aria-label',lb);b.title=lb;b.innerHTML=ic;b.addEventListener('click',fn);return b}
+function updTop(){const t=D.querySelector('.top');if(!t)return;const on=H.classList.contains('fxb');
+ const sr=mkTopBtn('fxsr',IC.search,'Buscar',openSearch),hasCh=SYS().some(x=>x.id==='chat');
+ const bl=mkTopBtn('fxbl',IC.bell+'<i class="fx-nb" hidden></i>','Mensagens do chat',()=>{if(G('SYS')!=='chat'&&G('openSys'))G('openSys')('chat')});
+ const ref=D.getElementById('fxap')||D.getElementById('fxpf');
+ if(on&&ref&&ref.parentNode===t){if(bl.nextElementSibling!==ref)t.insertBefore(bl,ref);if(sr.nextElementSibling!==bl)t.insertBefore(sr,bl)}
+ sr.hidden=!on;bl.hidden=true;bellSet(bellN);
+ const mn=mkTopBtn('fxmn',IC.menu,'Abrir menu',openDrawer);if(mn.parentNode!==t||t.firstElementChild!==mn)t.insertBefore(mn,t.firstElementChild);mn.hidden=!H.classList.contains('fxhub')}
+function bellSet(n){bellN=Math.max(0,n|0);const b=D.getElementById('fxbl'),i=b&&b.querySelector('.fx-nb');if(!i)return;i.textContent=bellN>99?'99+':String(bellN);i.hidden=!bellN;
+ b.setAttribute('aria-label',bellN?`Mensagens do chat, ${bellN} não ${bellN>1?'lidas':'lida'}`:'Mensagens do chat')}
+window.addEventListener('fc-chat-unread',e=>bellSet(e.detail));
+// menu das três barrinhas (celular): tudo o que não cabe na barra de baixo
+function openDrawer(){let m=D.getElementById('fxdr');if(m)m.remove();const S=SYS(),has=id=>S.some(x=>x.id===id);
+ const it=[['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['b','Biblioteca',IC.book],has('hb')&&['hb','Homebrews',IC.stack],has('com')&&['c','Comunidade',IC.users],has('mesa')&&['me','Mesas',IC.mesa],has('chat')&&['ch','Chat',IC.chat],['t','Ferramentas',IC.tool],['m','Mestre',IC.crown],has('mapa')&&['ma','Criador de mapas',IC.map],
+  has('perfil')&&['pf','Configurações',IC.gear],has('tut')&&['o:tut','Tutorial',IC.play],window.doaOpen&&['doa','Apoie o site',IC.heart],D.getElementById('fxap')&&['app','Baixar o app',IC.dl||IC.fplus],has('road')&&['o:road','Sobre o Falha Crítica',IC.info]].filter(Boolean);
+ m=D.createElement('div');m.id='fxdr';
+ m.innerHTML=`<nav class="fxdr-p" aria-label="Menu"><div class="fxdr-h"><b>Falha<br>Crítica</b><button type="button" data-fxdx aria-label="Fechar menu">✕</button></div>${it.map(([k,l,i])=>`<button type="button" class="fxdr-i" data-fxdk="${k}">${i}<span>${l}</span></button>`).join('')}</nav>`;
+ D.body.appendChild(m);D.body.style.overflow='hidden';requestAnimationFrame(()=>m.classList.add('on'));const f=m.querySelector('.fxdr-i');if(f)f.focus();
+ m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-fxdx]')){closeDrawer();return}const b=e.target.closest('[data-fxdk]');if(!b)return;const k=b.dataset.fxdk;closeDrawer();
+  setTimeout(()=>{if(k.startsWith('o:'))G('openSys')&&G('openSys')(k.slice(2));else if(k==='doa')window.doaOpen&&window.doaOpen();else if(k==='app'){const a=D.getElementById('fxap');if(a)a.click()}else fxNav(k)},60)})}
+function closeDrawer(){const m=D.getElementById('fxdr');if(!m)return;m.classList.remove('on');D.body.style.overflow='';setTimeout(()=>m.remove(),220)}
+D.addEventListener('keydown',e=>{if(e.key==='Escape'){if(D.getElementById('fxdr'))closeDrawer();if(D.getElementById('fxsch'))closeSearch()}});
+// busca: fichas, sistemas e partes do site
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function openSearch(){if(D.getElementById('fxsch'))return;const m=D.createElement('div');m.id='fxsch';
+ m.innerHTML=`<div class="fxs-p" role="dialog" aria-modal="true" aria-label="Buscar"><div class="fxs-b">${IC.search}<input type="text" placeholder="Buscar fichas, sistemas e telas" aria-label="Buscar" autocomplete="off" enterkeyhint="search"><button type="button" data-fxsx aria-label="Fechar busca">✕</button></div><div class="fxs-r" role="list"></div></div>`;
+ D.body.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));const inp=m.querySelector('input'),res=m.querySelector('.fxs-r');let R=[];
+ const S=SYS(),has=id=>S.some(x=>x.id===id);
+ const telas=[['Início','i',IC.home],['Minhas fichas','f',IC.sheet],['Biblioteca e sistemas','b',IC.book],['Ferramentas','t',IC.tool],has('hb')&&['Homebrews','hb',IC.stack],has('com')&&['Comunidade','c',IC.users],has('mesa')&&['Mesas','me',IC.mesa],has('chat')&&['Chat','ch',IC.chat],has('mapa')&&['Mapas','ma',IC.map],['Mestre','m',IC.crown],has('perfil')&&['Configurações e perfil','pf',IC.gear]].filter(Boolean);
+ const draw=()=>{const q=norm(inp.value.trim());const fic=(G('db')||[]).filter(c=>c&&c.id&&visible(c));
+  const F=fic.filter(c=>!q||norm([c.nome,c.classe,c.raca,sysName(sysOf(c))].join(' ')).includes(q)).slice(0,q?30:5).map(c=>({g:'Fichas',ic:IC.sheet,t:str(c.nome)||'Sem nome',s:subOf(c),go:()=>abrirFicha(c)}));
+  const Y=S.filter(x=>!x.menu&&!x.lock&&!(x.hid&&x.hid())&&x.img&&(!q||norm(x.nome+' '+(x.sub||'')).includes(q))).slice(0,q?20:0).map(x=>({g:'Sistemas',ic:IC.book,t:x.nome,s:x.sub||'',go:()=>G('openSys')&&G('openSys')(x.id)}));
+  const T=telas.filter(([l])=>!q||norm(l).includes(q)).slice(0,q?20:0).map(([l,k,i])=>({g:'Telas',ic:i,t:l,s:'',go:()=>fxNav(k)}));
+  R=[...F,...Y,...T];let g='';
+  res.innerHTML=R.length?R.map((r,i)=>{const h=r.g!==g?`<div class="fxs-g">${E(r.g===(g=r.g)?r.g:r.g)}</div>`:'';return h+`<button type="button" role="listitem" data-fxsi="${i}"><i aria-hidden="true">${r.ic}</i><span><b>${E(r.t)}</b>${r.s?`<small>${E(r.s)}</small>`:''}</span></button>`}).join('')
+   :`<p class="fxs-e">${q?'Nada encontrado para essa busca.':'Você ainda não tem fichas. Busque um sistema ou uma tela.'}</p>`};
+ inp.addEventListener('input',draw);inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&R[0]){closeSearch();setTimeout(R[0].go,60)}});
+ m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-fxsx]')){closeSearch();return}const b=e.target.closest('[data-fxsi]');if(b){const r=R[+b.dataset.fxsi];closeSearch();setTimeout(r.go,60)}});
+ draw();setTimeout(()=>inp.focus(),30)}
+function closeSearch(){const m=D.getElementById('fxsch');if(!m)return;m.classList.remove('on');setTimeout(()=>m.remove(),180)}
+function tick(){const g=D.querySelector('#app .hubg');if(g){enhanceHub(g);svPull()}enhanceTitle();enhanceApp();updBar();updPf();updTop()}
 let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;tick()})};
 function start(){tick();const ap=D.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true});
  new MutationObserver(sched).observe(H,{attributes:true,attributeFilter:['class']});
@@ -585,14 +736,14 @@ function checar(){
   if(pulo&&Date.now()-pulo<86400000)return; // tocou em "Depois": lembra de novo no dia seguinte
   const url=/^https:/.test(v.apk)?v.apk:'https://falhacritica.app.br'+(v.apk[0]==='/'?'':'/')+v.apk;
   const d=D.createElement('div');d.id='fcatu';
-  d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99998;max-width:460px;margin:0 auto;background:#121b2c;color:#e9eef6;border:1px solid #2f3f5c;border-radius:16px;padding:14px 14px 12px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.65);animation:fcatuin .35s ease-out';
+  d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99998;max-width:460px;margin:0 auto;background:#272e36;color:#e8e5df;border:1px solid #48515b;border-radius:16px;padding:14px 14px 12px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.65);animation:fcatuin .35s ease-out';
   const mb=v.tamanho?' · '+Math.round(v.tamanho/1048576)+' MB':'';
   d.innerHTML='<style>@keyframes fcatuin{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}#fcatu button,#fcatu a{font:inherit;cursor:pointer;text-align:center;text-decoration:none}</style>'
-   +'<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#10b981,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px;color:#04281c">&#8681;</div>'
-   +'<div style="flex:1;min-width:0"><b style="font-size:15.5px">Nova versão do app</b><div data-a="t" style="color:#8d9ab0;font-size:13px;margin-top:2px"></div></div></div>'
+   +'<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#d97935,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px;color:#2a1405">&#8681;</div>'
+   +'<div style="flex:1;min-width:0"><b style="font-size:15.5px">Nova versão do app</b><div data-a="t" style="color:#a5abb2;font-size:13px;margin-top:2px"></div></div></div>'
    +'<div data-a="n" style="margin:10px 0 0;font-size:13.5px;color:#cbd5e1"></div>'
-   +'<div data-a="m" style="display:none;margin-top:8px;font-size:13px;color:#34d399"></div>'
-   +'<div style="display:flex;gap:8px;margin-top:12px"><a data-d="a" style="flex:1;padding:11px;border-radius:11px;background:#10b981;color:#04281c;font-weight:800">Atualizar</a><button type="button" data-d="x" style="padding:11px 16px;border:1px solid #2f3f5c;border-radius:11px;background:transparent;color:#e9eef6">Depois</button></div>';
+   +'<div data-a="m" style="display:none;margin-top:8px;font-size:13px;color:#e8914f"></div>'
+   +'<div style="display:flex;gap:8px;margin-top:12px"><a data-d="a" style="flex:1;padding:11px;border-radius:11px;background:#d97935;color:#2a1405;font-weight:800">Atualizar</a><button type="button" data-d="x" style="padding:11px 16px;border:1px solid #48515b;border-radius:11px;background:transparent;color:#e8e5df">Depois</button></div>';
   d.querySelector('[data-a="t"]').textContent='Versão '+(v.versionName||v.versionCode)+mb+' · a sua é mais antiga';
   d.querySelector('[data-a="n"]').textContent=(v.novidades?v.novidades+' ':'')+'Esta é a última vez que você atualiza pelo navegador.';
   const a=d.querySelector('[data-d="a"]');a.href=url;a.target='_blank';a.rel='noopener';
@@ -646,12 +797,12 @@ function conferir(){
   if(t>base&&t!==ignorada&&!D.getElementById('fcrec')&&!D.getElementById('fcatu'))aviso(t)})}
 function aviso(t){
  const d=D.createElement('div');d.id='fcrec';
- d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99997;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#121b2c;color:#e9eef6;border:1px solid #2f3f5c;border-left:3px solid #0ea5e9;border-radius:14px;padding:10px 10px 10px 12px;font:13.5px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.55);animation:fcrecin .3s ease-out';
+ d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99997;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#272e36;color:#e8e5df;border:1px solid #48515b;border-left:3px solid #0ea5e9;border-radius:14px;padding:10px 10px 10px 12px;font:13.5px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.55);animation:fcrecin .3s ease-out';
  d.innerHTML='<style>@keyframes fcrecin{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}#fcrec button{font:inherit;cursor:pointer}</style>'
   +'<div style="flex:none;font-size:20px;color:#38bdf8">&#8635;</div>'
-  +'<div style="flex:1;min-width:0"><b>Site atualizado</b><div style="color:#8d9ab0;font-size:12.5px">Recarregue para ver as novidades. Não precisa baixar nada.</div></div>'
+  +'<div style="flex:1;min-width:0"><b>Site atualizado</b><div style="color:#a5abb2;font-size:12.5px">Recarregue para ver as novidades. Não precisa baixar nada.</div></div>'
   +'<button type="button" data-r="r" style="flex:none;padding:9px 12px;border:0;border-radius:10px;background:#0ea5e9;color:#04202e;font-weight:800">Recarregar</button>'
-  +'<button type="button" data-r="x" aria-label="Fechar" style="flex:none;padding:6px 8px;border:0;background:transparent;color:#8d9ab0;font-size:18px">&#215;</button>';
+  +'<button type="button" data-r="x" aria-label="Fechar" style="flex:none;padding:6px 8px;border:0;background:transparent;color:#a5abb2;font-size:18px">&#215;</button>';
  D.body.appendChild(d);
  d.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;
   if(b.dataset.r==='x'){ignorada=t;d.remove();return}
@@ -662,4 +813,109 @@ function ini(){if(window.FC_APP!=='android')return;setTimeout(conferir,2500);
  D.addEventListener('visibilitychange',()=>{if(D.visibilityState==='visible'&&Date.now()-ult>120000)conferir()});
  clearInterval(window.FC_REC_T);window.FC_REC_T=setInterval(()=>{if(D.visibilityState==='visible')conferir()},900000)}
 if(D.readyState==='complete')ini();else addEventListener('load',ini);
+})();
+
+// ===== Botão flutuante do Criador de fichas =====
+// Fica no canto de baixo, por cima do site. Por enquanto abre só um aviso: o criador vem depois.
+// Quando o criador existir, basta definir window.fcCriadorAbrir = () => {...} que o botão passa a chamar ele.
+(()=>{
+const D=document;
+const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>';
+let fab=null;
+function fechar(){const p=D.getElementById('fxcfp');if(!p)return;p.classList.remove('on');setTimeout(()=>p.remove(),180);if(fab)fab.focus()}
+function aviso(){if(D.getElementById('fxcfp'))return;const p=D.createElement('div');p.id='fxcfp';
+ p.innerHTML='<div class="fxcf-c" role="dialog" aria-modal="true" aria-labelledby="fxcft"><button type="button" class="fxcf-x" aria-label="Fechar">✕</button>'
+  +'<div class="fxcf-i">'+IC+'</div><h3 id="fxcft">Criador de fichas</h3>'
+  +'<p>Em breve você vai montar a sua ficha aqui, passo a passo, em qualquer sistema do site.</p>'
+  +'<p class="fxcf-m">Enquanto isso, crie fichas pelo sistema que quiser na tela inicial.</p>'
+  +'<button type="button" class="fxcf-ok">Entendi</button></div>';
+ D.body.appendChild(p);requestAnimationFrame(()=>p.classList.add('on'));
+ p.addEventListener('click',e=>{if(e.target===p||e.target.closest('.fxcf-x,.fxcf-ok'))fechar()});
+ const ok=p.querySelector('.fxcf-ok');if(ok)ok.focus()}
+D.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.getElementById('fxcfp'))fechar()});
+// fica acima da barra de baixo do celular quando ela aparece
+function pos(){if(!fab)return;const b=D.getElementById('fxbar');let y='';
+ if(b&&!b.hidden){const r=b.getBoundingClientRect();if(r.height&&r.top>innerHeight/2&&r.width>innerWidth/2)y=Math.round(innerHeight-r.top+12)+'px'}
+ fab.style.bottom=y}
+function mk(){if(fab)return;fab=D.createElement('button');fab.type='button';fab.id='fxcf';fab.setAttribute('aria-label','Abrir o criador de fichas');fab.title='Criador de fichas';
+ fab.innerHTML=IC+'<span>Criador de fichas</span>';
+ fab.addEventListener('click',()=>{if(typeof window.fcCriadorAbrir==='function')window.fcCriadorAbrir();else aviso()});
+ D.body.appendChild(fab);pos();
+ new MutationObserver(pos).observe(D.body,{childList:true,subtree:false});
+ const wb=()=>{const b=D.getElementById('fxbar');if(!b){setTimeout(wb,300);return}new MutationObserver(pos).observe(b,{attributes:true,attributeFilter:['hidden','class','style']});pos()};wb();
+ addEventListener('resize',pos);addEventListener('scroll',pos,{passive:true})}
+if(D.body)mk();else D.addEventListener('DOMContentLoaded',mk);
+})();
+
+// ---------- cabeçalho da ficha no modelo novo (retrato, nome, raça • nível • classe e quadro de informações) ----------
+(()=>{
+const D=document,H=D.documentElement;
+const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str=v=>typeof v==='string'?v.trim():(typeof v==='number'?String(v):'');
+const NM={t20:'Tormenta20',dnd:'D&D 5e',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',cl:'Clarissima Luceat',rup:'A Ruptura',opr:'OP RPG',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',vm:'Vampiro: A Máscara'};
+const sheet=()=>{const s=G('SYS');if(!s||!NM[s])return null;try{if(s==='t20')return G('cur')||null;const f=window[s+'Cur'];return typeof f==='function'?f()||null:null}catch(e){return null}};
+const pick=(c,...k)=>{for(const x of k){const v=str(c[x]);if(v&&v!=='—')return v}return ''};
+// os sistemas guardam alguns campos como código (ex.: "hum"); o nome que aparece vem da própria lista da ficha
+const LC=new Map();// guarda o nome já visto de cada código, para as abas que não têm a lista na tela
+const lab=v=>{if(!v)return '';try{for(const o of D.querySelectorAll('#fxfhd select option,#app select option'))if(o.value===v&&o.textContent.trim()&&!/^—/.test(o.textContent.trim())){const t=o.textContent.trim();LC.set(v,t);return t}}catch(e){}return LC.get(v)||v};
+const arr=a=>Array.isArray(a)?a.map(x=>typeof x==='string'?x:x&&str(x.n||x.c||x.id||x.k||'')).filter(Boolean):[];
+function info(c,s){
+ if(s==='vm'){const g=str(c.ger);return {nome:pick(c,'nome')||'Sem nome',raca:lab(pick(c,'cla')),cl:lab(pick(c,'pred')),nv:g?(/^\d+$/.test(g)?g+'ª geração':g):'',org:'',foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador'),L:{rc:'Clã',cl:'Predador',nv:'Geração'}}}
+ let cl=pick(c,'classe','cls','esp');if(!cl)for(const k of ['cls','cl','classes']){const L=arr(c[k]);if(L.length){cl=L.map(lab).join(' / ');break}}
+ let nv=c.nivel!=null?c.nivel:c.nv;nv=str(nv);if(Array.isArray(c.cls)&&c.cls.length>1){const t=c.cls.reduce((a,x)=>a+(+x.l||0),0);if(t)nv=String(t)}
+ if(!nv)for(const k of ['cls','cl','classes'])if(Array.isArray(c[k])&&c[k].length){const t=c[k].reduce((a,x)=>a+(+(x&&(x.l||x.nv))||0),0);if(t){nv=String(t);break}}
+ if(s==='op'&&c.nex!=null)nv='NEX '+c.nex+'%';
+ return {nome:pick(c,'nome')||'Sem nome',raca:lab(pick(c,'raca','especie','org','ancestralidade','povo')),cl:lab(cl),nv,org:lab(pick(c,'origem','bg','orig','antecedente','fam','passado')),foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador')}}
+const IC={
+ org:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 15.5c2.5-1 5.5-4 8-7.5-3.5 2.5-6.5 5.5-7.5 8z"/></svg>',
+ cl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1"/></svg>',
+ nv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>',
+ rc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5"/></svg>',
+ sy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5zM10 4h4v16h-4zM14 5l4-1 3 15-4 1z"/></svg>'};
+// a caixa "Personagem" (nome, jogador, raça, origem, classes…) vai para dentro do card do cabeçalho.
+// Os campos são os mesmos da ficha (só mudam de lugar), então as escolhas, listas e regras de cada sistema continuam iguais.
+const NK=['data-vk','data-k','data-fk','data-clk','data-ok','data-zk','data-jk','data-uk','data-rnk','data-yk','data-rk'];
+let MV=null;// {b: caixa levada, ph: marcador no lugar dela dentro do #app}
+const NQ=NK.map(a=>'input['+a+'="nome"]').join(',');
+const idBox=ap=>{const i=ap&&ap.querySelector(NQ),b=i&&i.closest('.box');return b&&ap.contains(b)?b:null};
+function back(){if(!MV)return;const {b,ph}=MV;MV=null;if(ph.isConnected)ph.replaceWith(b);else{b.remove();ph.remove()}const h=D.getElementById('fxfhd');if(h)h.classList.remove('fxh-on')}
+window.fxIdBack=back;
+function place(h){const ap=D.getElementById('app');const sl=h.querySelector('.fxh-f');
+ if(window.fxIdHold||H.classList.contains('fxh-off')){back();return}
+ const b=idBox(ap);
+ if(b){if(MV&&MV.b!==b)back();if(!MV){const ae=D.activeElement,keep=ae&&b.contains(ae)?ae:null;let s0=null,s1=null;try{if(keep){s0=keep.selectionStart;s1=keep.selectionEnd}}catch(e){}
+   const ph=D.createElement('i');ph.hidden=true;ph.className='fxid-ph';b.before(ph);sl.appendChild(b);MV={b,ph};
+   if(keep&&D.activeElement!==keep){try{keep.focus({preventScroll:true});if(s0!=null)keep.setSelectionRange(s0,s1)}catch(e){}}}}
+ else if(MV&&!MV.ph.isConnected){MV.b.remove();MV=null}
+ if(MV&&H.classList.contains('ro')){MV.b.querySelectorAll('input,textarea').forEach(i=>{i.readOnly=true;if(/^(checkbox|radio|file)$/.test(i.type))i.disabled=true});MV.b.querySelectorAll('select').forEach(x=>x.disabled=true)}
+ h.classList.toggle('fxh-on',!!MV)}
+// no D&D a ficha guarda a versão das regras (2014 ou 2024)
+const sysN=(s,c)=>s==='dnd'&&c&&c.ed?NM[s]+' · '+(/14/.test(String(c.ed))?'2014':'2024'):NM[s];
+let last='';
+function upd(){const s=G('SYS'),nav=D.getElementById('nav'),c=sheet();let h=D.getElementById('fxfhd');
+ const on=!!(c&&nav&&!nav.hidden&&!nav.classList.contains('gmnav')&&!H.classList.contains('hubm')&&!H.classList.contains('fxapp'));
+ if(!on){if(MV)back();if(h)h.remove();last='';return}
+ if(!h){h=D.createElement('section');h.id='fxfhd';h.setAttribute('aria-label','Personagem');h.innerHTML='<div class="fxh-h"></div><div class="fxh-f"></div><button type="button" class="fxh-sh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Mostrar card do personagem</span></button>'}
+ if(h.nextElementSibling!==nav)nav.before(h);
+ place(h);
+ const i=info(c,s),k=JSON.stringify([s,i,c.ed||'']);if(k===last)return;last=k;
+ const sub=[i.raca,i.nv?(/^\d+$/.test(i.nv)?'Nível '+i.nv:i.nv):'',i.cl].filter(Boolean);
+ const L=i.L||{};const rows=[['org','Origem',i.org],['cl',L.cl||'Classe',i.cl],['nv',L.nv||'Nível',i.nv],['rc',L.rc||'Raça',i.raca],['sy','Sistema',sysN(s,c)]].filter(r=>r[2]);
+ h.querySelector('.fxh-h').innerHTML=`<div class="fxh-p">${i.foto?`<img src="${E(i.foto)}" alt="">`:`<span>${E(i.nome.charAt(0).toUpperCase())}</span>`}</div>`+
+  `<div class="fxh-t"><h2>${E(i.nome)}</h2><p class="fxh-s">${sub.length?E(sub.join(' • ')):'Preencha raça, classe e nível na ficha'}</p><div class="fxh-o" aria-hidden="true"><i></i><b>◆</b><i></i></div><p class="fxh-d">${i.jog?'Jogado por '+E(i.jog)+' · ':''}${E(sysN(s,c))}</p></div>`+
+  `<dl class="fxh-i">${rows.map(([ic,l,v])=>`<div>${IC[ic]}<dt>${l}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`;
+ const t=h.querySelector('.fxh-t');if(t){const x=D.createElement('button');x.type='button';x.className='fxh-x';x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg><span></span>';t.appendChild(x);minTx()}
+ const hd=D.createElement('button');hd.type='button';hd.className='fxh-hd';hd.title='Esconder o card';hd.setAttribute('aria-label','Esconder o card do personagem');hd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><span>Esconder</span>';(t||h.querySelector('.fxh-h')).appendChild(hd)}
+// no PC dá para recolher os campos do personagem e deixar o card só com o resumo (fica guardado)
+const MK='fx_fhmin';const minTx=()=>{const on=H.classList.contains('fxh-min'),x=D.querySelector('#fxfhd .fxh-x');if(x){x.querySelector('span').textContent=on?'Mostrar dados':'Recolher';x.setAttribute('aria-expanded',on?'false':'true')}};
+try{if(localStorage.getItem(MK)==='1')H.classList.add('fxh-min')}catch(e){}
+// esconder o card inteiro: a caixa do personagem volta para o lugar dela na aba Geral (fica guardado)
+const OK='fx_fhoff';try{if(localStorage.getItem(OK)==='1')H.classList.add('fxh-off')}catch(e){}
+D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#fxfhd .fxh-hd,#fxfhd .fxh-sh');if(!b)return;const off=b.classList.contains('fxh-hd');H.classList.toggle('fxh-off',off);try{localStorage.setItem(OK,off?'1':'0')}catch(er){}upd()});
+D.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#fxfhd .fxh-x');if(!x)return;const on=H.classList.toggle('fxh-min');try{localStorage.setItem(MK,on?'1':'0')}catch(er){}minTx()});
+setInterval(upd,1200);D.addEventListener('input',()=>setTimeout(upd,250));D.addEventListener('change',()=>setTimeout(upd,250));
+// quando a ficha redesenha, a caixa nova entra no card na mesma hora (sem piscar e sem perder o campo em que a pessoa está digitando)
+const st=()=>{upd();const ap=D.getElementById('app');let t=0;if(ap)new MutationObserver(()=>{const h=D.getElementById('fxfhd');if(h&&h.nextElementSibling===D.getElementById('nav'))place(h);clearTimeout(t);t=setTimeout(upd,80)}).observe(ap,{childList:true,subtree:true})};
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',st);else st();
 })();

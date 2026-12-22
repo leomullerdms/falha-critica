@@ -510,7 +510,7 @@ html.fcx.fxb .top #fxsr:not([hidden])~#fxpf{margin-left:4px}
 #fxbl .fx-nb[hidden]{display:none}
 html.pc #fxmn{display:none!important}
 html.fcx .top #fxmn:not([hidden]){margin:0 6px 0 -6px}
-html.fcx .top #fxmn svg{width:28px;height:28px}
+html.fcx .top #fxmn img{display:block;width:auto;height:44px;max-width:none;pointer-events:none}
 html.fcx.fxhub #fcmn{display:none!important}
 @media (max-width:640px){
  html.fcx.fxb .top #fxap{display:none!important}

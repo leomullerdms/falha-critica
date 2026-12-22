@@ -168,7 +168,7 @@ const REG=[
  ['Experiência (custo)','Atributo: nível novo × 5. Habilidade: nível novo × 3. Especialização: 3. Disciplina do clã: nível novo × 5. Outra Disciplina: nível novo × 7 (Caitiff: × 6). Ritual: nível × 3. Fórmula Sangue-Ralo: nível × 3. Potência de Sangue: nível novo × 10. Vantagem: 3 por ponto.']];
 // rituais de Feitiçaria de Sangue do Livro Básico (para sugerir nomes)
 const RIT=[[1,'Aderência do Inseto'],[1,'Caminho do Sangue'],[1,'Criar Pedra de Sangue'],[1,'Despertar com o Frescor do Anoitecer'],[1,'Proteção contra Carniçais'],[2,'Círculo de Proteção contra Carniçais'],[2,'Comunicação com o Senhor do Membro'],[2,'Iluminar o Rastro da Presa'],[2,'Olhos de Babel'],[2,'Proteção contra Espíritos'],[2,'Verdade do Sangue'],[3,'Andarilho do Fogo'],[3,'O Chamado de Dagon'],[3,'Círculo de Proteção contra Espíritos'],[3,'Deflecção da Ruína de Madeira'],[3,'Essência do Ar'],[3,'Proteção contra Lupinos'],[4,'Círculo de Proteção contra Lupinos'],[4,'Coração de Pedra'],[4,'Defesa do Refúgio Sagrado'],[4,'Olhos do Falcão Noturno'],[4,'Passagem Incorpórea'],[4,'Proteção contra Cainitas'],[5,'Círculo de Proteção contra Cainitas'],[5,'Fuga para o Verdadeiro Santuário'],[5,'Fuste de Extinção Tardia']];
-const VTABS=[['geral','Ficha'],['att','Atributos'],['dis','Disciplinas'],['van','Vantagens'],['pers','Personagem']];
+const VTABS=[['geral','Geral'],['att','Perícias'],['com','Combate'],['dis','Disciplinas'],['van','Vantagens'],['itn','Itens'],['pers','Notas']];
 // ---------- ficha ----------
 const vNovo=()=>({id:vUid(),sis:'vm',v:1,nome:'',jogador:'',cla:'bru',ger:'13',bp:1,hum:7,fome:1,a:{for:1,des:1,vig:1,car:1,man:1,aut:1,int:1,rac:1,det:1}});
 const vFix=c=>{c.sis='vm';
@@ -255,6 +255,7 @@ function vmHome(){SYS='vm';vTheme(true);vc=null;VL.solo=false;vPkClose();
  $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-vx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div><button type="button" class="ylbk" data-vx="regras"><span class="ylbki" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 8c-3-2.4-7-3-11-2.4v19c4-.6 8 0 11 2.4 3-2.4 7-3 11-2.4v-19c-4-.6-8 0-11 2.4z"/><path d="M16 8v19"/></g></svg></span><span><b>Regras, clãs e disciplinas</b><small>Clãs, Disciplinas e poderes do Livro Básico, predadores e Potência de Sangue</small></span></button>`+(typeof bkBanner==='function'?bkBanner():'')+
   (L.length?L.map(c=>{vFix(c);const k=CL(c.cla);return `<div class="card" data-vx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([k&&k[1],c.conceito].filter(Boolean).join(' · '))||'Vampiro'}</div></div><button class="btn" data-vx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${VARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar o seu vampiro.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',NOTA+(typeof bkFoot==='function'?bkFoot():''))}
+const vBody=(k,c,R)=>k==='geral'?vGeral(c,R):k==='att'?vAtt(c,R):k==='com'?vCom(c,R):k==='dis'?vDis(c,R):k==='van'?vVan(c,R):k==='itn'?vItn(c,R):vPers(c,R);
 function vRender(){const c=vc;if(!c&&!VL.solo)return;SYS='vm';vTheme(true);
  const n=$('#nav');
  if(VL.solo){$('#ttl').textContent='Regras';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar');n.hidden=true}
@@ -263,17 +264,23 @@ function vRender(){const c=vc;if(!c&&!VL.solo)return;SYS='vm';vTheme(true);
  const y=window.scrollY;
  if(VL.solo){$('#app').innerHTML=vLiv();return}
  vFix(c);const R=vCalc(c);
- $('#app').innerHTML=VT==='geral'?vGeral(c,R):VT==='att'?vAtt(c,R):VT==='dis'?vDis(c,R):VT==='van'?vVan(c,R):VT==='pers'?vPers(c,R):vLiv();
+ if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();if(VPK)vPkDraw();return}
+ $('#app').innerHTML=vBody(VT,c,R);
  window.scrollTo(0,y);if(VPK)vPkDraw()}
 function vGeral(c,R){let h=window.mesaRow?mesaRow(c):'';const C=R.C;
- h+=vBox('Vampiro',`${vIn('Nome','nome',c.nome)}<div class="g2">${vIn('Jogador','jogador',c.jogador)}${vIn('Crônica','cronica',c.cronica)}</div>
+ h+=vBox('Personagem',`${vIn('Nome','nome',c.nome)}<div class="g2">${vIn('Jogador','jogador',c.jogador)}${vIn('Crônica','cronica',c.cronica)}</div>
   <div class="g2"><div><label>Clã</label>${vSel('cla',c.cla,CLA.map(x=>[x[0],x[1]]),'Clã')}</div><div><label>Geração</label>${vSel('ger',c.ger,GEN,'Geração')}</div></div>
   <div class="g2">${vIn('Conceito','conceito',c.conceito,{ph:'Ex.: Jornalista caída em desgraça'})}<div><label>Predador</label>${vSel('pred',c.pred,[['','—'],...PRED.map(p=>[p[0],p[0]])],'Tipo de predador')}</div></div>
   <div class="g2">${vIn('Senhor','senhor',c.senhor,{ph:'Quem criou você'})}${vIn('Seita','seita',c.seita,{ph:'Camarilla, Anarquistas…'})}</div>
   <div class="g2">${vIn('Ambição','ambicao',c.ambicao,{ph:'Objetivo de longo prazo'})}${vIn('Desejo','desejo',c.desejo,{ph:'O que quer nesta sessão'})}</div>`);
+ h+=vBox('Atributos',`<div class="vatt">${['f','s','m'].map(g=>`<div class="vcol"><h5 class="zh5">${GRP[g]}</h5>${ATT.filter(x=>x[2]===g).map(([k,n])=>`<div class="vrow${VP.a===k?' sel':''}"><button type="button" class="vnm" data-vx="pa" data-k="${k}">${n}</button>${dots('a.'+k,c.a[k],5,n,1)}</div>`).join('')}</div>`).join('')}</div>`);
+ h+=vBox('Experiência',`<div class="g2">${vIn('XP total','xp',c.xp||'',{n:1,ph:'0'})}${vIn('XP gasta','xpg',c.xpg||'',{n:1,ph:'0'})}</div><p class="ytip">Disponível: <b>${R.xpL}</b>. Os custos estão em Regras.</p>`);
+ h+=fcEfeitosH(c,'data-vk');
+ return h}
+function vCom(c,R){let h='';const C=R.C;
  // Fome
  h+=vBox('Fome',`<div class="vhung" role="group" aria-label="Fome ${c.fome} de 5">${[1,2,3,4,5].map(i=>`<button type="button" class="vdrop${i<=c.fome?' on':''}" data-vx="fome" data-v="${i}" aria-label="Fome ${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7.4 5.5 11 5.5 15a6.5 6.5 0 0 0 13 0c0-4-3.5-7.6-6.5-12.5z"/></svg></button>`).join('')}<b class="vhn">${c.fome}</b></div>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn r" data-vx="rouse">Checagem de Sangue</button><button type="button" class="btn" data-vx="blush">Rubor de Vida</button><button type="button" class="btn" data-vx="feed">Alimentar-se</button><button type="button" class="btn${VSURGE?' r':''}" data-vx="surge" aria-pressed="${VSURGE}">Surto de Sangue${VSURGE?' ligado':''}</button></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px"><button type="button" class="btn r" data-vx="rouse">Checagem de Sangue</button><button type="button" class="btn" data-vx="blush">Rubor de Vida</button><button type="button" class="btn" data-vx="feed">Alimentar-se</button><button type="button" class="btn${VSURGE?' r':''}" data-vx="surge" aria-pressed="${VSURGE}">Surto de Sangue${VSURGE?' ligado':''}</button></div>
   <p class="ytip">Cada ponto de Fome vira um dado vermelho nas rolagens. ${VSURGE?'O Surto soma +'+R.B[0]+' dados na próxima rolagem (a Checagem de Sangue é feita na hora).':'Surto de Sangue: Checagem de Sangue para somar +'+R.B[0]+' dados a uma rolagem.'}</p>`);
  // Vitalidade e Força de Vontade
  const trk=(lb,t,max,at,k,deb)=>`<div class="vtr"><div class="vtrh"><b>${lb}</b><span class="mut">${at} de ${max}</span>${deb?`<span class="vbad">${k==='vt'&&R.torpor?'Torpor':'Debilitado'}</span>`:''}</div>${track(t,max,k,lb)}
@@ -291,7 +298,6 @@ function vGeral(c,R){let h=window.mesaRow?mesaRow(c):'';const C=R.C;
   <div class="ykv" style="margin-top:8px"><span><small>Surto</small><b>+${R.B[0]} dados</b></span><span><small>Cura por Checagem</small><b>${R.B[1]} superficial</b></span><span><small>Bônus de Disciplina</small><b>${R.B[2]?'+'+R.B[2]:'—'}</b></span><span><small>Rerrolagem de Checagem</small><b>${R.B[3]?'até nível '+R.B[3]:'—'}</b></span></div>
   <p class="ytip"><b>Alimentação:</b> ${esc(R.B[5])}.</p>
   ${C?`<p class="ytip"><b>Perdição (${esc(C[1])}):</b> ${esc(C[3])}</p><p class="ytip"><b>Compulsão:</b> ${esc(C[4])}</p>`:''}`);
- h+=vBox('Experiência',`<div class="g2">${vIn('XP total','xp',c.xp||'',{n:1,ph:'0'})}${vIn('XP gasta','xpg',c.xpg||'',{n:1,ph:'0'})}</div><p class="ytip">Disponível: <b>${R.xpL}</b>. Os custos estão em Regras.</p>`);
  h+=vBox('Condições',`<div class="ychips">${COND.map(n=>`<button type="button" class="ychip${c.cond.includes(n)?' on':''}" data-vx="cond" data-n="${esc(n)}" aria-pressed="${c.cond.includes(n)}">${esc(n)}</button>`).join('')}</div>`);
  return h}
 function vAtt(c,R){let h='';
@@ -301,7 +307,6 @@ function vAtt(c,R){let h='';
   <div class="g2" style="margin-top:6px"><div><label>Disciplina</label>${vSel('_pd',VP.dis,[['','—'],...dl.map(x=>[x.id,DISN[x.id]+' ('+x.nv+')'])],'Disciplina')}</div><div class="g2"><div><label>Dados extras</label><input id="vpx" type="number" inputmode="numeric" value="${VP.x||''}" placeholder="0" aria-label="Dados extras"></div><div><label>Dificuldade</label><input id="vpd" type="number" inputmode="numeric" value="${VP.dif||''}" placeholder="—" aria-label="Dificuldade"></div></div></div>
   <div class="vpool"><span><b>${pn+(VSURGE?R.B[0]:0)}</b> dado${pn+(VSURGE?R.B[0]:0)===1?'':'s'}${c.fome?' · '+Math.min(c.fome,Math.max(1,pn))+' de Fome':''}${pen(c,R,VP.a)?' · −2 Debilitado':''}${VSURGE?' · Surto +'+R.B[0]:''}</span><button type="button" class="btn r" data-vx="roll">Rolar</button></div>
   <p class="ytip">Toque no nome de um Atributo ou Habilidade para escolher. Fome e Debilitado já entram sozinhos.</p>`);
- h+=vBox('Atributos',`<div class="vatt">${['f','s','m'].map(g=>`<div class="vcol"><h5 class="zh5">${GRP[g]}</h5>${ATT.filter(x=>x[2]===g).map(([k,n])=>`<div class="vrow${VP.a===k?' sel':''}"><button type="button" class="vnm" data-vx="pa" data-k="${k}">${n}</button>${dots('a.'+k,c.a[k],5,n,1)}</div>`).join('')}</div>`).join('')}</div>`);
  h+=vBox('Habilidades',`<div class="vatt">${['f','s','m'].map(g=>`<div class="vcol"><h5 class="zh5">${GRP[g]}</h5>${SKL.filter(x=>x[2]===g).map(([k,n])=>`<div class="vrow${VP.s===k?' sel':''}"><button type="button" class="vnm" data-vx="ps" data-k="${k}">${n}${c.e[k]?`<small>${esc(c.e[k])}</small>`:''}</button>${dots('p.'+k,c.p[k],5,n)}</div>`).join('')}</div>`).join('')}</div>
   <details class="ytoc"><summary>Especializações</summary><div class="vesp">${SKL.filter(([k])=>c.p[k]>0).map(([k,n])=>vIn(n,'e.'+k,c.e[k],{ph:'Ex.: Pistolas, Festas da elite'})).join('')||'<p class="mut">Ponha pelo menos uma bolinha numa Habilidade para dar especialização.</p>'}</div><p class="ytip">Especialização soma 1 dado quando se aplica: use “Dados extras”.</p></details>`);
  return h}
@@ -319,17 +324,14 @@ function vDis(c,R){let h='';const C=R.C;
  return h}
 const listBox=(c,k,t,ph,dotsOn)=>vBox(t,`${c[k].map((r,i)=>`<div class="vlst"><input data-vk="${k}.${i}.n" value="${esc(r.n||'')}" placeholder="${esc(ph)}" aria-label="${esc(t)}">${dotsOn?dots(k+'.'+i+'.v',n0(r.v),5,r.n||t):''}<button type="button" class="fsx" data-vx="ldel" data-l="${k}" data-i="${i}" aria-label="Remover">✕</button>${r.t!==undefined?`<input class="vlt" data-vk="${k}.${i}.t" value="${esc(r.t||'')}" placeholder="Detalhes" aria-label="Detalhes">`:''}</div>`).join('')||'<p class="mut">Nada ainda.</p>'}<button type="button" class="btn" data-vx="ladd" data-l="${k}" style="margin-top:8px">+ Adicionar</button>`);
 function vVan(c,R){let h='';const P=PRED.find(p=>p[0]===c.pred);
- h+=vBox('Tipo de predador',P?`<p><b>${esc(P[0])}:</b> ${esc(P[2])}</p>${P[1]?`<div class="vpool"><span>Caçar: ${esc(poolTx(P[1]))} · <b>${poolN(c,P[1])}</b> dados</span><button type="button" class="btn r" data-vx="hunt">Rolar caça</button></div>`:''}<p><b>Ganha:</b> ${esc(P[3]||'')}</p><p class="ytip">Troque o tipo na aba Ficha.</p>`:'<p class="mut">Escolha o tipo de predador na aba Ficha.</p>');
+ h+=vBox('Tipo de predador',P?`<p><b>${esc(P[0])}:</b> ${esc(P[2])}</p>${P[1]?`<div class="vpool"><span>Caçar: ${esc(poolTx(P[1]))} · <b>${poolN(c,P[1])}</b> dados</span><button type="button" class="btn r" data-vx="hunt">Rolar caça</button></div>`:''}<p><b>Ganha:</b> ${esc(P[3]||'')}</p><p class="ytip">Troque o tipo na aba Geral.</p>`:'<p class="mut">Escolha o tipo de predador na aba Geral.</p>');
  h+=listBox(c,'van','Vantagens','Ex.: Refúgio, Recursos, Rebanho',1);
  h+=listBox(c,'ant','Antecedentes','Ex.: Aliados, Contatos, Fama',1);
  h+=listBox(c,'def','Defeitos','Ex.: Inimigo, Segredo Sombrio, Exclusão de Presa',1);
  h+=vBox('Convicções e Pilares',`${c.conv.map((r,i)=>`<div class="vcv"><div class="ywh"><input data-vk="conv.${i}.n" value="${esc(r.n||'')}" placeholder="Convicção: Ex.: Nunca machucar uma criança" aria-label="Convicção"><button type="button" class="fsx" data-vx="ldel" data-l="conv" data-i="${i}" aria-label="Remover">✕</button></div><input data-vk="conv.${i}.t" value="${esc(r.t||'')}" placeholder="Pilar: a pessoa mortal ligada a ela" aria-label="Pilar"></div>`).join('')||'<p class="mut">De uma a três Convicções, cada uma com um Pilar (uma pessoa mortal).</p>'}${c.conv.length<3?'<button type="button" class="btn" data-vx="ladd" data-l="conv" style="margin-top:8px">+ Convicção</button>':''}<p class="ytip">Quebrar um Princípio da crônica dá Máculas (menos se foi por uma Convicção). Ferir ou perder um Pilar também dá Máculas.</p>`);
  return h}
-function vPers(c,R){let h='';
- h+=vBox('Personagem',`<div class="g2">${vIn('Idade real','idade',c.idade)}${vIn('Data da morte','morte',c.morte)}</div>${vIn('Pronomes','pron',c.pron,{ph:'ela/dela, ele/dele…'})}${vTx('Aparência','apar',c.apar,'Rosto, roupas, jeito de andar…',3)}${vTx('História','hist',c.hist,'Vida mortal, o Abraço, as primeiras noites…',5)}`);
- h+=vBox('Posses',`${c.inv.map((x,i)=>`<div class="yinv"><input data-vk="inv.${i}.n" value="${esc(x.n||'')}" placeholder="Item" aria-label="Item"><input data-vk="inv.${i}.q" data-vn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-vx="ldel" data-l="inv" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')}<button type="button" class="btn" data-vx="ladd" data-l="inv">+ Item</button>`);
- h+=(window.fcFotoBox?fcFotoBox(c):'')+vBox('Anotações',vTx('','notas',c.notas,'Aliados, segredos, dívidas, Laços de Sangue…',6));
- return h}
+function vItn(c,R){return vBox('Equipamento',`${c.inv.map((x,i)=>`<div class="yinv"><input data-vk="inv.${i}.n" value="${esc(x.n||'')}" placeholder="Item" aria-label="Item"><input data-vk="inv.${i}.q" data-vn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-vx="ldel" data-l="inv" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}<button type="button" class="btn" data-vx="ladd" data-l="inv">+ Item</button><p class="ytip">Dinheiro em Vampiro é o Antecedente Recursos, na aba Vantagens.</p>`)}
+function vPers(c,R){return fcNotasH(c,'data-vk',{ap:'apar',hi:'hist',ob:null,ge:'notas'},vBox('Vida e morte',`<div class="g2">${vIn('Idade real','idade',c.idade)}${vIn('Data da morte','morte',c.morte)}</div>${vIn('Pronomes','pron',c.pron,{ph:'ela/dela, ele/dele…'})}`))}
 function vLiv(){const tabs=`<div class="yseg" role="tablist">${[['reg','Regras'],['cla','Clãs'],['dis','Disciplinas'],['pred','Predadores'],['bp','Potência']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${VL.mode===k}" class="${VL.mode===k?'on':''}" data-vx="lm" data-m="${k}">${l}</button>`).join('')}</div>`;
  if(VL.mode==='cla')return `<div class="yliv">${tabs}${CLA.map(C=>vDet(C[1],'',{sub:C[2].length?C[2].map(k=>DISN[k]).join(' · '):'Disciplinas à escolha',html:`<p>${esc(C[5])}</p><p><b>Perdição:</b> ${esc(C[3])}</p><p><b>Compulsão:</b> ${esc(C[4])}</p>`})).join('')}${NOTA}</div>`;
  if(VL.mode==='dis')return `<div class="yliv">${tabs}${Object.keys(DISN).map(k=>`<h4 class="zsubh">${DISN[k]}</h4><p class="ytip">${esc(DISD[k])}</p>`+(POW[k]||[]).map(p=>vDet(p[1],p[4]+(p[5]?'\nExige: '+p[5]+'.':''),{sub:'Nível '+p[0]+' · '+p[2]+(p[3]?' · '+poolTx(p[3],k):'')})).join('')).join('')}${NOTA}</div>`;
@@ -391,7 +393,7 @@ function vClick(e){if(typeof SYS==='undefined'||SYS!=='vm')return;const t=e.targ
  if(a==='mend'){if(!R.vt.s)return;if(c.fome>=5){toast('Fome 5: não dá para curar com sangue.');return}c.vt.s=R.vt.s;c.vt.a=R.vt.a;heal(c.vt,R.B[1],false);rouse(c,'curar '+R.B[1]);return}
  if(a==='frz'){vRoll(c,'Resistir ao frenesi',Math.max(1,R.frz),{noh:1,nowp:1,note:'Força de Vontade '+R.fvAt+' + Humanidade ÷ 3 ('+Math.floor(c.hum/3)+')'});return}
  if(a==='cond'){const i=c.cond.indexOf(d.n);if(i<0)c.cond.push(d.n);else c.cond.splice(i,1);save();vRender();return}
- if(a==='pa'){VP.a=d.k;vRender();return}
+ if(a==='pa'){VP.a=d.k;vRender();if(VT==='geral'&&!(window.pcWinOn&&pcWinOn()))toast(AN[d.k]+' escolhido para a parada. Role na aba Perícias.');return}
  if(a==='ps'){VP.s=VP.s===d.k?'':d.k;vRender();return}
  if(a==='roll'){const px=document.getElementById('vpx'),pd=document.getElementById('vpd');VP.x=px?n0(px.value):0;VP.dif=pd?nn(pd.value):0;
   let pool=(c.a[VP.a]||0)+(VP.s?c.p[VP.s]:0)+(VP.dis?dLv(c,VP.dis)+R.B[2]:0)+VP.x-pen(c,R,VP.a);
@@ -423,6 +425,10 @@ document.addEventListener('change',e=>{const t=e.target;if(typeof SYS==='undefin
 document.addEventListener('change',e=>{if(typeof SYS==='undefined'||SYS!=='vm'||!vc)return;const t=e.target;if(t.id==='vpx'){VP.x=n0(t.value);vRender()}if(t.id==='vpd'){VP.dif=nn(t.value)}});
 window.vmSum=c=>{c=vFix(c);const R=vCalc(c);const C=R.C;
  return {sis:'vm',n:c.nome||'',jg:c.jogador||'',r:C?C[1]:'',k:c.conceito||'',nv:c.bp,pv:[R.vitAt,R.vitMax,0],pm:[R.fvAt,R.fvMax,0],df:c.fome,cd:(c.cond||[]).map(n=>[n,'-']),gx:[['Fome',String(c.fome)],['Humanidade',String(c.hum)+(c.man?' ('+c.man+' manchas)':'')],['Potência',String(c.bp)],['Geração',c.ger+'ª'],['Vitalidade',R.vitAt+'/'+R.vitMax],['Vontade',R.fvAt+'/'+R.fvMax]]}};
+window.vmRefresh=()=>{if(vc)vRender()};
+window.vmPC={id:'vm',key:'fc_pcdock_vm',on:()=>typeof SYS!=='undefined'&&SYS==='vm'&&!!vc&&!VL.solo,tabs:()=>VTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
+ names:{},
+ body:k=>vc?vBody(k,vc,vCalc(vc)):''};
 window.vmHome=vmHome;window.vmBack=vmBack;window.vmSheetOpen=()=>!!vc||VL.solo;window.vmReset=()=>{vc=null;VL.solo=false;VSURGE=false;vPkClose();document.documentElement.classList.remove('vm');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.vmCur=()=>vc;
 window.vmView=(cp,keep)=>{vc=vFix(cp);if(!keep)VT='geral';VARM='';VL.solo=false;vRender()};
 window.VMDBG={get c(){return vc},calc:c=>vCalc(c||vc),fix:vFix,score,hurt,POW,CLA};

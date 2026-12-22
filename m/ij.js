@@ -15,7 +15,7 @@ const CHN={for:'Braços',des:'Pernas',con:'Torso',int:'Mente',sab:'Espírito',ca
 const GR=['b','m','a','s','l'],GRN={b:'Básico',m:'Mediano',a:'Avançado',s:'Sublime',l:'Lendário'},GRC={b:1,m:3,a:6,s:10,l:15},GRD={b:15,m:18,a:22,s:25,l:28};
 const CHG=['Fechado','Básico','Mediano','Avançado','Sublime','Lendário'];
 const PB={8:-2,9:-1,10:0,11:1,12:2,13:3,14:4,15:6,16:8,17:11,18:14};
-const JTABS=[['geral','Ficha'],['per','Perícias'],['com','Combate'],['jut','Jutsus'],['cls','Classe'],['tal','Talentos'],['pers','Personagem'],['liv','Regras']];
+const JTABS=[['geral','Geral'],['per','Perícias'],['com','Combate'],['cls','Habilid.'],['jut','Jutsus'],['itn','Itens'],['pers','Notas'],['liv','Regras']];
 const n0=v=>Math.floor(+v)||0,nn=v=>Math.max(0,n0(v)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sg=n=>(n>=0?'+':'−')+Math.abs(n);
 const md=v=>Math.floor((n0(v)-10)/2);
@@ -160,6 +160,7 @@ function ijHome(){SYS='ij';jTheme(true);jc=null;JL.solo=false;jPkClose();
   (L.length?L.map(c=>{jFix(c);const k=c._c||{};return `<div class="card" data-jx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([k.rn,k.cn].filter(Boolean).join(' · '))||'Nível '+tot(c)}</div></div><button class="btn" data-jx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${JARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar seu herói de Tamu-ra.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',NOTA+(typeof bkFoot==='function'?bkFoot():''));
  jLoad().catch(()=>{})}
+const jBody=(k,c,R)=>k==='geral'?jGeral(c,R):k==='per'?jPer(c,R):k==='com'?jCom(c,R):k==='jut'?jJut(c,R):k==='cls'?jCls(c,R)+jTal(c,R):k==='itn'?jItn(c,R):k==='pers'?jPers(c,R):jLiv();
 function jRender(){const c=jc;if(!c&&!JL.solo)return;SYS='ij';jTheme(true);
  const n=$('#nav');
  if(JL.solo){$('#ttl').textContent='Regras';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar');n.hidden=true}
@@ -170,25 +171,19 @@ function jRender(){const c=jc;if(!c&&!JL.solo)return;SYS='ij';jTheme(true);
  const y=window.scrollY;
  if(JL.solo){$('#app').innerHTML=jLiv();return}
  jFix(c);const R=jCalc(c);
- $('#app').innerHTML=JT==='geral'?jGeral(c,R):JT==='per'?jPer(c,R):JT==='com'?jCom(c,R):JT==='jut'?jJut(c,R):JT==='cls'?jCls(c,R):JT==='tal'?jTal(c,R):JT==='pers'?jPers(c,R):jLiv();
+ if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();if(JPK)jPkDraw();return}
+ $('#app').innerHTML=jBody(JT,c,R);
  window.scrollTo(0,y);if(JPK)jPkDraw()}
 const bar=(v,m,k)=>`<div class="rbar ${k}"><i style="width:${Math.max(0,Math.min(100,m?v/m*100:0))}%"></i></div>`;
 function jGeral(c,R){const d=D(),S=RAC(c.raca);let h=window.mesaRow?mesaRow(c):'';
  const clsRows=c.cls.map((x,i)=>{const K=CLS(x.id);return `<div class="zcl"><div>${jSel('cls.'+i+'.id',x.id,d.cls.map(k=>[k.id,k.n,c.cls.some((y,j)=>j!==i&&y.id===k.id)]),'Classe')}</div>${jStep('cls.'+i,x.nv,{dn:x.nv<=1,up:R.nv>=20,lb:'Nível de '+(K?K.n:'')})}${i>0?`<button type="button" class="fsx" data-jx="cdel" data-i="${i}" aria-label="Tirar classe">✕</button>`:''}</div>`}).join('');
- h+=jBox('Herói',`${jIn('Nome','nome',c.nome)}<div class="g2">${jIn('Jogador','jogador',c.jogador)}${jIn('Família / clã','fam',c.fam,{ph:'Ex.: Família Tomoe'})}</div>
+ h+=jBox('Personagem',`${jIn('Nome','nome',c.nome)}<div class="g2">${jIn('Jogador','jogador',c.jogador)}${jIn('Família / clã','fam',c.fam,{ph:'Ex.: Família Tomoe'})}</div>
   <div><label>Raça</label>${jSel('raca',c.raca,d.rac.map(r=>[r.id,r.n]),'Raça')}</div>
   ${S&&S.esc?`<div class="g2">${[0,1].map(i=>`<div><label>+2 em</label>${jSel('rb.'+i,c.rb[i],[['','— escolha —'],...AK.map(k=>[k,AN[k],c.rb[1-i]===k])],'+2 em')}</div>`).join('')}</div>`:''}
   <label style="margin-top:8px">Classe e nível</label>${clsRows}
   ${R.nv<20?`<button type="button" class="btn" data-jx="cadd" style="margin-top:6px">+ Multiclasse</button>`:''}
   <div class="cla"><div class="cla-n"><b>Nível ${R.nv}</b><small>BBA ${sg(R.bba)}</small></div><div class="g2" style="flex:1;margin-left:12px">${jIn('Experiência','xp',c.xp,{n:1,ph:'0'})}<div><label>Próximo</label><input value="${R.xpNext==null?'Máximo':R.xpNext.toLocaleString('pt-BR')+' XP'}" readonly tabindex="-1"></div></div></div>
   ${n0(c.xp)>=(R.xpNext||1e9)?`<p class="ytip"><b>Você já tem XP para o ${ord(R.nv+1)} nível.</b> Suba o nível da classe acima.</p>`:''}`);
- const pvLow=R.cur.pv<=0;
- h+=jBox('Vida e magia',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${jStep('res.pv',R.cur.pv,{up:R.cur.pv>=R.pvMax,lb:'Pontos de Vida'})}${bar(R.cur.pv,R.pvMax,'pv')}<div class="ftmp"><span>Temporários</span>${jStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
-  <div><label>Pontos de Magia <b>máx ${R.pmMax}</b></label>${jStep('res.pm',R.cur.pm,{dn:R.cur.pm<=0,up:R.cur.pm>=R.pmMax,lb:'Pontos de Magia'})}${bar(R.cur.pm,R.pmMax,'pm')}<div class="ftmp"><span>Limite de PM</span><b class="jlim">${R.lim}</b></div></div></div>
-  ${pvLow?`<p class="ytip jwarn">${R.cur.pv<=-Math.floor(R.pvMax/2)?'Morto: os PV chegaram a menos da metade do total.':'Inconsciente e sangrando. Morre com '+(-Math.floor(R.pvMax/2))+' PV.'}</p>`:''}
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-jx="dano">Sofrer dano</button><button type="button" class="btn" data-jx="cura">Curar</button><button type="button" class="btn" data-jx="noite">Noite de descanso</button></div>
-  <details class="ytoc"><summary>Ajustes</summary><div class="g2">${jIn('PV extra','x.pv',c.x.pv,{n:1})}${jIn('PM extra','x.pm',c.x.pm,{n:1})}</div>${jIn('Limite de PM extra','x.lim',c.x.lim,{n:1})}</details>
-  <p class="ytip">PV: ${CLS(c.cls[0].id)?CLS(c.cls[0].id).pv.join(' no 1º nível, ')+' por nível seguinte':''} + Con por nível. PM da classe${R.chMod?' + '+R.chMod+' dos chacras':''}${R.pmb.length?' + '+R.pmb.map(x=>x[0]+' '+x[1]).join(', '):''}. Descansar 8 horas recupera ${R.nv} PV e todos os PM.</p>`);
  h+=jBox('Habilidades',`${slimSw?slimSw(c.semlim,'data-jx="slim"'):''}<div class="yat">${AK.map(k=>`<div class="yac"><button type="button" class="yam" ${jRoll(R.m[k],'Teste de '+AN[k])} aria-label="Rolar ${AN[k]}">${sg(R.m[k])}</button><b>${AB[k]} ${R.a[k]}</b>${jStep('a.'+k,c.a[k],{dn:c.a[k]<=1,lb:AN[k]})}${R.rb[k]?`<small class="zrb">${sg(R.rb[k])} da raça</small>`:''}</div>`).join('')}</div>
   <p class="ytip">Compra por pontos: ${R.pts} de 24 gastos (8 custa −2, 10 custa 0, 14 custa 4, 16 custa 8, 18 custa 14). Ou role 4d6 sete vezes e descarte o menor dado. A cada nível você ganha +1 numa habilidade ou um talento.</p>`);
  const hf=honFx(R.a.hon);
@@ -197,17 +192,7 @@ function jGeral(c,R){const d=D(),S=RAC(c.raca);let h=window.mesaRow?mesaRow(c):'
   <div class="jviol"><span>Violação:</span>${[['l','Leve','1'],['m','Moderada','1d3'],['s','Severa','1d4+1'],['e','Extrema','2d4']].map(([k,l,dd])=>`<button type="button" class="btn" data-jx="viol" data-k="${k}" data-d="${dd}">${l} <small>−${dd}</small></button>`).join('')}</div>
   <div class="zres"><div><b>Reserva de força</b><small>+${2*Math.max(0,R.m.hon)} em um teste (dobro do mod. de Honra), ${lvOf(c,'samurai')>=14&&R.a.hon>=16?'uma vez por cena':'uma vez por sessão'}</small></div><div class="zresr"><button type="button" class="zpip${c.rf?'':' on'}" data-jx="rf" aria-label="Reserva de força"${R.m.hon<=0?' disabled':''}></button></div></div>
   ${(lvOf(c,'samurai')||lvOf(c,'shugenja'))&&R.a.hon<16?`<p class="ytip jwarn">Com Honra abaixo de 16, as habilidades de ${lvOf(c,'samurai')?'samurai':'shugenja'} não funcionam.</p>`:''}`);
- h+=jBox('Em jogo',`<div class="ystat">
-  <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
-  <button type="button" ${jRoll(R.ini,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
-  <button type="button" ${jRoll(R.fort,'Fortitude')}><small>Fortitude</small><b>${sg(R.fort)}</b></button>
-  <button type="button" ${jRoll(R.ref,'Reflexos')}><small>Reflexos</small><b>${sg(R.ref)}</b></button>
-  <button type="button" ${jRoll(R.von,'Vontade')}><small>Vontade</small><b>${sg(R.von)}</b></button>
-  <div><small>Deslocamento</small><b>${R.desl} m</b></div>
-  <div><small>BBA</small><b>${sg(R.bba)}</b></div>
-  <div><small>Limite de PM</small><b>${R.lim}</b></div></div>
-  <details class="ytoc"><summary>Ajustes</summary><div class="g4">${jIn('CA','x.ca',c.x.ca,{n:1})}${jIn('Fortitude','x.fort',c.x.fort,{n:1})}${jIn('Reflexos','x.ref',c.x.ref,{n:1})}${jIn('Vontade','x.von',c.x.von,{n:1})}</div><div class="g2">${jIn('Deslocamento','x.desl',c.x.desl,{n:1})}${jIn('Ataque','x.atq',c.x.atq,{n:1})}</div></details>`);
- h+=jBox('Condições',`<div class="ychips">${c.cond.map((n,i)=>`<span class="ychip">${esc(n)}<i data-jx="cdl" data-i="${i}" aria-label="Remover ${esc(n)}">✕</i></span>`).join('')||'<span class="mut">Nenhuma condição.</span>'}</div><button type="button" class="btn" style="margin-top:8px" data-jx="condadd">+ Condição</button>`);
+ h+=fcEfeitosH(c,'data-jk');
  return h}
 const COND=['Abalado','Agarrado','Alquebrado','Apavorado','Atordoado','Caído','Cego','Confuso','Desprevenido','Enjoado','Enredado','Exausto','Fascinado','Fatigado','Flanqueado','Inconsciente','Indefeso','Lento','Paralisado','Pasmo','Sangrando','Surdo','Surpreendido'];
 function jPer(c,R){
@@ -231,10 +216,25 @@ function wTal(c,w){const o={a:0,d:0,mg:0,mu:0,n:[]},h=n=>jTn(c,n)>0,tor=jTorN(c)
  return o}
 function wAtk(c,R,w){const at=w.at==='des'?'des':'for';const T=wTal(c,w);const b=R.bba+R.m[at]+R.atkB+n0(w.o)+c.x.atq+T.a;const dmb=(w.at==='des'&&!w.dist?0:w.dist?0:R.m.for)+n0(w.dmo)+T.d;return {b,dmb,T}}
 function jCom(c,R){let h='';
- // habilidades com custo
- h+=jBox('Poderes de classe',jActs(c,R));
+ const pvLow=R.cur.pv<=0;
+ h+=jBox('Recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${jStep('res.pv',R.cur.pv,{up:R.cur.pv>=R.pvMax,lb:'Pontos de Vida'})}${bar(R.cur.pv,R.pvMax,'pv')}<div class="ftmp"><span>Temporários</span>${jStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
+  <div><label>Pontos de Magia <b>máx ${R.pmMax}</b></label>${jStep('res.pm',R.cur.pm,{dn:R.cur.pm<=0,up:R.cur.pm>=R.pmMax,lb:'Pontos de Magia'})}${bar(R.cur.pm,R.pmMax,'pm')}<div class="ftmp"><span>Limite de PM</span><b class="jlim">${R.lim}</b></div></div></div>
+  ${pvLow?`<p class="ytip jwarn">${R.cur.pv<=-Math.floor(R.pvMax/2)?'Morto: os PV chegaram a menos da metade do total.':'Inconsciente e sangrando. Morre com '+(-Math.floor(R.pvMax/2))+' PV.'}</p>`:''}
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-jx="dano">Sofrer dano</button><button type="button" class="btn" data-jx="cura">Curar</button><button type="button" class="btn" data-jx="noite">Noite de descanso</button></div>
+  <details class="ytoc"><summary>Ajustes</summary><div class="g2">${jIn('PV extra','x.pv',c.x.pv,{n:1})}${jIn('PM extra','x.pm',c.x.pm,{n:1})}</div>${jIn('Limite de PM extra','x.lim',c.x.lim,{n:1})}</details>
+  <p class="ytip">PV: ${CLS(c.cls[0].id)?CLS(c.cls[0].id).pv.join(' no 1º nível, ')+' por nível seguinte':''} + Con por nível. PM da classe${R.chMod?' + '+R.chMod+' dos chacras':''}${R.pmb.length?' + '+R.pmb.map(x=>x[0]+' '+x[1]).join(', '):''}. Descansar 8 horas recupera ${R.nv} PV e todos os PM.</p>`);
+ h+=jBox('Em jogo',`<div class="ystat">
+  <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
+  <button type="button" ${jRoll(R.ini,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
+  <button type="button" ${jRoll(R.fort,'Fortitude')}><small>Fortitude</small><b>${sg(R.fort)}</b></button>
+  <button type="button" ${jRoll(R.ref,'Reflexos')}><small>Reflexos</small><b>${sg(R.ref)}</b></button>
+  <button type="button" ${jRoll(R.von,'Vontade')}><small>Vontade</small><b>${sg(R.von)}</b></button>
+  <div><small>Deslocamento</small><b>${R.desl} m</b></div>
+  <div><small>BBA</small><b>${sg(R.bba)}</b></div>
+  <div><small>Limite de PM</small><b>${R.lim}</b></div></div>
+  <details class="ytoc"><summary>Ajustes</summary><div class="g4">${jIn('CA','x.ca',c.x.ca,{n:1})}${jIn('Fortitude','x.fort',c.x.fort,{n:1})}${jIn('Reflexos','x.ref',c.x.ref,{n:1})}${jIn('Vontade','x.von',c.x.von,{n:1})}</div><div class="g2">${jIn('Deslocamento','x.desl',c.x.desl,{n:1})}${jIn('Ataque','x.atq',c.x.atq,{n:1})}</div></details>`);
  const A=R.arm;
- h+=jBox('Armadura e defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${jSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · +'+a[3]+(a[4]<99?' (Des máx. +'+a[4]+')':'')+(a[5]?' · pen. '+a[5]:''):'')]),'Armadura')}</div></div>
+ h+=jBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${jSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · +'+a[3]+(a[4]<99?' (Des máx. +'+a[4]+')':'')+(a[5]?' · pen. '+a[5]:''):'')]),'Armadura')}</div></div>
   <div style="margin-top:8px"><label>Escudo</label>${jSel('esc',c.esc,[[0,'Sem escudo'],[1,'Escudo leve (+1, pen. −1)'],[2,'Escudo pesado (+2, pen. −2)']],'Escudo')}</div>
   <div class="ykv jca">${R.ca5.map(([n,v])=>`<span><small>${esc(n)}</small><b>${sg(v)}</b></span>`).join('')}</div>
   ${D().armn[A[0]]?`<p class="ytip">${esc(D().armn[A[0]])}</p>`:''}<p class="ytip">CA = 10 + tudo acima.${A[1]==='Média'||A[1]==='Pesada'?' Esta armadura tira 3m de deslocamento.':''}${lvOf(c,'monge')||lvOf(c,'ninja')?' Sexto sentido e esquiva engenhosa só valem sem armadura e sem escudo.':''}</p>`);
@@ -248,6 +248,9 @@ function jCom(c,R){let h='';
  h+=jBox('Ataques',`${c.wp.map(wrow).join('')||'<p class="mut">Nenhum ataque.</p>'}
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-jx="wadd">+ Arma da lista</button><button type="button" class="btn" data-jx="wnew">+ Ataque livre</button></div>
   <p class="ytip">Ataque = BBA ${sg(R.bba)} + Força (corpo a corpo) ou Destreza (distância ou Acuidade)${R.atkB?' + '+R.atkB+' de tamanho':''}. Crítico: “19” é margem 19-20; “x3” é o multiplicador.${as?' Espadas ancestrais: some +'+as+' no bônus de ataque e dano da katana e da wakizashi.':''}</p>`);
+ // habilidades com custo
+ h+=jBox('Poderes de classe',jActs(c,R));
+ h+=jBox('Condições',`<div class="ychips">${c.cond.map((n,i)=>`<span class="ychip">${esc(n)}<i data-jx="cdl" data-i="${i}" aria-label="Remover ${esc(n)}">✕</i></span>`).join('')||'<span class="mut">Nenhuma condição.</span>'}</div><button type="button" class="btn" style="margin-top:8px" data-jx="condadd">+ Condição</button>`);
  return h}
 // poderes de classe com custo em PM ou rolagem
 function jActs(c,R){let h='';
@@ -319,14 +322,12 @@ function jTal(c,R){const d=D();let h='';
  const pw=c.tal.map(t=>d.T[t.n]).filter(T=>T&&T.pm);
  if(pw.length)h+=jBox('Talentos com custo',pw.map(T=>`<div class="zres"><div><b>${esc(T.n)}</b><small>${esc(T.pm)} PM</small></div><div class="zresr"><button type="button" class="btn r" data-jx="talpm" data-n="${esc(T.n)}">Usar</button></div></div>`).join('')+`<p class="ytip">Custo “x” ou variável: você escolhe quantos PM, até o limite de ${R.lim}.</p>`);
  return h}
-function jPers(c,R){let h='';
- h+=jBox('Origem',`${jIn('Daimyo / senhor','dai',c.dai,{ph:'A quem você serve'})}${jTx('História','hist',c.hist,'',3)}${jTx('Idiomas','idi',c.idi,'Tamuraniano e…',2)}`);
- h+=jBox('Aparência',jTx('','apar',c.apar,'Idade, altura, olhos, cicatrizes…',3));
- h+=jBox('Equipamento e dinheiro',`<div class="g2">${jIn('Yen de ouro (¥o)','mo.o',c.mo.o||'',{n:1,ph:'0'})}${jIn('Yen de prata (¥p)','mo.p',c.mo.p||'',{n:1,ph:'0'})}</div>
-  ${c.inv.map((x,i)=>`<div class="yinv"><input data-jk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-jk="inv.${i}.q" data-jn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-jx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')}
+function jItn(c,R){let h='';
+ h+=jBox('Dinheiro',`<div class="g2">${jIn('Yen de ouro (¥o)','mo.o',c.mo.o||'',{n:1,ph:'0'})}${jIn('Yen de prata (¥p)','mo.p',c.mo.p||'',{n:1,ph:'0'})}</div>`);
+ h+=jBox('Equipamento',`${c.inv.map((x,i)=>`<div class="yinv"><input data-jk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-jk="inv.${i}.q" data-jn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-jx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
   <button type="button" class="btn" data-jx="invadd">+ Item</button>${lvOf(c,'bushi')?'<p class="ytip">Sucateiro: itens mundanos custam metade para você.</p>':''}`);
- h+=(window.fcFotoBox?fcFotoBox(c):'')+jBox('Anotações',jTx('','notas',c.notas,'Aliados, missões, segredos…',6));
  return h}
+function jPers(c,R){return fcNotasH(c,'data-jk',{ap:'apar',hi:'hist',ge:'notas'},jBox('Origem',`${jIn('Daimyo / senhor','dai',c.dai,{ph:'A quem você serve'})}${jTx('Idiomas','idi',c.idi,'Tamuraniano e…',2)}`))}
 // ---------- regras ----------
 function jLiv(){const d=D();
  const tabs=`<div class="yseg" role="tablist">${[['reg','Regras'],['jut','Jutsus'],['tal','Talentos'],['cls','Classes']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${JL.mode===k}" class="${JL.mode===k?'on':''}" data-jx="lm" data-m="${k}">${l}</button>`).join('')}</div>`;
@@ -449,6 +450,10 @@ document.addEventListener('change',e=>{const t=e.target;if(typeof SYS==='undefin
 window.ijSum=c=>{c=jFix(c);let R=null;try{if(JD)R=jCalc(c)}catch(e){}const k=c._c||{};const pvM=R?R.pvMax:k.pvMax||0,pmM=R?R.pmMax:k.pmMax||0;
  const pv=c.r.pv==null?pvM:n0(c.r.pv),pm=c.r.pm==null?pmM:n0(c.r.pm);
  return {sis:'ij',n:c.nome||'',jg:c.jogador||'',r:k.rn||'',k:k.cn||'',nv:R?R.nv:k.nv||tot(c),pv:[pv,pvM,c.r.tpv||0],pm:[pm,pmM,0],df:R?R.ca:k.ca||10,cd:(c.cond||[]).map(n=>[n,'-']),gx:[['CA',String(R?R.ca:k.ca||10)],['Inic',sg(R?R.ini:k.ini||0)],['Fort',sg(R?R.fort:k.fort||0)],['Ref',sg(R?R.ref:k.ref||0)],['Von',sg(R?R.von:k.von||0)],['Honra',String(R?R.a.hon:k.hon??10)],['Desl',String(R?R.desl:k.desl||9)+' m']]}};
+window.ijRefresh=()=>{if(jc)jRender()};
+window.ijPC={id:'ij',key:'fc_pcdock_ij',on:()=>typeof SYS!=='undefined'&&SYS==='ij'&&!!jc&&!JL.solo&&!!JD,tabs:()=>JTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
+ names:{cls:'Habilidades'},
+ body:k=>jc?jBody(k,jc,jCalc(jc)):''};
 window.ijHome=ijHome;window.ijBack=ijBack;window.ijSheetOpen=()=>!!jc||JL.solo;window.ijReset=()=>{jc=null;JL.solo=false;jPkClose();document.documentElement.classList.remove('ij');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.ijCur=()=>jc;
 window.ijView=(cp,keep)=>{jc=jFix(cp);if(!keep)JT='geral';JARM='';JL.solo=false;jRender()};
 window.IJDBG={get c(){return jc},calc:c=>jCalc(c||jc),fix:jFix,load:jLoad,get D(){return JD}};

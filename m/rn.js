@@ -12,7 +12,7 @@ const AK=['for','des','con','int','sab','car'];
 const AN={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma'};
 const AB={for:'FOR',des:'DES',con:'CON',int:'INT',sab:'SAB',car:'CAR'};
 const SKL=[['Acrobacia','des'],['Arcanismo','int'],['Atletismo','for'],['Atuação','car'],['Enganação','car'],['Furtividade','des'],['História','int'],['Intimidação','car'],['Intuição','sab'],['Investigação','int'],['Lidar com Animais','sab'],['Medicina','sab'],['Natureza','int'],['Percepção','sab'],['Persuasão','car'],['Prestidigitação','des'],['Religião','int'],['Sobrevivência','sab'],['Tecnologia','int']];
-const NTABS=[['geral','Ficha'],['per','Perícias'],['com','Combate'],['run','Runas'],['mag','Magias'],['cls','Classe'],['pers','Personagem'],['liv','Regras']];
+const NTABS=[['geral','Geral'],['per','Perícias'],['com','Combate'],['cls','Habilid.'],['run','Runas'],['mag','Magias'],['itn','Itens'],['pers','Notas'],['liv','Regras']];
 const XP=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 const RUNLV=[1,8,15],MSLV=[3,5,10,12,17,19];
 const PCOST={2:24,3:23,4:22,5:21,6:20,7:19,8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
@@ -111,7 +111,7 @@ const nNovo=()=>({id:nUid(),sis:'rn',v:1,nome:'',jogador:'',org:'hum',cls:[{id:'
 const nFix=c=>{c.sis='rn';
  ['nome','jogador','campanha','xp','org','orv','reg','pas','her','pe','idi','prof','notas','apar','pulso','svc','tend'].forEach(k=>{c[k]??=''});
  if(!Array.isArray(c.cls)||!c.cls.length)c.cls=[{id:'com',nv:1,sub:''}];c.cls=c.cls.filter(x=>x&&x.id);if(!c.cls.length)c.cls=[{id:'com',nv:1,sub:''}];c.cls.forEach(x=>{x.nv=cl(n0(x.nv)||1,1,20);x.sub??=''});
- c.a??={};AK.forEach(k=>{c.a[k]=cl(n0(c.a[k]??8)||8,1,30)});c.ax??={};AK.forEach(k=>{c.ax[k]=n0(c.ax[k])});
+ c.a??={};AK.forEach(k=>{c.a[k]=cl(n0(c.a[k]??8)||8,1,c.semlim?99:30)});c.ax??={};AK.forEach(k=>{c.ax[k]=n0(c.ax[k])});
  if(!Array.isArray(c.ob))c.ob=['',''];c.ob=c.ob.slice(0,2).map(k=>AK.includes(k)?k:'');while(c.ob.length<2)c.ob.push('');
  c.svx??={};c.pk??={};SKL.forEach(([n])=>{const s=c.pk[n]||{};c.pk[n]={p:cl(n0(s.p),0,2),o:n0(s.o)}});
  c.x??={};['pv','ca','ini','desl','cd','atq','mana','ki','rd'].forEach(k=>{c.x[k]=n0(c.x[k])});
@@ -213,6 +213,7 @@ function rnHome(){SYS='rn';nTheme(true);nc=null;NL.solo=false;nPkClose();
   (L.length?L.map(c=>{nFix(c);const k=c._c||{};return `<div class="card" data-rnx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([k.rn,k.cn].filter(Boolean).join(' · '))||'Nível '+tot(c)}</div></div><button class="btn" data-rnx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${NARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar seu aventureiro.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',NOTA+(typeof bkFoot==='function'?bkFoot():''));
  nLoad().catch(()=>{})}
+const nBody=(k,c,R)=>k==='geral'?nGeral(c,R):k==='per'?nPer(c,R):k==='com'?nCom(c,R):k==='run'?nRun(c,R):k==='mag'?nMag(c,R):k==='cls'?nCls(c,R):k==='itn'?nItn(c,R):k==='pers'?nPers(c,R):nLiv();
 function nRender(){const c=nc;if(!c&&!NL.solo)return;SYS='rn';nTheme(true);
  const n=$('#nav');
  if(NL.solo){$('#ttl').textContent='Regras';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar');n.hidden=true}
@@ -223,11 +224,12 @@ function nRender(){const c=nc;if(!c&&!NL.solo)return;SYS='rn';nTheme(true);
  const y=window.scrollY;
  if(NL.solo){$('#app').innerHTML=nLiv();return}
  nFix(c);const R=nCalc(c);
- $('#app').innerHTML=NT==='geral'?nGeral(c,R):NT==='per'?nPer(c,R):NT==='com'?nCom(c,R):NT==='run'?nRun(c,R):NT==='mag'?nMag(c,R):NT==='cls'?nCls(c,R):NT==='pers'?nPers(c,R):nLiv();
+ if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();if(NPK)nPkDraw();return}
+ $('#app').innerHTML=nBody(NT,c,R);
  window.scrollTo(0,y);if(NPK)nPkDraw()}
 function nGeral(c,R){const d=D(),O=ORG(c.org);let h=window.mesaRow?mesaRow(c):'';
  const clsRows=c.cls.map((x,i)=>{const K=CLS(x.id);return `<div class="zcl"><div>${nSel('cls.'+i+'.id',x.id,d.cls.map(k=>[k.id,k.n,c.cls.some((y,j)=>j!==i&&y.id===k.id)]),'Classe')}</div>${nStep('cls.'+i,x.nv,{dn:x.nv<=1,up:R.nv>=20,lb:'Nível de '+(K?K.n:'')})}${i>0?`<button type="button" class="fsx" data-rnx="cdel" data-i="${i}" aria-label="Tirar classe">✕</button>`:''}</div>${K?`<div>${nSel('cls.'+i+'.sub',x.sub,[['','— '+K.sub[0]+' —'],...K.sub[1].map(s=>[s[0],s[0]])],K.sub[0])}</div>`:''}`}).join('');
- h+=nBox('Aventureiro',`${nIn('Nome','nome',c.nome)}<div class="g2">${nIn('Jogador','jogador',c.jogador)}${nIn('Passado','pas',c.pas,{ph:'Ex.: Soldado, Erudito'})}</div>
+ h+=nBox('Personagem',`${nIn('Nome','nome',c.nome)}<div class="g2">${nIn('Jogador','jogador',c.jogador)}${nIn('Passado','pas',c.pas,{ph:'Ex.: Soldado, Erudito'})}</div>
   <div class="g2"><div><label>Origem</label>${nSel('org',c.org,d.org.map(o=>[o.id,o.n]),'Origem')}</div><div><label>Região</label>${nSel('reg',c.reg,[['','— escolha —'],...d.reg.map(r=>[r,r])],'Região')}</div></div>
   ${O&&O.vo.length?`<div><label>${esc(O.vt)}</label>${nSel('orv',c.orv,[['','— escolha —'],...O.vo.map(v=>[v,v])],O.vt)}</div>`:''}
   <div class="g2"><div><label>+2 em</label>${nSel('ob.0',c.ob[0],[['','— escolha —'],...AK.map(k=>[k,AN[k],k===c.ob[1]])],'+2 da origem')}</div><div><label>+1 em</label>${nSel('ob.1',c.ob[1],[['','— escolha —'],...AK.map(k=>[k,AN[k],k===c.ob[0]])],'+1 da origem')}</div></div>
@@ -235,29 +237,11 @@ function nGeral(c,R){const d=D(),O=ORG(c.org);let h=window.mesaRow?mesaRow(c):''
   <label style="margin-top:8px">Classe e nível</label>${clsRows}
   ${R.nv<20?`<button type="button" class="btn" data-rnx="cadd" style="margin-top:6px">+ Multiclasse</button>`:''}
   <div class="cla"><div class="cla-n"><b>Nível ${R.nv}</b><small>Proficiência ${sg(R.pb)}</small></div><div class="g2" style="flex:1;margin-left:12px">${nIn('Experiência','xp',c.xp,{n:1,ph:'0'})}<div><label>Próximo</label><input value="${R.xpNext==null?'Máximo':R.xpNext.toLocaleString('pt-BR')+' XP'}" readonly tabindex="-1"></div></div></div>`);
- h+=nBox('Vida e energia',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${nStep('r.pv',R.pv,{dn:R.pv<=0,up:R.pv>=R.pvMax,lb:'Pontos de Vida'})}${bar(R.pv,R.pvMax,'pv')}<div class="ftmp"><span>Temporários</span>${nStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
-  ${R.manaMax?`<div><label>Mana <b>máx ${R.manaMax}</b></label>${nStep('r.mana',R.mana,{dn:R.mana<=0,up:R.mana>=R.manaMax,lb:'Mana'})}${bar(R.mana,R.manaMax,'pm')}<small class="mut">Volta no descanso pleno</small></div>`:''}
-  ${R.kiMax?`<div><label>Ki <b>máx ${R.kiMax}</b></label>${nStep('r.ki',R.ki,{dn:R.ki<=0,up:R.ki>=R.kiMax,lb:'Ki'})}${bar(R.ki,R.kiMax,'pe')}<small class="mut">Volta no descanso ${lvOf(c,'xam')?'longo':'curto'}</small></div>`:''}
-  <div><label>Dados de Vida</label><div class="zdv">${Object.keys(R.dvs).map(f=>`<span>${R.dvs[f]}d${f}</span>`).join(' + ')}</div><small class="mut">${R.nv-c.r.dv} de ${R.nv} disponíveis</small>
-  <div class="zds"><span>Contra a morte</span><div><small>Sucessos</small>${[1,2,3].map(i=>`<button type="button" class="zpip ok${c.ds.s>=i?' on':''}" data-rnx="ds" data-k="s" data-v="${i}" aria-label="Sucesso ${i}"></button>`).join('')}</div><div><small>Falhas</small>${[1,2,3].map(i=>`<button type="button" class="zpip bad${c.ds.f>=i?' on':''}" data-rnx="ds" data-k="f" data-v="${i}" aria-label="Falha ${i}"></button>`).join('')}</div><button type="button" class="btn" data-rnx="dsr">Rolar</button></div></div></div>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dano">Sofrer dano</button><button type="button" class="btn" data-rnx="cura">Curar</button><button type="button" class="btn" data-rnx="rdv">Gastar dado de vida</button></div>
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dcurto">Descanso curto</button><button type="button" class="btn" data-rnx="dlongo">Descanso longo</button><button type="button" class="btn${c.lg>=2?' r':''}" data-rnx="dpleno">Descanso pleno</button></div>
-  <p class="ytip">Descansos longos desde o último pleno: <b>${c.lg} de 2</b>. O pleno (o terceiro) devolve todos os PV, metade dos Dados de Vida, a Mana e os usos das Runas.${R.rd?' Sofrer dano já desconta a RD '+esc(R.rd)+' da armadura quando for físico.':''}</p>
-  ${FCHP.box(c,R.hpL,'data-rnx',{con:R.m.con})}
-  <details class="ytoc"><summary>Ajustes</summary><div class="g4">${nIn('PV extra','x.pv',c.x.pv,{n:1})}${nIn('Mana extra','x.mana',c.x.mana,{n:1})}${nIn('Ki extra','x.ki',c.x.ki,{n:1})}<div class="ywp-p">${nChk('insp',c.insp,'Inspiração')}</div></div></details>`);
- h+=nBox('Atributos',`<div class="yat">${AK.map(k=>`<div class="yac"><button type="button" class="yam" ${nRoll(R.m[k]-R.ex,'Teste de '+AN[k])} aria-label="Rolar ${AN[k]}">${sg(R.m[k])}</button><b>${AB[k]} ${R.a[k]}</b>${nStep('a.'+k,c.a[k],{dn:c.a[k]<=1,up:c.a[k]>=30,lb:AN[k]})}${R.ob[k]||c.ax[k]?`<small class="zrb">${[R.ob[k]?'+'+R.ob[k]+' origem':'',c.ax[k]?sg(c.ax[k])+' aprimor.':''].filter(Boolean).join(' · ')}</small>`:''}<button type="button" class="ysv${R.sv[k].p?' on':''}" ${nRoll(R.sv[k].b,'Salvaguarda de '+AN[k])}>Salvag. ${sg(R.sv[k].b)}</button></div>`).join('')}</div>
-  ${(()=>{const pts=AK.reduce((s,k)=>s+(PCOST[c.a[k]]??99),0);const ok=AK.every(k=>c.a[k]>=8&&c.a[k]<=15);return `<p class="ytip">${ok?`Compra de pontos: <b>${pts} de 27</b> gastos${pts>27?' (passou do limite)':''}. `:''}Valores antes da origem; os bônus de +2/+1 entram sozinhos. Salvaguardas da classe: ${R.C0?[...R.C0.sv].map(k=>AN[k]).join(' e '):'—'}${R.C0&&R.C0.svc?' e mais uma entre '+R.C0.svc.map(k=>AN[k]).join(' ou '):''}.${c.exa?' Exaustão: −'+R.ex+' nos testes, já descontado.':''}</p>`})()}
+ h+=nBox('Atributos',`${window.slimSw?slimSw(c.semlim,'data-rnx="slim"'):''}<div class="yat">${AK.map(k=>`<div class="yac"><button type="button" class="yam" ${nRoll(R.m[k]-R.ex,'Teste de '+AN[k])} aria-label="Rolar ${AN[k]}">${sg(R.m[k])}</button><b>${AB[k]} ${R.a[k]}</b>${nStep('a.'+k,c.a[k],{dn:c.a[k]<=1,up:c.a[k]>=(c.semlim?99:30),lb:AN[k]})}${R.ob[k]||c.ax[k]?`<small class="zrb">${[R.ob[k]?'+'+R.ob[k]+' origem':'',c.ax[k]?sg(c.ax[k])+' aprimor.':''].filter(Boolean).join(' · ')}</small>`:''}<button type="button" class="ysv${R.sv[k].p?' on':''}" ${nRoll(R.sv[k].b,'Salvaguarda de '+AN[k])}>Salvag. ${sg(R.sv[k].b)}</button></div>`).join('')}</div>
+  ${(()=>{const pts=AK.reduce((s,k)=>s+(PCOST[c.a[k]]??99),0);const ok=AK.every(k=>c.a[k]>=8&&c.a[k]<=15);return `<p class="ytip">${ok&&!c.semlim?`Compra de pontos: <b>${pts} de 27</b> gastos${pts>27?' (passou do limite)':''}. `:''}Valores antes da origem; os bônus de +2/+1 entram sozinhos. Salvaguardas da classe: ${R.C0?[...R.C0.sv].map(k=>AN[k]).join(' e '):'—'}${R.C0&&R.C0.svc?' e mais uma entre '+R.C0.svc.map(k=>AN[k]).join(' ou '):''}.${c.exa?' Exaustão: −'+R.ex+' nos testes, já descontado.':''}</p>`})()}
   ${R.C0&&R.C0.svc?`<div class="g2"><div><label>Salvaguarda à escolha</label>${nSel('svc',c.svc,[['','— escolha —'],...R.C0.svc.map(k=>[k,AN[k]])],'Salvaguarda à escolha')}</div><div></div></div>`:''}
   <details class="ytoc"><summary>Aprimoramentos e outras salvaguardas</summary><div class="g3u">${AK.map(k=>nIn(AB[k]+' aprimor.','ax.'+k,c.ax[k]||'',{n:1,ph:'+0'})).join('')}</div><div class="ysvx">${AK.map(k=>R.sv[k].st?'':nChk('svx.'+k,!!c.svx[k],'Salvag. '+AB[k])).join('')}</div></details>`);
- h+=nBox('Em jogo',`<div class="ystat">
-  <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
-  <button type="button" ${nRoll(R.ini,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
-  <div><small>Deslocamento</small><b>${R.desl} pés</b></div>
-  <div><small>Proficiência</small><b>${sg(R.pb)}</b></div>
-  <div><small>Percepção passiva</small><b>${R.pp}</b></div>
-  <div><small>CD das Runas</small><b>${R.rcd}</b></div>
-  ${R.rd?`<div><small>Redução de dano</small><b>${esc(R.rd)}</b></div>`:''}${R.cast[0]?`<div><small>CD de magia</small><b>${R.cast[0].cd}</b></div>`:''}</div>
-  <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa>=6?'Morte':c.exa?'−'+R.ex+' nos testes':'Sem exaustão'}</small></div>${nStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>=6,lb:'Exaustão'})}</div>`);
+ h+=fcEfeitosH(c,'data-rnk');
  return h}
 // ---------- heranças e proficiências (automático ou manual) ----------
 // Automático: perícias da classe, origem, região, passado e heranças entram sozinhas nas perícias;
@@ -363,17 +347,36 @@ function nCom(c,R){let h='';
   ${w.pr||w.ms?`<div class="mut ywpr">${esc(w.pr||'')}${w.ms?`${w.pr?' · ':''}Maestria: <b>${esc(w.ms)}</b>`:''}</div>`:''}</div>`};
  const pip=r=>{const l=left(c,r.k,r.max);if(r.max>=99)return `<div class="zres"><div><b>${esc(r.n)}</b><small>${esc(r.sub||'')}${r.sub?' · ':''}ilimitado</small></div></div>`;
   return `<div class="zres"><div><b>${esc(r.n)}</b><small>${esc(r.sub||'')}${r.sub?' · ':''}volta no descanso ${r.rec}</small></div><div class="zresr">${r.roll?`<button type="button" class="btn r" data-rnx="ruse" data-k="${r.k}"${l?'':' disabled'}>Usar</button>`:''}${pips(r.k,l,r.max,r.n)}${r.own!=null?`<button type="button" class="fsx" data-rnx="rxdel" data-i="${r.own}" aria-label="Apagar recurso">✕</button>`:''}</div></div>`};
- h+=nBox('Recursos',(R.res.map(pip).join('')||'<p class="mut">Sem recursos de classe neste nível.</p>')+
-  (R.fd?`<div class="zres"><div><b>Em Fúria</b><small>+${R.fd} no dano corpo a corpo com FOR, vantagem em testes de FOR e resistência a dano físico</small></div><div class="zresr"><button type="button" class="btn${c.furia?' r':''}" data-rnx="furia">${c.furia?'Sair da Fúria':'Entrar em Fúria'}</button></div></div>`:'')+
-  (R.marc?`<div class="zres"><div><b>Dado Marcial ${R.marc}</b><small>Vel ${R.vel}</small></div><div class="zresr"><button type="button" class="btn" data-rnx="dmg" data-e="${R.marc}+${R.m.des}" data-n="Golpe marcial">Rolar</button></div></div>`:'')+
-  `<button type="button" class="btn" data-rnx="rxadd" style="margin-top:8px">+ Recurso próprio</button>`);
- h+=nBox('Armadura e defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${nSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + DES (máx. 2)':'')+(a[4]?' · RD '+a[4]:''):'')]),'Armadura')}</div></div>
+ h+=nBox('Recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${nStep('r.pv',R.pv,{dn:R.pv<=0,up:R.pv>=R.pvMax,lb:'Pontos de Vida'})}${bar(R.pv,R.pvMax,'pv')}<div class="ftmp"><span>Temporários</span>${nStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
+  ${R.manaMax?`<div><label>Mana <b>máx ${R.manaMax}</b></label>${nStep('r.mana',R.mana,{dn:R.mana<=0,up:R.mana>=R.manaMax,lb:'Mana'})}${bar(R.mana,R.manaMax,'pm')}<small class="mut">Volta no descanso pleno</small></div>`:''}
+  ${R.kiMax?`<div><label>Ki <b>máx ${R.kiMax}</b></label>${nStep('r.ki',R.ki,{dn:R.ki<=0,up:R.ki>=R.kiMax,lb:'Ki'})}${bar(R.ki,R.kiMax,'pe')}<small class="mut">Volta no descanso ${lvOf(c,'xam')?'longo':'curto'}</small></div>`:''}
+  <div><label>Dados de Vida</label><div class="zdv">${Object.keys(R.dvs).map(f=>`<span>${R.dvs[f]}d${f}</span>`).join(' + ')}</div><small class="mut">${R.nv-c.r.dv} de ${R.nv} disponíveis</small>
+  <div class="zds"><span>Contra a morte</span><div><small>Sucessos</small>${[1,2,3].map(i=>`<button type="button" class="zpip ok${c.ds.s>=i?' on':''}" data-rnx="ds" data-k="s" data-v="${i}" aria-label="Sucesso ${i}"></button>`).join('')}</div><div><small>Falhas</small>${[1,2,3].map(i=>`<button type="button" class="zpip bad${c.ds.f>=i?' on':''}" data-rnx="ds" data-k="f" data-v="${i}" aria-label="Falha ${i}"></button>`).join('')}</div><button type="button" class="btn" data-rnx="dsr">Rolar</button></div></div></div>
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dano">Sofrer dano</button><button type="button" class="btn" data-rnx="cura">Curar</button><button type="button" class="btn" data-rnx="rdv">Gastar dado de vida</button></div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dcurto">Descanso curto</button><button type="button" class="btn" data-rnx="dlongo">Descanso longo</button><button type="button" class="btn${c.lg>=2?' r':''}" data-rnx="dpleno">Descanso pleno</button></div>
+  <p class="ytip">Descansos longos desde o último pleno: <b>${c.lg} de 2</b>. O pleno (o terceiro) devolve todos os PV, metade dos Dados de Vida, a Mana e os usos das Runas.${R.rd?' Sofrer dano já desconta a RD '+esc(R.rd)+' da armadura quando for físico.':''}</p>
+  ${FCHP.box(c,R.hpL,'data-rnx',{con:R.m.con})}
+  <details class="ytoc"><summary>Ajustes</summary><div class="g4">${nIn('PV extra','x.pv',c.x.pv,{n:1})}${nIn('Mana extra','x.mana',c.x.mana,{n:1})}${nIn('Ki extra','x.ki',c.x.ki,{n:1})}<div class="ywp-p">${nChk('insp',c.insp,'Inspiração')}</div></div></details>`);
+ h+=nBox('Em jogo',`<div class="ystat">
+  <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
+  <button type="button" ${nRoll(R.ini,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
+  <div><small>Deslocamento</small><b>${R.desl} pés</b></div>
+  <div><small>Proficiência</small><b>${sg(R.pb)}</b></div>
+  <div><small>Percepção passiva</small><b>${R.pp}</b></div>
+  <div><small>CD das Runas</small><b>${R.rcd}</b></div>
+  ${R.rd?`<div><small>Redução de dano</small><b>${esc(R.rd)}</b></div>`:''}${R.cast[0]?`<div><small>CD de magia</small><b>${R.cast[0].cd}</b></div>`:''}</div>
+  <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa>=6?'Morte':c.exa?'−'+R.ex+' nos testes':'Sem exaustão'}</small></div>${nStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>=6,lb:'Exaustão'})}</div>`);
+ h+=nBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${nSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + DES (máx. 2)':'')+(a[4]?' · RD '+a[4]:''):'')]),'Armadura')}</div></div>
   <div class="g2" style="margin-top:8px"><div><label>Escudo</label>${nSel('esc',c.esc,D().esc.map(s=>[s[0],s[0]+(s[1]?' (+'+s[1]+')':'')]),'Escudo')}</div>${nIn('Outros bônus na CA','x.ca',c.x.ca,{n:1})}</div>
   <div class="g2">${nIn('RD extra','x.rd',c.x.rd,{n:1})}<div></div></div>
   <p class="ytip">${R.A[0]==='Sem armadura'?'Sem armadura: 10 + DES'+(lvOf(c,'bru')?'; Bruto: 10 + DES + CON (a ficha usa a maior)':'')+'.':R.A[6]?'Esta armadura dá desvantagem em Furtividade.':''}${R.forOk?'':' Força abaixo do mínimo da armadura: −10 pés de deslocamento.'}${R.rd?' RD '+esc(R.rd)+': tira esse valor do dano físico recebido.':''}</p>`);
  h+=nBox('Ataques',`${c.wp.map(wrow).join('')||'<p class="mut">Nenhum ataque.</p>'}
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="wadd">+ Arma da lista</button><button type="button" class="btn" data-rnx="wnew">+ Ataque livre</button></div>
   <p class="ytip">Corpo a corpo usa FOR; à distância e Acuidade podem usar DES. O crítico usa a margem e o multiplicador da arma (ex.: “19 x3”).${R.atks>1?' Você ataca '+R.atks+' vezes com a ação Atacar.':''}${R.furt?' Ataque Furtivo: '+R.furt+'.':''}</p>`+(R.furt?`<button type="button" class="btn" data-rnx="dmg" data-e="${R.furt}" data-n="Ataque Furtivo" style="margin-top:6px">Rolar Ataque Furtivo (${R.furt})</button>`:''));
+ h+=nBox('Recursos de classe',(R.res.map(pip).join('')||'<p class="mut">Sem recursos de classe neste nível.</p>')+
+  (R.fd?`<div class="zres"><div><b>Em Fúria</b><small>+${R.fd} no dano corpo a corpo com FOR, vantagem em testes de FOR e resistência a dano físico</small></div><div class="zresr"><button type="button" class="btn${c.furia?' r':''}" data-rnx="furia">${c.furia?'Sair da Fúria':'Entrar em Fúria'}</button></div></div>`:'')+
+  (R.marc?`<div class="zres"><div><b>Dado Marcial ${R.marc}</b><small>Vel ${R.vel}</small></div><div class="zresr"><button type="button" class="btn" data-rnx="dmg" data-e="${R.marc}+${R.m.des}" data-n="Golpe marcial">Rolar</button></div></div>`:'')+
+  `<button type="button" class="btn" data-rnx="rxadd" style="margin-top:8px">+ Recurso próprio</button>`);
  h+=nBox('Condições',`<div class="ychips">${c.cond.map((n,i)=>`<button type="button" class="ychip" data-rnx="cdl" data-i="${i}">${esc(n)} ✕</button>`).join('')||'<span class="mut">Nenhuma condição.</span>'}</div>
   <button type="button" class="btn" style="margin-top:8px" data-rnx="condadd">+ Condição</button> ${lnk('mestrando/conduzindo-o-jogo/condicoes/index.html','O que cada condição faz')}`);
  return h}
@@ -430,16 +433,15 @@ function nCls(c,R){let h='';
    ${extra.length?`<p class="ytip">${esc(extra.join(' '))}</p>`:''}
    ${feats}
    <h5 class="zh5">${esc(K.sub[0])}${sub?': '+esc(sub[0]):''}</h5>
-   ${sub?`<p class="ytip">Características (${nSub} até agora, nos níveis ${K.subLv.join(', ')}): ${esc(sub[1].slice(0,Math.max(1,Math.min(sub[1].length,nSub+ (sub[1].length>K.subLv.length?sub[1].length-K.subLv.length:0)))).join(' · '))}</p>`:`<p class="ytip">Escolha ${esc(K.sub[0].toLowerCase())} na aba Ficha.</p>`}
+   ${sub?`<p class="ytip">Características (${nSub} até agora, nos níveis ${K.subLv.join(', ')}): ${esc(sub[1].slice(0,Math.max(1,Math.min(sub[1].length,nSub+ (sub[1].length>K.subLv.length?sub[1].length-K.subLv.length:0)))).join(' · '))}</p>`:`<p class="ytip">Escolha ${esc(K.sub[0].toLowerCase())} na aba Geral.</p>`}
    ${lnk('personagens/classes/'+K.sl+'/index.html','Classe completa')}`,'zclsb')});
  return h}
-function nPers(c,R){let h='';
- h+=nBox('Dinheiro e equipamento',`<div class="g4">${[['po','PO'],['pp','PP'],['pc','PC'],['pl','PL']].map(([k,l])=>nIn(l,'mo.'+k,c.mo[k]||'',{n:1,ph:'0'})).join('')}</div>
-  ${c.inv.map((x,i)=>`<div class="yinv"><input data-rnk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-rnk="inv.${i}.q" data-rnn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-rnx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')}
+function nItn(c,R){let h='';
+ h+=nBox('Dinheiro',`<div class="zmo" style="grid-template-columns:repeat(4,1fr)">${[['po','PO'],['pp','PP'],['pc','PC'],['pl','PL']].map(([k,l])=>nIn(l,'mo.'+k,c.mo[k]||'',{n:1,ph:'0'})).join('')}</div>`);
+ h+=nBox('Equipamento',`${c.inv.map((x,i)=>`<div class="yinv"><input data-rnk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-rnk="inv.${i}.q" data-rnn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-rnx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
   <button type="button" class="btn" data-rnx="invadd">+ Item</button>`);
- h+=nBox('Aparência',nTx('','apar',c.apar,'Como seu personagem é, roupas, gestos…',3));
- h+=(window.fcFotoBox?fcFotoBox(c):'')+nBox('Anotações',nTx('','notas',c.notas,'Aliados, segredos, objetivos…',6));
  return h}
+function nPers(c,R){return fcNotasH(c,'data-rnk',{ap:'apar',ge:'notas'})}
 function nLiv(){const d=D();
  const tabs=`<div class="yseg" role="tablist">${[['reg','Regras'],['cls','Classes'],['org','Origens'],['her','Heranças'],['run','Runas'],['sp','Feitiços']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${NL.mode===k}" class="${NL.mode===k?'on':''}" data-rnx="lm" data-m="${k}">${l}</button>`).join('')}</div>`;
  if(NL.mode==='cls')return `<div class="yliv">${tabs}${d.cls.map(K=>nDet(K.n,'',{sub:'d'+K.dv+' · '+K.sv.map(k=>AB[k]).join('/')+(K.cast?' · conjura com '+AB[K.cast]:''),html:`<p>Armaduras: ${esc(K.arm)}. Armas: ${esc(K.wp)}.</p>`+K.ft.map(f=>`<p><b>${ord(f[0])} · ${esc(f[1])}.</b> ${esc(f[2])}</p>`).join('')+`<p><b>${esc(K.sub[0])}:</b> ${esc(K.sub[1].map(s=>s[0]).join(', '))}.</p><p>${lnk('personagens/classes/'+K.sl+'/index.html')}</p>`})).join('')}${NOTA}</div>`;
@@ -485,6 +487,7 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
  if(a==='retry'){NERR='';nRender();return}
  if(a==='lm'){NL.mode=d.m;nRender();return}
  if(!c)return;
+ if(a==='slim'){c.semlim=c.semlim?0:1;save();nRender();toast(c.semlim?'Sem limites ligado nesta ficha':'Limites das regras de volta');return}
  if(a==='tab'){if(d.k===NT)return;const ks=NTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(NT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{NT=nt;NARM='';nRender();window.scrollTo(0,0)},dir,typeof TR_ABA!=='undefined'?TR_ABA:undefined);return}
  const R=nCalc(c);
  if(a==='roll'){const r=nRnd(),bn=Math.round(+d.b)||0;if(window.fcRoll20){fcRoll20(d.n,r,bn);return}toast(d.n+': '+(r+bn));return}
@@ -492,7 +495,7 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
   if(p==='r.pv'||p==='r.mana'||p==='r.ki'){const k=p.slice(2);setR(c,R,k,R[k]+dv)}
   else if(p==='tpv')c.r.tpv=Math.max(0,c.r.tpv+dv);
   else if(p==='exa')c.exa=cl(c.exa+dv,0,6);
-  else if(/^a\.\w+$/.test(p)){const k=p.slice(2);c.a[k]=cl(c.a[k]+dv,1,30)}
+  else if(/^a\.\w+$/.test(p)){const k=p.slice(2);c.a[k]=cl(c.a[k]+dv,1,c.semlim?99:30)}
   else if(/^cls\.\d+$/.test(p)){const x=c.cls[+p.split('.')[1]];if(dv>0&&R.nv>=20)return;x.nv=cl(x.nv+dv,1,20)}
   save();nRender();return}
  if(a==='prof'){const s=c.pk[d.n];const v=+d.v;s.p=s.p===v?0:v;save();nRender();return}
@@ -558,6 +561,10 @@ document.addEventListener('change',e=>{const t=e.target;if(typeof SYS==='undefin
 window.rnSum=c=>{c=nFix(c);let R=null;try{if(ND)R=nCalc(c)}catch(e){}const k=c._c||{};const hM=R?R.pvMax:k.pvMax||0;const mM=R?(R.manaMax||R.kiMax):(k.manaMax||k.kiMax||0);
  const hp=c.r.pv==null?hM:n0(c.r.pv),mp=R?(R.manaMax?R.mana:R.ki):(c.r.mana==null?mM:n0(c.r.mana));
  return {sis:'rn',n:c.nome||'',jg:c.jogador||'',r:k.rn||'',k:k.cn||'',nv:R?R.nv:k.nv||tot(c),pv:[hp,hM,c.r.tpv||0],pm:[mp,mM,0],df:R?R.ca:k.ca||10,cd:(c.cond||[]).map(n=>[n,'-']),gx:[['CA',String(R?R.ca:k.ca||10)],['Inic',sg(R?R.ini:k.ini||0)],['Prof',sg(R?R.pb:k.pb||2)],['CD runa',String(R?R.rcd:k.rcd||10)],['Perc',String(R?R.pp:k.pp||10)]]}};
+window.rnRefresh=()=>{if(nc)nRender()};
+window.rnPC={id:'rn',key:'fc_pcdock_rn',on:()=>typeof SYS!=='undefined'&&SYS==='rn'&&!!nc&&!NL.solo&&!!ND,tabs:()=>NTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
+ names:{cls:'Habilidades'},
+ body:k=>nc?nBody(k,nc,nCalc(nc)):''};
 window.rnHome=rnHome;window.rnBack=rnBack;window.rnSheetOpen=()=>!!nc||NL.solo;window.rnReset=()=>{nc=null;NL.solo=false;nPkClose();document.documentElement.classList.remove('rn');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.rnCur=()=>nc;
 window.rnView=(cp,keep)=>{nc=nFix(cp);if(!keep)NT='geral';NARM='';NL.solo=false;nRender()};
 window.RNDBG={get c(){return nc},calc:c=>nCalc(c||nc),fix:nFix,load:nLoad,get D(){return ND}};

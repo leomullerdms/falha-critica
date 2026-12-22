@@ -12,7 +12,7 @@ const D=()=>window.FMD||{sp:{},tal:[],apt:[],cond:[],per:{},ori:[]};
 const AK=['for','des','con','int','sab','pre'];
 const AN={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',pre:'Presença'};
 const AB={for:'FOR',des:'DES',con:'CON',int:'INT',sab:'SAB',pre:'PRE'};
-const FTABS=[['geral','Ficha'],['per','Perícias'],['com','Combate'],['hab','Habilidades'],['tec','Técnica'],['reg','Registro']];
+const FTABS=[['geral','Geral'],['per','Perícias'],['com','Combate'],['hab','Habilid.'],['tec','Técnica'],['itn','Itens'],['not','Notas']];
 const SKL=[['Atletismo','for'],['Acrobacia','des'],['Furtividade','des'],['Prestidigitação','des',1],['Feitiçaria','int',1],['História','int'],['Investigação','int'],['Tecnologia','int'],['Teologia','int'],['Direção','sab'],['Intuição','sab'],['Medicina','sab',1],['Ocultismo','sab'],['Percepção','sab'],['Sobrevivência','sab'],['Enganação','pre'],['Intimidação','pre'],['Performance','pre'],['Persuasão','pre']];
 const TRS=[['ast','Astúcia','int'],['fort','Fortitude','con'],['integ','Integridade','con'],['refl','Reflexos','des'],['vont','Vontade','sab']];
 const ATQ=[['cac','Corpo a corpo'],['dist','A distância'],['ama','Amaldiçoado']];
@@ -280,11 +280,13 @@ function fmHome(){SYS='fm';fTheme(true);fc=null;cur=null;fpkClose();
  $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-fx="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${window.rgCards?rgCards(SYS):''}${bkBanner()}`+
  (L.length?L.map(c=>{fmFix(c);const o=ORI(c.origem),s=SP(c.esp);return `<div class="card" data-fx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([o&&o.n,s&&s.n].filter(Boolean).join(' · '))} · Nível ${c.nv}</div></div><button class="btn" data-fx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${FARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar o seu feiticeiro.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',`<p class="mut" style="margin:14px 4px 0;font-size:12.5px">Baseado no Livro de Regras v2.5.2 de Feiticeiros &amp; Maldições e no modelo de ficha 2.5.</p>`+bkFoot())}
+const fBody=(k,c,R)=>k==='geral'?fGeral(c,R):k==='per'?fPer(c,R):k==='com'?fCom(c,R):k==='hab'?fHab(c,R)+(window.fcHB?fcHB.box(c,'fm','pod'):''):k==='tec'?fTec(c,R)+(window.fcHB?fcHB.box(c,'fm','rit'):''):k==='itn'?fItn(c,R)+(window.fcHB?fcHB.box(c,'fm','item'):''):fNot(c,R);
 function fRender(){const c=fc;if(!c)return;SYS='fm';fTheme(true);
  $('#ttl').textContent=c.nome||'Nova ficha';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar às fichas');
+ if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();if(FPK)fpkDraw();return}
  const n=$('#nav');n.hidden=false;n.innerHTML=FTABS.map(([k,l])=>`<button data-fx="tab" data-k="${k}" class="${FT===k?'on':''}">${l}</button>`).join('');
  const y=window.scrollY,R=fmCalc(c);
- $('#app').innerHTML=FT==='geral'?fGeral(c,R):FT==='per'?fPer(c,R):FT==='com'?fCom(c,R)+(window.fcHB?fcHB.box(c,'fm','item'):''):FT==='hab'?fHab(c,R)+(window.fcHB?fcHB.box(c,'fm','pod'):''):FT==='tec'?fTec(c,R)+(window.fcHB?fcHB.box(c,'fm','rit'):''):fReg(c,R);
+ $('#app').innerHTML=fBody(FT,c,R);
  window.scrollTo(0,y);if(FPK)fpkDraw()}
 window.fcHBad=window.fcHBad||{};
 fcHBad.fm={calc:c=>fmCalc(c),cur:()=>typeof SYS!=='undefined'&&SYS==='fm'?fc:null,lv:c=>n0(c.nv),spend:(c,r,v)=>{const R=fmCalc(c);if(r==='pe'){if(!pay(c,R,v)){toast((R.peN||'PE')+' insuficiente');return false}return true}if(r==='pv'){c.d.pv=n0(c.d.pv)+v;return true}return true},render:()=>fRender(),
@@ -314,7 +316,6 @@ function fGeral(c,R){let h=window.mesaRow?mesaRow(c):'';const P=SP(c.esp),O=ORI(
   (c.origem!=='rst'&&c.nv>1?`<div class="fmc">${Object.keys(c.mc).length?`<label>Multiclasse</label>`:''}${Object.entries(c.mc).map(([k,v])=>`<div class="fmcr"><span><b>${esc(SP(k).n)}</b><small>nível ${v}</small></span>${fStep('mc.'+k,v,{lb:'Níveis de '+SP(k).n,up:R.pl<=1})}</div>`).join('')}
   ${R.pl>1&&mcOpts.length?`<div class="fmca"><select id="fmmc" aria-label="Nova especialização">${mcOpts.map(([k,s])=>`<option value="${k}">${esc(s.n)} (${esc(s.mc)})</option>`).join('')}</select><button type="button" class="btn" data-fx="mcadd">+ Multiclasse</button></div>`:''}
   ${Object.keys(c.mc).length?`<div class="mut">${esc(P.n)} nível ${R.pl}. O 1º nível de uma nova especialização dá PV de nível seguinte e nenhum treinamento novo.</div>`:''}</div>`:''));
- h+=fResBox(c,R);
  const nb=R.buy,bOk=!isNaN(nb);
  h+=fBox('Atributos',`${slimSw(c.semlim,'data-fx="slim"')}<p class="mut" style="margin:0 0 6px">Valores fixos: 15, 14, 13, 12, 10 e 8. Rolagem: 4d6, descartando o menor. Compra: todos começam em 10 e você tem 17 pontos (8 devolve 2, 9 devolve 1, 11 custa 2, 12 custa 3, 13 custa 4, 14 custa 5, 15 custa 7). Some bônus de origem e de níveis em “Bônus”.</p>
   <p class="mut" style="margin:0 0 6px">${bOk?`Pontos de compra usados: <b${nb>17?' class="fbad"':''}>${nb}</b> de 17`:'Valores base fora da compra por pontos (8 a 15).'}${R.atrPts?` · Pontos de atributo pelos níveis: <b>${R.atrPts}</b>`:''}</p>`+
@@ -324,6 +325,7 @@ function fGeral(c,R){let h=window.mesaRow?mesaRow(c):'';const P=SP(c.esp),O=ORI(
   <div class="g2" style="margin-top:8px">${fIn('Outros na CD de especialização','x.cde',c.x.cde,{n:1})}${fIn('Outros na CD amaldiçoada','x.cda',c.x.cda,{n:1})}</div>
   <div class="mut">CD = 10 + metade do nível + atributo + treinamento${R.imp?` + implemento (${R.imp})`:''}. O atributo-chave vale para as habilidades da especialização; o da técnica, para Feitiços e Aptidões.</div>`);
  h+=fBox('Origem: '+esc(O?O.n:''),fOri(c,O));
+ h+=fcEfeitosH(c,'data-fk');
  return h}
 const fDeath=c=>`<div class="hb fdeath"><b class="ct">Portas da morte</b><div class="mut">Role 1d20 por turno: 1 = duas falhas; 2 a 9 = falha; 10 a 19 = sucesso; 20 = dois sucessos. Três sucessos estabilizam, três falhas matam.</div>
  <div class="row" style="gap:14px;margin-top:6px;align-items:center;flex-wrap:wrap"><span class="fdots">Sucessos ${[0,1,2].map(i=>`<button type="button" class="fdot${c.tm.s>i?' on':''}" data-fx="tm" data-k="s" data-i="${i}" aria-label="Sucesso ${i+1}"></button>`).join('')}</span><span class="fdots">Falhas ${[0,1,2].map(i=>`<button type="button" class="fdot bad${c.tm.f>i?' on':''}" data-fx="tm" data-k="f" data-i="${i}" aria-label="Falha ${i+1}"></button>`).join('')}</span><button type="button" class="btn" data-fx="dsave">Rolar teste de morte</button></div></div>`;
@@ -436,14 +438,15 @@ function fSum(s,i){s.a??={};AK.forEach(k=>{s.a[k]??=10});const vm=nn(s.pvm),v=s.
  <div class="fsa6">${AK.map(k=>`<label><span>${AB[k]} <b>${sg(md(s.a[k]))}</b></span><input data-fk="sum.${i}.a.${k}" data-fn="1" type="number" inputmode="numeric" value="${esc(s.a[k])}" aria-label="${AN[k]}"></label>`).join('')}</div>
  ${fTx('Ações e características','sum.'+i+'.ac',s.ac,'',2)}${fTx('Perícias treinadas','sum.'+i+'.pe',s.pe,'Nome, atributo e bônus',2)}
  <button type="button" class="btn" data-fx="rm" data-t="sum" data-i="${i}">${FARM==='sum:'+i?'Toque de novo para remover':'Remover'}</button></div>`}
-function fReg(c,R){let h='';
- h+=fBox('Aparência',`<div class="g3">${[['idade','Idade'],['altura','Altura'],['peso','Peso'],['genero','Gênero'],['cabelos','Cabelos'],['olhos','Olhos'],['pele','Pele'],['roupas','Roupas'],['marca','Marca']].map(([k,l])=>fIn(l,'ap2.'+k,c.ap2[k])).join('')}</div>`);
- h+=fBox('Aspectos pessoais',fTx('Traços de personalidade','tracos',c.tracos,'Como ele pensa, sente e se comporta',2)+fTx('Ideais','ideais',c.ideais,'Princípios e metas que guiam as decisões',2)+fTx('Ligações','ligacoes',c.ligacoes,'Pessoas, lugares e objetos importantes',2)+fTx('Complicações','complic',c.complic,'Fraquezas e obstáculos',2)+fTx('Domínio inato','dominio',c.dominio,'O lugar que define o personagem',2));
- h+=fBox('Inventário',`<div class="mut" style="margin-bottom:6px">Espaços ocupados: <b${R.sobre?' class="fbad"':''}>${String(R.carga).replace('.',',')}</b> de ${R.cargaMax} (8 + o dobro do mod. de FOR).${R.sobre?' Sobrecarregado: −5 na Defesa e −4,5 m de deslocamento.':''}</div>`+
+function fItn(c,R){let h='';
+ h+=fBox('Equipamento',`<div class="mut" style="margin-bottom:6px">Espaços ocupados: <b${R.sobre?' class="fbad"':''}>${String(R.carga).replace('.',',')}</b> de ${R.cargaMax} (8 + o dobro do mod. de FOR).${R.sobre?' Sobrecarregado: −5 na Defesa e −4,5 m de deslocamento.':''}</div>`+
   c.inv.map((x,i)=>`<div class="hb"><div class="g3">${fIn('Item','inv.'+i+'.n',x.n)}${fIn('Quant.','inv.'+i+'.q',x.q,{n:1})}${fIn('Espaços','inv.'+i+'.e',x.e,{ph:'1'})}</div><div class="g2">${fIn('Preço ou custo','inv.'+i+'.p',x.p)}${fIn('Detalhes','inv.'+i+'.d',x.d)}</div><button type="button" class="btn" data-fx="rm" data-t="inv" data-i="${i}">${FARM==='inv:'+i?'Toque de novo para remover':'Remover'}</button></div>`).join('')+
   `<button class="btn r" data-fx="add" data-t="inv" style="margin-top:10px">+ Item</button><div class="mut" style="margin-top:6px">Itens ocupam 1 espaço; consumíveis, ½; armas de duas mãos, escudos e revestimento médio, 2; itens massivos, 4. No início: dois equipamentos de custo 1, um uniforme comum e um kit de ferramentas.</div>`);
- h+=(window.fcFotoBox?fcFotoBox(c):'')+fBox('Anotações',fTx('','notas',c.notas,'Funcionamento de habilidades, pistas, combinações com o Narrador…',6));
  return h}
+function fNot(c,R){let h='';
+ h+=fBox('Aparência',`<div class="g3">${[['idade','Idade'],['altura','Altura'],['peso','Peso'],['genero','Gênero'],['cabelos','Cabelos'],['olhos','Olhos'],['pele','Pele'],['roupas','Roupas'],['marca','Marca']].map(([k,l])=>fIn(l,'ap2.'+k,c.ap2[k])).join('')}</div>`);
+ h+=fBox('Aspectos pessoais',fTx('Traços de personalidade','tracos',c.tracos,'Como ele pensa, sente e se comporta',2)+fTx('Ideais','ideais',c.ideais,'Princípios e metas que guiam as decisões',2)+fTx('Ligações','ligacoes',c.ligacoes,'Pessoas, lugares e objetos importantes',2)+fTx('Complicações','complic',c.complic,'Fraquezas e obstáculos',2)+fTx('Domínio inato','dominio',c.dominio,'O lugar que define o personagem',2));
+ return fcNotasH(c,'data-fk',{ap:null,pe:null,ge:'notas'},h)}
 // ---------- ações ----------
 const fmBack=()=>{if(FPK){fpkClose();return}if(fc){trans(()=>{fc=null;fmHome()},-1)}else goHub()};
 const fRnd=f=>{f=f||20;try{const b=new Uint32Array(1);crypto.getRandomValues(b);return Math.floor(b[0]/4294967296*f)+1}catch(e){return Math.floor(Math.random()*f)+1}};
@@ -504,6 +507,10 @@ document.addEventListener('input',e=>{const t=e.target,p=t.dataset&&t.dataset.fk
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset&&t.dataset.fk;if(!p||!fc||SYS!=='fm')return;if(t.tagName==='SELECT'||t.type==='checkbox'||t.dataset.fn||/^wp\.\d+\.(dn|mt|md)$/.test(p)){if(['origem','esp','cla','key'].includes(p)){fmFix(fc);if(p==='esp'||p==='origem'){const ks=SP(fc.esp).key.filter(k=>k!=='for'&&k!=='des');if(ks.length&&!ks.includes(fc.ap))fc.ap=ks[0]}save()}fRender()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FPK)fpkClose()});
 window.fmSum=c=>{c=fmFix(c);const R=fmCalc(c),o=ORI(c.origem),s=SP(c.esp);return {sis:'fm',n:c.nome||'',jg:c.jogador||'',r:o?o.n:'',k:s?s.n:'',nv:c.nv,pv:[R.cur.pv,R.max.pv,c.d.tpv],pm:[R.cur.pe,R.max.pe,c.d.tpe],df:R.def,cd:R.cond.map(n=>[n,'-']),gx:(()=>{const g=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v),t=k=>R.tr[k]?g(R.tr[k].b):'—';return [['CD',String(R.cde)],['Fort',t('fort')],['Refl',t('refl')],['Vont',t('vont')],['Atenção',String(R.aten)],['Inic',g(R.ini)]]})()}};
+window.fmRefresh=()=>{if(fc)fRender()};
+window.fmPC={id:'fm',key:'fc_pcdock_fm',on:()=>typeof SYS!=='undefined'&&SYS==='fm'&&!!fc,tabs:()=>FTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
+ names:{hab:'Habilidades'},
+ body:k=>fc?fBody(k,fc,fmCalc(fc)):''};
 window.fmHome=fmHome;window.fmBack=fmBack;window.fmSheetOpen=()=>!!fc;window.fmReset=()=>{fc=null;fpkClose()};window.fmCur=()=>fc;window.fmView=(cp,keep)=>{fc=fmFix(cp);if(!keep)FT='geral';FARM='';fRender()};
 window.FMDBG={get c(){return fc},calc:c=>fmCalc(c||fc),fix:fmFix,prq:r=>prq(fc,fmCalc(fc),r)};
 })();

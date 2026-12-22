@@ -15,7 +15,7 @@ const NX=[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,99];
 const ELN=D.el,ELC={co:'#d4a20f',en:'#8f45d6',mo:'#6b6b6b',sa:'#c4142c',me:'#d8d8d8',va:'#4f8a8b'};
 const CUSTO=[1,3,6,10];
 const GR=['Destreinado','Treinado','Veterano','Expert'],GRS=['D','T','V','E'];
-const OTABS=[['geral','Geral'],['com','Combate'],['per','Perícias'],['pod','Poderes'],['rit','Rituais'],['itn','Itens']];
+const OTABS=[['geral','Geral'],['per','Perícias'],['com','Combate'],['pod','Habilid.'],['rit','Rituais'],['itn','Itens'],['not','Notas']];
 const OTPOP={ori:'Origem',cls:'Classe',tri:'Trilha',pw:'Poder',par:'Poder paranormal',rit:'Ritual',cond:'Condições',itm:'Item',add:'Adicionar item',int:'Interlúdio',af:'Afinidade',per:'Perito'};
 const n0=v=>Math.max(0,Math.floor(+v)||0);
 const iv=v=>Math.floor(+v)||0;
@@ -253,12 +253,13 @@ function opHome(){SYS='op';oTheme(true);oc=null;cur=null;OP&&oPopClose();
  $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" data-ox="new">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${window.rgCards?rgCards(SYS):''}${bkBanner()}`+
  (L.length?L.map(c=>{opFix(c);const k=OCL(c.cls);return `<div class="card" data-ox="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([c.origem,k&&k.n,c.tri].filter(Boolean).join(' · '))||'Sem origem e classe'} · ${lvTxt(c)}</div></div><button class="del" data-ox="del" data-id="${c.id}" aria-label="Apagar ficha">${OARM===c.id?'Apagar?':'✕'}</button></div>`}).join(''):`<div class="empty"><b>Nenhum agente ainda</b><p class="mut">Crie a ficha do seu agente da Ordo Realitas: origem, classe, NEX, perícias, rituais e equipamento, com tudo calculado.</p></div>`);
  $('#app').insertAdjacentHTML('beforeend',bkFoot())}
+const oBody=(k,c,R)=>k==='geral'?oGeral(c,R):k==='com'?oCom(c,R):k==='per'?oPer(c,R):k==='pod'?oPod(c,R)+(window.fcHB?fcHB.box(c,'op','pod'):''):k==='rit'?oRit(c,R):k==='not'?oNot(c):oItn(c,R)+(window.fcHB?fcHB.box(c,'op','item'):'');
 function oRender(){const c=oc;if(!c)return;SYS='op';oTheme(true);
  $('#ttl').textContent=c.nome||'Novo agente';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar às fichas');
  if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();return}
  const nv=$('#nav');nv.hidden=false;nv.innerHTML=OTABS.map(([k,l])=>`<button data-ox="tab" data-k="${k}" class="${OT===k?'on':''}">${l}</button>`).join('');
  const y=window.scrollY,R=opCalc(c);
- $('#app').innerHTML=OT==='geral'?oGeral(c,R):OT==='com'?oCom(c,R):OT==='per'?oPer(c,R):OT==='pod'?oPod(c,R)+(window.fcHB?fcHB.box(c,'op','pod'):''):OT==='rit'?oRit(c,R):oItn(c,R)+(window.fcHB?fcHB.box(c,'op','item'):'');
+ $('#app').innerHTML=oBody(OT,c,R);
  window.scrollTo(0,y)}
 let OESCO=false;document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('oesc'))OESCO=t.open},true);
 const ATINI=c=>n0(c.nex)<=1;
@@ -266,7 +267,7 @@ function oHex(c,R){const pos={agi:'t',for:'l',int:'r',pre:'bl',vig:'br'};
  return `<div class="ohx">${AK.map(a=>{const x=AT[a],v=R.at[a],b=R.atb[a];return `<button type="button" class="ohc ${pos[a]}" data-ox="ratr" data-a="${a}" aria-label="Rolar teste de ${x.n} (${v})"><span class="ohn">${x.n}</span><b>${v}</b><span class="oha">${x.ab}</span>${v!==b?'<i class="ohp">+item</i>':''}</button>`}).join('')}<div class="ohm" aria-hidden="true"><span>Atributos</span></div></div>`}
 function oResBoxes(c,R){const k=R.k;let h='';
  if(k){const bar=(r,lb)=>{const m=R.max[r],v=R.cur[r];return `<div class="ores ${r}"><label><span>${lb}</span><b>máx ${m}</b></label><div class="st clst"><button type="button" data-ox="res" data-r="${r}" data-cld="-1" aria-label="Perder 1 de ${lb}">−</button><input type="number" inputmode="numeric" data-ores="${r}" value="${v}" aria-label="${lb} atual"><button type="button" data-ox="res" data-r="${r}" data-cld="1" aria-label="Recuperar 1 de ${lb}">+</button></div><div class="rbar ${r}"><i style="width:${m?Math.round(v/m*100):0}%"></i></div><div class="rtmp">Temporários: <b>${c.tmp[r]}</b><button type="button" class="btn" data-ox="tmp" data-r="${r}" data-cld="1" aria-label="Mais 1 temporário">+1</button>${c.tmp[r]?`<button type="button" class="btn" data-ox="tmp" data-r="${r}" data-cld="-1" aria-label="Menos 1 temporário">−1</button>`:''}</div></div>`};
-  h+=oBox(R.semsan?'Vida e determinação':'Vida, esforço e sanidade',`<div class="rres ores3">${bar('pv','Pontos de Vida')}${R.semsan?bar('pe','Determinação (PD)'):bar('pe','Pontos de Esforço')+bar('san','Sanidade')}</div>
+  h+=oBox('Recursos',`<div class="rres ores3">${bar('pv','Pontos de Vida')}${R.semsan?bar('pe','Determinação (PD)'):bar('pe','Pontos de Esforço')+bar('san','Sanidade')}</div>
   <div class="clbt"><button type="button" class="btn" data-ox="pop" data-t="int">Interlúdio</button><button type="button" class="btn r" data-ox="full">Recuperar tudo</button></div>
   ${R.trans-R.transX?`<div class="mut clmt">Transcender ${R.trans-R.transX}×${R.niv?' (por nível)':''}: −${(R.trans-R.transX)*k.san[1]} de Sanidade máxima.</div>`:''}
   <details class="rpgd"><summary>Ajustes</summary><div class="row">${[['pv','PV'],['pe','PE'],['san','SAN'],['lim','PE/rod.']].map(([id,ab])=>`<div><label>${ab}</label><input type="number" inputmode="numeric" data-ok="x.${id}" data-on="i" value="${c.x[id]}"></div>`).join('')}</div><div class="mut clmt">Soma (ou subtrai) do valor calculado.</div></details>`)}
@@ -334,7 +335,7 @@ function oCom(c,R){const k=R.k;let h='';
 const oAtkRow=(c,R,it,i)=>{const w=wInfo(c,R,it);return `<div class="oatk${it.eq?' eq':''}"><div class="oath"><b>${esc(it.n)}</b><span class="cltg">${esc(it.t||'')}${it.al?' · '+esc(it.al):''}</span>${it.fav&&R.tn('A Favorita')?'<span class="cltg ofav">favorita</span>':''}</div>
   <div class="oatr"><button type="button" class="rbtn" data-ox="atk" data-i="${i}">Ataque ${diceTxt(w.dice)} ${sg(w.atk)}</button>${R.tn('Lâmina Maldita')&&it.g==='cc'&&i!=='u'?(()=>{const o=R.sk.ocultismo;return `<button type="button" class="rbtn" data-ox="atk" data-i="${i}" data-sk="ocultismo" title="Lâmina Maldita: com a arma amaldiçoada">Ocultismo ${diceTxt(o.dice)} ${sg(w.atk-R.sk.luta.b+o.b)}</button>`})():''}<button type="button" class="rbtn" data-ox="dmg" data-i="${i}">Dano ${esc(w.dmg)}${w.extra.length?' +'+w.extra.map(esc).join(' +'):''}</button><span class="ocr">crítico ${w.mg<20?w.mg+'/':''}x${w.mu}</span>${w.man?'<span class="cltg">manual</span>':''}</div>${it.g==='cc'&&/Ágil/.test(it.x||'')?(()=>{const ag=w.agi;return `<div class="oagl" role="group" aria-label="Atributo do ataque com arma ágil"><span>Usar</span><button type="button" class="${ag?'on':''}" data-ox="watr" data-i="${i}" data-v="agi" aria-pressed="${ag}">Agilidade ${R.at.agi}</button><button type="button" class="${ag?'':'on'}" data-ox="watr" data-i="${i}" data-v="for" aria-pressed="${!ag}">Força ${R.at.for}</button></div>`})():''}${w.prof?'':'<div class="rwarn">Sem proficiência: −5 no ataque</div>'}</div>`};
 function oGeral(c,R){const o=R.o,k=R.k;let h=window.mesaRow?mesaRow(c):'';
- h+=oBox('Agente',`<div class="row"><div><label>Personagem</label><input data-ok="nome" value="${esc(c.nome)}" placeholder="Nome do agente"></div></div><div class="row"><div><label>Jogador</label><input data-ok="jogador" value="${esc(c.jogador)}" placeholder="Seu nome"></div></div>
+ h+=oBox('Personagem',`<div class="row"><div><label>Personagem</label><input data-ok="nome" value="${esc(c.nome)}" placeholder="Nome do agente"></div></div><div class="row"><div><label>Jogador</label><input data-ok="jogador" value="${esc(c.jogador)}" placeholder="Seu nome"></div></div>
  <div class="row">${oPick('Origem',c.origem,'ori','Escolher origem')}</div>${o?`<div class="mut clmt fold"><b>${esc(o.p)}:</b> ${esc(o.d)}</div>`:''}
  <div class="row">${oPick('Classe',k&&k.n,'cls','Escolher classe')}</div>${k?`<div class="mut clmt">${R.sob?`PV ${k.pv[0]}+VIG (+${k.pv[1]} por estágio) · PE ${k.pe[0]}+PRE (+${k.pe[1]}) · SAN ${k.san[0]} (+${k.san[1]})`:`PV ${k.pv[0]}+VIG (+${k.pv[1]}+VIG por ${R.niv?'nível':'NEX'}) · PE ${k.pe[0]}+PRE (+${k.pe[1]}+PRE) · SAN ${k.san[0]} (+${k.san[1]})`} · ${esc(k.prof)}</div>`:''}
  ${k?`<div class="row">${oPick('Trilha',c.tri,'tri',R.lv>=(R.sob?2:10)?'Escolher trilha':(R.sob?'Disponível no 2º estágio':'Disponível em '+ONV(R,10)),R.lv>=(R.sob?2:10)?'':' disabled')}</div>`:''}${R.sob&&k.nota?`<div class="mut clmt fold">${esc(k.nota)}</div>`:''}
@@ -353,12 +354,10 @@ function oGeral(c,R){const o=R.o,k=R.k;let h=window.mesaRow?mesaRow(c):'';
  h+=oBox('Atributos',oHex(c,R)+`<div class="mut clmt oc">Toque num atributo para rolar o teste. <span class="fold">Rola um d20 por ponto e fica o maior; com 0, rola 2d20 e fica o pior.</span></div>`+
   (ptOk?`<div class="chc oatd" data-chk="op-at" data-chl="Pontos de atributo" data-chv="Todos distribuídos (${R.ptTot} de ${R.ptTot})">${dist}</div>`:`<div class="oatd">${dist}</div>`));
  if(k)h+=`<div class="mut clmt oc" style="margin:10px 4px 0">Vida, esforço, sanidade, Defesa, condições, ataques e rituais ficam na aba <b>Combate</b>.</div>`;
- h+=(window.fcFotoBox?fcFotoBox(c):'');
- h+=oBox('Descrição',`<div class="row"><div><label>Idade</label><input data-ok="ds.id" value="${esc(c.ds.id||'')}"></div><div><label>Gênero</label><input data-ok="ds.ge" value="${esc(c.ds.ge||'')}"></div></div>
-  ${[['ap','Aparência'],['pe','Personalidade'],['hi','Histórico'],['ob','Objetivo']].map(([id,lb])=>`<div class="row"><div><label>${lb}</label><textarea data-ok="ds.${id}" rows="2">${esc(c.ds[id]||'')}</textarea></div></div>`).join('')}
-  <div class="row"><div><label>Anotações</label><textarea data-ok="notas" rows="3">${esc(c.notas)}</textarea></div></div>`);
+ h+=fcEfeitosH(c,'data-ok');
  if(OCF.as&&D.regras&&D.regras.length)h+=oBox('Regras — Arquivos Secretos',D.regras.map(r=>`<details class="rpgd"><summary>${esc(r.n)}</summary><p class="mut">${esc(r.x).replace(/\n/g,'<br>')}</p></details>`).join(''));
  return h}
+function oNot(c){return fcNotasH(c,'data-ok',{ap:'ds.ap',pe:'ds.pe',hi:'ds.hi',ob:'ds.ob',ge:'notas'},oBox('Descrição',`<div class="row"><div><label>Idade</label><input data-ok="ds.id" value="${esc(c.ds.id||'')}"></div><div><label>Gênero</label><input data-ok="ds.ge" value="${esc(c.ds.ge||'')}"></div></div>`))}
 function oPer(c,R){const k=R.k;let h='';
  const free=R.skFree,used=R.skUsed;
  h+=oBox('Perícias',`<div class="mut clmt">Treinadas à escolha: <b style="color:${used>free?'var(--bad,var(--red))':'inherit'}">${used} de ${free}</b>${k?` <span class="fold">(${k.sk.livre} da classe + INT ${R.atb.int}${R.o&&R.o.livre?' + '+R.o.livre+' da origem':''}${R.skFree-(k.sk.livre+R.atb.int+(R.o&&R.o.livre||0)+R.skDupX)>0?' + Treinamento em Perícia':''})</span>`:''}. As da origem${k&&k.sk.fix?' e da classe':''} já vêm treinadas.</div>
@@ -487,7 +486,7 @@ function oItn(c,R){let h='';const P=R.pat;
  <div class="opat">${[1,2,3,4].map(i=>`<div class="${R.catUse[i]>P.lim[i-1]?'bad':''}"><b>${R.catUse[i]}/${P.lim[i-1]}</b><small>cat. ${ROM[i]}</small></div>`).join('')}</div>${R.catOver?`<div class="mut clmt">A coluna IV inclui ${R.catOver} ${R.catOver>1?'itens':'item'} acima de IV.</div>`:''}<div class="mut clmt fold">Itens de categoria 0 não têm limite. Escolha a patente para ir direto aos pontos mínimos dela, ou digite os pontos de prestígio (+10 por caso resolvido, +2 por pista extra) e a patente acompanha.</div>`);
  const pc=Math.min(100,Math.round(R.carga/Math.max(1,R.cargaMax)*100));
  h+=oBox('Carga',`<div class="ocg${R.sobre?' bad':''}"><b>${R.carga}</b> / ${R.cargaMax} espaços${R.sobre?' · sobrecarregado (−5 na Defesa e em perícias de carga, −3m)':''}</div><div class="rbar"><i style="width:${pc}%;${R.sobre?'background:var(--bad,#c9261f)':''}"></i></div><div class="mut clmt fold">5 espaços por ponto de Força (2 com Força 0). Não dá para passar do dobro.</div>`);
- h+=oBox('Inventário',(OCF.vest4&&R.vest>4?`<div class="rwarn">${R.vest} itens vestidos: só 4 dão benefício (regra opcional).</div>`:'')+(c.it.length?c.it.map((it,i)=>itemLine(c,R,it,i)).join(''):'<div class="mut clmt">Mochila vazia.</div>')+`<div class="row"><button type="button" class="btn r" data-ox="pop" data-t="add">+ Adicionar item</button></div>`);
+ h+=oBox('Equipamento',(OCF.vest4&&R.vest>4?`<div class="rwarn">${R.vest} itens vestidos: só 4 dão benefício (regra opcional).</div>`:'')+(c.it.length?c.it.map((it,i)=>itemLine(c,R,it,i)).join(''):'<div class="mut clmt">Mochila vazia.</div>')+`<div class="row"><button type="button" class="btn r" data-ox="pop" data-t="add">+ Adicionar item</button></div>`);
  return h}
 // ---------- pop-up ----------
 function oPopClose(){const m=document.getElementById('opp');if(m)m.remove();OP=null;document.body.style.overflow=''}
@@ -721,8 +720,8 @@ window.opSum=c=>{c=opFix(c);const R=opCalc(c),k=R.k;return {sis:'op',n:c.nome||'
  const upd=()=>{b.hidden=!(typeof SYS!=='undefined'&&SYS==='op'&&!oc)};
  const app=document.getElementById('app');if(app)new MutationObserver(upd).observe(app,{childList:true});upd()})();
 window.opPC={id:'op',key:'fc_pcdock_op',on:()=>typeof SYS!=='undefined'&&SYS==='op'&&!!oc,tabs:()=>OTABS,def:()=>({cols:[{w:1,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
- names:{geral:'Geral',com:'Combate',per:'Perícias',pod:'Poderes',rit:'Rituais',itn:'Itens'},
- body:k=>{const R=opCalc(oc);return k==='geral'?oGeral(oc,R):k==='com'?oCom(oc,R):k==='per'?oPer(oc,R):k==='pod'?oPod(oc,R):k==='rit'?oRit(oc,R):oItn(oc,R)}};
+ names:{geral:'Geral',com:'Combate',per:'Perícias',pod:'Habilidades',rit:'Rituais',itn:'Itens',not:'Notas'},
+ body:k=>oc?oBody(k,oc,opCalc(oc)):''};
 window.opRefresh=()=>{if(oc)oRender()};
 window.opHome=opHome;window.opBack=opBack;window.opSheetOpen=()=>!!oc;window.opReset=()=>{oc=null;oPopClose()};window.opCur=()=>oc;
 window.OPDBG={get c(){return oc},get t(){return OT},calc:c=>opCalc(c||oc),fix:opFix,wInfo:(i)=>wInfo(oc,opCalc(oc),oc.it[i])};

@@ -11,7 +11,7 @@ const AK=['for','des','con','sab','pre','von'];
 const AN={for:'Força',des:'Destreza',con:'Constituição',sab:'Sabedoria',pre:'Presença',von:'Vontade'};
 const AB={for:'FOR',des:'DES',con:'CON',sab:'SAB',pre:'PRE',von:'VON'};
 const SKL=[['Atletismo','for'],['Acrobacia','des'],['Furtividade','des'],['Prestidigitação','des'],['História','sab'],['Investigação','sab'],['Medicina','sab'],['Natureza','sab'],['Sobrevivência','sab'],['Atuação','pre'],['Enganação','pre'],['Intimidação','pre'],['Persuasão','pre'],['Provocação','pre'],['Haki','von'],['Intuição','von'],['Percepção','von'],['Sobrenatural','von'],['Sorte','von']];
-const YTABS=[['geral','Ficha'],['per','Perícias'],['com','Combate'],['est','Estilo'],['tec','Técnicas'],['pers','Personagem'],['liv','Livros']];
+const YTABS=[['geral','Geral'],['per','Perícias'],['com','Combate'],['est','Habilid.'],['tec','Técnicas'],['itn','Itens'],['pers','Notas'],['liv','Livros']];
 const XP=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 const GL=[1,3,6,9,12,16,20];
 const ESTAG=['Desconhecidos','Notoriedade Local','Fama Regional','Renome na Grand Line','Fama Mundial'];
@@ -181,6 +181,7 @@ function oprHome(){SYS='opr';yTheme(true);yc=null;YL.solo=false;yPkClose();
   (L.length?L.map(c=>{yFix(c);const k=c._c||{};return `<div class="card" data-yx="open" data-id="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}${c.alc?` <small class="yalc">“${esc(c.alc)}”</small>`:''}</div><div class="mut">${esc([k.en,k.sn].filter(Boolean).join(' · '))}${k.en||k.sn?' · ':''}Nível ${c.nv}</div></div><button class="btn" data-yx="del" data-id="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">${YARM===c.id?'?':'✕'}</button></div>`}).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em “Nova ficha” para criar o seu pirata.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',`<p class="mut" style="margin:14px 4px 0;font-size:12.5px">Baseado no Livro do Jogador 2.1 e no Guia do Narrador 2.0 do OP RPG, sistema de fã criado por Brendo Neves.</p>`+bkFoot());
  yLoad().catch(()=>{})}
+const yBody=(k,c,R)=>k==='geral'?yGeral(c,R):k==='per'?yPer(c,R):k==='com'?yCom(c,R):k==='est'?yEst(c,R)+yPers(c,R):k==='tec'?yTec(c,R):k==='itn'?yItn(c,R):k==='pers'?yNot(c,R):yLiv();
 function yRender(){const c=yc;if(!c&&!YL.solo)return;SYS='opr';yTheme(true);
  const n=$('#nav');
  if(YL.solo){$('#ttl').textContent='Livros';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar');n.hidden=true}
@@ -191,13 +192,14 @@ function yRender(){const c=yc;if(!c&&!YL.solo)return;SYS='opr';yTheme(true);
  const y=window.scrollY;
  if(YL.solo){$('#app').innerHTML=yLiv();return}
  yFix(c);const R=yCalc(c);
- $('#app').innerHTML=YT==='geral'?yGeral(c,R):YT==='per'?yPer(c,R):YT==='com'?yCom(c,R):YT==='est'?yEst(c,R):YT==='tec'?yTec(c,R):YT==='pers'?yPers(c,R):yLiv();
+ if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();if(YPK)yPkDraw();return}
+ $('#app').innerHTML=yBody(YT,c,R);
  window.scrollTo(0,y);if(YPK)yPkDraw()}
 const yRes=(c,R,r,lb,cls)=>{const m=r==='pv'?R.pvMax:R.ppMax,v=R.cur[r];return `<div><label>${lb} <b>máx ${m}</b></label>${yStep('res.'+r,v,{dn:r==='pv'?v<=-m:v<=0,up:v>=m,lb})}<div class="rbar ${cls}"><i style="width:${m?Math.max(0,Math.min(100,v/m*100)):0}%"></i></div>${r==='pv'?`<div class="ftmp"><span>Temporários</span>${yStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div>`:''}</div>`};
 function yGeral(c,R){const d=D(),E=est(c),S=ESP(c.esp),T=tset(c);let h=(window.mesaRow?mesaRow(c):'')+YAV;
  const vars=S&&S.var?S.var:[];
  const po=primOpts(c);
- h+=yBox('Pirata',`${yIn('Nome','nome',c.nome)}<div class="g2">${yIn('Alcunha','alc',c.alc,{ph:'Ex.: “Mão de Ferro”'})}${yIn('Jogador','jogador',c.jogador)}</div>
+ h+=yBox('Personagem',`${yIn('Nome','nome',c.nome)}<div class="g2">${yIn('Alcunha','alc',c.alc,{ph:'Ex.: “Mão de Ferro”'})}${yIn('Jogador','jogador',c.jogador)}</div>
   <div class="g2"><div><label>Espécie</label>${ySel('esp',c.esp,d.esp.map(e=>[e.id,e.n]),'Espécie')}</div>${vars.length?`<div><label>Variante</label>${ySel('var',c.var,[['','— escolha —'],...vars.map(v=>[v.n,v.n])],'Variante')}</div>`:`<div><label>Variação rara</label>${ySel('rara',c.rara,[['','Nenhuma'],...d.rare.map(r=>[r.n,r.n])],'Variação rara')}</div>`}</div>
   ${c.esp==='mes'?`<div class="g2"><div><label>Espécie de origem 1</label>${ySel('mes.0',c.mes[0],[['','— escolha —'],...d.esp.filter(e=>e.id!=='mes').map(e=>[e.id,e.n])])}</div><div><label>Espécie de origem 2</label>${ySel('mes.1',c.mes[1],[['','— escolha —'],...d.esp.filter(e=>e.id!=='mes').map(e=>[e.id,e.n])])}</div></div>`:''}
   ${vars.length?`<div class="g2"><div><label>Variação rara</label>${ySel('rara',c.rara,[['','Nenhuma'],...d.rare.map(r=>[r.n,r.n])],'Variação rara')}</div><div></div></div>`:''}
@@ -207,24 +209,10 @@ function yGeral(c,R){const d=D(),E=est(c),S=ESP(c.esp),T=tset(c);let h=(window.m
   <div class="cla"><div class="cla-n"><b>Nível ${c.nv}</b><small>Proficiência ${sg(R.pb)} · ${esc(R.tier)}</small></div>${yStep('nv',c.nv,{dn:c.nv<=1,up:c.nv>=20,lb:'Nível'})}</div>
   <div class="g2">${yIn('Experiência','xp',c.xp,{n:1,ph:'0'})}<div><label>Próximo nível</label><input value="${R.xpNext==null?'Nível máximo':R.xpNext.toLocaleString('pt-BR')+' PE'}" readonly tabindex="-1"></div></div>`+
   (!E?`<p class="ytip">Escolha um Estilo de Combate para preencher Dado de Vida, salvaguardas, características e técnicas.</p>`:''));
- h+=yBox('Vida e Poder',`<div class="rres">${yRes(c,R,'pv','Pontos de Vida','pv')}${yRes(c,R,'pp','Pontos de Poder','pm')}</div>
-  ${R.cur.pv<=0?`<div class="ydown ${R.cur.pv<=-R.pvMax?'dead':''}"><b>${R.cur.pv<=-R.pvMax?'Morto':'Inconsciente'}</b><small>${R.cur.pv<=-R.pvMax?'Os PV negativos chegaram ao máximo de PV.':'Com 0 PV o personagem fica inconsciente. Dano extra vira PV negativo; ao chegar a −'+R.pvMax+' ele morre.'}</small></div>`:''}
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-yx="dlong">Descanso longo</button><button type="button" class="btn" data-yx="rdv">Gastar dado de vida</button></div>
-  <div class="mut" style="margin-top:6px">Dado de Vida <b>d${R.dv}</b> · ${c.nv-c.r.dv} de ${c.nv} disponíveis · PV base da espécie ${R.pvb}${hasHB(c,'Robusto')?' · Robusto +'+3*c.nv:''}</div>
-  <div class="g3" style="margin-top:10px">${yIn('PV extra','x.pv',c.x.pv,{n:1})}${yIn('PP extra','x.pp',c.x.pp,{n:1})}${yIn('PT extra','x.pt',c.x.pt,{n:1})}</div>
-  <p class="ytip">PV no 1º nível = d${R.dv} máximo + ${R.pvb} da espécie + CON. Nos níveis seguintes a ficha usa a média do dado (${Math.floor(R.dv/2)+1}) + CON; se você rolou, ajuste em “PV extra”.</p>`);
  h+=yBox('Atributos',`<div class="yat">${AK.map(k=>`<div class="yac"><button type="button" class="yam" ${yRoll(R.m[k]-R.ex,'Teste de '+AN[k])} aria-label="Rolar ${AN[k]}">${sg(R.m[k])}</button><b>${AB[k]}</b>${yStep('a.'+k,c.a[k],{dn:c.a[k]<=1,up:c.a[k]>=30,lb:AN[k]})}<button type="button" class="ysv${R.sv[k].p?' on':''}" ${yRoll(R.sv[k].b-R.ex,'Salvaguarda de '+AN[k])}>Salv. ${sg(R.sv[k].b)}</button></div>`).join('')}</div>
   <p class="ytip">Distribuição padrão: 15, 14, 13, 12, 10, 8 (ou 4d6, somando os 3 maiores). Depois some o ajuste da espécie (+1 em dois ou +2 em um) e o do antecedente (+2 em um).${E?' Salvaguardas do estilo: '+esc(E.sv)+'.':''}</p>
   <div class="ysvx">${AK.map(k=>R.sv[k].st?'':yChk('svx.'+k,!!c.svx[k],'Salv. '+AB[k])).join('')}</div>`);
- h+=yBox('Em jogo',`<div class="ystat">
-  <div><small>CR</small><b>${R.cr}</b></div>
-  <button type="button" ${yRoll(R.ini-R.ex,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
-  <div><small>Deslocamento</small><b>${String(R.desl).replace('.',',')} m</b></div>
-  <div><small>Proficiência</small><b>${sg(R.pb)}</b></div>
-  <div><small>CD das Técnicas</small><b>${R.cd}</b></div>
-  <div><small>Grau máximo</small><b>${R.grau}º</b></div></div>
-  <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa?(c.exa>=6?'Desmaio':'−'+R.ex+' em testes de d20 · −'+String(1.5*c.exa).replace('.',',')+' m de deslocamento'):'Sem exaustão'}</small></div>${yStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>=6,lb:'Exaustão'})}</div>
-  ${R.nado?`<p class="ytip">Nado ${String(R.nado).replace('.',',')} m · Carga ${R.carga} kg</p>`:`<p class="ytip">Carga ${R.carga} kg</p>`}`);
+ h+=fcEfeitosH(c,'data-yk');
  return h}
 function yPer(c,R){
  let h=yBox('Perícias',`<p class="ytip">Toque no valor para rolar. P = proficiente, E = especialista (proficiência dobrada).${est(c)?' Estilo: '+esc(est(c).per):''}</p>`+
@@ -239,9 +227,24 @@ function yCom(c,R){let h='';
   <div class="g4"><div><label>Atributo</label>${ySel('wp.'+i+'.at',at,AK.map(k=>[k,AB[k]]),'Atributo')}</div><div><label>Dano</label><input data-yk="wp.${i}.dn" value="${esc(w.dn==='desarm'?'desarmado':w.dn==='mar'?'marcial':w.dn)}" aria-label="Dado de dano"></div><div><label>Bônus</label><input data-yk="wp.${i}.o" data-yn="1" type="number" inputmode="numeric" value="${w.o||''}" placeholder="+0"></div><div class="ywp-p">${yChk('wp.'+i+'.p',!!w.p,'Prof.')}</div></div>
   ${w.pr?`<div class="mut ywpr">${esc(w.pr)}</div>`:''}</div>`};
  const hc=hasHB(c,'Corpo de Guerreiro'),ho=hasHB(c,'Defesa Ofensiva');
- h+=yBox('Classe de Resistência',`<div class="ycr"><b>${R.cr}</b><div><label>Cálculo</label>${ySel('cr.m',R.crm,[['pad','Padrão: 10 + DES'],['cg','Corpo de Guerreiro',!hc],['do','Defesa Ofensiva',!ho]],'Cálculo da CR')}</div></div>
+ h+=yBox('Recursos',`<div class="rres">${yRes(c,R,'pv','Pontos de Vida','pv')}${yRes(c,R,'pp','Pontos de Poder','pm')}</div>
+  ${R.cur.pv<=0?`<div class="ydown ${R.cur.pv<=-R.pvMax?'dead':''}"><b>${R.cur.pv<=-R.pvMax?'Morto':'Inconsciente'}</b><small>${R.cur.pv<=-R.pvMax?'Os PV negativos chegaram ao máximo de PV.':'Com 0 PV o personagem fica inconsciente. Dano extra vira PV negativo; ao chegar a −'+R.pvMax+' ele morre.'}</small></div>`:''}
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-yx="dlong">Descanso longo</button><button type="button" class="btn" data-yx="rdv">Gastar dado de vida</button></div>
+  <div class="mut" style="margin-top:6px">Dado de Vida <b>d${R.dv}</b> · ${c.nv-c.r.dv} de ${c.nv} disponíveis · PV base da espécie ${R.pvb}${hasHB(c,'Robusto')?' · Robusto +'+3*c.nv:''}</div>
+  <div class="g3" style="margin-top:10px">${yIn('PV extra','x.pv',c.x.pv,{n:1})}${yIn('PP extra','x.pp',c.x.pp,{n:1})}${yIn('PT extra','x.pt',c.x.pt,{n:1})}</div>
+  <p class="ytip">PV no 1º nível = d${R.dv} máximo + ${R.pvb} da espécie + CON. Nos níveis seguintes a ficha usa a média do dado (${Math.floor(R.dv/2)+1}) + CON; se você rolou, ajuste em “PV extra”.</p>`);
+ h+=yBox('Em jogo',`<div class="ystat">
+  <div><small>CR</small><b>${R.cr}</b></div>
+  <button type="button" ${yRoll(R.ini-R.ex,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
+  <div><small>Deslocamento</small><b>${String(R.desl).replace('.',',')} m</b></div>
+  <div><small>Proficiência</small><b>${sg(R.pb)}</b></div>
+  <div><small>CD das Técnicas</small><b>${R.cd}</b></div>
+  <div><small>Grau máximo</small><b>${R.grau}º</b></div></div>
+  <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa?(c.exa>=6?'Desmaio':'−'+R.ex+' em testes de d20 · −'+String(1.5*c.exa).replace('.',',')+' m de deslocamento'):'Sem exaustão'}</small></div>${yStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>=6,lb:'Exaustão'})}</div>
+  ${R.nado?`<p class="ytip">Nado ${String(R.nado).replace('.',',')} m · Carga ${R.carga} kg</p>`:`<p class="ytip">Carga ${R.carga} kg</p>`}`);
+ h+=yBox('Defesa',`<div class="ycr"><b>${R.cr}</b><div><label>Cálculo</label>${ySel('cr.m',R.crm,[['pad','Padrão: 10 + DES'],['cg','Corpo de Guerreiro',!hc],['do','Defesa Ofensiva',!ho]],'Cálculo da CR')}</div></div>
   <div class="g2" style="margin-top:8px"><div class="ywp-p">${yChk('cr.esc',c.cr.esc,'Escudo (+1)')}</div>${yIn('Outros bônus','cr.o',c.cr.o,{n:1})}</div>
-  <p class="ytip">${R.crm==='cg'?'Corpo de Guerreiro: 10 + '+AN[R.ap]+' (mín. +1) + CON, limitado à metade do nível. Só sem armadura.':R.crm==='do'?'Defesa Ofensiva: 10 + '+AN[R.ap]+' + metade da proficiência'+(c.nv>=5?' + Guarda Aprimorada':'')+'. Precisa empunhar a Arma Favorita.':'Escolha Corpo de Guerreiro ou Defesa Ofensiva nas Habilidades Básicas (aba Estilo) para outro cálculo.'}</p>`);
+  <p class="ytip">${R.crm==='cg'?'Corpo de Guerreiro: 10 + '+AN[R.ap]+' (mín. +1) + CON, limitado à metade do nível. Só sem armadura.':R.crm==='do'?'Defesa Ofensiva: 10 + '+AN[R.ap]+' + metade da proficiência'+(c.nv>=5?' + Guarda Aprimorada':'')+'. Precisa empunhar a Arma Favorita.':'Escolha Corpo de Guerreiro ou Defesa Ofensiva nas Habilidades Básicas (aba Habilid.) para outro cálculo.'}</p>`);
  h+=yBox('Ataques',`${c.wp.map(wrow).join('')||'<p class="mut">Nenhum ataque.</p>'}
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-yx="wadd">+ Arma da lista</button><button type="button" class="btn" data-yx="wnew">+ Ataque livre</button></div>
   <p class="ytip">Corpo a corpo usa FOR; à distância, DES. Acuidade deixa usar DES; com a Arma Favorita você pode trocar pelo atributo primário (${AN[R.ap]}). Desarmado: ${R.desarm}${hasHB(c,'Corpo de Guerreiro')?' (Corpo de Guerreiro)':''}; arma marcial: ${R.marcial}.${c.af?' Arma Favorita: '+esc(c.af)+'.':''}</p>`);
@@ -249,7 +252,7 @@ function yCom(c,R){let h='';
   <button type="button" class="btn" style="margin-top:8px" data-yx="cadd">+ Condição</button>`);
  h+=yBox('Testes de morte e descanso',`<p class="ytip">No OP RPG não há testes de morte: com 0 PV você fica inconsciente; dano extra acumula PV negativos até o seu máximo de PV. Descanso longo recupera todos os PV e PP, metade dos Dados de Vida e 1 nível de exaustão (com exaustão, recupera só metade dos PP).</p>`);
  return h}
-function yEst(c,R){const d=D(),E=est(c),T=tset(c);if(!E)return yBox('Estilo de Combate','<p class="mut">Escolha um Estilo de Combate na aba Ficha.</p>')+yHB(c,R);
+function yEst(c,R){const d=D(),E=est(c),T=tset(c);if(!E)return yBox('Estilo de Combate','<p class="mut">Escolha um Estilo de Combate na aba Geral.</p>')+yHB(c,R);
  let h=yBox(E.n,`<div class="ykv"><span><small>Dado de Vida</small><b>d${E.dvn}</b></span><span><small>Atributo primário</small><b>${esc(E.ap)}</b></span><span><small>Salvaguardas</small><b>${esc(E.sv)}</b></span></div>
   <p><b>Armas:</b> ${esc(E.eq||'—')}</p><p><b>Perícias:</b> ${esc(E.per)}</p><p><b>Arma Favorita:</b> ${esc(E.af)}</p>${yIn('Sua Arma Favorita','af',c.af,{ph:'Ex.: pistola, “Corporal”'})}<p><b>Equipamento inicial:</b> ${esc(E.eqi||'—')}</p>`,'yest');
  h+=yHB(c,R);
@@ -281,18 +284,13 @@ function yTec(c,R){const T=tset(c);
   ${YPK&&YPK.k==='tnew'?'':`<button type="button" class="btn" data-yx="tnew">+ Criar técnica</button>`}`);
  return h}
 function yPers(c,R){const d=D(),S=ESP(c.esp),V=S&&S.var?byN(S.var,c.var):null,P=byN(d.prof,c.prof),A=byN(d.ant,c.ant);let h='';
- h+=yBox('Detalhes',`<div class="g2">${yIn('Sonho','sonho',c.sonho,{ph:'Ex.: encontrar o All Blue'})}<div><label>Caminho</label>${ySel('cam',c.cam,[['','— escolha —'],...d.cam.map(x=>[x.n,x.n+' ('+x.s+')'])],'Caminho')}</div></div>
-  ${c.cam&&byN(d.cam,c.cam)?`<p class="ytip">${esc(byN(d.cam,c.cam).t)}</p>`:''}
-  <div class="g2">${yIn('Tripulação','trip',c.trip)}${yIn('Cargo','cargo',c.cargo,{ph:'Ex.: capitão, navegador'})}</div>
-  <div class="g3">${yIn('Altura','alt',c.alt)}${yIn('Peso','peso',c.peso)}${yIn('Idade','idade',c.idade)}</div>
-  ${yTx('Aparência e personalidade','pers',c.pers,'Como ele é, como fala, do que gosta…',3)}`);
  if(S){h+=yBox('Espécie: '+S.n+(V?' · '+V.n:''),`<div class="ykv"><span><small>PV base</small><b>${pvBase(S)||'—'}</b></span><span><small>Deslocamento</small><b>${esc(String(S.desl||'').replace(/\.$/,''))}</b></span><span><small>Nado</small><b>${esc(String(S.nado||'—').replace(/\.$/,''))}</b></span><span><small>Preconceito</small><b>${esc(String(S.pre||'').replace(/\.$/,''))}</b></span></div>
   <p class="mut">${esc(S.aj||'')} · Tamanho: ${esc(S.tam||'')}</p>
   ${S.ben.map(b=>yDet(b.n,b.t,{sub:'Benefício'})).join('')}${(V?V.ben:[]).map(b=>yDet(b.n,b.t,{sub:'Variante'})).join('')}${S.dif.map(b=>yDet(b.n,b.t,{sub:'Dificuldade'})).join('')}
   ${S.cult?yDet('Traços Culturais',S.cult):''}${S.anc?yDet('Ancestralidade',S.anc):''}${(S.box||[]).filter(b=>!/Cobra/.test(b.n)||/Kuja/.test(c.var)).map(b=>yDet(b.n,b.t)).join('')}
   ${c.rara?(()=>{const r=byN(d.rare,c.rara);return r?r.tr.map(t=>yDet(t.n,t.t,{sub:'Variação rara: '+r.n})).join(''):''})():''}`)}
- h+=yBox('Profissão',P?yDet(P.n,P.t):'<p class="mut">Sem profissão. Escolha na aba Ficha.</p>');
- h+=yBox('Antecedente',A?yDet(A.n,A.t):'<p class="mut">Escolha o antecedente na aba Ficha.</p>');
+ h+=yBox('Profissão',P?yDet(P.n,P.t):'<p class="mut">Sem profissão. Escolha na aba Geral.</p>');
+ h+=yBox('Antecedente',A?yDet(A.n,A.t):'<p class="mut">Escolha o antecedente na aba Geral.</p>');
  const ind=c.ind.map((n,i)=>{const t=byN(d.ind,n);return t?yDet(t.n,t.t,{sub:t.c.replace(/s /,' ').replace(/s$/,'').replace('Médio','Médio')+' · '+IND[t.c]+(IND[t.c]>1?' espaços':' espaço'),right:`<button type="button" class="fsx" data-yx="idel" data-i="${i}" aria-label="Remover">✕</button>`}):''}).join('');
  h+=yBox('Individualidades',`<div class="ykv"><span><small>Espaços de Singularidade</small><b class="${R.ind.s>R.indMax?'ybad':''}">${R.ind.s}/${R.indMax}</b></span><span><small>Espaços de Defeitos</small><b class="${R.ind.d<R.ind.s?'ybad':''}">${R.ind.d}</b></span></div>${ind||'<p class="mut">Nenhuma escolhida.</p>'}
   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-yx="iadd" data-k="s">+ Singularidade</button><button type="button" class="btn" data-yx="iadd" data-k="d">+ Defeito</button></div>
@@ -301,7 +299,7 @@ function yPers(c,R){const d=D(),S=ESP(c.esp),V=S&&S.var?byN(S.var,c.var):null,P=
  h+=yBox('Treinamentos',`<div class="ykv"><span><small>PT recebidos</small><b>${R.ptRec}</b></span><span><small>PT gastos</small><b class="${R.ptGas>R.ptRec?'ybad':''}">${R.ptGas}</b></span><span><small>Disponíveis</small><b>${R.ptRec-R.ptGas}</b></span></div>
   ${c.trn.map((n,i)=>{const t=byN(d.trn,n);return t?yDet(t.n,t.t,{sub:t.c+' · '+tCost(t.t)+' PT',right:`<button type="button" class="fsx" data-yx="trdel" data-i="${i}" aria-label="Remover">✕</button>`}):''}).join('')||'<p class="mut">Nenhum treinamento.</p>'}
   <button type="button" class="btn" data-yx="tradd">+ Treinamento</button>
-  <p class="ytip">3 PT a cada nível par até o 10º${S&&S.cult?' + modificador de Sabedoria (traço cultural)':''}. Use “PT extra” na aba Ficha para PT dados pelo Narrador ou pelo Código de Honra.</p>`);
+  <p class="ytip">3 PT a cada nível par até o 10º${S&&S.cult?' + modificador de Sabedoria (traço cultural)':''}. Use “PT extra” na aba Geral para PT dados pelo Narrador ou pelo Código de Honra.</p>`);
  h+=yBox('Haki',`<div class="g2">${yIn('Pontos de Ambição (PA)','haki.pa',c.haki.pa,{n:1})}<div><label>PA gastos em talentos</label><input value="${R.paGas}" readonly tabindex="-1"></div></div>
   ${c.haki.t.map((n,i)=>{const t=byN(d.haki,n);return t?yDet(t.n,t.t,{sub:t.tp.replace('Haki d','D').replace(/^D[oa] /,'')+' · '+t.e,right:`<button type="button" class="fsx" data-yx="hkdel" data-i="${i}" aria-label="Remover">✕</button>`}):''}).join('')||'<p class="mut">Nenhum talento de Haki.</p>'}
   <button type="button" class="btn" data-yx="hkadd">+ Talento de Haki</button>
@@ -310,11 +308,19 @@ function yPers(c,R){const d=D(),S=ESP(c.esp),V=S&&S.var?byN(S.var,c.var):null,P=
   ${c.ak.tipo?`<div class="g2">${yIn('Categoria','ak.cat',c.ak.cat,{ph:'C, B, A ou S'})}${yIn('Aspecto Inato','ak.asp',c.ak.asp)}</div>
   ${yTx('Manifestações de Poder','ak.mp',c.ak.mp,'',2)}${yTx(/Zoan/.test(c.ak.tipo)?'Traços e Points':'Traços','ak.tr',c.ak.tr,'',2)}${yTx('Fraquezas','ak.fraq',c.ak.fraq,'Mar, kairoseki…',2)}${yTx('Anotações','ak.notas',c.ak.notas,'',2)}
   <p class="ytip">As técnicas da fruta ficam na aba Técnicas (“Criar técnica” → origem Akuma no Mi). Regras completas no Capítulo 6 do Livro do Jogador.</p><button type="button" class="btn" data-yx="go" data-b="lj" data-c="Akuma no Mi">Abrir o Capítulo 6</button>`:''}`);
- h+=yBox('Inventário',`<div class="g2">${yIn('Bellys (฿)','bel',c.bel,{ph:'0'})}<div><label>Capacidade de carga</label><input value="${R.carga} kg" readonly tabindex="-1"></div></div>
+ return h}
+function yItn(c,R){let h='';
+ h+=yBox('Equipamento',`<div class="g2">${yIn('Bellys (฿)','bel',c.bel,{ph:'0'})}<div><label>Capacidade de carga</label><input value="${R.carga} kg" readonly tabindex="-1"></div></div>
   ${c.inv.map((x,i)=>`<div class="yinv"><input data-yk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-yk="inv.${i}.q" data-yn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-yx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')}
   <button type="button" class="btn" data-yx="invadd">+ Item</button>`);
- h+=(window.fcFotoBox?fcFotoBox(c):'')+yBox('Anotações',yTx('','notas',c.notas,'Feitos, recompensa, aliados, pistas…',6));
  return h}
+function yNot(c,R){const d=D();let h='';
+ h+=yBox('Detalhes',`<div class="g2">${yIn('Sonho','sonho',c.sonho,{ph:'Ex.: encontrar o All Blue'})}<div><label>Caminho</label>${ySel('cam',c.cam,[['','— escolha —'],...d.cam.map(x=>[x.n,x.n+' ('+x.s+')'])],'Caminho')}</div></div>
+  ${c.cam&&byN(d.cam,c.cam)?`<p class="ytip">${esc(byN(d.cam,c.cam).t)}</p>`:''}
+  <div class="g2">${yIn('Tripulação','trip',c.trip)}${yIn('Cargo','cargo',c.cargo,{ph:'Ex.: capitão, navegador'})}</div>
+  <div class="g3">${yIn('Altura','alt',c.alt)}${yIn('Peso','peso',c.peso)}${yIn('Idade','idade',c.idade)}</div>
+  ${yTx('Aparência e personalidade','pers',c.pers,'Como ele é, como fala, do que gosta…',3)}`);
+ return fcNotasH(c,'data-yk',{ap:null,pe:null,ge:'notas'},h)}
 // ---------- livros ----------
 function yLiv(){const C=YD.c;
  const bk=`<div class="yseg" role="tablist">${[['lj','Livro do Jogador'],['gn','Guia do Narrador']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${YL.b===k}" class="${YL.b===k?'on':''}" data-yx="lb" data-b="${k}">${l}</button>`).join('')}</div>`;
@@ -435,6 +441,10 @@ document.addEventListener('change',e=>{const t=e.target,p=t.dataset&&t.dataset.y
 window.oprSum=c=>{c=yFix(c);let R=null;try{if(YD)R=yCalc(c)}catch(e){}const k=c._c||{};const pvM=R?R.pvMax:k.pvMax||0,ppM=R?R.ppMax:k.ppMax||0;
  const pv=c.r.pv==null?pvM:n0(c.r.pv),pp=c.r.pp==null?ppM:n0(c.r.pp);
  return {sis:'opr',n:c.nome||'',jg:c.jogador||'',r:k.en||'',k:k.sn||'',nv:c.nv,pv:[pv,pvM,c.r.tpv||0],pm:[pp,ppM,0],df:R?R.cr:k.cr||10,cd:(c.cond||[]).map(n=>[n,'-']),gx:[['CR',String(R?R.cr:k.cr||10)],['Inic',sg(R?R.ini:k.ini||0)],['CD Téc',String(R?R.cd:k.cd||10)],['Prof',sg(R?R.pb:k.pb||2)],['Desl',String(R?R.desl:k.desl||9).replace('.',',')+' m'],['Exaustão',String(c.exa||0)]]}};
+window.oprRefresh=()=>{if(yc)yRender()};
+window.oprPC={id:'opr',key:'fc_pcdock_opr',on:()=>typeof SYS!=='undefined'&&SYS==='opr'&&!!yc&&!YL.solo&&!!YD,tabs:()=>YTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
+ names:{est:'Habilidades'},
+ body:k=>yc?yBody(k,yc,yCalc(yc)):''};
 window.oprHome=oprHome;window.oprBack=oprBack;window.oprSheetOpen=()=>!!yc||YL.solo;window.oprReset=()=>{yc=null;YL.solo=false;yPkClose();const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.oprCur=()=>yc;
 window.oprView=(cp,keep)=>{yc=yFix(cp);if(!keep)YT='geral';YARM='';YL.solo=false;yRender()};
 window.OPRDBG={get c(){return yc},calc:c=>yCalc(c||yc),fix:yFix,load:yLoad,get D(){return D()},L:YL};

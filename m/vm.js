@@ -431,7 +431,7 @@ window.vmPC={id:'vm',key:'fc_pcdock_vm',on:()=>typeof SYS!=='undefined'&&SYS==='
  body:k=>vc?vBody(k,vc,vCalc(vc)):''};
 window.vmHome=vmHome;window.vmBack=vmBack;window.vmSheetOpen=()=>!!vc||VL.solo;window.vmReset=()=>{vc=null;VL.solo=false;VSURGE=false;vPkClose();document.documentElement.classList.remove('vm');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.vmCur=()=>vc;
 window.vmView=(cp,keep)=>{vc=vFix(cp);if(!keep)VT='geral';VARM='';VL.solo=false;vRender()};
-window.VMDBG={get c(){return vc},calc:c=>vCalc(c||vc),fix:vFix,score,hurt,POW,CLA};
+window.VMDBG={get c(){return vc},calc:c=>vCalc(c||vc),fix:vFix,score,hurt,POW,CLA,D:{cla:CLA,pow:POW,pred:PRED,att:ATT,skl:SKL,grp:GRP,disn:DISN,disd:DISD,pool:poolTx}};
 })();
 // ===== Vampiro: A Máscara (fim) =====
 ;FCM.ok('vm');

@@ -121,6 +121,32 @@ const CSS=`
 #cfw .box{margin-top:14px}
 /* botões de usar em jogo (gastar PM, ligar habilidade) não servem na criação: só as escolhas aparecem */
 #cfw[data-sis="t20"] .box button.btn:not([data-pgo]):not([data-ogo]):not([data-dvo]):not([data-add]):not([data-rm]){display:none}
+/* chaves de livros e regras (Ordem Paranormal) */
+#cfw .cfw-tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin:0 0 6px}
+#cfw .cfw-sw{display:flex;gap:12px;align-items:center;text-align:left;padding:13px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s}
+#cfw .cfw-sw.fix{cursor:default}
+#cfw .cfw-sw:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#cfw .cfw-sw.on:not(.fix){border-color:var(--red)}
+#cfw .cfw-sw>i{flex:none;position:relative;width:46px;height:26px;border-radius:13px;background:var(--line);transition:background .18s}
+#cfw .cfw-sw>i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s}
+#cfw .cfw-sw.on>i{background:var(--red)}
+#cfw .cfw-sw.on>i::after{transform:translateX(20px)}
+#cfw .cfw-sw.fix>i{opacity:.55}
+#cfw .cfw-sw small{display:block;color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+#cfw .cfw-sw b{display:block;font-size:16.5px;line-height:1.25}
+#cfw .cfw-sw span span{display:block;margin-top:3px;color:var(--mut);font-size:13.5px;line-height:1.4}
+#cfw .cfw-new{animation:cfwnew .28s ease both}
+@keyframes cfwnew{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#cfw .cfw-new{animation:none}}
+/* bolinhas (Vampiro) */
+#cfw .cfw-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;margin:0 0 6px}
+#cfw .cfw-dt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+#cfw .cfw-dt>div{min-width:0}
+#cfw .cfw-dt b{display:block;font-size:15.5px}
+#cfw .cfw-dt small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+#cfw .cfw-dt .vd{width:24px;height:24px}
+#cfw[data-sis="vm"] .cfw-pts{gap:6px 20px}
+#cfw .cfw-hint+.cfw-cl .box{margin-top:22px}
 html.cfw-on #fxcf{display:none}
 @media (max-width:640px){#cfw .cfw-t{font-size:23px}#cfw .cfw-cards{grid-template-columns:1fr}#cfw .cfw-h b{font-size:18px}}
 `;
@@ -176,7 +202,7 @@ function guardar(){if(!S)return;try{rPor(S.id,{i:S.i,vis:[...S.vis],c:S.w.dados(
 let rT=0;
 function render(topo){if(!S||!P)return;clearTimeout(rT);S.w.ativar();const L=S.w.passos(),i=S.i,ps=L[i];S.vis.add(i);
  const pc=Math.round(L.reduce((a,p,k)=>a+(S.w.feito(p.id)?1:0),0)/L.length*100);
- const b0=P.querySelector('.cfw-b'),y=b0?b0.scrollTop:0,ae=D.activeElement;let aek=null,aes=null;if(ae&&P.contains(ae)&&ae.attributes){const at=[...ae.attributes].find(a=>/^data-\w*k$/.test(a.name));if(at)aek='['+at.name+'="'+W.CSS.escape(at.value)+'"]';try{aes=ae.selectionStart}catch(e){}}
+ const b0=P.querySelector('.cfw-b'),y=b0?b0.scrollTop:0,s0=P.querySelector('.cfw-st'),sx=s0?s0.scrollLeft:0,ae=D.activeElement;let aek=null,aes=null;if(ae&&P.contains(ae)&&ae.attributes){const at=[...ae.attributes].find(a=>/^data-\w*k$/.test(a.name));if(at)aek='['+at.name+'="'+W.CSS.escape(at.value)+'"]';try{aes=ae.selectionStart}catch(e){}}
  P.dataset.sis=S.id;
  P.innerHTML=`<div class="cfw-top"><div class="cfw-h"><b>${E(S.w.titulo)}<small>Assistência para criar fichas</small></b><button type="button" class="cfw-x" data-cfw="x" aria-label="Fechar o passo a passo">${IC.x}</button></div>
  <div class="cfw-pg"><div class="cfw-pt"><span>Passo ${i+1} de ${L.length}: ${E(ps.n)}</span><span>${pc}% pronto</span></div><div class="cfw-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}" aria-label="Progresso da ficha"><i style="width:${pc}%"></i></div></div>
@@ -185,7 +211,7 @@ function render(topo){if(!S||!P)return;clearTimeout(rT);S.w.ativar();const L=S.w
  <div class="cfw-ft"><div><button type="button" data-cfw="ant" ${i?'':'disabled'}>Voltar</button>${i<L.length-1?`<button type="button" class="go" data-cfw="prox">Próximo: ${E(L[i+1].n)}</button>`:`<button type="button" class="go" data-cfw="fim">Criar ficha</button>`}</div></div>`;
  try{S.w.depois&&S.w.depois(ps.id)}catch(e){}
  const b=P.querySelector('.cfw-b');if(b)b.scrollTop=topo?0:y;
- const on=P.querySelector('.cfw-st .on');if(on&&topo)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
+ const sN=P.querySelector('.cfw-st');if(sN)sN.scrollLeft=sx;const on=P.querySelector('.cfw-st .on');if(on&&topo)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
  if(aek){const n=P.querySelector(aek);if(n)try{n.focus({preventScroll:true});if(aes!=null&&n.setSelectionRange)n.setSelectionRange(aes,aes)}catch(e){}}
  guardar()}
 W.fcCfDbg={get S(){return S},render:()=>render(false)};
@@ -394,7 +420,7 @@ function MOD(cfg){
   let c=null;
   if(r&&r.c&&r.c.id){c=r.c;PK=c.__pk||{};delete c.__pk;if(!db.some(x=>x.id===c.id))db.unshift(c);save();semAnim(()=>{try{W[cfg.id+'Home']()}catch(e){}});
    const b=await espera(()=>q(`#app [data-${cfg.x}="open"][data-id="${c.id}"]`)[0],5000);if(b)semAnim(()=>b.click());c=await espera(()=>{const x=cur();return x&&x.id===c.id?x:null},5000)}
-  else{PK={};const antes=new Set(db.map(x=>x.id));semAnim(()=>botaoNovo().click());
+  else{PK={};const antes=new Set(db.map(x=>x.id));semAnim(()=>{botaoNovo().click();if(cfg.aposNovo)cfg.aposNovo()});
    // alguns sistemas mostram antes a tela de livros e regras: espera a pessoa terminar
    c=await espera(()=>{const x=cur();return x&&!antes.has(x.id)?x:null},600000)}
   if(!c){return}
@@ -410,7 +436,7 @@ function MOD(cfg){
 
 // ---------- D&D 5e (regras de 2024 / SRD) ----------
 const AT6={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma'};
-const conceito=(c,H,extra)=>`<div class="cfw-f">${H.ph({f:'nome'})}${H.ph({f:'jogador'})}${extra||''}</div>`+H.hint('<b>Dica:</b> pense numa frase que resume o personagem, como "uma anã ferreira que virou caçadora de monstros". Ela ajuda nas próximas escolhas.');
+const conceito=(c,H,extra,dica)=>`<div class="cfw-f">${H.ph({f:'nome'})}${H.ph({f:'jogador'})}${extra||''}</div>`+H.hint('<b>Dica:</b> pense numa frase que resume o personagem, como "'+(dica||'uma anã ferreira que virou caçadora de monstros')+'". Ela ajuda nas próximas escolhas.');
 const DND_CD={bar:'Guerreiro feroz que entra em fúria para bater mais forte e aguentar mais dano.',brd:'Artista que inspira os aliados com música e palavras, e lança magias.',cle:'Servo de um deus: cura, protege e lança magias divinas.',dru:'Guardião da natureza que lança magias e pode tomar a forma de animais.',gue:'Mestre das armas e das armaduras, com mais ataques que qualquer um.',mon:'Lutador ágil que usa o próprio corpo e a energia interior em golpes rápidos.',pal:'Guerreiro sagrado com juramento, golpes divinos e cura pelas mãos.',pat:'Guardião dos ermos (o patrulheiro): caçador bom com arco e rastros, que também lança algumas magias.',lad:'Esperto e furtivo: ataca de surpresa e é o melhor em perícias.',fei:'Nasceu com magia no sangue e molda as próprias magias.',bru:'Fez um pacto com um ser poderoso, que dá magias e dons estranhos.',mag:'Estudioso da magia arcana, com o maior livro de magias do jogo.'};
 const dndBg=(c,H)=>{try{return (H.data().bg||[]).find(b=>b.n===c.bg)||null}catch(e){return null}};
 const dndPk=c=>Object.values(c.pk||{}).filter(x=>x&&x.p).length;
@@ -604,9 +630,34 @@ const OPA={agi:'Agilidade',for:'Força',int:'Intelecto',pre:'Presença',vig:'Vig
 const opD=()=>{try{return OPDBG.D}catch(e){return null}};
 const opOn=x=>{try{return OPDBG.on(x)}catch(e){return true}};
 const opSk=id=>{const s=(opD().sk||[]).find(x=>x.id===id);return s?s.n:id};
+// livros e regras ligados: é o mesmo objeto que a ficha usa (guardado em fc_opcfg)
+const opF=()=>{try{return OPDBG.cfg||null}catch(e){return null}};
+let opNew='';// livro que acabou de ser ligado (as regras dele aparecem com animação)
+function opSw(k,c,H){const F=opF();if(!F)return;F[k]=F[k]?0:1;opNew=F[k]&&(k==='sah'||k==='as')?k:'';
+ // livro desligado leva junto as regras dele e as escolhas que vinham dele
+ if(!F.sah)F.nivel=0;if(!F.as){F.modular=0;F.trgeral=0;F.reter=0}
+ try{localStorage.setItem('fc_opcfg',JSON.stringify(F))}catch(e){}
+ const D=opD(),o=D.origens.find(x=>x.n===c.origem),cl=D.classes.find(x=>x.id===c.cls);
+ if(o&&!opOn(o)){OPDBG.pick('ori','orix');delete H.PK.ori}
+ if(cl&&!opOn(cl)){OPDBG.pick('cls','cls',{id:D.classes.find(opOn).id});delete H.PK.cls}
+ if(Array.isArray(c.rit)){const R=D.rit||[];c.rit=c.rit.filter(x=>{const r=R.find(z=>z.n===x.n);return !r||opOn(r)})}
+ try{save();W.opRefresh()}catch(e){}render(false)}
 const OP=MOD({id:'op',titulo:'Ordem Paranormal',x:'ox',k:'ok',dbg:'OPDBG',
+ // a janela de complementos da ficha é pulada: os livros e as regras são o primeiro passo daqui
+ aposNovo:()=>{if(!opF())return;const b=D.querySelector('[data-opa="cfgnew"]');if(b)b.click()},
+ acao:(a,b,c,H)=>{if(a==='opsw')opSw(b.dataset.k,c,H)},
  depoisTxt:'Depois de criar, escolha equipamento e poderes na ficha (abas Itens e Poderes). A trilha só chega em NEX 10%.',
  passos:[
+ {id:'liv',n:'Livros',t:'Livros e regras da mesa',d:'Ligue o conteúdo adicional que a sua mesa usa: as regras de cada livro aparecem logo abaixo para você escolher. O que estiver desligado não aparece nas próximas escolhas.',se:()=>!!opF(),
+  corpo:(c,H)=>{const F=opF(),as=opD().origens.some(o=>o.src==='as');const nv=opNew;opNew='';
+   const sw=(k,t,d,l)=>`<button type="button" class="cfw-sw${F[k]?' on':''}" data-cfw="opsw" data-k="${k}" role="switch" aria-checked="${!!F[k]}"><i aria-hidden="true"></i><span>${l?`<small>${F[k]?'Ligado':'Desligado'}</small>`:''}<b>${E(t)}</b><span>${E(d)}</span></span></button>`;
+   const g=(k,t,L)=>`<div${nv===k?' class="cfw-new"':''}>${H.sec(t)}<div class="cfw-tg">${L.map(x=>sw(...x)).join('')}</div></div>`;
+   return `<div class="cfw-tg"><div class="cfw-sw on fix"><i aria-hidden="true"></i><span><small>Sempre ligado</small><b>Ordem Paranormal RPG</b><span>Livro básico</span></span></div>${sw('sah','Sobrevivendo ao Horror','Novas origens, poderes gerais, trilhas, a classe Sobrevivente, rituais, equipamentos e itens amaldiçoados.',1)}${as?sw('as','Arquivos Secretos','Origens, poderes, trilhas, rituais, equipamentos, drones, regalias e itens amaldiçoados das revistas.',1):''}</div>`+
+    (F.sah?g('sah','Regras de Sobrevivendo ao Horror',[['nivel','Separar nível e NEX','O nível (1 a 20) mede a experiência e dá PV, PE, Sanidade, poderes e trilha. O NEX vira só a exposição ao paranormal: começa em 0% e sobe com eventos na mesa.']]):'')+
+    (as&&F.as?g('as','Regras dos Arquivos Secretos',[['modular','Evolução Modular','Um poder de classe a cada NEX a partir de 10% (utilidade nos NEX pares, combate nos ímpares), no lugar de Poder de classe.'],['trgeral','Trilha geral','Combatente Performático também pode ser escolhida por especialistas e ocultistas.'],['reter','Reter Ritual','Rituais de duração cena podem ficar retidos, prendendo os PE enquanto durarem. Libera o poder Reter Ritual de Combate.']]):'')+
+    g('','Outras regras opcionais',[['semsan','Jogando sem Sanidade','Sanidade e PE viram uma só reserva: Pontos de Determinação (PD).'],['vest4','Limite de itens vestidos','Só quatro itens vestidos dão benefício ao mesmo tempo.']])+
+    H.hint('Estas escolhas valem para <b>todas as fichas de Ordem Paranormal deste aparelho</b>. Dá para mudar depois, na ficha.')},
+  feito:()=>!!(S&&S.vis&&(S.i>0||S.vis.size>1))},
  {id:'con',n:'Conceito',t:'Quem é o seu agente?',d:'Comece pelo nome. Pense em como ele descobriu o paranormal e por que entrou na Ordem.',corpo:(c,H)=>conceito(c,H),feito:c=>!!String(c.nome||'').trim()},
  {id:'ori',n:'Origem',t:'Escolha a origem',d:'A origem é o que o agente fazia antes da Ordem. Ela treina duas perícias e dá um poder.',falta:'a origem',
   corpo:(c,H)=>H.cards(opD().origens.filter(opOn).map(o=>({v:o.n,n:o.n,k:o.skPairs?o.skPairs.map(g=>g.map(opSk).join(' e ')).join(' ou '):o.sk.length?o.sk.map(opSk).join(', '):'Duas perícias à escolha do mestre',d:o.p+': '+o.d})),{key:'origem',passo:'ori'}),
@@ -656,8 +707,125 @@ const RUP=MOD({id:'rup',titulo:'A Ruptura',x:'rx',k:'rk',dbg:'RUPDBG',
  REVP],
  resumo:(c,H)=>{const R=H.calc()||{},M=R.max||{},K=(rupD().classes||[]).find(k=>c.kl[0]&&k.id===c.kl[0].id);
   return [['Personagem',c.nome||'Sem nome',[c.origem,K&&K.n,c.mr?'Marcado':'Humano'].filter(Boolean).join(' · ')],['Vida e sanidade',(M.pv||'—')+' PV · '+(M.san||'—')+' SAN','Defesa '+(R.df||'—')],['Atributos',Object.keys(RUA).map(a=>RUA[a]+' '+((R.tot||{})[a]||0)).join(' · ')]]}});
+
+// ---------- Vampiro: A Máscara ----------
+// As bolinhas (data-vx="dot") e os campos (data-vk) são os mesmos da ficha; o resto é montado com os dados dela (VMDBG.D).
+const vmD=()=>{try{return VMDBG.D}catch(e){return null}};
+const VMAT={for:'Músculos: bater, erguer e segurar.',des:'Agilidade: mira, esquiva e furtividade.',vig:'Resistência: define a Vitalidade.',car:'Presença e encanto natural.',man:'Convencer, enganar e mexer com os outros.',aut:'Manter a calma: soma na Força de Vontade.',int:'Memória, estudo e lógica.',rac:'Pensar rápido e perceber na hora.',det:'Foco e teimosia: soma na Força de Vontade.'};
+const VMSK={arb:'Facas, espadas, bastões e estacas.',arf:'Pistolas, rifles e arcos.',atl:'Correr, saltar, escalar e esquivar.',bri:'Lutar com o corpo: socos, agarrões e presas.',con:'Dirigir em perseguição ou no perigo.',fur:'Não ser visto nem ouvido.',lad:'Fechaduras, alarmes e mãos leves.',ofi:'Criar e consertar coisas.',sob:'Viver no mato, rastrear e achar abrigo.',ani:'Acalmar e entender os bichos.',eti:'Saber se portar em cada círculo.',inm:'Fazer os outros recuarem.',inu:'Ler intenções e pegar mentiras.',lid:'Comandar e inspirar um grupo.',man:'Conhecer a rua, o crime e os boatos.',per:'Cantar, atuar, tocar e discursar.',pes:'Convencer com bons argumentos.',sub:'Mentir, seduzir e esconder a verdade.',cie:'Física, química, biologia e afins.',eru:'História, letras, direito e artes.',fin:'Dinheiro, negócios e golpes de mercado.',inv:'Achar pistas e montar o quebra-cabeça.',med:'Tratar feridas e entender o corpo.',ocu:'Rituais, lendas e o mundo sobrenatural.',pcp:'Notar o que está fora do lugar.',pol:'Quem manda, quem deve e quem trai.',tec:'Computadores, redes e segurança.'};
+const VMDIST={esp:{n:'Especialista',t:{4:1,3:3,2:3,1:3},d:'Muito bom em uma coisa e fraco no resto.'},equ:{n:'Equilibrado',t:{3:3,2:5,1:7},d:'Bom em algumas áreas e razoável em várias. O mais fácil para começar.'},pau:{n:'Pau pra toda obra',t:{3:1,2:8,1:10},d:'Sabe um pouco de quase tudo, sem se destacar.'}};
+const VMIDA={cria:{n:'Cria',gs:['13','12'],bp:1,h:0,xp:0,d:'Virou vampiro há poucos anos e ainda está aprendendo as regras da noite.'},neo:{n:'Neófito',gs:['13','12'],bp:1,h:0,xp:15,d:'Já tem décadas de noite e algum nome entre os Membros. É o mais comum.'},anc:{n:'Ancilla',gs:['11','10'],bp:2,h:-1,xp:35,d:'Tem mais de um século: mais poder, mais inimigos e menos humanidade.'}};
+// o que cada predador dá: e = especialização (uma), d = disciplina (uma), h = Humanidade, bp = Potência de Sangue, v/a/f = vantagens, antecedentes e defeitos
+const VMPR={'Consensualista':{e:[['med','Flebotomia'],['pes','Bolsas']],d:['aus','for'],h:1,f:[['Segredo Sombrio: Quebrador da Máscara',1],['Alimentação: Exclusão de Presa (sem consentimento)',1]]},
+ 'Fazendeiro':{e:[['ani','Um animal específico'],['sob','Caça']],d:['ani','pro'],h:1,f:[['Alimentação: Fazendeiro',2]]},
+ 'Osíris':{e:[['ocu','Uma tradição'],['per','Uma área de entretenimento']],d:['fei','pre'],a:[['Fama',2],['Rebanho',1]],f:[['Inimigo',1],['Míticos',1]],nt:'São 3 pontos entre Fama e Rebanho e 2 entre os Defeitos Inimigo e Míticos: mude a divisão no passo Vantagens.'},
+ 'Sacoleiro':{e:[['lad','Abrir Fechaduras'],['man','Mercado Negro']],d:['fei','ofu'],v:[['Alimentação: Esôfago de Ferro',3]],f:[['Inimigo',2]]},
+ 'Sandman':{e:[['med','Anestésicos'],['fur','Invasão']],d:['aus','ofu'],a:[['Recursos',1]]},
+ 'Sanguessuga':{e:[['bri','Membros'],['fur','Contra Membros']],d:['cel','pro'],h:-1,bp:1,f:[['Segredo Sombrio: Diablerista',2],['Alimentação: Exclusão de Presa (mortais)',2]],nt:'No lugar de Diablerista, o Defeito pode ser Segregado (2): troque no passo Vantagens.'},
+ 'Scene Queen':{e:[['eti','A sua cena'],['lid','A sua cena'],['man','A sua cena']],d:['dom','pot'],a:[['Fama',1],['Contatos',1]],f:[['Influência: Rejeitado fora da sua cena',1]],nt:'O Defeito também pode ser Alimentação: Exclusão de Presa (outra subcultura).'},
+ 'Sereia':{e:[['pes','Sedução'],['sub','Sedução']],d:['for','pre'],v:[['Visual: Belo',2]],f:[['Inimigo: amante desprezado ou ciumento',1]]},
+ 'Trinchador':{e:[['pes','Gaslighting'],['sub','Encobrimento']],d:['dom','ani'],a:[['Rebanho',2]],f:[['Segredo Sombrio: Trinchador',1]]},
+ 'Vira-lata':{e:[['inm','Assalto à Mão Armada'],['bri','Agarramento']],d:['cel','pot'],h:-1,a:[['Contatos criminosos',3]]}};
+const VMVA=[['ant','Aliados',1,'Mortais que ajudam de verdade quando você precisa.'],['ant','Contatos',1,'Gente que consegue informação e favores.'],['ant','Fama',1,'As pessoas conhecem o seu rosto ou o seu nome.'],['ant','Influência',1,'Peso em um grupo mortal: polícia, política, imprensa…'],['ant','Lacaios',1,'Um carniçal ou servo fiel.'],['ant','Máscara',1,'Uma identidade falsa que resiste a checagens.'],['ant','Rebanho',1,'Mortais que deixam você se alimentar.'],['ant','Recursos',1,'Dinheiro e bens.'],['ant','Refúgio',1,'Um esconderijo melhor e mais seguro que o comum.'],['ant','Status',1,'Respeito dentro da sua seita.'],['van','Visual: Belo',2,'Aparência que ajuda nas rolagens sociais.'],['van','Linguística',1,'Mais um idioma por ponto.']];
+const VMDE=[['def','Inimigo',1,'Alguém quer o seu mal.'],['def','Segredo Sombrio',1,'Algo que, se descoberto, acaba com você.'],['def','Suspeito',1,'Os outros vampiros não confiam em você.'],['def','Alimentação: Exclusão de Presa',1,'Um tipo de pessoa de quem você não bebe.'],['def','Sem Refúgio',1,'Você não tem onde dormir em segurança.'],['def','Perseguidores',1,'Mortais que não largam do seu pé.']];
+const vmSr=c=>c.cla==='sr';
+const vmCla=c=>(vmD().cla.find(x=>x[0]===c.cla))||null;
+const vmPD=c=>{const p=VMPR[c.pred];return p?p.d.filter(k=>k!=='fei'||c.cla==='tre'):[]};
+const vmConta=L=>{const o={};L.forEach(v=>{if(v>0)o[v]=(o[v]||0)+1});return o};
+const vmBate=(L,t)=>{const o=vmConta(L);return [1,2,3,4,5].every(k=>(o[k]||0)===(t[k]||0))};
+const vmPlacar=(L,t,H)=>{const o=vmConta(L);const ks=[5,4,3,2,1].filter(k=>t[k]||o[k]);const mau=ks.some(k=>(o[k]||0)>(t[k]||0)&&k>1);
+ return `<div class="cfw-pts">${ks.map(k=>`<span>${k} bolinha${k>1?'s':''}: <b${(o[k]||0)===(t[k]||0)?'':' style="color:var(--red)"'}>${o[k]||0} de ${t[k]||0}</b></span>`).join('')}</div>`+(mau?H.hint('Há mais bolinhas do que a distribuição deixa. Tire de um lugar para pôr em outro.',1):'')};
+const vmDots=(p,v,min,n)=>`<span class="vdots" role="group" aria-label="${E(n)}: ${v}">${[1,2,3,4,5].map(i=>`<button type="button" class="vd${i<=v?' on':''}" data-vx="dot" data-p="${p}" data-v="${i}" data-m="${min}" aria-label="${E(n)} ${i}"></button>`).join('')}</span>`;
+const vmLin=(p,v,min,n,d)=>`<div class="cfw-dt"><div><b>${E(n)}</b><small>${E(d||'')}</small></div>${vmDots(p,v,min,n)}</div>`;
+// refaz o que vem do clã, da idade, do predador e das disciplinas (o que a pessoa pôs à mão continua)
+function vmAplica(c,PK){const sr=vmSr(c),P=VMPR[c.pred]||{},I=sr?{bp:0,h:0,xp:0}:VMIDA[PK.ida]||VMIDA.cria;
+ c.hum=7+I.h+(P.h||0);c.bp=I.bp+(P.bp||0);c.xp=I.xp;
+ const nv={};const mais=(k,n)=>{if(k)nv[k]=(nv[k]||0)+n};
+ if(sr)mais(PK.alq==='1'?'alq':'',1);else{mais(PK.d2,2);mais(PK.d1,1);const o=vmPD(c);if(o.length===1)PK.pd=o[0];if(!o.includes(PK.pd))PK.pd='';mais(PK.pd,1)}
+ const L=Object.keys(nv).map(k=>{const v=c.dis.find(x=>x.id===k)||{p:[],px:[]};return {id:k,nv:nv[k],p:v.p.slice(),px:v.px}});
+ // tira os poderes que não cabem mais (nível, quantidade ou exigência)
+ const D=vmD();c.dis=L;L.forEach(x=>{const q=x.p;x.p=[];q.forEach(n=>{const p=(D.pow[x.id]||[]).find(z=>z[1]===n);if(p&&!vmNao(c,x,p))x.p.push(n)})});
+ // especialização do predador
+ if(PK.espP){const [k,t]=PK.espP;c.e[k]=String(c.e[k]||'').split(', ').filter(z=>z&&z!==t).join(', ');PK.espP=null}
+ const es=(P.e||[])[PK.pe];if(es){c.e[es[0]]=[c.e[es[0]],es[1]].filter(Boolean).join(', ');PK.espP=es}
+ // vantagens e defeitos que vêm de graça (marcados com pr)
+ ['van','ant','def'].forEach(k=>{c[k]=c[k].filter(r=>!r.pr)});
+ const poe=(k,A)=>(A||[]).forEach(([n,v])=>c[k].push({n,v,t:'',pr:1}));
+ poe('van',P.v);poe('ant',P.a);poe('def',P.f);if(c.cla==='nos')poe('def',[['Repulsivo',2]]);if(c.cla==='cai')poe('def',[['Suspeito',1]]);
+ vmSalva()}
+function vmSalva(){try{save();W.vmRefresh()}catch(e){}}
+// por que um poder não pode ser escolhido ('' = pode)
+function vmNao(c,x,p){const D=vmD(),pw=D.pow[x.id]||[];if(p[0]>x.nv)return 'Precisa de '+p[0]+' pontos em '+D.disn[x.id]+'.';
+ if(p[5]){const m=/^(.+) (\d)$/.exec(p[5]);if(m){const k=Object.keys(D.disn).find(z=>D.disn[z]===m[1]);if(k&&((c.dis.find(z=>z.id===k)||{}).nv||0)<+m[2])return 'Precisa de '+p[5]+'.'}else if(!c.dis.some(z=>z.p.includes(p[5])))return 'Precisa do poder '+p[5]+'.'}
+ if(x.p.length>=x.nv)return 'Você já escolheu '+x.nv+' de '+x.nv+'. Tire um para trocar.';
+ // cada ponto dá um poder até o nível daquele ponto
+ const nvs=x.p.map(n=>(pw.find(z=>z[1]===n)||[1])[0]).concat(p[0]).sort((a,b)=>b-a);for(let i=0;i<nvs.length;i++)if(nvs[i]>x.nv-i)return 'Só cabe mais um poder de nível menor: cada ponto dá um poder até o nível dele.';
+ return ''}
+const vmSoma=(L)=>L.filter(r=>!r.pr).reduce((a,r)=>a+(+r.v||0),0);
+const VMZ=MOD({id:'vm',titulo:'Vampiro: A Máscara',x:'vx',k:'vk',dbg:'VMDBG',
+ depoisTxt:'Depois de criar, a pontuação de experiência (se houver) fica na aba Geral da ficha, e os textos de regras ficam em "Regras, clãs e disciplinas".',
+ passos:[
+ {id:'con',n:'Conceito',t:'Quem era você antes da noite?',d:'Comece pelo nome e por uma frase que resume o personagem. A Ambição é um objetivo de longo prazo; o Desejo é o que ele quer agora.',
+  corpo:(c,H)=>conceito(c,H,H.ph({f:'conceito'})+H.ph({f:'cronica'})+H.ph({f:'ambicao'})+H.ph({f:'desejo'}),'uma jornalista que foi atrás da pessoa errada'),feito:c=>!!String(c.nome||'').trim()},
+ {id:'cla',n:'Clã',t:'Escolha o clã',d:'O clã é a linhagem do vampiro que criou você. Ele define as Disciplinas (os poderes) mais fáceis de aprender, uma perdição e uma compulsão.',falta:'o clã',
+  corpo:(c,H)=>{const D=vmD(),K=H.PK.cla&&vmCla(c);return H.cards(D.cla.map(k=>({v:k[0],n:k[1],k:k[2].length?k[2].map(x=>D.disn[x]).join(', '):'Duas Disciplinas à sua escolha',d:k[5]})),{key:'cla',passo:'cla'})+
+   (K?H.sec(K[1]+': o preço do sangue','cfrd')+H.hint('<b>Perdição:</b> '+E(K[3]))+H.hint('<b>Compulsão:</b> '+E(K[4])):'')},
+  por:(c,v,H)=>{const PK=H.PK;if(c.cla!==v){const era=vmSr(c);c.cla=v;PK.d2='';PK.d1='';PK.alq='';delete PK.dis;if(era!==vmSr(c)){delete PK.ger;PK.ida='';c.ger=vmSr(c)?'14':'13'}
+   if(v==='ven'&&/^(Fazendeiro|Sacoleiro)$/.test(c.pred)){c.pred='';PK.pe=null;PK.pd='';delete PK.pre}if(v==='cai')c.ant=c.ant.filter(r=>r.n!=='Status')}vmAplica(c,PK)}},
+ {id:'ger',n:'Idade',t:'Há quanto tempo você é vampiro?',d:'A idade e a geração dizem a força do seu sangue. Quanto menor o número da geração, mais perto de Caim. Combine com o Narrador: o grupo todo costuma começar na mesma faixa.',falta:'a idade e a geração',
+  corpo:(c,H)=>{if(vmSr(c))return H.cards(['14','15','16'].map(g=>({v:'g:'+g,n:g+'ª geração',k:'Potência de Sangue 0 · Humanidade 7',d:'Sangue-ralo, abraçado há pouco tempo.'})),{key:'ger',passo:'ger',sels:['g:'+c.ger]});
+   const I=VMIDA[H.PK.ida];return H.cards(Object.entries(VMIDA).map(([k,x])=>({v:'i:'+k,n:x.n,k:x.gs.slice().reverse().join('ª ou ')+'ª geração · Potência de Sangue '+x.bp,d:x.d,m:['Humanidade '+(7+x.h)+(x.xp?' · '+x.xp+' de experiência para gastar':''),k==='anc'?'+2 pontos de Vantagens e +2 de Defeitos':''].filter(Boolean)})),{key:'ger',passo:'ger',sels:['i:'+H.PK.ida]})+
+    (I?H.sec('Geração','cfrd')+H.cards(I.gs.map(g=>({v:'g:'+g,n:g+'ª geração',d:g==='13'||g==='11'?'Sangue um pouco mais fraco.':'Sangue um pouco mais forte.'})),{key:'ger',passo:'ger',sels:['g:'+c.ger]}):'')},
+  por:(c,v,H)=>{if(v[0]==='i'){H.PK.ida=v.slice(2);const I=VMIDA[H.PK.ida];if(!I.gs.includes(c.ger))c.ger=I.gs[0]}else c.ger=v.slice(2);vmAplica(c,H.PK)},
+  feito:(c,H)=>!!H.PK.ger&&(vmSr(c)||!!H.PK.ida)},
+ {id:'atr',n:'Atributos',t:'Distribua os atributos',d:'Ponha 4 bolinhas no melhor atributo, 3 em três deles, 2 em quatro e deixe 1 no pior. Toque na bolinha para marcar.',falta:'os atributos',
+  corpo:(c,H)=>{const D=vmD();return vmPlacar(Object.values(c.a),{4:1,3:3,2:4,1:1},H)+['f','s','m'].map(g=>H.sec(D.grp[g])+`<div class="cfw-dg">${D.att.filter(x=>x[2]===g).map(([k,n])=>vmLin('a.'+k,c.a[k],1,n,VMAT[k])).join('')}</div>`).join('')+H.hint('Vitalidade: <b>'+(c.a.vig+3)+'</b> (Vigor + 3) · Força de Vontade: <b>'+(c.a.aut+c.a.det)+'</b> (Autocontrole + Determinação).')},
+  feito:c=>vmBate(Object.values(c.a),{4:1,3:3,2:4,1:1})},
+ {id:'hab',n:'Habilidades',t:'Escolha as habilidades',d:'Primeiro escolha o tipo de distribuição. Depois, marque as bolinhas até o placar fechar.',falta:'as habilidades',
+  corpo:(c,H)=>{const D=vmD(),X=VMDIST[H.PK.hab_t];
+   let h=H.cards(Object.entries(VMDIST).map(([k,x])=>({v:k,n:x.n,k:Object.entries(x.t).sort((a,b)=>b[0]-a[0]).map(([p,n])=>n+' com '+p).join(' · '),d:x.d})),{key:'dist',passo:'hab',sels:[H.PK.hab_t]});if(!X)return h;
+   h+='<div id="cfrd"></div>'+vmPlacar(Object.values(c.p),X.t,H)+['f','s','m'].map(g=>H.sec(D.grp[g]==='Físicos'?'Físicas':D.grp[g]==='Sociais'?'Sociais':'Mentais')+`<div class="cfw-dg">${D.skl.filter(x=>x[2]===g).map(([k,n])=>vmLin('p.'+k,c.p[k],0,n,VMSK[k])).join('')}</div>`).join('');
+   const L=D.skl.filter(([k])=>c.p[k]>0);
+   return h+H.sec('Especializações')+H.hint('Uma especialização soma 1 dado quando combina com a cena. Você ganha uma de graça em <b>Erudição, Ofícios, Performance e Ciência</b> (nas que tiver bolinha) e <b>mais uma</b> em qualquer habilidade.')+(L.length?`<div class="cfw-f">${L.map(([k,n])=>`<div><label>${E(n)}</label><input data-vk="e.${k}" value="${E(c.e[k]||'')}" placeholder="${/^(eru|ofi|per|cie)$/.test(k)?'Grátis: escreva uma':'Opcional'}"></div>`).join('')}</div>`:'')},
+  por:(c,v,H)=>{H.PK.hab_t=v},feito:(c,H)=>{const X=VMDIST[H.PK.hab_t];return !!X&&vmBate(Object.values(c.p),X.t)}},
+ {id:'pre',n:'Predador',t:'Como você caça?',d:'O tipo de predador é o jeito como o vampiro consegue sangue. Ele dá uma especialização, um ponto de Disciplina, vantagens e defeitos, que já entram na ficha.',falta:'o predador',
+  corpo:(c,H)=>{const D=vmD(),P=H.PK.pre&&VMPR[c.pred];
+   let h=H.cards(D.pred.map(p=>{const X=VMPR[p[0]]||{},no=c.cla==='ven'&&/^(Fazendeiro|Sacoleiro)$/.test(p[0]);return {v:p[0],n:p[0],k:D.pool(p[1])?'Caçar: '+D.pool(p[1]):'',d:p[2],m:[[X.h?'Humanidade '+sinal(X.h):'',X.bp?'Potência de Sangue +'+X.bp:'',...(X.v||[]).concat(X.a||[]).map(z=>z[0]+' '+z[1])].filter(Boolean).join(' · '),X.f?'Defeitos: '+X.f.map(z=>z[0]+' '+z[1]).join(', '):''].filter(Boolean),off:no,why:'Ventrue não podem escolher este predador.'}}),{key:'pred',passo:'pre'});
+   if(!P)return h;const o=vmPD(c);
+   h+=H.sec('Especialização de '+c.pred,'cfrd')+H.cards(P.e.map(([k,t],i)=>({v:'e:'+i,n:(D.skl.find(x=>x[0]===k)||[])[1]+': '+t,d:c.p[k]?'Soma 1 dado quando combina com a cena.':'Você ainda não tem bolinha nesta habilidade: a especialização só serve se tiver ao menos uma.'})),{key:'pe',passo:'pre',sels:['e:'+H.PK.pe]});
+   if(!vmSr(c))h+=H.sec('Disciplina do predador (+1)')+H.cards(o.map(k=>({v:'d:'+k,n:D.disn[k],k:vmCla(c)[2].includes(k)?'Do seu clã':'',d:D.disd[k]})),{key:'pd',passo:'pre',sels:['d:'+H.PK.pd]});
+   if(P.nt)h+=H.hint(E(P.nt));return h},
+  por:(c,v,H)=>{const PK=H.PK;if(/^e:\d$/.test(v))PK.pe=+v.slice(2);else if(/^d:/.test(v))PK.pd=v.slice(2);else if(c.pred!==v){c.pred=v;PK.pe=null;PK.pd=''}vmAplica(c,PK)},
+  feito:(c,H)=>!!(H.PK.pre&&VMPR[c.pred])&&H.PK.pe!=null&&(vmSr(c)||!!H.PK.pd)},
+ {id:'dis',n:'Disciplinas',t:'Escolha as Disciplinas',d:'Disciplinas são os poderes do sangue. Você tem 2 pontos em uma Disciplina do clã e 1 ponto em outra, além do ponto do predador. Cada ponto dá um poder.',falta:'as Disciplinas e os poderes',
+  corpo:(c,H)=>{const D=vmD(),PK=H.PK,K=vmCla(c);
+   if(!PK.cla)return H.hint('Escolha o clã primeiro.',1);let h='';
+   if(vmSr(c))h+=H.cards([{v:'q:0',n:'Sem Disciplinas',d:'Sangue-ralo comum: os poderes podem vir depois, com o sangue que você beber.'},{v:'q:1',n:'Alquimista',k:'Alquimia Sangue-Ralo 1',d:'Mistura sangue e emoções em fórmulas. Pede a Qualidade Alquimista Sangue-Ralo: combine com o Narrador.'}],{key:'alq',passo:'dis',sels:['q:'+PK.alq]});
+   else{const L=K[2].length?K[2]:Object.keys(D.disn).filter(k=>k!=='alq'&&k!=='fei');
+    const cs=(p,o)=>H.cards(L.map(k=>({v:p+':'+k,n:D.disn[k],d:D.disd[k],off:k===o,why:'Já escolhida na outra lista.'})),{key:p,passo:'dis',sels:[p+':'+PK[p]]});
+    h+=H.sec('A principal (2 pontos)')+cs('d2',PK.d1)+H.sec('A segunda (1 ponto)')+cs('d1',PK.d2)}
+   if(PK.dis)c.dis.forEach(x=>{h+=H.sec('Poderes de '+D.disn[x.id]+': '+x.p.length+' de '+x.nv)+H.cards((D.pow[x.id]||[]).filter(p=>p[0]<=x.nv).map(p=>{const on=x.p.includes(p[1]),w=on?'':vmNao(c,x,p);return {v:'p:'+x.id+':'+p[1],n:p[1],k:'Nível '+p[0]+' · '+p[2],d:p[4],off:!!w,why:w}}),{key:'pw',passo:'dis',sels:x.p.map(n=>'p:'+x.id+':'+n)})});
+   return h},
+  por:(c,v,H)=>{const PK=H.PK,[t,k,...r]=v.split(':');if(t==='q')PK.alq=k;else if(t==='d2'||t==='d1')PK[t]=k;else{const x=c.dis.find(z=>z.id===k),n=r.join(':');if(!x)return;if(x.p.includes(n))x.p=x.p.filter(z=>z!==n);else x.p.push(n)}vmAplica(c,PK)},
+  feito:(c,H)=>{const PK=H.PK;return !!PK.dis&&(vmSr(c)?!!PK.alq:!!(PK.d2&&PK.d1))&&c.dis.every(x=>x.p.length>=x.nv)}},
+ {id:'van',n:'Vantagens',t:'Vantagens e Defeitos',d:'Você tem 7 pontos para Vantagens e Antecedentes e precisa pegar pelo menos 2 de Defeitos. O que veio do clã e do predador já está na lista e não gasta pontos.',falta:'as vantagens e os defeitos',
+  corpo:(c,H)=>{const x=H.PK.ida==='anc'&&!vmSr(c)?2:0,v=vmSoma(c.van)+vmSoma(c.ant),d=vmSoma(c.def);
+   const cs=L=>H.cards(L.map(([l,n,p,t])=>({v:l+':'+n+':'+p,n,k:p+' ponto'+(p>1?'s':''),d:t,off:n==='Status'&&c.cla==='cai',why:'Caitiff não começam com Status.'})),{key:'va',passo:'van',sels:L.filter(([l,n])=>c[l].some(r=>r.n===n&&!r.pr)).map(([l,n,p])=>l+':'+n+':'+p)});
+   return `<div class="cfw-pts"><span>Vantagens: <b${v===7+x?'':' style="color:var(--red)"'}>${v} de ${7+x}</b></span><span>Defeitos: <b${d>=2+x?'':' style="color:var(--red)"'}>${d} de ${2+x}</b></span></div>`+(v>7+x?H.hint('Você passou do limite de Vantagens: tire alguns pontos.',1):'')+
+    H.sec('A sua lista')+H.hint('Toque nas bolinhas para subir os pontos. Você também pode escrever outra vantagem do livro.')+H.ph({tab:'van',box:/^Vantagens/})+H.ph({tab:'van',box:/^Antecedentes/})+H.ph({tab:'van',box:/^Defeitos/})+
+    H.sec('Sugestões de vantagens')+cs(VMVA)+H.sec('Sugestões de defeitos')+cs(VMDE)},
+  por:(c,v,H)=>{const [l,...r]=v.split(':'),p=+r.pop(),n=r.join(':');const i=c[l].findIndex(z=>z.n===n&&!z.pr);if(i>=0)c[l].splice(i,1);else c[l].push({n,v:p,t:''});vmSalva()},
+  feito:(c,H)=>{const x=H.PK.ida==='anc'&&!vmSr(c)?2:0;return vmSoma(c.van)+vmSoma(c.ant)===7+x&&vmSoma(c.def)>=2+x}},
+ {id:'hum',n:'Convicções',t:'O que ainda prende você à humanidade?',d:'Escreva de uma a três Convicções (regras que o personagem não quebra) e, para cada uma, um Pilar: uma pessoa viva que representa aquela regra.',falta:'uma Convicção e um Pilar',
+  corpo:(c,H)=>H.ph({tab:'van',box:/^Convicções/})+H.hint('<b>Exemplos:</b> "Nunca machucar uma criança", ligada à sobrinha do personagem. "Sempre cumprir a palavra", ligada ao antigo sócio.')+H.hint('A sua Humanidade começa em <b>'+c.hum+'</b>.'),
+  feito:c=>c.conv.some(x=>x&&String(x.n||'').trim()&&String(x.t||'').trim())},
+ REVP],
+ resumo:(c,H)=>{const R=H.calc()||{},D=vmD(),K=vmCla(c);
+  return [['Personagem',c.nome||'Sem nome',[H.PK.cla&&K&&K[1],c.ger+'ª geração',c.conceito].filter(Boolean).join(' · ')],['Vitalidade e Força de Vontade',(R.vitMax||'—')+' · '+(R.fvMax||'—'),'Humanidade '+c.hum+' · Potência de Sangue '+c.bp],
+   ['Atributos',D.att.map(([k,n])=>n+' '+c.a[k]).join(' · ')],['Habilidades',D.skl.filter(([k])=>c.p[k]).sort((a,b)=>c.p[b[0]]-c.p[a[0]]).map(([k,n])=>n+' '+c.p[k]).join(' · ')||'Nenhuma ainda'],
+   ['Predador',c.pred||'—'],['Disciplinas',c.dis.map(x=>D.disn[x.id]+' '+x.nv).join(' · ')||'Nenhuma',c.dis.flatMap(x=>x.p).join(', ')]]}});
 //SISTEMAS_AQUI
-const WZ={t20:T20,dnd:DND,ij:IJ,rn:RN,fu:FU,fm:FM,cl:CL,op:OP,rup:RUP};
+const WZ={t20:T20,dnd:DND,ij:IJ,rn:RN,fu:FU,fm:FM,cl:CL,op:OP,rup:RUP,vm:VMZ};
 W.fcCriadorWZ=WZ;
 
 const abrir=()=>{if(S&&P){P.hidden=false;return}inicio()};abrir.real=1;

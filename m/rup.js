@@ -176,6 +176,7 @@ function rGeral(c,R){const o=ROR(c.origem);let h=window.mesaRow?mesaRow(c):'';
    const parts=[`rolado ${rn(c.rol[a])}`,`pontos ${rn(c.pt[a])}`].concat(ms.map(m=>esc(m[0])+' '+rsg(m[1])));
    return `<div class="rat"><div class="rat-t rlc" data-rx="ratr" data-a="${a}" role="button" tabindex="0" aria-label="Rolar teste de ${x.n}">${R.tot[a]}<small>${x.ab}</small></div><div class="rat-n"><b>${x.n}</b><small>${parts.join(' · ')}</small>${Array.isArray(dd)&&dd.length===2?`<small>2d6: <span class="rdc">${dd.map((v,j)=>`<i${j===(dd[0]>=dd[1]?1:0)?' class="x"':''}>${v}</i>`).join('')}</span></small>`:Array.isArray(dd)&&dd.length===4?`<small>4d6 (regra antiga): <span class="rdc">${dd.map((v,j)=>`<i${j===dd.indexOf(Math.max(...dd))?' class="x"':''}>${v}</i>`).join('')}</span></small>`:''}${over?'<div class="rwarn">Acima de 9 antes do nível 5</div>':''}</div><button type="button" class="rbtn" data-rx="roll" data-a="${a}" aria-label="Rolar 2d6 para ${x.n}">Rolar</button>
    <div class="rat-c"><span><span class="l">Rolagem</span>${rStep('rol.'+a,rn(c.rol[a]),{dn:rn(c.rol[a])<=0,lb:'Rolagem de '+x.n})}</span><span><span class="l">Pontos</span>${rStep('pt.'+a,rn(c.pt[a]),{dn:rn(c.pt[a])<=0,up:L<=0&&!c.semlim,lb:'Pontos em '+x.n})}</span></div></div>`}).join(''));
+ h+=fcEfeitosH(c,'data-rk');
  return h}
 // ----- combate (Recursos, Defesa, Ataques e o resto, na mesma ordem das outras fichas) -----
 function rCom(c,R){let h='';
@@ -194,9 +195,7 @@ function rCom(c,R){let h='';
  h+=rBox('Condições',(c.cond.length?c.cond.map(n=>`<div class="clcn neg"><div><b>${esc(n)}</b><button type="button" data-rx="rm" data-t="cond" data-id="${esc(n)}" aria-label="Remover ${esc(n)}">✕</button></div>${(RUPD.condd||{})[n]?`<div class="mut clmt">${esc(RUPD.condd[n])}</div>`:''}</div>`).join(''):'<div class="mut clmt">Nenhuma condição ativa.</div>')+`<div class="row"><button type="button" class="btn" data-rx="pop" data-t="cond">+ Condição</button></div>`);
  return h}
 // ----- notas -----
-function rNot(c,R){let h='';
- h+=(window.fcFotoBox?fcFotoBox(c):'')+rBox('Anotações',`<textarea data-rk="notas" rows="5" placeholder="Anotações, história, aliados…">${esc(c.notas)}</textarea>`);
- return h}
+function rNot(c,R){return fcNotasH(c,'data-rk',{ge:'notas'})}
 // ----- perícias -----
 const rChips=(R,id)=>{const t=R.sk[id].tr;return t.length?`<span class="rtr">${t.map(x=>`<em class="${x==='Manual'?'m':''}">${x}</em>`).join('')}</span>`:''};
 function rPer(c,R){const k0=R.ks[0],d0=k0&&k0.d;let h='';
@@ -273,7 +272,7 @@ function rMag(c,R){const ri_=R.rit;let h='';
 function rItn(c,R){let h='';const org=ROR(c.origem);
  h+=rBox('Dinheiro e carga',`<div class="row"><div><label>Moedas</label><input type="number" inputmode="numeric" data-rk="moedas" data-rn="n" value="${rn(c.moedas)}"></div></div><div class="mut clmt">Carga: <b style="color:${R.peso>R.cg+5?'var(--bad,var(--red))':'inherit'}">${String(R.peso).replace('.',',')}</b> de ${R.cg} (10 + FOR + metade do nível; até +5 sem penalidade)${R.peso>R.cg+5?` · deslocamento −${Math.ceil(R.peso-R.cg-5)}`:''}</div><details class="rpgd"><summary>Regras de carga</summary><div class="mut clmt">${esc(RUPD.carga||'')}</div></details>`);
  if(org&&c.oi!==org.n)h+=rBox('Itens da origem',`<div class="mut clmt">${esc(org.n)}: ${org.i.map(esc).join('; ')}.</div><div class="row"><button type="button" class="btn r" data-rx="oi">Adicionar à mochila</button></div>`);
- h+=rBox('Itens',(c.it.length?c.it.map((i,x)=>{const q=Math.max(1,rn(i.q)||1),eqk=rItEqk(i),bon=[ri(i.df)&&!(i.k==='arm'||i.k==='esc')?'Defesa '+rsg(ri(i.df)):'',...rItSk(i).map(s=>RSKN(s)+' '+rsg(ri(i.sk[s]))),ri(i.tr)?rsg(ri(i.tr))+' nas perícias treinadas':''].filter(Boolean);
+ h+=rBox('Equipamento',(c.it.length?c.it.map((i,x)=>{const q=Math.max(1,rn(i.q)||1),eqk=rItEqk(i),bon=[ri(i.df)&&!(i.k==='arm'||i.k==='esc')?'Defesa '+rsg(ri(i.df)):'',...rItSk(i).map(s=>RSKN(s)+' '+rsg(ri(i.sk[s]))),ri(i.tr)?rsg(ri(i.tr))+' nas perícias treinadas':''].filter(Boolean);
   return `<div class="clit${i.eq?' eq':''}"><div class="clabh"><b>${esc(i.n)}</b>${q>1?`<span class="cltg">× ${q}</span>`:''}${i.eq?'<span class="cltg u">equipado</span>':''}</div>
   ${i.k==='arma'?`<div class="mut">${[i.dd?'Dano '+esc(i.dd):'',i.cr?'Crítico '+esc(i.cr):'',i.al?'Alcance '+esc(i.al):'',i.p?'Peso '+String(i.p).replace('.',','):''].filter(Boolean).join(' · ')||'Arma'}</div><div class="clatkb"><button type="button" class="rbtn rl" data-rx="ratk" data-i="${x}">Atacar (${rWSk(i)==='luta'?'Luta':'Pontaria'})</button>${i.dd?`<button type="button" class="rbtn rl" data-rx="rdmg" data-i="${x}">Só o dano</button>`:''}</div>`:''}${i.k==='arm'?`<div class="mut">Armadura · Defesa ${rsg(ri(i.df))}${i.desl?' · deslocamento '+String(i.desl).replace('.',',')+' m':''}${i.p?' · peso '+String(i.p).replace('.',','):''}</div>`:''}${i.k==='esc'?`<div class="mut">Escudo · Defesa ${rsg(ri(i.df))}${i.p?' · peso '+String(i.p).replace('.',','):''}</div>`:''}${i.k==='item'&&i.p?`<div class="mut">Peso ${String(i.p).replace('.',',')}</div>`:''}${bon.length?`<div class="mut">Bônus: ${bon.map(esc).join(' · ')}${i.eq?'':' <b style="color:var(--bad,var(--red))">· equipe para somar</b>'}</div>`:''}${i.e?`<div class="cld">${esc(i.e)}</div>`:''}
   <div class="clacts">${eqk?`<button type="button" class="clus${i.eq?' on':''}" data-rx="eq" data-i="${x}">${i.eq?'Desequipar':'Equipar'}</button>`:''}<div class="st clst clq"><button type="button" data-rx="st" data-p="it.${x}.q" data-cld="-1" aria-label="Menos um"${q<=1?' disabled':''}>−</button><input value="${q}" readonly inputmode="none" aria-label="Quantidade"><button type="button" data-rx="st" data-p="it.${x}.q" data-cld="1" aria-label="Mais um">+</button></div><button type="button" class="clus ghost" data-rx="pop" data-t="itm" data-i="${x}">Editar</button><button type="button" class="clus ghost" data-rx="rm" data-t="it" data-id="${x}">${RARM==='it:'+x?'Remover?':'Remover'}</button></div></div>`}).join(''):'<div class="mut clmt">Nenhum item ainda.</div>')+`<div class="row"><button type="button" class="btn r" data-rx="pop" data-t="lib">+ Do livro</button><button type="button" class="btn" data-rx="pop" data-t="itm" data-i="-1">+ Item próprio</button></div><div class="mut clmt fold">Armas, escudos, armaduras e itens farmacêuticos do livro. Itens equipados somam os bônus deles na Defesa e nas perícias. Em Editar dá para pôr bônus em qualquer item.</div>`);
@@ -497,13 +496,15 @@ document.addEventListener('input',e=>{const t=e.target,p=t.dataset&&t.dataset.rk
  const q=p.split('.');if(q.length===2)rc[q[0]][q[1]]=v;else rc[p]=v;save();if(p==='nome')$('#ttl').textContent=v||'Nova ficha'});
 document.addEventListener('change',e=>{const t=e.target,r=t.dataset&&t.dataset.rres;if(!r||!rc||SYS!=='rup')return;const R=rupCalc(rc),mx=R.max[r],v=Math.max(0,Math.min(mx,ri(t.value)));rc.d[r]=mx-v;save();rRender()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.rk===undefined||!rc||SYS!=='rup')return;if(t.dataset.rn)rRender()});
+window.rupRefresh=()=>{if(rc)rRender()};
 window.rupPC={id:'rup',key:'fc_pcdock_rup',on:()=>typeof SYS!=='undefined'&&SYS==='rup'&&!!rc,tabs:()=>RTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
  names:{geral:'Geral',per:'Perícias',com:'Combate',hab:'Habilidades',mag:'Rituais',itn:'Itens',not:'Notas'},
  body:k=>rc?rBody(k,rc,rupCalc(rc)):''};
 window.rupView=(cp,keep)=>{rc=rupFix(cp);if(!keep)RT='geral';RARM='';rRender()};
 window.rupSum=c=>{c=rupFix(c);const R=rupCalc(c);return {sis:'rup',n:c.nome||'',jg:c.jogador||'',r:c.origem||'',k:rKn(c).join(' / '),nv:rupLv(c),pv:[R.cur.pv,R.max.pv,0],pm:[R.cur.pm,R.max.pm,0],df:R.df,san:[R.cur.san,R.max.san],pe:[R.cur.pe,R.max.pe],cd:(c.cond||[]).map(n=>[n,'-']),gx:(()=>{const t=k=>R.sk[k]?(R.sk[k].t>=0?'+':'−')+Math.abs(R.sk[k].t):'—';return [['Fort',t('fortitude')],['Ref',t('reflexos')],['Von',t('vontade')],['Perc',t('percepcao')],['Inic',t('iniciativa')]]})()}};
 window.rupHome=rupHome;window.rupBack=rupBack;window.rupSheetOpen=()=>!!rc;window.rupReset=()=>{rc=null};window.rupCur=()=>rc;
-window.RUPDBG={get c(){return rc},get t(){return RT},calc:c=>rupCalc(c||rc),fix:rupFix};
+window.RUPDBG={get c(){return rc},get t(){return RT},calc:c=>rupCalc(c||rc),fix:rupFix,get D(){return RUPD},
+ pick:(t,a,d,o)=>{RP=Object.assign({t,q:'',ki:-1,i:-1,j:0,src:'x',kind:'',draft:null},o||{});rPopAct(a,{dataset:d||{}})}};
 })();
 // ===== A RUPTURA (fim) =====
 ;FCM.ok('rup');

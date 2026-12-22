@@ -492,7 +492,8 @@ window.clPC={id:'cl',key:'fc_pcdock_cl',on:()=>typeof SYS!=='undefined'&&SYS==='
  body:k=>clc?clBody(k,clc,clCalc(clc)):''};
 window.clHome=clHome;window.clBack=clBack;
 window.clSheetOpen=()=>!!clc;window.clReset=()=>{clc=null};window.clCur=()=>clc;
-window.CLDBG={get c(){return clc},get t(){return CLT},calc:c=>clCalc(c||clc)};
+window.CLDBG={get c(){return clc},get t(){return CLT},calc:c=>clCalc(c||clc),get D(){return CLD},
+ pick:(t,a,d,o)=>{CLP={t,i:o&&o.i!=null?+o.i:-1,q:'',tab:''};clPopAct(a,{dataset:d||{}})}};
 })();
 // ===== CLARISSIMA LUCEAT (fim) =====
 ;FCM.ok('cl');

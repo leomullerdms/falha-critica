@@ -503,7 +503,8 @@ window.rupPC={id:'rup',key:'fc_pcdock_rup',on:()=>typeof SYS!=='undefined'&&SYS=
 window.rupView=(cp,keep)=>{rc=rupFix(cp);if(!keep)RT='geral';RARM='';rRender()};
 window.rupSum=c=>{c=rupFix(c);const R=rupCalc(c);return {sis:'rup',n:c.nome||'',jg:c.jogador||'',r:c.origem||'',k:rKn(c).join(' / '),nv:rupLv(c),pv:[R.cur.pv,R.max.pv,0],pm:[R.cur.pm,R.max.pm,0],df:R.df,san:[R.cur.san,R.max.san],pe:[R.cur.pe,R.max.pe],cd:(c.cond||[]).map(n=>[n,'-']),gx:(()=>{const t=k=>R.sk[k]?(R.sk[k].t>=0?'+':'−')+Math.abs(R.sk[k].t):'—';return [['Fort',t('fortitude')],['Ref',t('reflexos')],['Von',t('vontade')],['Perc',t('percepcao')],['Inic',t('iniciativa')]]})()}};
 window.rupHome=rupHome;window.rupBack=rupBack;window.rupSheetOpen=()=>!!rc;window.rupReset=()=>{rc=null};window.rupCur=()=>rc;
-window.RUPDBG={get c(){return rc},get t(){return RT},calc:c=>rupCalc(c||rc),fix:rupFix};
+window.RUPDBG={get c(){return rc},get t(){return RT},calc:c=>rupCalc(c||rc),fix:rupFix,get D(){return RUPD},
+ pick:(t,a,d,o)=>{RP=Object.assign({t,q:'',ki:-1,i:-1,j:0,src:'x',kind:'',draft:null},o||{});rPopAct(a,{dataset:d||{}})}};
 })();
 // ===== A RUPTURA (fim) =====
 ;FCM.ok('rup');

@@ -11,7 +11,7 @@ var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
 function hx(s){var a=new Uint8Array(s.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(s.substr(i*2,2),16);return a}
 function get(){return fetch(U,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;var c=r.clone();try{caches.open('fcx').then(function(k){k.put('fcx.bin',c)})}catch(e){}return r.arrayBuffer()}).catch(function(){return caches.open('fcx').then(function(k){return k.match('fcx.bin')}).then(function(r){if(!r)throw 0;return r.arrayBuffer()})})}
 // tema visual novo (tema.css/tema.js) também na versão do código
-function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=28"><script src="tema.js?v=39"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
+function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=28"><script src="tema.js?v=40"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
 function fail(){try{sessionStorage.setItem('fc_pub','1')}catch(e){}location.reload()}
 function dw(t){window.FC_ONLY=null;document.open();document.write(t);document.close();setTimeout(function(){try{['icon','apple-touch-icon'].forEach(function(r){var l=document.querySelector('link[rel="'+r+'"]');if(l){var c=l.cloneNode();l.parentNode.removeChild(l);document.head.appendChild(c)}})}catch(e){}},60)}
 function viaSW(t){try{sessionStorage.setItem('fc_swt',String(tries+1))}catch(e){}
@@ -2199,7 +2199,7 @@ nav:has(button:nth-child(7)) button{flex:1 0 auto;font-size:12.5px;letter-spacin
 .eqcu .eqcd{flex-basis:100%;margin-top:4px}
 .eqcu .eqcd>summary{font-size:13px;color:var(--mut);cursor:pointer;overflow-wrap:anywhere}
 .eqcu .eqcd textarea{width:100%;margin-top:6px}
-</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="tema.css?v=28" as="style"><link rel="preload" href="tema.js?v=39" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
+</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="tema.css?v=28" as="style"><link rel="preload" href="tema.js?v=40" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
 <style>
 #fcsp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 80% at 50% 42%,#2a1858 0%,#140a2e 55%,#07040f 100%);overflow:hidden;cursor:pointer;transition:opacity .45s ease,visibility .45s}
 #fcsp.out{opacity:0;visibility:hidden}
@@ -2231,7 +2231,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'28d2af0350',ij:'4832b74dbb',op:'768e3ebd46',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'c0f8f14196',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'28d2af0350',ij:'4832b74dbb',op:'768e3ebd46',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -5566,7 +5566,12 @@ window.fcTrash=fcTrash;
 const lxRedraw=()=>{lxPaint();if(!document.querySelector('#app [data-lxf]'))return;const y=scrollY;try{if(SYS===null){if(typeof hub==='function')hub()}else{const s=SYSTEMS.find(x=>x.id===SYS);if(s)s.abrir()}}catch(e){}scrollTo(0,y)};
 const lxRestore=id=>{const L=lxAll(),x=L.find(q=>q.c.id===id);if(!x)return;let c=x.c;
  if(db.some(q=>q.id===c.id))c=Object.assign({},c,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)});
- db.splice(Math.max(0,Math.min(+x.i||0,db.length)),0,c);save();lxSet(L.filter(q=>q!==x));lxBarX();lxRedraw();toast('“'+(c.nome||'Sem nome')+'” voltou para as suas fichas')};
+ if(c.sis==='cs')lxCsVolta(c.csid);db.splice(Math.max(0,Math.min(+x.i||0,db.length)),0,c);save();lxSet(L.filter(q=>q!==x));lxBarX();lxRedraw();if(c.sis==='cs'&&window.csReload)csReload();toast('“'+(c.nome||'Sem nome')+'” voltou para as suas fichas')};
+// sistema da comunidade apagado junto com as fichas dele: fica guardado enquanto elas estão na lixeira e volta com a primeira que voltar
+const LXC_K='fc_cs_lx',lxCsL=()=>{let o;try{o=JSON.parse(localStorage.getItem(LXC_K)||'{}')||{}}catch(e){o={}}const lim=Date.now()-LX_D*864e5;Object.keys(o).forEach(k=>{if(!(o[k]&&o[k].s&&o[k].t>lim))delete o[k]});return o};
+const lxCsG=o=>{try{if(Object.keys(o).length)localStorage.setItem(LXC_K,JSON.stringify(o));else localStorage.removeItem(LXC_K)}catch(e){}};
+window.lxCsPoe=s=>{const o=lxCsL();o[s.id]={t:Date.now(),s};lxCsG(o)};
+const lxCsVolta=id=>{const g=lxCsL(),x=g[id];if(!x)return;try{const o=JSON.parse(localStorage.getItem('fc_cs')||'{}');o.l=Array.isArray(o.l)?o.l:[];if(!o.l.some(s=>s.id===id)){x.s.u=Date.now();o.l.unshift(x.s);if(o.del)delete o.del[id];localStorage.setItem('fc_cs',JSON.stringify(o))}delete g[id];lxCsG(g)}catch(e){}};
 const lxDrop=id=>{lxSet(lxAll().filter(q=>q.c.id!==id));lxRedraw()};
 // aviso com "Desfazer" logo depois de apagar
 let lxBT=0;
@@ -7242,9 +7247,10 @@ const SD={
   cats:['Habilidade de classe','Habilidade de subclasse','Habilidade de origem','Outro']},
  cl:{n:'Clarissima Luceat',ab:'CL',rit:'Magia',rits:'Magias',nd:'Nível de ameaça',lvl:'nível',cost:'mp',tr:0,mg:0,mu:0,desl:0,
   cats:['Habilidade de classe','Habilidade de subclasse','Habilidade de origem','Outro']},
- // D&D 5e: por enquanto a Biblioteca só guarda fichas baixadas da Comunidade (fo = só fichas)
+ // D&D 5e, Império de Jade, Vampiro, Runarcana, Fabula Ultima e OP RPG: a Biblioteca só guarda fichas baixadas da Comunidade ou recebidas de alguém (fo = só fichas)
  dnd:{n:'D&D 5e',ab:'D&D',rit:'Magia',rits:'Magias',nd:'ND',lvl:'nível',cost:'pv',tr:1,mg:0,mu:0,desl:1,fo:1,
   cats:['Outro']}};
+[['ij','Império de Jade','IJ'],['vm','Vampiro: A Máscara','VAM'],['rn','Runarcana','RN'],['fu','Fabula Ultima','FU'],['opr','OP RPG','OPR']].forEach(([k,n,ab])=>{SD[k]=Object.assign({},SD.dnd,{n,ab})});
 const sysOn=()=>{try{return (typeof SYSTEMS!=='undefined'?SYSTEMS:[]).map(s=>s.id).filter(id=>SD[id])}catch(e){return Object.keys(SD)}};
 // sistemas que aparecem na Biblioteca (prateleiras e "Para qual sistema?"). A Ruptura saiu da Biblioteca:
 // o que já foi criado para ela continua guardado e nas fichas, só não aparece mais aqui.
@@ -7396,6 +7402,8 @@ const blank=(s,k)=>{const o={id:uid(),sis:s,k,n:'',d:'',u:0,fx:[],uso:[]};
  return o};
 const app=()=>document.getElementById('app');
 window.hbHome=keep=>{if(!keep){HS.v='list';HS.e=null;HS.ss=''}render()};
+// abre um homebrew direto (a publicação da própria pessoa, na Comunidade)
+window.hbAbrir=id=>{const h=get(id);if(!h)return;FCM.go(h.sis,()=>{HS.ss=h.sis;HS.q='';HS.dirty=false;HS.fxp=false;HS.e=h.k==='ficha'?h:JSON.parse(JSON.stringify(h));HS.v=h.k==='ficha'?'fv':'ed';render();window.scrollTo(0,0)})};
 window.hbBack=()=>{if(HS.v==='ed'&&HS.dirty&&!HS.arm){HS.arm=true;toast('Há mudanças sem salvar. Toque em voltar de novo para sair sem salvar.');setTimeout(()=>{HS.arm=false},4000);return}
  HS.arm=false;if(HS.v==='list'){if(typeof goHub==='function')goHub();return}
  const back=HS.v==='ed'||HS.v==='fv'?(HS.ss?'sys':'list'):HS.v==='new2'?'new1':HS.v==='sys'?'list':'list';
@@ -7423,7 +7431,7 @@ function listH(){const on=hbOn(),all=HB.l.filter(h=>on.includes(h.sis));
  ${all.length?'':`<div class="hbsteps"><div><i>1</i><span>Abra um sistema</span></div><div><i>2</i><span>Toque em “Criar” na seção que quiser e marque os efeitos</span></div><div><i>3</i><span>Na ficha, adicione pelo botão “homebrew”</span></div></div>`}</div>`}
 // um sistema: seções por tipo, cada uma com o seu botão de criar
 function sysH(){const s=HS.ss,L=HB.l.filter(h=>h.sis===s&&match(h)),kk=HS.fk||'';
- const hasF=SD[s].fo||HB.l.some(h=>h.sis===s&&h.k==='ficha');if(SD[s].fo){const X=L.filter(h=>h.k==='ficha');return `<div class="hbw"><section class="hbsect"><div class="hbsth"><i class="hb-ficha" aria-hidden="true">${ICON.ficha||'☰'}</i><div><b>Fichas</b><small>Baixadas da Comunidade. Toque para usar uma como ficha sua.</small></div></div>${X.length?X.map(cardH).join(''):'<p class="mut">Nenhuma ainda. Baixe fichas de D&D 5e na Comunidade e elas aparecem aqui.</p>'}</section></div>`}const secs=(hasF?['ficha']:[]).concat(['cls'],window.hbCK&&hbCK[s]&&hbCK[s].tri?['tri']:[],window.hbCK&&hbCK[s]&&hbCK[s].raca?['raca']:[],window.hbCK&&hbCK[s]&&hbCK[s].ori?['ori']:[],window.hbCK&&hbCK[s]&&hbCK[s].regra?['regra']:[],['pod','rit','item','cri']).filter(k=>!kk||kk===k);
+ const hasF=SD[s].fo||HB.l.some(h=>h.sis===s&&h.k==='ficha');if(SD[s].fo){const X=L.filter(h=>h.k==='ficha');return `<div class="hbw"><section class="hbsect"><div class="hbsth"><i class="hb-ficha" aria-hidden="true">${ICON.ficha||'☰'}</i><div><b>Fichas</b><small>Baixadas da Comunidade. Toque para usar uma como ficha sua.</small></div></div>${X.length?X.map(cardH).join(''):'<p class="mut">Nenhuma ainda. Baixe fichas de ${E(SD[s].n)} na Comunidade e elas aparecem aqui.</p>'}</section></div>`}const secs=(hasF?['ficha']:[]).concat(['cls'],window.hbCK&&hbCK[s]&&hbCK[s].tri?['tri']:[],window.hbCK&&hbCK[s]&&hbCK[s].raca?['raca']:[],window.hbCK&&hbCK[s]&&hbCK[s].ori?['ori']:[],window.hbCK&&hbCK[s]&&hbCK[s].regra?['regra']:[],['pod','rit','item','cri']).filter(k=>!kk||kk===k);
  return `<div class="hbw"><input id="hbq" type="search" class="hbq" placeholder="Buscar em ${E(SD[s].n)}" value="${E(HS.q)}" autocomplete="off">
  ${chips('fk',[['','Tudo']].concat(hasF?[['ficha','Fichas']]:[]).concat([['cls','Classes']],window.hbCK&&hbCK[s]&&hbCK[s].tri?[['tri',kindPl('tri',s)]]:[],window.hbCK&&hbCK[s]&&hbCK[s].raca?[['raca','Raças']]:[],window.hbCK&&hbCK[s]&&hbCK[s].ori?[['ori','Origens']]:[],window.hbCK&&hbCK[s]&&hbCK[s].regra?[['regra','Regras da casa']]:[]).concat([['pod','Poderes'],['rit',SD[s].rits],['item','Itens'],['cri','Criaturas']]),kk)}
  ${secs.map(k=>{const X=L.filter(h=>h.k===k);return `<section class="hbsect"><div class="hbsth"><i class="hb-${k}" aria-hidden="true">${ICON[k]}</i><div><b>${E(kindPl(k,s))}</b><small>${E(k==='ficha'?'Baixadas da Comunidade. Toque para usar uma como ficha sua.':KD(s)[k])}</small></div></div>
@@ -8048,11 +8056,13 @@ function prevH(x){const o=parse(x);if(!o)return '';
  const h=o;if(['cls','tri','raca','ori','regra'].includes(h.k)&&window.hbClsPrev)return hbClsPrev(h).replace(/<div class="hb(miss|ok)">[^<]*<\/div>/,'');const tx=window.fcHB&&fcHB.txt?f=>fcHB.txt(h.sis,f):f=>f.t;
  if(h.k==='cri')return `<div class="hbpv"><div>PV ${E(h.pv)} · Defesa ${E(h.def)} · ${E((window.fcHB&&fcHB.sys[h.sis]||{}).nd||'ND')} ${E(h.nd)}</div>${(h.ak||[]).filter(a=>a.n).map(a=>`<div>${E(a.n)} ${E(a.b>=0?'+'+a.b:a.b)} (${E(a.dm||'')})</div>`).join('')}${(h.hab||[]).filter(a=>a.n).map(a=>`<div><b>${E(a.n)}.</b> ${E(a.d||'')}</div>`).join('')}</div>`;
  return `<div class="hbpv">${h.d?`<p>${E(h.d)}</p>`:''}${(h.fx||[]).length?`<ul class="hbfx">${h.fx.map(f=>`<li>${E(tx(f))}</li>`).join('')}</ul>`:''}${(h.uso||[]).length?`<div class="hbab">${h.uso.map(u=>`<span class="rbtn">${E(u.n||'Usar')}</span>`).join('')}</div>`:''}</div>`}
-function detH(){const x=CS.det,u=me(),mine=u&&x.uid===u.uid,adm=C()&&C().adm&&C().adm();
+// publicação da própria pessoa: o original dela (sistema ou homebrew), se estiver neste aparelho
+const meuAqui=x=>{const u=me();if(!u||x.uid!==u.uid||x.t==='ficha')return null;const id=x.id.split('_').slice(1).join('_');return x.k==='sis'?csL().find(s=>s.id===id&&(!s.src||s.src===x.id))||null:window.fcHB&&fcHB.get(id)||null};
+function detH(){const x=CS.det,u=me(),mine=u&&x.uid===u.uid,adm=C()&&C().adm&&C().adm(),meu=meuAqui(x);
  return `<div class="hbw"><div class="hbedh"><span class="hbtag">${E((SN[x.sis]||[''])[0])}</span><span class="hbtag">${E(KN[x.k]||'')}</span>${x.pin?'<span class="hbtag cmrv">Oficial</span>':`<span class="hbtag">${x.dl||0} downloads</span>${x.rv?'<span class="hbtag cmrv">✓ Aprovado</span>':'<span class="hbtag cmnrv">Não revisado</span>'}`}</div>
  <p class="mut cmby">${x.pin?'':window.FCP?FCP.av(x.uid,null,26):''}<span>Por ${x.pin?`<b>${E(x.au)}</b> · <b class="cmofb">Criador do app</b>`:`<button type="button" class="cmau" data-cmu="prof" data-uid="${E(x.uid)}">${E(au(x))}</button>`} · ${E(dt(x.u||x.c))}</span></p>${x.d?`<p class="cmd">${E(x.d)}</p>`:''}
  <section class="box hbsec"><span class="lb ct">O que vem</span>${prevH(x)}</section>
- <div class="hbsave"><button type="button" class="btn r" data-cmu="dl">${x.k==='sis'?'Baixar sistema':x.sis==='cs'?'Baixar ficha':'Baixar para os Homebrews'}</button>${CS.csOpen&&CS.csOpen[0]===x.id?'<button type="button" class="btn r" data-cmu="csopen">Abrir o sistema</button>':''}
+ <div class="hbsave"><button type="button" class="btn r" data-cmu="${meu?'meu':'dl'}">${meu?(x.k==='sis'?'Abrir o meu sistema':'Abrir nos Homebrews'):mine&&x.t!=='ficha'?'Trazer de volta para este aparelho':x.k==='sis'?'Baixar sistema':x.sis==='cs'?'Baixar ficha':'Baixar para os Homebrews'}</button>${!meu&&CS.csOpen&&CS.csOpen[0]===x.id?'<button type="button" class="btn r" data-cmu="csopen">Abrir o sistema</button>':''}
  ${x.pin?'':mine?`<button type="button" class="btn" data-cmu="upd">Atualizar com a versão atual</button><button type="button" class="btn hbdel" data-cmu="del">Remover da comunidade</button>${adm?`<button type="button" class="btn" data-cmu="rvok">${x.rv?'Tirar a aprovação':'✓ Aprovar'}</button>`:''}`:adm?'':`<button type="button" class="btn" data-cmu="rep">Denunciar</button>`}${adm&&!mine&&!x.pin?`<button type="button" class="btn r" data-cmu="rvok">${x.rv?'Tirar a aprovação':'✓ Aprovar'}</button><button type="button" class="btn hbdel" data-cmu="del">${x.rv?'Remover da comunidade':'Rejeitar (sai da comunidade)'}</button>`:''}</div></div>`}
 // ---------- publicar ----------
 async function chkBan(){const u=me();if(!u){CS.ban=null;return}try{const a=await api();CS.ban=a.banGet?await a.banGet(u.uid):null}catch(e){CS.ban=null}CS.banU=u.uid}
@@ -8093,13 +8103,13 @@ async function publish(){const u=me(),P=CS.pub;if(!u||!P||!P.sel)return;const n=
 // baixar
 async function download(x){const o=parse(x);if(!o){toast('Arquivo com defeito');return}
  if(x.k==='sis'||x.sis==='cs'){try{await FCM.need('cs')}catch(e){toast('Não deu para baixar agora. Confira a internet.');return}
-  if(x.k==='sis'){const r=csInstall(o,x);CS.csOpen=[x.id,r.id];toast(r.had?'Sistema atualizado para a versão nova':'Sistema baixado. Ele fica em Sistemas da comunidade.')}
+  if(x.k==='sis'){const r=csInstall(o,x);CS.csOpen=[x.id,r.id];toast(r.meu?'Este sistema é seu e já está neste aparelho':me()&&x.uid===me().uid?'O seu sistema está de volta neste aparelho':r.had?r.novo?'Sistema atualizado para a versão nova':'Você já tem a versão mais nova deste sistema':'Sistema baixado. Ele fica em Sistemas da comunidade.')}
   else{const r=csInstallFicha(o,x);if(!r){toast('Essa ficha veio sem o sistema dela');return}CS.csOpen=[x.id,r];toast('Ficha baixada para '+((csG(r)||{}).n||'o sistema'))}
   render()}
  else if(x.t==='ficha'){const f=o.f||{};f.id=uid();if(!f.sis&&x.sis!=='t20')f.sis=x.sis;delete f.hbu;
   if(window.fcHB&&fcHB.addMany)fcHB.addMany(o.hb||[],x.id);
   const n=window.fcHB?fcHB.addFicha(x.sis,x.n,x.d,auS(x),{f,hb:(o.hb||[]).map(h=>h.id)},x.id):0;toast(n?'Foi para os seus Homebrews, em '+SN[x.sis][0]+' › Fichas':'Já está nos seus Homebrews')}
- else{if(!window.fcHB||!fcHB.addMany){toast('Homebrews indisponíveis');return}const n=fcHB.addMany([o],x.id,true);toast(n?'Foi para os seus Homebrews, em '+SN[x.sis][0]:'Já está nos seus Homebrews')}
+ else{if(!window.fcHB||!fcHB.addMany){toast('Homebrews indisponíveis');return}const n=fcHB.addMany([o],x.id,!(me()&&x.uid===me().uid));toast(n?'Foi para os seus Homebrews, em '+SN[x.sis][0]:'Já está nos seus Homebrews');if(CS.v==='det')render()}
  const u=x.pin?null:me();if(u){try{const a=await api();if(await a.commDl(x.id,u.uid)){x.dl=(x.dl||0)+1;Object.values(CS.data).forEach(L=>(L||[]).forEach(y=>{if(y.id===x.id)y.dl=x.dl}));if(CS.v==='det')render()}}catch(e){}}}
 // ---------- eventos ----------
 document.addEventListener('input',e=>{if(typeof SYS==='undefined'||SYS!=='com')return;if(e.target.id==='cmq'){CS.q=e.target.value;paint()}});
@@ -8121,6 +8131,7 @@ document.addEventListener('click',async e=>{if(typeof SYS==='undefined'||SYS!=='
  if(a==='send'){publish();return}
  const x=CS.det;if(!x)return;
  if(a==='dl'){b.disabled=true;await download(x);b.disabled=false;return}
+ if(a==='meu'){const o=meuAqui(x);if(!o)return;const sis=x.k==='sis';if(sis)try{await FCM.need('cs')}catch(err){toast('Não deu para abrir agora. Confira a internet.');return}openSys(sis?'cs':'hb');setTimeout(()=>{if(sis)csOpenSys(o.id);else hbAbrir(o.id)},380);return}
  if(a==='csopen'){const id=CS.csOpen&&CS.csOpen[1];if(!id)return;openSys('cs');setTimeout(()=>{if(window.csOpenSys)csOpenSys(id)},380);return}
  if(a==='upd'){const lid=x.id.split('_').slice(1).join('_');const src=x.t==='ficha'?(db||[]).find(c=>c.id===lid):x.t==='sis'?csG(lid):fcHB.get(lid);if(!src){toast('O original não está mais neste aparelho');return}
   CS.pub={sel:{t:x.t,id:lid,foto:!!(x.t==='ficha'&&src.foto)},n:x.n,d:x.d||'',foto:true};trans(()=>{CS.v='pub';render();window.scrollTo(0,0)},1);return}
@@ -9017,7 +9028,7 @@ const fmt=c=>norm(c).replace(/(.{4})(?=.)/g,'$1-');
 const room=(c,h)=>new window.FCS.Room('SH'+norm(c),h||{});
 const canLink=()=>/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname);
 const link=c=>location.origin+location.pathname+'#receber='+norm(c);
-const SN={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',opr:'OP RPG',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',vm:'Vampiro: A Máscara',rup:'A Ruptura',cl:'Clarissima Luceat'};
+const SN={t20:'Tormenta20',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',opr:'OP RPG',dnd:'D&D 5e',ij:'Império de Jade',fu:'Fabula Ultima',rn:'Runarcana',vm:'Vampiro: A Máscara',rup:'A Ruptura',cl:'Clarissima Luceat',cs:'Sistemas da comunidade'};
 const KN={ficha:'Ficha',cls:'Classe',tri:'Trilha ou subclasse',raca:'Raça',ori:'Origem',regra:'Regra da casa',pod:'Poder',rit:'Ritual ou magia',item:'Item',cri:'Criatura'};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(e){return false}};
 // envios ativos deste aparelho: {code:{n,exp,id}}
@@ -9042,7 +9053,10 @@ const myAu=()=>{try{const u=window.FCCOMM&&FCCOMM.user();const p=u&&window.FCP&&
 function fichaPkg(c,foto){const f=JSON.parse(JSON.stringify(c));if(!foto)delete f.foto;delete f.hbu;
  const ids=new Set((f.hbx||[]).map(x=>x&&x.id).filter(Boolean));['it','wp','inv'].forEach(k=>(f[k]||[]).forEach(i=>{if(i&&i.hb)ids.add(i.hb)}));
  const hb=[...ids].map(id=>window.fcHB&&fcHB.get(id)).filter(Boolean).map(h=>{const o=JSON.parse(JSON.stringify(h));delete o.u;return o});
- const sis=c.sis||'t20';return {k:'share',v:1,t:'ficha',sis,n:c.nome||'Ficha sem nome',d:'',au:myAu(),x:{f,hb:hb.map(h=>h.id)},hb}}
+ const sis=c.sis||'t20',pk={k:'share',v:1,t:'ficha',sis,n:c.nome||'Ficha sem nome',d:'',au:myAu(),x:{f,hb:hb.map(h=>h.id)},hb};
+ // ficha de um sistema da comunidade: o sistema vai junto, senão quem recebe não tem como abrir
+ if(sis==='cs'){const S=window.csPack&&csPack(c.csid);if(S)pk.cs=Object.assign(S,{au:(csGet(c.csid)||{}).au||pk.au||''})}
+ return pk}
 window.shareSendFicha=id=>{const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===id);if(!c){toast('Não encontrei a ficha');return}
  const o=ld(),key='f:'+id;let code=Object.keys(o).find(k=>o[k].id===key&&Date.now()<o[k].exp);
  let pk=fichaPkg(c,true),js=JSON.stringify(pk),semFoto=false;if(js.length>900000&&c.foto){pk=fichaPkg(c,false);js=JSON.stringify(pk);semFoto=true}
@@ -9101,9 +9115,10 @@ function got(o){RR.got=o;clearTimeout(RR.t);const out=document.getElementById('s
  if(!on.includes(o.sis)){out.innerHTML=`<p class="mut shm">Isso é de ${E(SN[o.sis]||o.sis)}, que não está disponível neste app.</p>`;return}
  const it=o.t==='ficha'?{k:'ficha'}:o.item||{};
  const ff=o.t==='ficha'&&o.x&&o.x.f||null,bits=ff&&window.comFSum?(()=>{try{return comFSum(o.sis,ff).filter(Boolean)}catch(e){return []}})():[];
- out.innerHTML=`<div class="hbpv shpv">${ff&&ff.foto?`<img class="cmft" src="${E(ff.foto)}" alt="">`:''}<b>${E(o.n)}</b><div class="mut">${E(SN[o.sis])} · ${E(KN[it.k]||'')}${o.au?' · de '+E(o.au):''}</div>${bits.map(b=>`<div class="mut">${E(b)}</div>`).join('')}${o.d?`<p>${E(o.d)}</p>`:''}${it.fx&&it.fx.length&&window.fcHB?`<ul class="hbfx">${it.fx.map(f=>`<li>${E(fcHB.txt(o.sis,f))}</li>`).join('')}</ul>`:''}${(o.hb||[]).length?`<p class="mut">Vem com ${o.hb.length} homebrew${o.hb.length>1?'s':''} que a ficha usa.</p>`:''}</div>
- <div class="hbsave">${ff?'<button type="button" class="btn r" data-shk="use">Usar como ficha minha</button><button type="button" class="btn" data-shk="1">Só guardar nos Homebrews</button>':'<button type="button" class="btn r" data-shk="1">Guardar nos Homebrews</button>'}</div>${ff?'<p class="mut">Usar cria uma cópia na sua lista de fichas. A cópia também fica guardada nos Homebrews.</p>':''}`}
+ out.innerHTML=`<div class="hbpv shpv">${ff&&ff.foto?`<img class="cmft" src="${E(ff.foto)}" alt="">`:''}<b>${E(o.n)}</b><div class="mut">${E(o.cs&&o.cs.n||SN[o.sis])} · ${E(KN[it.k]||'')}${o.au?' · de '+E(o.au):''}</div>${bits.map(b=>`<div class="mut">${E(b)}</div>`).join('')}${o.d?`<p>${E(o.d)}</p>`:''}${it.fx&&it.fx.length&&window.fcHB?`<ul class="hbfx">${it.fx.map(f=>`<li>${E(fcHB.txt(o.sis,f))}</li>`).join('')}</ul>`:''}${(o.hb||[]).length?`<p class="mut">Vem com ${o.hb.length} homebrew${o.hb.length>1?'s':''} que a ficha usa.</p>`:''}</div>
+ <div class="hbsave">${o.sis==='cs'?'<button type="button" class="btn r" data-shk="use">Usar como ficha minha</button>':ff?'<button type="button" class="btn r" data-shk="use">Usar como ficha minha</button><button type="button" class="btn" data-shk="1">Só guardar nos Homebrews</button>':'<button type="button" class="btn r" data-shk="1">Guardar nos Homebrews</button>'}</div>${o.sis==='cs'?'<p class="mut">O sistema da ficha vem junto e fica em Sistemas da comunidade.</p>':ff?'<p class="mut">Usar cria uma cópia na sua lista de fichas. A cópia também fica guardada nos Homebrews.</p>':''}`}
 function keep(use){const o=RR&&RR.got;if(!o||!window.fcHB)return;const src='sh:'+RR.code;let n=0;
+ if(o.sis==='cs'){const f=o.x&&o.x.f;if(!f)return;FCM.need('cs').then(()=>{const id=csInstallFicha({f,cs:o.cs},{id:src,au:o.au,u:Date.now()});if(!id){toast('Essa ficha veio sem o sistema dela');return}closeM();toast('Ficha criada em '+((csGet(id)||{}).n||'Sistemas da comunidade'));if(SYS==='cs')csReload();else if(SYS===null&&typeof hub==='function')hub()}).catch(()=>toast('Não deu para guardar agora. Confira a internet.'));return}
  if(o.t==='ficha'){fcHB.addMany(o.hb||[],src);n=fcHB.addFicha(o.sis,o.n,o.d,o.au,o.x,src)}else n=fcHB.addMany([o.item],src,true);
  if(use&&o.t==='ficha'&&o.x&&o.x.f&&typeof db!=='undefined'){const f=JSON.parse(JSON.stringify(o.x.f));f.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);if(!f.sis&&o.sis!=='t20')f.sis=o.sis;delete f.hbu;db.unshift(f);try{save()}catch(e){}
   closeM();toast('Ficha criada na sua lista de '+SN[o.sis]);try{if(typeof SYS!=='undefined'&&SYS==='hb'&&window.hbHome)hbHome(true)}catch(e){}return}
@@ -15389,10 +15404,11 @@ table{border-collapse:collapse;width:100%;font-size:9pt}td,th{border-bottom:1px 
 .ft{margin-top:10px;border-top:1px solid #c9c1b6;padding-top:4px;font-size:7.5pt;color:#8a8279;text-align:center}
 @media print{.tab{break-before:auto}}`;
 function pageHtml(){const {f,S,tabs,off}=FP,nm=f.nome||'Sem nome',jg=f.jogador||f.player||'';
- const sub=[NMS[S]||S,jg?'Jogador: '+jg:'',f.nivel?'Nível '+f.nivel:''].filter(Boolean).join(' · ');
+ const sn=S==='cs'&&window.csName?csName(f):NMS[S];
+ const sub=[sn||S,jg?'Jogador: '+jg:'',f.nivel?'Nível '+f.nivel:''].filter(Boolean).join(' · ');
  const ph=f.foto&&/^(data:image\/|https:)/.test(f.foto)?`<img src="${E(f.foto)}" alt="">`:E((nm.trim()[0]||'?').toUpperCase());
  const d=new Date().toLocaleDateString('pt-BR');
- return `<style>${CSS}</style><header class="hd"><div class="ph">${ph}</div><div class="nm"><h1>${E(nm)}</h1><div class="sub">${E(sub)}</div></div><div class="lg">Falha Crítica<small>Ficha de ${E(NMS[S]||'RPG')}</small></div></header>`+
+ return `<style>${CSS}</style><header class="hd"><div class="ph">${ph}</div><div class="nm"><h1>${E(nm)}</h1><div class="sub">${E(sub)}</div></div><div class="lg">Falha Crítica<small>Ficha de ${E(sn||'RPG')}</small></div></header>`+
   tabs.filter(t=>!off.has(t.k)).map(t=>`<div class="tab"><h2>${E(t.l)}</h2><div class="cols">${t.h}</div></div>`).join('')+
   `<div class="ft">Ficha gerada pelo Falha Crítica em ${d}</div>`}
 function paint(){const pg=document.querySelector('#fpov .fppg');if(!pg)return;const sr=pg.shadowRoot||pg.attachShadow({mode:'open'});
@@ -15401,7 +15417,7 @@ function fit(){const pg=document.querySelector('#fpov .fppg');if(!pg)return;cons
 function opts(){const o=document.querySelector('#fpov .fpop');if(!o)return;
  o.innerHTML=`<div class="fpch">${FP.tabs.map(t=>`<button type="button" data-fpt="${E(t.k)}" class="${FP.off.has(t.k)?'':'on'}" aria-pressed="${!FP.off.has(t.k)}">${E(t.l)}</button>`).join('')}</div><button type="button" class="fpds${FP.desc?' on':''}" data-fp="d" aria-pressed="${FP.desc}"><i aria-hidden="true"></i>Textos completos de poderes e habilidades</button>`}
 function close(){const o=document.getElementById('fpov');if(o)o.remove();R.classList.remove('fpon');FP=null;window.removeEventListener('resize',fit)}
-const ficha=()=>{try{const S=sysNow(),G={t20:()=>typeof cur!=='undefined'&&cur,op:window.opCur,fm:window.fmCur,opr:window.oprCur,dnd:window.dndCur,ij:window.ijCur,fu:window.fuCur,rn:window.rnCur,vm:window.vmCur,rup:window.rupCur,cl:window.clCur}[S];return G&&G()||null}catch(e){return null}};
+const ficha=()=>{try{const S=sysNow(),G={t20:()=>typeof cur!=='undefined'&&cur,op:window.opCur,fm:window.fmCur,opr:window.oprCur,dnd:window.dndCur,ij:window.ijCur,fu:window.fuCur,rn:window.rnCur,vm:window.vmCur,rup:window.rupCur,cl:window.clCur,cs:window.csCur}[S];return G&&G()||null}catch(e){return null}};
 async function open(){const f=ficha();if(!f){toast('Abra uma ficha primeiro');return}const S=sysNow();
  close();T0=Date.now();const o=document.createElement('div');o.id='fpov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Ficha para imprimir');
  o.innerHTML=`<div class="fptb"><button type="button" class="fpx" data-fp="x" aria-label="Fechar">‹</button><b>Imprimir ou salvar em PDF</b><button type="button" class="fpgo" data-fp="p">${native()?'Como imprimir':'Imprimir / PDF'}</button></div><div class="fpop"><p class="fpld">Montando a ficha…</p></div><div class="fpwrap"><div class="fppg"></div></div>`;
@@ -16767,4 +16783,4 @@ if(WANT==='vazio'){
 })();
 // ===== MIGRAÇÃO DO ENDEREÇO ANTIGO (fim) =====
 hub();
-</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=28"><script src="tema.js?v=39"></script><script src="doacoes.js?v=7"></script></body></html>
+</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=28"><script src="tema.js?v=40"></script><script src="doacoes.js?v=7"></script></body></html>

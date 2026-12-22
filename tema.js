@@ -48,10 +48,13 @@ setInterval(()=>{const c=G('cur');const id=c&&c.id;if(id&&id!==lastCur){lastCur=
 
 const SYS=()=>G('SYSTEMS')||[];
 const sysOf=c=>c&&c.sis?c.sis:'t20';
+// nome do sistema da comunidade de uma ficha (cada sistema criado tem o seu)
+const csNome=c=>{try{const o=JSON.parse(localStorage.getItem('fc_cs')||'{}'),s=(o.l||[]).find(x=>x.id===c.csid);return s&&s.n||''}catch(e){return ''}};
 const sysName=id=>{const s=SYS().find(x=>x.id===id);return s?s.nome:({t20:'Tormenta20',dnd:'D&D 5e',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',cl:'Clarissima Luceat',rup:'A Ruptura',opr:'OP RPG'}[id]||id)};
 const str=v=>typeof v==='string'?v.trim():'';
 const level=c=>{const n=c.nivel!=null?c.nivel:c.nv;return (typeof n==='number'||(typeof n==='string'&&/^\d+$/.test(n)))&&+n>0?'Nível '+n:''};
-const subOf=c=>[sysName(sysOf(c)),[str(c.classe),level(c)].filter(Boolean).join(' ')].filter(Boolean).join(' • ');
+const sysDe=c=>sysOf(c)==='cs'&&csNome(c)||sysName(sysOf(c));
+const subOf=c=>[sysDe(c),[str(c.classe),level(c)].filter(Boolean).join(' ')].filter(Boolean).join(' • ');
 const visible=c=>{const id=sysOf(c);return SYS().some(s=>s.id===id&&!s.menu&&!s.lock)};
 function recentes(all){const db=(G('db')||[]).filter(c=>c&&c.id&&visible(c));const r=rec();
  const idx=new Map(db.map((c,i)=>[c.id,i]));
@@ -59,8 +62,9 @@ function recentes(all){const db=(G('db')||[]).filter(c=>c&&c.id&&visible(c));con
  return {L:all?L:L.slice(0,3),n:db.length}}
 
 // abre uma ficha a partir da tela inicial: entra no sistema e toca no card dela
-function abrirFicha(c){const os=G('openSys');if(!os)return;os(sysOf(c));let t=0;
- const tk=()=>{const el=[...D.querySelectorAll('#app .card[data-open],#app .card[data-id]')].find(e=>(e.dataset.open||e.dataset.id)===c.id);
+function abrirFicha(c){const os=G('openSys');if(!os)return;os(sysOf(c));let t=0;const cs=sysOf(c)==='cs';
+ const tk=()=>{if(cs){if(window.csAbrir&&G('SYS')==='cs'&&D.querySelector('#app .hbw'))window.csAbrir(c.id);else if(++t<60)setTimeout(tk,80);return}
+  const el=[...D.querySelectorAll('#app .card[data-open],#app .card[data-id]')].find(e=>(e.dataset.open||e.dataset.id)===c.id);
   if(el){el.click();return}if(++t<30)setTimeout(tk,80)};setTimeout(tk,120)}
 
 function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id===id);return s&&s.img?s.img:''};const has=id=>S.some(x=>x.id===id);const os=id=>{const o=G('openSys');if(o)o(id)};
@@ -128,7 +132,7 @@ function novaCamp(){const os=G('openSys');if(!os)return;if(window.gmReset)gmRese
 function dash(){const {L}=recentes(false),c=L[0];const w=D.createElement('section');w.className='fx-dash';const hasS=id=>SYS().some(x=>x.id===id);
  let cont;
  if(c){const s=sysOf(c),nm=str(c.nome)||'Sem nome',im=sysImg(s),lv=level(c),r=rec()[c.id];
-  cont=`<div class="fx-cbody">${im?`<img class="fx-cth" src="${E(im)}" alt="" loading="lazy">`:`<span class="fx-cth fx-ctx">${E(sysSig(s))}</span>`}<div class="fx-cinf"><b>${E(nm)}</b><small>${E([sysName(s),lv].filter(Boolean).join(' • '))}</small>`+
+  cont=`<div class="fx-cbody">${im?`<img class="fx-cth" src="${E(im)}" alt="" loading="lazy">`:`<span class="fx-cth fx-ctx">${E(sysSig(s))}</span>`}<div class="fx-cinf"><b>${E(nm)}</b><small>${E([sysDe(c),lv].filter(Boolean).join(' • '))}</small>`+
    `<div class="fx-cmeta">${I1(IC.user,str(c.raca)||str(c.origem))}${I1(IC.crown.replace('<svg','<svg data-x'),str(c.classe))}${r?I1(IC.hist,'Aberta '+ago(r)):''}</div>`+
    `<button type="button" class="fx-ob" data-fxf="${E(c.id)}">Abrir ficha ${IC.r}</button></div></div>`}
  else cont=`<div class="fx-cbody"><span class="fx-cth fx-ctx" aria-hidden="true">${IC.d20}</span><div class="fx-cinf"><b>Nenhuma ficha ainda</b><small>Escolha um sistema e crie a sua primeira ficha.</small><button type="button" class="fx-ob" data-fxq="nova">Criar ficha ${IC.r}</button></div></div>`;
@@ -180,12 +184,12 @@ window.fxView=()=>fxView;
 const fotoOf=c=>c&&typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'';
 function fichasView(){const w=D.createElement('section');w.className='fx-fv';w.dataset.v='fichas';let fs='',q='';
  const draw=()=>{const db=(G('db')||[]).filter(c=>c&&c.id&&visible(c)),r=rec();
-  const L=db.slice().sort((a,b)=>(r[b.id]||0)-(r[a.id]||0)).filter(c=>(!fs||sysOf(c)===fs)&&(!q||norm([c.nome,c.classe,c.raca,sysName(sysOf(c))].join(' ')).includes(norm(q))));
+  const L=db.slice().sort((a,b)=>(r[b.id]||0)-(r[a.id]||0)).filter(c=>(!fs||sysOf(c)===fs)&&(!q||norm([c.nome,c.classe,c.raca,sysDe(c)].join(' ')).includes(norm(q))));
   const ss=[...new Set(db.map(sysOf))];
   w.querySelector('.fx-vc').textContent=db.length?db.length+(db.length>1?' fichas':' ficha'):'';
   w.querySelector('.fx-chips').innerHTML=ss.length>1?[['','Todos'],...ss.map(s=>[s,sysName(s)])].map(([k,l])=>`<button type="button" data-fxfs="${E(k)}" class="${k===fs?'on':''}">${E(l)}</button>`).join(''):'';
   w.querySelector('.fx-fg').innerHTML=L.length?L.map(c=>{const s=sysOf(c),nm=str(c.nome)||'Sem nome',ft=fotoOf(c),im=sysImg(s),lv=level(c);
-   return `<button type="button" class="fx-fk" data-fxf="${E(c.id)}">${ft?`<img class="fx-fkp" src="${E(ft)}" alt="">`:`<span class="fx-fkp fx-fki">${E(nm.charAt(0).toUpperCase())}</span>`}<span class="fx-fkt"><b>${E(nm)}</b><small>${E([sysName(s),lv].filter(Boolean).join(' • '))}</small><span class="fx-cmeta">${I1(IC.user,str(c.raca)||str(c.origem))}${I1(IC.crown,str(c.classe))}${r[c.id]?I1(IC.hist,ago(r[c.id])):''}</span></span>${im?`<img class="fx-fks" src="${E(im)}" alt="" loading="lazy">`:''}</button>`}).join('')
+   return `<button type="button" class="fx-fk" data-fxf="${E(c.id)}">${ft?`<img class="fx-fkp" src="${E(ft)}" alt="">`:`<span class="fx-fkp fx-fki">${E(nm.charAt(0).toUpperCase())}</span>`}<span class="fx-fkt"><b>${E(nm)}</b><small>${E([sysDe(c),lv].filter(Boolean).join(' • '))}</small><span class="fx-cmeta">${I1(IC.user,str(c.raca)||str(c.origem))}${I1(IC.crown,str(c.classe))}${r[c.id]?I1(IC.hist,ago(r[c.id])):''}</span></span>${im?`<img class="fx-fks" src="${E(im)}" alt="" loading="lazy">`:''}</button>`}).join('')
    :`<div class="fx-empty"><b>${db.length?'Nenhuma ficha encontrada':'Nenhuma ficha ainda'}</b>${db.length?'Tente outra busca ou outro sistema.':'Escolha um sistema na Biblioteca e crie a sua primeira ficha.'}</div>`};
  w.innerHTML=`<div class="fx-vh"><div><h2>Minhas fichas</h2><p class="fx-vc"></p></div><button type="button" class="fx-pb" data-fxq="nova">${IC.fplus}Nova ficha</button></div>
   <div class="fx-tools"><label class="fx-sb2">${IC.search}<input type="text" placeholder="Buscar ficha por nome, classe ou raça" aria-label="Buscar ficha"></label><div class="fx-chips" role="group" aria-label="Filtrar por sistema"></div></div><div class="fx-fg"></div>`;
@@ -454,7 +458,7 @@ function openSearch(){if(D.getElementById('fxsch'))return;const m=D.createElemen
  const S=SYS(),has=id=>S.some(x=>x.id===id);
  const telas=[['Início','i',IC.home],['Minhas fichas','f',IC.sheet],['Biblioteca e sistemas','b',IC.book],['Ferramentas','t',IC.tool],has('hb')&&['Homebrews','hb',IC.stack],has('com')&&['Comunidade','c',IC.users],has('mesa')&&['Mesas','me',IC.mesa],has('chat')&&['Chat','ch',IC.chat],has('mapa')&&['Mapas','ma',IC.map],['Mestre','m',IC.crown],has('perfil')&&['Configurações e perfil','pf',IC.gear]].filter(Boolean);
  const draw=()=>{const q=norm(inp.value.trim());const fic=(G('db')||[]).filter(c=>c&&c.id&&visible(c));
-  const F=fic.filter(c=>!q||norm([c.nome,c.classe,c.raca,sysName(sysOf(c))].join(' ')).includes(q)).slice(0,q?30:5).map(c=>({g:'Fichas',ic:IC.sheet,t:str(c.nome)||'Sem nome',s:subOf(c),go:()=>abrirFicha(c)}));
+  const F=fic.filter(c=>!q||norm([c.nome,c.classe,c.raca,sysDe(c)].join(' ')).includes(q)).slice(0,q?30:5).map(c=>({g:'Fichas',ic:IC.sheet,t:str(c.nome)||'Sem nome',s:subOf(c),go:()=>abrirFicha(c)}));
   const Y=S.filter(x=>!x.menu&&!x.lock&&!(x.hid&&x.hid())&&x.img&&(!q||norm(x.nome+' '+(x.sub||'')).includes(q))).slice(0,q?20:0).map(x=>({g:'Sistemas',ic:IC.book,t:x.nome,s:x.sub||'',go:()=>G('openSys')&&G('openSys')(x.id)}));
   const T=telas.filter(([l])=>!q||norm(l).includes(q)).slice(0,q?20:0).map(([l,k,i])=>({g:'Telas',ic:i,t:l,s:'',go:()=>fxNav(k)}));
   R=[...F,...Y,...T];let g='';

@@ -280,7 +280,8 @@ function enhanceHub(g){if(g.dataset.fx)return;g.dataset.fx='1';
   ml.insertAdjacentHTML('beforeend',`<button type="button" class="fx-pen" data-fxsv aria-label="Organizar sistemas" title="Organizar sistemas">${IC_PEN}</button>`);
   const sg=sysSeg(0);if(sg)ml.before(sg)}
  svApply(g);
- g.querySelectorAll(':scope>.card.nov.on,:scope>.bkn').forEach(x=>x.dataset.v='inicio');g.querySelectorAll(':scope>.card.sys.gm').forEach(x=>x.dataset.v='ferr');
+ g.querySelectorAll(':scope>.card.nov.on,:scope>.bkn').forEach(x=>x.dataset.v='inicio');
+ {const cl=g.querySelector(':scope>.cld');if(cl){cl.dataset.v=cl.dataset.st==='in'?'conta':'inicio bib';const wl=g.querySelector(':scope>.fx-wel');if(wl&&cl.dataset.st!=='in')wl.after(cl)}}g.querySelectorAll(':scope>.card.sys.gm').forEach(x=>x.dataset.v='ferr');
  const rd=S.find(x=>x.id==='road');if(rd&&!g.querySelector('.fx-li.road')){const a=D.createElement('button');a.type='button';a.className='fx-li road';a.dataset.fxo='road';
   a.innerHTML=`<i aria-hidden="true">${IC.map}</i><span><b>${E(rd.nome)}</b><small>${E(rd.sub)}</small></span><em aria-hidden="true">›</em>`;a.addEventListener('click',()=>G('openSys')&&G('openSys')('road'));
   const lic=g.querySelector(':scope>.lic-h');if(lic)lic.before(a);else g.appendChild(a)}}

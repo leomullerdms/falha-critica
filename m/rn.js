@@ -24,6 +24,72 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const nUid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
 const nRnd=(f=20)=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return 1+a[0]%f}catch(e){return 1+Math.floor(Math.random()*f)}};
+// ---------- PV a cada nível: média fixa ou rolada no site (com registro para o mestre) ----------
+// Igual em m/dnd.js, m/rn.js e m/fm.js (a primeira parte que abrir define window.FCHP).
+// Cada nível guarda {f: faces, v: valor, w: quando, m: 1 se a ficha estava ligada a uma mesa, o: rolagens refeitas, kd: as duas do Clã Kamo, h: selo}.
+// L = lista de níveis da ficha: {k: id da classe, n: nome, i: nível na classe, f: faces, avg: média, first: 1º nível do personagem, fx: valor fixo do 1º nível}.
+window.FCHP=window.FCHP||(()=>{
+ const E=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+ const seal=(k,i,r)=>hs('fc-pv|'+k+'|'+i+'|'+r.f+'|'+r.v+'|'+r.w+'|'+(r.m?1:0)+'|'+(r.kd||[]).join(',')+'|'+(r.o||[]).map(x=>x.v+':'+x.w).join(','));
+ const fix=c=>{c.hpm=c.hpm==='rol'?'rol':'';if(!c.hpr||typeof c.hpr!=='object'||Array.isArray(c.hpr))c.hpr={};return c};
+ const rec=(c,l)=>{const r=c.hpr&&c.hpr[l.k]&&c.hpr[l.k][l.i];return r&&+r.v>0&&+r.f===l.f?r:null};
+ const ok=(l,r)=>r.h===seal(l.k,l.i,r);
+ const calc=(c,L)=>{fix(c);const rol=c.hpm==='rol';let tot=0,pend=0,done=0;
+  L.forEach(l=>{if(l.first){tot+=l.fx!=null?l.fx:l.f;return}const r=rol&&rec(c,l);if(r){tot+=+r.v;done++}else{tot+=l.avg;if(rol)pend++}});
+  return {tot,pend,done,rol}};
+ const when=w=>{try{return new Date(w).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+ const lab=l=>E(l.n)+' '+l.i+'º';
+ const mesa=c=>{try{const k=window.GMX&&GMX.lkOf&&GMX.lkOf(c.id);return !!(k&&k.code)}catch(e){return false}};
+ const box=(c,L,X,o={})=>{fix(c);const rol=c.hpm==='rol',S=calc(c,L),con=+o.con||0,cs=con?(con>0?' + ':' − ')+Math.abs(con)+' CON':'';
+  const pend=L.filter(l=>!l.first&&!rec(c,l)),saved=L.filter(l=>!l.first&&rec(c,l)).length,nx=pend[0],nAll=Math.min(pend.length,o.kamo?5:10);
+  let h=`<div class="fchp"><label>PV a cada nível depois do 1º</label><div class="yseg" role="group" aria-label="PV a cada nível"><button type="button" ${X}="hpm" data-v="" class="${rol?'':'on'}" aria-pressed="${!rol}">Média fixa</button><button type="button" ${X}="hpm" data-v="rol" class="${rol?'on':''}" aria-pressed="${rol}">Rolar no site</button></div>`;
+  if(rol){h+=pend.length?`<p class="fchp-st fchp-w">Falta${pend.length>1?'m':''} <b>${pend.length}</b> ${pend.length>1?'níveis':'nível'} para rolar. Até rolar, ${pend.length>1?'eles contam':'ele conta'} a média.</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn r" ${X}="hpr">🎲 Rolar ${lab(nx)} nível (d${nx.f})</button>${pend.length>1?`<button type="button" class="btn" ${X}="hpa">Rolar ${nAll===pend.length?'todos os '+pend.length:'os próximos '+nAll}</button>`:''}</div>`
+   :`<p class="fchp-st fchp-ok">✓ Todos os níveis foram rolados aqui no site.</p>`;
+   h+=`<p class="ytip">O site rola o dado, soma o modificador de Constituição sozinho e guarda cada resultado com dia e hora. Não dá para trocar o número: refazer fica marcado no registro. Com a ficha ligada à mesa, a rolagem também chega na hora para o mestre, em Rolagens.${o.kamo?' Clã Kamo: se o dado sair abaixo da média, o site rola de novo e fica com o maior.':''}</p>`}
+  else if(saved)h+=`<p class="ytip">Há ${saved} rolagem${saved>1?'ns':''} guardada${saved>1?'s':''} no registro. Volte para “Rolar no site” para usar.</p>`;
+  if(rol||saved){const rows=L.map(l=>{
+    if(l.first)return `<li><span>${lab(l)} nível</span><span><b>${l.fx!=null?l.fx:l.f}</b> <small>${l.fx!=null?'valor do 1º nível':'máximo do d'+l.f}</small></span></li>`;
+    const r=rec(c,l);if(!r)return `<li class="fchp-p"><span>${lab(l)} nível</span><span>${rol?'<small>falta rolar ·</small> ':''}<b>${l.avg}</b> <small>${rol?'média por enquanto':'média'}</small></span></li>`;
+    const bad=!ok(l,r);
+    return `<li${bad?' class="fchp-bad"':''}><span>${lab(l)} nível</span><span>🎲 <b>${r.v}</b> <small>no d${r.f}${r.kd?' (Clã Kamo: '+r.kd.join(' e ')+')':''}</small></span>
+     ${rol?`<button type="button" class="fchp-x" ${X}="hpx" data-k="${E(l.k)}" data-i="${l.i}">Refazer</button>`:''}
+     <small class="fchp-m">${when(r.w)} · ${r.m?'ficha ligada à mesa':'sem mesa ligada'}${r.o&&r.o.length?' · refeita '+r.o.length+'× (antes: '+r.o.map(x=>x.v).join(', ')+')':''}${bad?' · ⚠ número mudado fora do site':''}</small></li>`}).join('');
+   h+=`<details class="ytoc fchp-log"${o.open?' open':''}><summary>Registro dos PV por nível (${S.done+1} de ${L.length} ${rol?'rolados ou fixos':'guardados'})</summary><ul>${rows}</ul><p class="ytip">Cada nível soma também${cs||' o modificador de CON'} nos PV máximos.</p></details>`}
+  return h+'</div>'};
+ const one=(c,l,o)=>{const f=l.f,a=o.rnd(f);let v=a,kd=null;if(o.kamo&&a<l.avg){const b=o.rnd(f);v=Math.max(a,b);kd=[a,b]}
+  const r={f,v,w:Date.now(),m:mesa(c)?1:0};if(kd)r.kd=kd;return {r,a,kd}};
+ const put=(c,l,r)=>{c.hpr[l.k]=c.hpr[l.k]||{};r.h=seal(l.k,l.i,r);c.hpr[l.k][l.i]=r};
+ // a = ação; el = botão tocado; o = {rnd, con, sys, kamo}. Devolve true quando tratou (a parte salva e redesenha).
+ const act=(c,a,el,L,o)=>{fix(c);const con=+o.con||0,bs=n=>n?(n>0?' + ':' − ')+Math.abs(n):'';
+  if(a==='hpm'){c.hpm=el.dataset.v==='rol'?'rol':'';return true}
+  if(c.hpm!=='rol')return false;
+  const pend=L.filter(l=>!l.first&&!rec(c,l));
+  if(a==='hpr'){const l=pend[0];if(!l)return true;const {r,a:d1,kd}=one(c,l,o);put(c,l,r);
+   if(window.fcRoll)fcRoll({t:'PV do '+l.n+' '+l.i+'º nível',d:kd?[{f:l.f,v:kd[0]},{f:l.f,v:kd[1]}]:[{f:l.f,v:d1}],pick:kd?(kd[1]>kd[0]?1:0):null,b:con,tot:r.v+con,sub:r.v+bs(con),note:'+'+(r.v+con)+' PV máximos'+(kd?' · Clã Kamo: ficou com o maior':''),sys:o.sys});
+   else if(window.toast)toast('PV do nível: '+r.v+bs(con));return true}
+  if(a==='hpa'){const P=pend.slice(0,o.kamo?5:10);if(!P.length)return true;let s=0;const d=[];
+   P.forEach(l=>{const {r}=one(c,l,o);put(c,l,r);s+=r.v;d.push({f:l.f,v:r.v})});
+   const nm=P[0].n===P[P.length-1].n?P[0].n+' '+P[0].i+'º'+(P.length>1?' ao '+P[P.length-1].i+'º':''):P.length+' níveis';
+   if(window.fcRoll)fcRoll({t:'PV · '+nm+' nível',d,b:con*P.length,tot:s+con*P.length,sub:d.map(x=>x.v).join(' + ')+bs(con*P.length),note:'+'+(s+con*P.length)+' PV máximos'+(o.kamo?' · Clã Kamo já aplicado':''),sys:o.sys});return true}
+  if(a==='hpx'){const l=L.find(x=>x.k===el.dataset.k&&x.i===+el.dataset.i),r0=l&&rec(c,l);if(!r0)return true;
+   if(el.dataset.arm!=='1'){el.dataset.arm='1';el.textContent='Tem certeza? Toque de novo';el.classList.add('on');setTimeout(()=>{if(el.isConnected){el.dataset.arm='';el.textContent='Refazer';el.classList.remove('on')}},4000);return 'wait'}
+   const {r,a:d1,kd}=one(c,l,o);r.o=(r0.o||[]).concat([{v:r0.v,w:r0.w}]).slice(-20);put(c,l,r);
+   if(window.fcRoll)fcRoll({t:'PV do '+l.n+' '+l.i+'º nível (refeita)',d:kd?[{f:l.f,v:kd[0]},{f:l.f,v:kd[1]}]:[{f:l.f,v:d1}],pick:kd?(kd[1]>kd[0]?1:0):null,b:con,tot:r.v+con,sub:r.v+bs(con),note:'Antes: '+r0.v+' · fica marcado no registro',sys:o.sys});return true}
+  return false};
+ const st=document.createElement('style');
+ st.textContent=`.fchp{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.fchp .yseg{margin:6px 0 8px}
+.fchp-st{margin:4px 0 8px;font-size:14px}.fchp-w{color:var(--red)}.fchp-ok{color:#2e9d5b;font-weight:700}
+.fchp-log{margin-top:10px}.fchp-log ul{list-style:none;margin:6px 0 0;padding:0}
+.fchp-log li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:7px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.fchp-log li>span:first-child{flex:1;min-width:120px;font-weight:700}.fchp-log li small{color:var(--mut)}
+.fchp-log li.fchp-p{opacity:.7}.fchp-log li.fchp-bad{background:rgba(200,40,40,.08)}.fchp-log li.fchp-bad .fchp-m{color:var(--bad,#c0392b)}
+.fchp-m{flex-basis:100%;font-size:12px}
+.ytoc .fchp-x,.fchp-x{display:inline-block;width:auto;border:1px solid var(--line);border-radius:6px;background:none;padding:3px 8px;font:600 12px var(--text);color:var(--mut);cursor:pointer;margin-left:auto}
+.ytoc .fchp-x.on,.fchp-x.on{color:var(--red);border-color:var(--red)}`;
+ document.head.append(st);
+ return {fix,calc,box,act,rec}})();
 const D=()=>ND;
 const nLoad=()=>{if(ND)return Promise.resolve(ND);if(NLD)return NLD;
  NLD=(async()=>{if(typeof DecompressionStream==='undefined')throw new Error('Este navegador é antigo demais. Atualize o navegador.');
@@ -58,6 +124,8 @@ const nFix=c=>{c.sis='rn';
  if(!Array.isArray(c.runas))c.runas=[];c.runas=c.runas.slice(0,3).map(r=>({n:String(r&&r.n||''),m:Array.isArray(r&&r.m)?[String(r.m[0]||''),String(r.m[1]||'')]:['','']}));
  if(!Array.isArray(c.inv))c.inv=[];c.mo??={};['pc','pp','po','pl'].forEach(k=>{c.mo[k]=nn(c.mo[k])});
  return c};
+// níveis para os PV: o 1º nível do personagem é o máximo do dado; os outros, média ou rolados (FCHP)
+const hpL=c=>{const L=[];c.cls.forEach(x=>{const K=CLS(x.id);if(!K)return;for(let i=1;i<=x.nv;i++)L.push({k:x.id,n:K.n,i,f:K.dv,avg:Math.floor(K.dv/2)+1,first:!L.length})});return L};
 const lvOf=(c,id)=>c.cls.filter(k=>k.id===id).reduce((s,x)=>s+x.nv,0);
 const tot=c=>c.cls.reduce((s,x)=>s+x.nv,0);
 const at=(L,n)=>L?L[cl(n,1,20)-1]:0;
@@ -71,8 +139,9 @@ function nCalc(c){const R={},d=ND;
  R.sv={};AK.forEach(k=>{const st=svs.includes(k),p=st||!!c.svx[k];R.sv[k]={p,st,b:M[k]+(p?R.pb:0)-R.ex}});
  R.sk={};SKL.forEach(([n,a])=>{const s=c.pk[n];R.sk[n]={a,p:s.p,b:M[a]+(s.p===2?2*R.pb:s.p===1?R.pb:0)+s.o-R.ex}});
  // PV: dado máximo no 1º nível, média nos seguintes
- let pv=0,first=true;R.dvs={};
- c.cls.forEach(x=>{const K=CLS(x.id);if(!K)return;R.dvs[K.dv]=(R.dvs[K.dv]||0)+x.nv;for(let i=0;i<x.nv;i++){pv+=(first?K.dv:Math.floor(K.dv/2)+1)+M.con;first=false}});
+ let pv=0;R.dvs={};
+ c.cls.forEach(x=>{const K=CLS(x.id);if(K)R.dvs[K.dv]=(R.dvs[K.dv]||0)+x.nv});
+ R.hpL=hpL(c);R.hp=FCHP.calc(c,R.hpL);pv=R.hp.tot+M.con*R.hpL.length;
  R.pvMax=Math.max(1,pv+c.x.pv);R.pv=c.r.pv==null?R.pvMax:cl(c.r.pv,0,R.pvMax);
  // CA e RD
  const A=d.arm.find(x=>x[0]===c.arm)||d.arm[0],S=d.esc.find(x=>x[0]===c.esc)||d.esc[0];R.A=A;R.S=S;
@@ -168,6 +237,7 @@ function nGeral(c,R){const d=D(),O=ORG(c.org);let h=window.mesaRow?mesaRow(c):''
   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dano">Sofrer dano</button><button type="button" class="btn" data-rnx="cura">Curar</button><button type="button" class="btn" data-rnx="rdv">Gastar dado de vida</button></div>
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dcurto">Descanso curto</button><button type="button" class="btn" data-rnx="dlongo">Descanso longo</button><button type="button" class="btn${c.lg>=2?' r':''}" data-rnx="dpleno">Descanso pleno</button></div>
   <p class="ytip">Descansos longos desde o último pleno: <b>${c.lg} de 2</b>. O pleno (o terceiro) devolve todos os PV, metade dos Dados de Vida, a Mana e os usos das Runas.${R.rd?' Sofrer dano já desconta a RD '+esc(R.rd)+' da armadura quando for físico.':''}</p>
+  ${FCHP.box(c,R.hpL,'data-rnx',{con:R.m.con})}
   <details class="ytoc"><summary>Ajustes</summary><div class="g4">${nIn('PV extra','x.pv',c.x.pv,{n:1})}${nIn('Mana extra','x.mana',c.x.mana,{n:1})}${nIn('Ki extra','x.ki',c.x.ki,{n:1})}<div class="ywp-p">${nChk('insp',c.insp,'Inspiração')}</div></div></details>`);
  h+=nBox('Atributos',`<div class="yat">${AK.map(k=>`<div class="yac"><button type="button" class="yam" ${nRoll(R.m[k]-R.ex,'Teste de '+AN[k])} aria-label="Rolar ${AN[k]}">${sg(R.m[k])}</button><b>${AB[k]} ${R.a[k]}</b>${nStep('a.'+k,c.a[k],{dn:c.a[k]<=1,up:c.a[k]>=30,lb:AN[k]})}${R.ob[k]||c.ax[k]?`<small class="zrb">${[R.ob[k]?'+'+R.ob[k]+' origem':'',c.ax[k]?sg(c.ax[k])+' aprimor.':''].filter(Boolean).join(' · ')}</small>`:''}<button type="button" class="ysv${R.sv[k].p?' on':''}" ${nRoll(R.sv[k].b,'Salvaguarda de '+AN[k])}>Salvag. ${sg(R.sv[k].b)}</button></div>`).join('')}</div>
   ${(()=>{const pts=AK.reduce((s,k)=>s+(PCOST[c.a[k]]??99),0);const ok=AK.every(k=>c.a[k]>=8&&c.a[k]<=15);return `<p class="ytip">${ok?`Compra de pontos: <b>${pts} de 27</b> gastos${pts>27?' (passou do limite)':''}. `:''}Valores antes da origem; os bônus de +2/+1 entram sozinhos. Salvaguardas da classe: ${R.C0?[...R.C0.sv].map(k=>AN[k]).join(' e '):'—'}${R.C0&&R.C0.svc?' e mais uma entre '+R.C0.svc.map(k=>AN[k]).join(' ou '):''}.${c.exa?' Exaustão: −'+R.ex+' nos testes, já descontado.':''}</p>`})()}
@@ -337,6 +407,7 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
  if(a==='dsr'){const r=nRnd();if(r===20){c.ds={s:0,f:0};setR(c,R,'pv',1)}else if(r===1)c.ds.f=Math.min(3,c.ds.f+2);else if(r>=10)c.ds.s=Math.min(3,c.ds.s+1);else c.ds.f=Math.min(3,c.ds.f+1);save();nRender();if(window.fcRoll)fcRoll({t:'Teste contra a morte',d:[{f:20,v:r}],b:0,tot:r,tone:r===20?'crit':r===1?'fail':'',note:r===20?'20 natural: volta com 1 PV!':r===1?'1 natural: duas falhas':r>=10?'Sucesso':'Falha',sys:'rn'});return}
  if(a==='dano'){nAsk('Sofrer dano','Quanto de dano?',0,(v,fis)=>{const rd=fis?n0(String(R.A[4]).split('/')[0])+c.x.rd:0;let real=Math.max(0,v-rd);const tp=Math.min(c.r.tpv,real);c.r.tpv-=tp;real-=tp;setR(c,R,'pv',R.pv-real);save();nRender();toast('−'+real+' PV'+(tp?' (−'+tp+' temporários)':'')+(rd&&v?' · RD '+Math.min(v,rd):'')+(R.pv-real<=0?' · 0 PV: você cai':''))},{ok:'Aplicar',chk:R.A[4]||c.x.rd?'Dano físico (aplica a RD)':'',chkOn:true});return}
  if(a==='cura'){nAsk('Curar','Quantos PV?',0,v=>{setR(c,R,'pv',R.pv+v);if(R.pv+v>0)c.ds={s:0,f:0};save();nRender()},{ok:'Curar'});return}
+ if(a==='hpm'||a==='hpr'||a==='hpa'||a==='hpx'){const k=FCHP.act(c,a,t,R.hpL,{rnd:nRnd,con:R.m.con,sys:'rn'});if(k&&k!=='wait'){save();nRender()}return}
  if(a==='rdv'){if(c.r.dv>=R.nv){toast('Sem Dados de Vida');return}const f=+Object.keys(R.dvs).sort((x,y)=>y-x)[0]||8;const r=nRnd(f),v=Math.max(0,r+R.m.con);c.r.dv++;setR(c,R,'pv',R.pv+v);save();nRender();if(window.fcRoll)fcRoll({t:'Dado de Vida',d:[{f,v:r}],b:R.m.con,tot:v,note:'+'+v+' PV',sys:'rn'});return}
  if(a==='dcurto'){restRes(c,R,['curto']);if(lvOf(c,'bod')&&!lvOf(c,'xam'))c.r.ki=null;save();nRender();toast('Descanso curto: recursos de descanso curto de volta');return}
  if(a==='dlongo'){restRes(c,R,['curto','longo']);c.r.ki=null;c.exa=Math.max(0,c.exa-Math.max(1,R.m.con));c.furia=false;c.lg=Math.min(2,c.lg+1);c.pr=0;save();nRender();toast('Descanso longo: Ki e recursos de volta'+(c.pulso&&c.pulso!=='ame'?'. Role o Pulso na aba Runas.':''));return}

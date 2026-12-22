@@ -67,6 +67,75 @@ const fmFix=c=>{c.sis='fm';
  ['tracos','ideais','ligacoes','complic','dominio'].forEach(k=>{c[k]??=''});
  return c};
 const fmNovo=()=>fmFix({id:Date.now()+''+Math.random().toString(36).slice(2,6),v:2,a:{for:10,des:10,con:10,int:10,sab:10,pre:10}});
+// ---------- PV a cada nível: média fixa ou rolada no site (com registro para o mestre) ----------
+// Igual em m/dnd.js, m/rn.js e m/fm.js (a primeira parte que abrir define window.FCHP).
+// Cada nível guarda {f: faces, v: valor, w: quando, m: 1 se a ficha estava ligada a uma mesa, o: rolagens refeitas, kd: as duas do Clã Kamo, h: selo}.
+// L = lista de níveis da ficha: {k: id da classe, n: nome, i: nível na classe, f: faces, avg: média, first: 1º nível do personagem, fx: valor fixo do 1º nível}.
+window.FCHP=window.FCHP||(()=>{
+ const E=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+ const seal=(k,i,r)=>hs('fc-pv|'+k+'|'+i+'|'+r.f+'|'+r.v+'|'+r.w+'|'+(r.m?1:0)+'|'+(r.kd||[]).join(',')+'|'+(r.o||[]).map(x=>x.v+':'+x.w).join(','));
+ const fix=c=>{c.hpm=c.hpm==='rol'?'rol':'';if(!c.hpr||typeof c.hpr!=='object'||Array.isArray(c.hpr))c.hpr={};return c};
+ const rec=(c,l)=>{const r=c.hpr&&c.hpr[l.k]&&c.hpr[l.k][l.i];return r&&+r.v>0&&+r.f===l.f?r:null};
+ const ok=(l,r)=>r.h===seal(l.k,l.i,r);
+ const calc=(c,L)=>{fix(c);const rol=c.hpm==='rol';let tot=0,pend=0,done=0;
+  L.forEach(l=>{if(l.first){tot+=l.fx!=null?l.fx:l.f;return}const r=rol&&rec(c,l);if(r){tot+=+r.v;done++}else{tot+=l.avg;if(rol)pend++}});
+  return {tot,pend,done,rol}};
+ const when=w=>{try{return new Date(w).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+ const lab=l=>E(l.n)+' '+l.i+'º';
+ const mesa=c=>{try{const k=window.GMX&&GMX.lkOf&&GMX.lkOf(c.id);return !!(k&&k.code)}catch(e){return false}};
+ const box=(c,L,X,o={})=>{fix(c);const rol=c.hpm==='rol',S=calc(c,L),con=+o.con||0,cs=con?(con>0?' + ':' − ')+Math.abs(con)+' CON':'';
+  const pend=L.filter(l=>!l.first&&!rec(c,l)),saved=L.filter(l=>!l.first&&rec(c,l)).length,nx=pend[0],nAll=Math.min(pend.length,o.kamo?5:10);
+  let h=`<div class="fchp"><label>PV a cada nível depois do 1º</label><div class="yseg" role="group" aria-label="PV a cada nível"><button type="button" ${X}="hpm" data-v="" class="${rol?'':'on'}" aria-pressed="${!rol}">Média fixa</button><button type="button" ${X}="hpm" data-v="rol" class="${rol?'on':''}" aria-pressed="${rol}">Rolar no site</button></div>`;
+  if(rol){h+=pend.length?`<p class="fchp-st fchp-w">Falta${pend.length>1?'m':''} <b>${pend.length}</b> ${pend.length>1?'níveis':'nível'} para rolar. Até rolar, ${pend.length>1?'eles contam':'ele conta'} a média.</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn r" ${X}="hpr">🎲 Rolar ${lab(nx)} nível (d${nx.f})</button>${pend.length>1?`<button type="button" class="btn" ${X}="hpa">Rolar ${nAll===pend.length?'todos os '+pend.length:'os próximos '+nAll}</button>`:''}</div>`
+   :`<p class="fchp-st fchp-ok">✓ Todos os níveis foram rolados aqui no site.</p>`;
+   h+=`<p class="ytip">O site rola o dado, soma o modificador de Constituição sozinho e guarda cada resultado com dia e hora. Não dá para trocar o número: refazer fica marcado no registro. Com a ficha ligada à mesa, a rolagem também chega na hora para o mestre, em Rolagens.${o.kamo?' Clã Kamo: se o dado sair abaixo da média, o site rola de novo e fica com o maior.':''}</p>`}
+  else if(saved)h+=`<p class="ytip">Há ${saved} rolagem${saved>1?'ns':''} guardada${saved>1?'s':''} no registro. Volte para “Rolar no site” para usar.</p>`;
+  if(rol||saved){const rows=L.map(l=>{
+    if(l.first)return `<li><span>${lab(l)} nível</span><span><b>${l.fx!=null?l.fx:l.f}</b> <small>${l.fx!=null?'valor do 1º nível':'máximo do d'+l.f}</small></span></li>`;
+    const r=rec(c,l);if(!r)return `<li class="fchp-p"><span>${lab(l)} nível</span><span>${rol?'<small>falta rolar ·</small> ':''}<b>${l.avg}</b> <small>${rol?'média por enquanto':'média'}</small></span></li>`;
+    const bad=!ok(l,r);
+    return `<li${bad?' class="fchp-bad"':''}><span>${lab(l)} nível</span><span>🎲 <b>${r.v}</b> <small>no d${r.f}${r.kd?' (Clã Kamo: '+r.kd.join(' e ')+')':''}</small></span>
+     ${rol?`<button type="button" class="fchp-x" ${X}="hpx" data-k="${E(l.k)}" data-i="${l.i}">Refazer</button>`:''}
+     <small class="fchp-m">${when(r.w)} · ${r.m?'ficha ligada à mesa':'sem mesa ligada'}${r.o&&r.o.length?' · refeita '+r.o.length+'× (antes: '+r.o.map(x=>x.v).join(', ')+')':''}${bad?' · ⚠ número mudado fora do site':''}</small></li>`}).join('');
+   h+=`<details class="ytoc fchp-log"${o.open?' open':''}><summary>Registro dos PV por nível (${S.done+1} de ${L.length} ${rol?'rolados ou fixos':'guardados'})</summary><ul>${rows}</ul><p class="ytip">Cada nível soma também${cs||' o modificador de CON'} nos PV máximos.</p></details>`}
+  return h+'</div>'};
+ const one=(c,l,o)=>{const f=l.f,a=o.rnd(f);let v=a,kd=null;if(o.kamo&&a<l.avg){const b=o.rnd(f);v=Math.max(a,b);kd=[a,b]}
+  const r={f,v,w:Date.now(),m:mesa(c)?1:0};if(kd)r.kd=kd;return {r,a,kd}};
+ const put=(c,l,r)=>{c.hpr[l.k]=c.hpr[l.k]||{};r.h=seal(l.k,l.i,r);c.hpr[l.k][l.i]=r};
+ // a = ação; el = botão tocado; o = {rnd, con, sys, kamo}. Devolve true quando tratou (a parte salva e redesenha).
+ const act=(c,a,el,L,o)=>{fix(c);const con=+o.con||0,bs=n=>n?(n>0?' + ':' − ')+Math.abs(n):'';
+  if(a==='hpm'){c.hpm=el.dataset.v==='rol'?'rol':'';return true}
+  if(c.hpm!=='rol')return false;
+  const pend=L.filter(l=>!l.first&&!rec(c,l));
+  if(a==='hpr'){const l=pend[0];if(!l)return true;const {r,a:d1,kd}=one(c,l,o);put(c,l,r);
+   if(window.fcRoll)fcRoll({t:'PV do '+l.n+' '+l.i+'º nível',d:kd?[{f:l.f,v:kd[0]},{f:l.f,v:kd[1]}]:[{f:l.f,v:d1}],pick:kd?(kd[1]>kd[0]?1:0):null,b:con,tot:r.v+con,sub:r.v+bs(con),note:'+'+(r.v+con)+' PV máximos'+(kd?' · Clã Kamo: ficou com o maior':''),sys:o.sys});
+   else if(window.toast)toast('PV do nível: '+r.v+bs(con));return true}
+  if(a==='hpa'){const P=pend.slice(0,o.kamo?5:10);if(!P.length)return true;let s=0;const d=[];
+   P.forEach(l=>{const {r}=one(c,l,o);put(c,l,r);s+=r.v;d.push({f:l.f,v:r.v})});
+   const nm=P[0].n===P[P.length-1].n?P[0].n+' '+P[0].i+'º'+(P.length>1?' ao '+P[P.length-1].i+'º':''):P.length+' níveis';
+   if(window.fcRoll)fcRoll({t:'PV · '+nm+' nível',d,b:con*P.length,tot:s+con*P.length,sub:d.map(x=>x.v).join(' + ')+bs(con*P.length),note:'+'+(s+con*P.length)+' PV máximos'+(o.kamo?' · Clã Kamo já aplicado':''),sys:o.sys});return true}
+  if(a==='hpx'){const l=L.find(x=>x.k===el.dataset.k&&x.i===+el.dataset.i),r0=l&&rec(c,l);if(!r0)return true;
+   if(el.dataset.arm!=='1'){el.dataset.arm='1';el.textContent='Tem certeza? Toque de novo';el.classList.add('on');setTimeout(()=>{if(el.isConnected){el.dataset.arm='';el.textContent='Refazer';el.classList.remove('on')}},4000);return 'wait'}
+   const {r,a:d1,kd}=one(c,l,o);r.o=(r0.o||[]).concat([{v:r0.v,w:r0.w}]).slice(-20);put(c,l,r);
+   if(window.fcRoll)fcRoll({t:'PV do '+l.n+' '+l.i+'º nível (refeita)',d:kd?[{f:l.f,v:kd[0]},{f:l.f,v:kd[1]}]:[{f:l.f,v:d1}],pick:kd?(kd[1]>kd[0]?1:0):null,b:con,tot:r.v+con,sub:r.v+bs(con),note:'Antes: '+r0.v+' · fica marcado no registro',sys:o.sys});return true}
+  return false};
+ const st=document.createElement('style');
+ st.textContent=`.fchp{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.fchp .yseg{margin:6px 0 8px}
+.fchp-st{margin:4px 0 8px;font-size:14px}.fchp-w{color:var(--red)}.fchp-ok{color:#2e9d5b;font-weight:700}
+.fchp-log{margin-top:10px}.fchp-log ul{list-style:none;margin:6px 0 0;padding:0}
+.fchp-log li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:7px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.fchp-log li>span:first-child{flex:1;min-width:120px;font-weight:700}.fchp-log li small{color:var(--mut)}
+.fchp-log li.fchp-p{opacity:.7}.fchp-log li.fchp-bad{background:rgba(200,40,40,.08)}.fchp-log li.fchp-bad .fchp-m{color:var(--bad,#c0392b)}
+.fchp-m{flex-basis:100%;font-size:12px}
+.ytoc .fchp-x,.fchp-x{display:inline-block;width:auto;border:1px solid var(--line);border-radius:6px;background:none;padding:3px 8px;font:600 12px var(--text);color:var(--mut);cursor:pointer;margin-left:auto}
+.ytoc .fchp-x.on,.fchp-x.on{color:var(--red);border-color:var(--red)}`;
+ document.head.append(st);
+ return {fix,calc,box,act,rec}})();
+// níveis para os PV: 1º nível da especialização principal com o valor fixo; os outros, média fixa ou rolados (FCHP)
+const hpL=(c,L)=>{const o=[];[c.esp,...Object.keys(L).filter(k=>k!==c.esp)].forEach(k=>{const s=SP(k),lv=L[k]||0;if(!s)return;const f=+String(s.dv).replace(/^\d*d/i,'')||8;for(let i=1;i<=lv;i++){const fi=k===c.esp&&i===1;o.push({k,n:s.n,i,f,avg:s.pvf,first:fi,fx:fi?s.pv1:null})}});return o};
+const kamo=c=>c.origem==='her'&&c.cla==='Clã Kamo';
 // ---------- cálculo ----------
 const btOf=nv=>2+Math.floor((nv-1)/4);
 const grauOf=nv=>nv<=4?0:nv<=7?1:nv<=13?2:nv<=18?3:4;
@@ -81,7 +150,7 @@ function fmCalc(c){const R={},has=n=>R.cond.includes(n);
  const E=fmEff(c,R);R.E=E;
  R.buy=AK.reduce((s,k)=>s+(BUY[c.a[k]]??NaN),0);
  // vida, energia, alma
- let pv=P.pv1+M.con;Object.entries(R.L).forEach(([k,lv])=>{pv+=(lv-(k===c.esp?1:0))*(SP(k).pvf+M.con)});
+ R.hpL=hpL(c,R.L);R.hp=FCHP.calc(c,R.hpL);let pv=R.hp.tot+M.con*R.hpL.length;
  if(c.origem==='her'&&c.cla==='Clã Kamo'){pv+=c.nv-1;if(c.nv>=10)pv+=M.con}
  if(hasHb(c,'Robustez Aprimorada'))pv+=c.nv;
  R.pvMax=Math.max(1,pv+E.pv+c.x.pv);
@@ -231,7 +300,8 @@ function fResBox(c,R){let h='';const P=SP(c.esp);
   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-fx="full">Descanso longo</button><button type="button" class="btn" data-fx="rdv">Gastar dado de vida</button></div>
   <div class="mut" style="margin-top:6px">Dados de vida: <b>${R.dv}</b> · ${c.nv-c.d.dv} de ${c.nv} disponíveis. Integridade máxima = PV máximos.</div>
   <div class="g3" style="margin-top:10px">${fIn('PV extra','x.pv',c.x.pv,{n:1})}${fIn(R.res?'Estamina extra':'PE extra','x.pe',c.x.pe,{n:1})}${fIn('RD extra','x.rd',c.x.rd,{n:1})}</div>
-  <div class="mut">PV: ${P.pv1} + CON no 1º nível; ${P.pvf} + CON (ou ${P.dv} + CON) por nível seguinte. ${R.res?'Estamina: 4 por nível.':`PE: ${P.pe} por nível${P.peA?' + mod. do atributo da técnica':''}.`}</div>`);
+  <div class="mut">PV: ${P.pv1} + CON no 1º nível; ${P.pvf} + CON (ou ${P.dv} + CON) por nível seguinte. ${R.res?'Estamina: 4 por nível.':`PE: ${P.pe} por nível${P.peA?' + mod. do atributo da técnica':''}.`}</div>
+  ${FCHP.box(c,R.hpL,'data-fx',{con:R.m.con,kamo:kamo(c)})}`);
  return h}
 function fGeral(c,R){let h=window.mesaRow?mesaRow(c):'';const P=SP(c.esp),O=ORI(c.origem),d=D(),g=GRAUS[grauOf(c.nv)];
  const espSel=`<div><label>Especialização</label>${fSel('esp',c.esp,spOpts(c),'Especialização')}</div>`;
@@ -413,6 +483,7 @@ function fClick(e){if(SYS!=='fm')return;const b=e.target&&e.target.closest?e.tar
   save();fRender();return}
  if(a==='mcadd'){const s=document.getElementById('fmmc');if(!s||!s.value)return;c.mc[s.value]=1;fmFix(c);save();fRender();return}
  if(a==='full'){c.d.pv=0;c.d.pe=0;c.d.dv=Math.max(0,c.d.dv-Math.max(1,Math.floor(c.nv/2)));c.tm={s:0,f:0};c.d.pp=0;c.d.sc=0;c.emp=1;c.hb.forEach(h=>{if(nn(h.mx))h.at=''});save();fRender();toast('Descanso longo: PV, '+(c.esp==='res'?'estamina':'PE')+' e usos recuperados');return}
+ if(a==='hpm'||a==='hpr'||a==='hpa'||a==='hpx'){const R=fmCalc(c),k=FCHP.act(c,a,b,R.hpL,{rnd:fRnd,con:R.m.con,sys:'fm',kamo:kamo(c)});if(k&&k!=='wait'){save();fRender()}return}
  if(a==='rdv'){const R=fmCalc(c);if(c.d.dv>=c.nv){toast('Sem dados de vida disponíveis');return}const f=+SP(c.esp).dv.slice(2),r=fRnd(f),cu=Math.max(0,r+R.m.con);c.d.dv++;c.d.pv=Math.max(0,c.d.pv-cu);save();fRender();if(window.fcRoll)fcRoll({t:'Dado de vida',d:[{f,v:r}],b:R.m.con,tot:cu,sub:r+(R.m.con?(R.m.con>0?' + ':' − ')+Math.abs(R.m.con):'')});else toast('Dado de vida: +'+cu+' PV');return}
  if(a==='tm'){const k=d.k,i=+d.i;c.tm[k]=c.tm[k]>i?i:i+1;save();fRender();return}
  if(a==='dsave'){const r=fRnd();if(r===1)c.tm.f=Math.min(3,c.tm.f+2);else if(r<10)c.tm.f=Math.min(3,c.tm.f+1);else if(r<20)c.tm.s=Math.min(3,c.tm.s+1);else c.tm.s=Math.min(3,c.tm.s+2);save();fRender();if(window.fcRoll20)fcRoll20('Teste de morte',r,0);setTimeout(()=>toast(c.tm.s>=3?'Estabilizado':c.tm.f>=3?'Três falhas: o personagem morre':'Sucessos '+c.tm.s+' · Falhas '+c.tm.f),window.fcRoll20?1400:0);return}

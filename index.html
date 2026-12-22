@@ -9754,26 +9754,42 @@ const CH=40000;
 const UNIT={t20:[1.5,'m'],op:[1.5,'m'],fm:[1.5,'m'],rup:[1.5,'m'],cl:[1.5,'m']};
 // ---------- imagens (IndexedDB) ----------
 let DBP=null;const idb=()=>DBP||(DBP=new Promise((ok,no)=>{const r=indexedDB.open('fc_tt',1);r.onupgradeneeded=()=>r.result.createObjectStore('im');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
-const imPut=async(k,v)=>{const d=await idb();return new Promise(ok=>{const t=d.transaction('im','readwrite');t.objectStore('im').put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)})};
-const imGet=async k=>{try{const d=await idb();return await new Promise(ok=>{const r=d.transaction('im').objectStore('im').get(k);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}};
+// MEM: quando o aparelho não deixa guardar (sem espaço, aba anônima), a imagem vale enquanto o site está aberto. TEM: imagens que já estão aqui
+const MEM=new Map(),TEM=new Set();
+const imPut=async(k,v)=>{let f=false;try{const d=await idb();f=await new Promise(ok=>{const t=d.transaction('im','readwrite');t.objectStore('im').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}catch(e){}
+ if(f)MEM.delete(k);else{MEM.set(k,v);if(MEM.size>12)MEM.delete(MEM.keys().next().value)}TEM.add(k);return f};
+const imGet=async k=>{if(MEM.has(k))return MEM.get(k);try{const d=await idb();return await new Promise(ok=>{const r=d.transaction('im').objectStore('im').get(k);r.onsuccess=()=>{if(r.result)TEM.add(k);ok(r.result||null)};r.onerror=()=>ok(null)})}catch(e){return null}};
+const imDel=async L=>{L=L.filter(Boolean);if(!L.length)return;L.forEach(k=>{MEM.delete(k);TEM.delete(k)});try{const d=await idb();await new Promise(ok=>{const t=d.transaction('im','readwrite'),s=t.objectStore('im');L.forEach(k=>s.delete(k));t.oncomplete=t.onerror=t.onabort=()=>ok()})}catch(e){}};
+const imKeys=async()=>{try{const d=await idb();return await new Promise(ok=>{const r=d.transaction('im').objectStore('im').getAllKeys();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return []}};
+// o que os mapas deste aparelho ainda usam (campanhas, Criador de mapas e a mesa aberta como jogador)
+const imUsadas=()=>{const U=new Set(['_uso']);((X()&&X().camps())||[]).forEach(c=>((c.tt&&c.tt.maps)||[]).forEach(m=>{U.add(m.img);U.add(m.ed);U.add('rx_'+m.img)}));lbAll().forEach(x=>{U.add(x.img);U.add('lbd_'+x.id);U.add('lbv_'+x.id);U.add('lbt_'+x.id)});const jg=new Set(Object.values((X()&&X().lk())||{}).map(l=>X().norm(l.code)));Object.keys(LAST).forEach(k=>{const o=LAST[k];if(jg.has(k)&&o&&o.m)U.add(o.m.img)});return U};
+const imSolta=ks=>{const U=imUsadas();return imDel(ks.filter(k=>k&&!U.has(k)))};
+// uma vez por dia: o que ninguém usa há 30 dias sai do aparelho (dá tempo de uma campanha apagada voltar pelo backup)
+let USO=null;const imUso=async()=>{if(USO)return USO;let o=null;try{o=JSON.parse(await imGet('_uso')||'null')}catch(e){}return USO=USO||(o&&typeof o==='object'?o:{})};
+const imVista=async k=>{const u=await imUso();if(Date.now()-(+u[k]||0)>432e5){u[k]=Date.now();imPut('_uso',JSON.stringify(u))}};
+async function imLimpa(){try{const d=new Date().toDateString();if(localStorage.getItem('fc_ttlimpa')===d)return;localStorage.setItem('fc_ttlimpa',d)}catch(e){return}
+ const u=await imUso(),U=imUsadas(),K=await imKeys(),n=Date.now(),fora=[],viva=new Set(K);Object.keys(u).forEach(k=>{if(!viva.has(k))delete u[k]});
+ K.forEach(k=>{if(U.has(k)){delete u[k];return}if(!u[k])u[k]=n;else if(n-u[k]>30*864e5){fora.push(k);delete u[k]}});await imDel(fora);imPut('_uso',JSON.stringify(u))}
 const shrink=(file,M,q)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);ok({src:cv.toDataURL('image/jpeg',q),w:cv.width,h:cv.height})};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)});
 // ---------- estado da tela ----------
 const T={on:false,gm:false,c:null,k:'',code:'',pid:'',sid:'',st:null,img:null,vp:{x:0,y:0,z:1},tool:'move',sel:null,ptr:new Map(),drag:null,meas:null,pend:{},ping:[],panel:''};
 const tt=c=>(c.tt=c.tt||{cur:'',maps:[]});
+const ttVe=c=>c&&c.tt||{cur:'',maps:[]}; // só para olhar: não cria nada na campanha
 const curMap=()=>{if(T.gm){const o=tt(T.c);return o.maps.find(m=>m.id===o.cur)||o.maps[0]||null}return T.st&&T.st.m||null};
 const toks=()=>{const m=curMap();return m?(m.tok||(m.tok=[])):[]};
 // ---------- aba da campanha (mestre) ----------
-window.ttTab=c=>{const o=tt(c),m=o.maps.find(x=>x.id===o.cur)||o.maps[0];const np=Object.keys(c.pl||{}).length;
+window.ttTab=c=>{const o=ttVe(c),m=o.maps.find(x=>x.id===o.cur)||o.maps[0];const np=Object.keys(c.pl||{}).length;
  return `<div class="tttab"><div class="gmsv"><b>Tabletop</b><div class="mut">Mapa com grade, tokens dos personagens e das criaturas, névoa de guerra, régua e desenhos. Os jogadores da campanha veem tudo ao vivo pela “Mesa online” da ficha, movem o próprio token e abrem a ficha num toque.</div></div>
  ${m?`<div class="card ttcur" role="button" tabindex="0" data-ttg="open"><div class="ttth" id="ttth"></div><div><b>${E(m.n)}</b><small>${(m.tok||[]).length} tokens · ${np} jogador${np===1?'':'es'} na campanha</small></div></div>`:''}
  <div class="bkbt"><button type="button" class="btn r" data-ttg="open">${o.maps.length?'Abrir o tabletop':'Criar o primeiro mapa'}</button></div></div>`};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-ttg]'):null;if(!b||typeof SYS==='undefined'||SYS!=='gm')return;const c=X()&&X().camp();if(!c)return;openGM(c)});
 // miniatura na aba
 new MutationObserver(()=>{const el=document.getElementById('ttth');if(!el||el.dataset.ok)return;el.dataset.ok=1;const c=X()&&X().camp();if(!c)return;const m=curMapOf(c);if(m&&m.img)imGet(m.img).then(s=>{if(s)el.style.backgroundImage=`url(${s})`})}).observe(document.documentElement,{childList:true,subtree:true});
-const curMapOf=c=>{const o=tt(c);return o.maps.find(x=>x.id===o.cur)||o.maps[0]||null};
+const curMapOf=c=>{const o=ttVe(c);return o.maps.find(x=>x.id===o.cur)||o.maps[0]||null};
 // ---------- abrir ----------
-function openGM(c){T.gm=true;T.c=c;T.code=c.code;T.k=X().norm(c.code);T.pid='gm';T.sel=null;T.tool='move';T.panel='';const o=tt(c);if(o.maps.length&&!o.cur)o.cur=o.maps[0].id;build();loadImg();if(!o.maps.length)setTimeout(()=>panel('maps'),50);pub()}
-function openPlayer(code,pid,sid){T.gm=false;T.c=null;T.code=code;T.k=X().norm(code);T.pid=pid;T.sid=sid;T.sel=null;T.tool='move';T.panel='';T.st=LAST[T.k]||null;X().room(code);build();loadImg()}
+function openGM(c){T.gm=true;T.c=c;T.code=c.code;T.k=X().norm(c.code);T.pid='gm';T.sel=null;T.tool='move';T.panel='';limpaToque();build();loadImg();if(!ttVe(c).maps.length)setTimeout(()=>panel('maps'),50);pub();edGuarda(c)}
+const limpaToque=()=>{T.ptr.clear();T.drag=null;T.meas=null;T.vk=null;T.fitted=0;FXS.key=''};
+function openPlayer(code,pid,sid){T.gm=false;T.c=null;T.code=code;T.k=X().norm(code);T.pid=pid;T.sid=sid;T.sel=null;T.tool='move';T.panel='';T.st=LAST[T.k]||null;limpaToque();X().room(code);build();loadImg()}
 window.ttOpenPlayer=openPlayer;
 function build(){let ov=document.getElementById('ttov');if(ov)ov.remove();ov=document.createElement('div');ov.id='ttov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Tabletop');T.on=true;
  const tools=T.gm?[['move','Mover','<path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],['meas','Régua','<path d="M3 17L17 3l4 4L7 21z M7 13l2 2M10 10l2 2M13 7l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'],['draw','Desenhar','<path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],['fog','Névoa','<path d="M4 9h12M7 13h13M4 17h10M15 5l2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'],['ping','Marcar','<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>']]
@@ -9781,18 +9797,29 @@ function build(){let ov=document.getElementById('ttov');if(ov)ov.remove();ov=doc
  ov.innerHTML=`<div class="tttop"><button type="button" class="ttb" data-t="close" aria-label="Fechar o tabletop"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" class="ttnm" data-t="${T.gm?'maps':'noop'}"><b id="ttmn">Tabletop</b><small id="ttms"></small></button><span class="ttsp"></span>
   ${T.gm?`<button type="button" class="ttpill" data-t="wx" aria-label="Clima e hora">Clima</button><button type="button" class="ttpill" data-t="tok">+ Token</button><button type="button" class="ttpill" data-t="maps">Mapas</button>`:`<button type="button" class="ttpill ttme" data-t="me">Minha ficha</button>`}</div>
- <div class="ttstage" id="ttst" data-tool="move"><div class="ttw" id="ttw"><img id="ttimg" alt="" draggable="false"><canvas class="ttfx" id="ttfxg"></canvas><canvas class="ttfx" id="ttfxl"></canvas><svg id="ttsvg" xmlns="http://www.w3.org/2000/svg"></svg><div id="tttok"></div><svg id="ttsv2" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="ttfx" id="ttfxp"></canvas></div><div class="ttload" id="ttld" hidden>Carregando o mapa…</div><div id="ttctx" hidden></div><div id="ttpan" hidden></div></div>
+ <div class="ttstage" id="ttst" data-tool="move"><div class="ttw" id="ttw"><img id="ttimg" alt="" draggable="false"><canvas class="ttfx" id="ttfxg"></canvas><canvas class="ttfx" id="ttfxl"></canvas><svg id="ttsvg" xmlns="http://www.w3.org/2000/svg"></svg><div id="tttok"></div><canvas class="ttfx" id="ttvs"></canvas><svg id="ttsv2" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="ttfx" id="ttfxp"></canvas></div><div class="ttload" id="ttld" hidden>Carregando o mapa…</div><div id="ttctx" hidden></div><div id="ttpan" hidden></div></div>
  <div class="ttzoom"><button type="button" class="ttb" data-t="zout" aria-label="Afastar">−</button><button type="button" class="ttzv" data-t="fit" title="Ver o mapa inteiro">100%</button><button type="button" class="ttb" data-t="zin" aria-label="Aproximar">+</button></div>
  <div class="tttools" role="toolbar" aria-label="Ferramentas">${tools.map(([k,l,p])=>`<button type="button" class="ttt" data-t="tool" data-v="${k}" aria-pressed="${T.tool===k}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${p}</svg><span>${l}</span></button>`).join('')}</div>
  <input type="file" id="ttfile" accept="image/*" hidden><input type="file" id="tttfile" accept="image/*" hidden>`;
- document.body.append(ov);document.body.style.overflow='hidden';bind(ov);draw();setTimeout(home,30)}
+ document.body.append(ov);document.body.style.overflow='hidden';bind(ov);draw();setTimeout(home,30);setTimeout(imLimpa,4000)}
 function close(){const ov=document.getElementById('ttov');if(ov)ov.remove();T.on=false;document.body.style.overflow='';if(T.gm){X().save();X().render()}}
 // ---------- imagem do mapa ----------
 async function loadImg(){const m=curMap(),im=document.getElementById('ttimg'),ld=document.getElementById('ttld');if(!im)return;
- if(!m){im.removeAttribute('src');if(ld){ld.hidden=!(!T.gm);ld.textContent=T.gm?'':'O mestre ainda não abriu nenhum mapa.'}return}
+ if(!m){im.removeAttribute('src');if(ld){ld.hidden=!(!T.gm);ldTx(ld,T.gm?'':'O mestre ainda não abriu nenhum mapa.')}return}
  if(!m.img){im.removeAttribute('src');ld.hidden=true;draw();return}
  if(im.dataset.k===m.img){ld.hidden=true;return}
- const s=await imGet(m.img);if(s){im.src=s;im.dataset.k=m.img;ld.hidden=true;draw();if(!T.fitted){T.fitted=1;home()}}else{ld.hidden=false;ld.textContent='Carregando o mapa…';if(!T.gm)askImg(m.img)}}
+ const id=m.img,s=await imGet(id);{const q=curMap();if(!im.isConnected||!q||q.img!==id)return} // o mapa mudou enquanto a imagem abria
+ clearTimeout(imT);
+ if(s){im.src=s;im.dataset.k=id;ld.hidden=true;ESP.id='';draw();if(!T.fitted){T.fitted=1;home()}if(!T.gm)imVista(id);return}
+ // a imagem não está neste aparelho: refaz pelo desenho (mapas do editor) ou pede para quem tem
+ if(ESP.id!==id)ESP={id,t:Date.now()};im.removeAttribute('src');delete im.dataset.k;ld.hidden=false;
+ const e=IMIN[id],q=e&&e.n?e.ch.filter(Boolean).length/e.n:0,velha=Date.now()-Math.max(ESP.t,VI[id]||0)>12000;
+ ldTx(ld,q>0&&!velha?`Carregando o mapa… ${Math.round(q*100)}%`:!velha?'Carregando o mapa…':T.gm?'A imagem deste mapa está no aparelho em que ela foi feita. Abra esta campanha nele, com internet, e ela vem para cá sozinha.':'A imagem do mapa ainda não chegou. Ela vem do aparelho do mestre: quando ele abrir a campanha, o mapa aparece aqui.');
+ imT=setTimeout(()=>{if(T.on)loadImg()},q>0&&!velha?1500:7000);
+ if(T.gm&&m.ez&&m.ezi===id&&!ESP.fz){ESP.fz=1;if(await edRefaz(m)){if(T.on)loadImg();return}}
+ askImg(id)}
+let imT=0,ESP={id:'',t:0};
+const ldTx=(l,t)=>{l.innerHTML=t?`<span>${E(t)}</span>`:''};
 // ---------- desenho ----------
 // ---------- visão, portas e telhados (mapas do editor) ----------
 // Paredes bloqueiam a vista dos jogadores: cada um vê só o que os próprios tokens enxergam, e o que já viu fica na penumbra.
@@ -9813,10 +9840,25 @@ function vState(m){const on=vOn(m),W=m.iw||1600,H=m.ih||1000,pl=toks().filter(o=
  const S=on?vSegs(m,0):[],polys=on&&vw.length?vw.map(o=>vPoly(o.x,o.y,S,W,H)):[];
  const open=new Set((m.rf||[]).filter(r=>m.rfx||pl.some(o=>vPip(r.p,o.x,o.y))).map(r=>r.id));
  const st={key,on:on&&polys.length>0,polys,open,m:m.id};
- if(!T.gm&&st.on){const sk=m.id;T.seen=T.seen||{};const L=T.seen[sk]||(T.seen[sk]={p:[],rf:new Set()});polys.forEach(P=>{const d=vPath(P);if(!L.p.includes(d))L.p.push(d)});if(L.p.length>40)L.p.splice(0,L.p.length-40);
+ if(!T.gm&&st.on){const L=vSeen(m,W,H);L.g.fillStyle='#000';polys.forEach(P=>{L.g.beginPath();P.forEach((q,i)=>L.g[i?'lineTo':'moveTo'](q[0]/VQ,q[1]/VQ));L.g.closePath();L.g.fill()});L.guarda();
   (m.rf||[]).forEach(r=>{if(L.rf.has(r.id))return;const cx=r.p.reduce((a,q)=>a+q[0],0)/r.p.length,cy=r.p.reduce((a,q)=>a+q[1],0)/r.p.length;
    if(r.p.some(q=>{const dx=q[0]-cx,dy=q[1]-cy,l=Math.hypot(dx,dy)||1,x=q[0]+dx/l*(m.gs||70)*.3,y=q[1]+dy/l*(m.gs||70)*.3;return polys.some(P=>vPip(P,x,y))}))L.rf.add(r.id)});st.seen=L}
  T.vk=st;return st}
+// o que o jogador já viu fica numa máscara pequena (1 ponto a cada VQ px do mapa): não cresce com a caminhada e volta quando ele reabre o site
+const VQ=8;
+function vSeen(m,W,H){T.seen=T.seen||{};const w=Math.ceil(W/VQ),h=Math.ceil(H/VQ),id='vs_'+T.k+'_'+m.id;let L=T.seen[id];if(L&&L.w===w&&L.h===h)return L;
+ const c=document.createElement('canvas');c.width=w;c.height=h;L=T.seen[id]={w,h,c,g:c.getContext('2d'),rf:new Set(),n:0,lido:false};
+ L.guarda=()=>{clearTimeout(L.tm);L.tm=setTimeout(()=>{if(L.lido)imPut(id,JSON.stringify({w,h,u:c.toDataURL('image/png'),rf:[...L.rf]})).then(()=>imVista(id))},1500)};
+ imGet(id).then(s=>{let o=null;try{o=JSON.parse(s||'null')}catch(e){}if(!o||o.w!==w||o.h!==h||!o.u){L.lido=true;return}(o.rf||[]).forEach(x=>L.rf.add(x));const im=new Image();im.onload=()=>{L.g.drawImage(im,0,0);L.lido=true;L.n++;if(T.on)draw()};im.onerror=()=>{L.lido=true};im.src=o.u});
+ return L}
+// sombra da visão num canvas (só redesenha quando a visão muda)
+function vSombra(m,V,W,H){const cv=document.getElementById('ttvs');if(!cv)return;const k=m&&V&&V.on?V.key+'|'+(V.seen?V.seen.n:'')+(T.gm?'g':'j'):'';if(cv.dataset.k===k)return;cv.dataset.k=k;
+ if(!k){cv.width=cv.height=1;return}const s=Math.min(1,1600/Math.max(W,H));cv.width=Math.round(W*s);cv.height=Math.round(H*s);const g=cv.getContext('2d');
+ g.globalAlpha=T.gm?.38:1;g.fillStyle='#05070b';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='destination-out';
+ if(V.seen){g.globalAlpha=.65;g.imageSmoothingEnabled=true;g.drawImage(V.seen.c,0,0,V.seen.w*VQ*s,V.seen.h*VQ*s)}
+ g.globalAlpha=1;g.fillStyle='#000';V.polys.forEach(P=>{g.beginPath();P.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0]*s,q[1]*s));g.closePath();g.fill()})}
+// névoa de guerra: o jogador só vê o que está num pedaço revelado
+const fogVe=(m,x,y)=>!(m.fog&&m.fog.on)||(m.fog.rev||[]).some(r=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]);
 const vSees=(V,x,y)=>V.polys.some(P=>vPip(P,x,y));
 function vBlocked(m,x0,y0,x1,y1){if(!(m.vw||[]).length)return false;const S=vSegs(m,1),dx=x1-x0,dy=y1-y0;
  return S.some(q=>{const sx=q[2]-q[0],sy=q[3]-q[1],den=dx*sy-dy*sx;if(Math.abs(den)<1e-9)return false;const qx=q[0]-x0,qy=q[1]-y0,t=(qx*sy-qy*sx)/den,u=(qx*dy-qy*dx)/den;return t>0&&t<1&&u>=0&&u<=1})}
@@ -9839,13 +9881,10 @@ function vTop(m,V,W,H){const g=m.gs||70,t=Math.max(6,Math.round(g*.24));let s='<
    :`<path d="M${cx} ${y0}V${y1}" stroke="rgba(0,0,0,.35)" stroke-width="${t*.7}"/><path d="M${cx} ${y0+o}V${y1-o}" stroke="rgba(255,255,255,.25)" stroke-width="${t*.35}"/><rect x="${cx}" y="${y0}" width="${(x1-x0)/2}" height="${y1-y0}" fill="rgba(0,0,0,.16)"/>`}
   else{const cx=xs.reduce((a,b)=>a+b,0)/xs.length,cy=ys.reduce((a,b)=>a+b,0)/ys.length;ridge=`<circle cx="${cx}" cy="${cy}" r="${t*.6}" fill="rgba(0,0,0,.3)"/>`+r.p.map(q=>`<path d="M${cx} ${cy}L${q[0]} ${q[1]}" stroke="rgba(0,0,0,.18)" stroke-width="${t*.3}"/>`).join('')}
   return `<g><path d="${d}" fill="url(#${p})" stroke="url(#${p})" stroke-width="${t*1.8}" stroke-linejoin="round"/><clipPath id="vc${r.id}"><path d="${d}"/></clipPath><g clip-path="url(#vc${r.id})">${ridge}</g><path d="${d}" fill="url(#vrg)"/><path d="${d}" fill="none" stroke="#2a1a12" stroke-opacity=".8" stroke-width="${t*.25}" stroke-linejoin="round"/></g>`};
- if(T.gm){s+=`<g opacity=".55">${roofs.map(roofSvg).join('')}</g>`;
-  if(V.on)s+=`<mask id="vmk"><rect width="${W}" height="${H}" fill="#fff"/>${V.polys.map(P=>`<path d="${vPath(P)}" fill="#000"/>`).join('')}</mask><rect width="${W}" height="${H}" fill="#05070b" fill-opacity=".38" mask="url(#vmk)"/>`;
-  return s}
- if(V.on){const L=V.seen||{p:[],rf:new Set()};s+=`<mask id="vmk"><rect width="${W}" height="${H}" fill="#fff"/>${L.p.map(d=>`<path d="${d}" fill="#5a5a5a"/>`).join('')}${V.polys.map(P=>`<path d="${vPath(P)}" fill="#000"/>`).join('')}</mask><rect width="${W}" height="${H}" fill="#05070b" mask="url(#vmk)"/>`;
-  s+=roofs.filter(r=>L.rf.has(r.id)).map(roofSvg).join('')}
- else s+=roofs.map(roofSvg).join('');
- return s}
+ if(T.gm)return s+`<g opacity=".55">${roofs.map(roofSvg).join('')}</g>`;
+ const R=(V.on?roofs.filter(r=>V.seen&&V.seen.rf.has(r.id)):roofs).map(roofSvg).join('');
+ // com a névoa ligada, o telhado só aparece no pedaço revelado
+ return s+(R&&m.fog&&m.fog.on?`<mask id="vfm"><rect width="${W}" height="${H}" fill="#000"/>${(m.fog.rev||[]).map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="#fff"/>`).join('')}</mask><g mask="url(#vfm)">${R}</g>`:R)}
 function draw(){const ov=document.getElementById('ttov');if(!ov)return;const m=curMap();const w=document.getElementById('ttw'),v=T.vp;
  w.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;
  const W=m?m.iw||1600:1600,H=m?m.ih||1000:1000;w.style.width=W+'px';w.style.height=H+'px';
@@ -9866,12 +9905,14 @@ function draw(){const ov=document.getElementById('ttov');if(!ov)return;const m=c
  svg.innerHTML=s;
  // tokens
  const g=m?(m.gs||70):70;let h='';
- const VS=m?vState(m):null;document.getElementById('ttsv2').innerHTML=m?vTop(m,VS,W,H):'';const s2=document.getElementById('ttsv2');s2.setAttribute('width',W);s2.setAttribute('height',H);s2.setAttribute('viewBox',`0 0 ${W} ${H}`);
- toks().slice().sort((a,b)=>((!T.gm&&a.pid===T.pid)?1:0)-((!T.gm&&b.pid===T.pid)?1:0)).forEach(o=>{if(!T.gm&&o.hid)return;if(!T.gm&&VS&&VS.on&&o.pid!==T.pid&&!vSees(VS,o.x,o.y))return;const sz=(o.s||1)*g,mine=!T.gm&&o.pid&&o.pid===T.pid;
-  h+=`<div class="tttk${T.sel===o.id?' on':''}${o.hid?' hid':''}${mine?' mine':''}" data-id="${o.id}" style="left:${o.x-sz/2}px;top:${o.y-sz/2}px;width:${sz}px;height:${sz}px;--tc:${o.c||'#d33a3a'}">${o.im?`<img src="${E(o.im)}" alt="" draggable="false">`:`<span style="font-size:${Math.max(12,sz*.42)}px">${E((o.n||'?').trim().charAt(0).toUpperCase())}</span>`}<b style="font-size:${Math.max(11,13/v.z)}px">${E(o.n||'')}</b>${o.hp&&o.hp[1]>0?`<i><u style="width:${Math.max(0,Math.min(100,o.hp[0]/o.hp[1]*100))}%"></u></i>`:''}</div>`});
+ const VS=m?vState(m):null;vSombra(m,VS,W,H);document.getElementById('ttsv2').innerHTML=m?vTop(m,VS,W,H):'';const s2=document.getElementById('ttsv2');s2.setAttribute('width',W);s2.setAttribute('height',H);s2.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ toks().slice().sort((a,b)=>((!T.gm&&a.pid===T.pid)?1:0)-((!T.gm&&b.pid===T.pid)?1:0)).forEach(o=>{if(!T.gm&&o.hid)return;if(!T.gm&&VS&&VS.on&&o.pid!==T.pid&&!vSees(VS,o.x,o.y))return;if(!T.gm&&!o.pid&&!fogVe(m,o.x,o.y))return;const hp=T.gm?hpOf(T.c,o):o.hp,sz=(o.s||1)*g,mine=!T.gm&&o.pid&&o.pid===T.pid;
+  h+=`<div class="tttk${T.sel===o.id?' on':''}${o.hid?' hid':''}${mine?' mine':''}" data-id="${o.id}" style="left:${o.x-sz/2}px;top:${o.y-sz/2}px;width:${sz}px;height:${sz}px;--tc:${o.c||'#d33a3a'}">${o.im?`<img src="${E(o.im)}" alt="" draggable="false">`:`<span style="font-size:${Math.max(12,sz*.42)}px">${E((o.n||'?').trim().charAt(0).toUpperCase())}</span>`}<b style="font-size:${Math.max(11,13/v.z)}px">${E(o.n||'')}</b>${hp&&hp[1]>0?`<i><u style="width:${Math.max(0,Math.min(100,hp[0]/hp[1]*100))}%"></u></i>`:''}</div>`});
  document.getElementById('tttok').innerHTML=h;
  const zv=ov.querySelector('.ttzv');if(zv)zv.textContent=Math.round(v.z*100)+'%';
  ov.querySelectorAll('.ttt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.tool));document.getElementById('ttst').dataset.tool=T.tool;ctx();try{fxSync()}catch(e){}}
+// a barrinha de vida do token de um personagem segue a ficha dele
+const hpOf=(c,o)=>{if(!o.pid)return o.hp||null;const p=c&&c.pl&&c.pl[o.pid],s=p&&p.sm;if(!s)return o.hp||null;return !s.priv&&s.pv&&s.pv[1]>0?[s.pv[0],s.pv[1]]:null};
 // ---------- barra do token selecionado ----------
 function ctx(){const el=document.getElementById('ttctx');if(!el)return;const o=T.sel&&toks().find(x=>x.id===T.sel);if(!o||T.drag){el.hidden=true;el.innerHTML='';return}
  const canEdit=T.gm,mine=!T.gm&&o.pid===T.pid;if(!canEdit&&!mine&&!o.pid){el.hidden=true;return}
@@ -9909,8 +9950,8 @@ function panel(k){T.panel=T.panel===k?'':k;const el=document.getElementById('ttp
   el.innerHTML=`<div class="ttph"><b>${E(sm&&sm.n||o&&o.n||'Ficha')}</b><button type="button" class="ttb" data-t="pclose" aria-label="Fechar">✕</button></div>${sm&&sm.priv?'<p class="mut">Ficha privada: só o jogador consegue ver.</p>':sm?sumH(sm):'<p class="mut">A ficha desse jogador ainda não chegou.</p>'}${p&&p.s&&!p.s.priv?`<div class="ttrow"><button type="button" class="btn r" data-t="gmfull" data-v="${E(o.pid)}">Abrir a ficha completa</button></div>`:''}`}}
 const sumH=sm=>{if(!sm)return '<p class="mut">Abra o tabletop pela ficha ligada à campanha para ver o resumo aqui.</p>';
  const bar=(a,l,cl)=>a&&a[1]>0?`<div class="ttbar ${cl}"><i style="width:${Math.max(0,Math.min(100,a[0]/a[1]*100))}%"></i><span>${l} ${a[0]}/${a[1]}</span></div>`:'';
- return `<div class="ttsum"><div class="mut">${E([sm.r,sm.k,sm.nv?'nível '+sm.nv:''].filter(Boolean).join(' · '))}</div>${bar(sm.pv,'PV','pv')}${bar(sm.pm,sm.sis==='op'?'PE':'PM','pm')}${sm.san?bar(sm.san,'SAN','san'):''}
- <div class="ttgx"><div><b>${E(sm.df??'—')}</b><span>Defesa</span></div>${(sm.gx||[]).map(([l,v])=>`<div><b>${E(v)}</b><span>${E(l)}</span></div>`).join('')}</div></div>`};
+ return `<div class="ttsum"><div class="mut">${E([sm.r,sm.k,sm.nv?'nível '+sm.nv:''].filter(Boolean).join(' · '))}</div>${bar(sm.pv,X().sl(sm.sis).pv,'pv')}${bar(sm.pm,X().sl(sm.sis).pm,'pm')}${sm.san?bar(sm.san,'SAN','san'):''}
+ <div class="ttgx"><div><b>${E(sm.df??'—')}</b><span>${E(X().sl(sm.sis).df)}</span></div>${(sm.gx||[]).map(([l,v])=>`<div><b>${E(v)}</b><span>${E(l)}</span></div>`).join('')}</div></div>`};
 // ---------- editor de mapas ----------
 // O mestre pinta o chão (grama, terra, pedra, água, areia), sobe e desce o relevo e põe árvores e pedras,
 // que dá para mover, girar, mudar de tamanho e apagar. Texturas próprias, desenhadas aqui (ruído e Voronoi).
@@ -10485,13 +10526,34 @@ const edIcon=(k,s)=>{const c=document.createElement('canvas');c.width=c.height=8
 // ---------- abrir, salvar ----------
 const b64e=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const b64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
-async function edOpen(mapId,z,lib){const E=ED,lm=lib!=null;let d=null;const m=!lm&&mapId&&tt(T.c).maps.find(x=>x.id===mapId),L=lm&&lib?lbAll().find(x=>x.id===lib):null;
- if(m&&m.ed){try{d=JSON.parse(await imGet(m.ed)||'null')}catch(e){}}
- if(L){try{d=JSON.parse(await imGet('lbd_'+L.id)||'null')}catch(e){}}
+// O desenho de cada mapa (o que o editor abre) vai compactado junto da campanha: ez, feito para a imagem ezi. Assim o mapa abre para editar, e a
+// imagem é refeita, em qualquer aparelho da conta. A cópia do IndexedDB (chave ed) guarda em "i" a imagem a que ela pertence.
+const EZMAX=160000;
+const edZip=async s=>{if(typeof CompressionStream==='undefined')return '';try{const z=b64e(new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));return z.length<=EZMAX?z:''}catch(e){return ''}};
+const edUnzip=async z=>{try{return await new Response(new Blob([b64d(z)]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch(e){return ''}};
+const edPoeZ=async(m,s)=>{const z=await edZip(s);if(z){m.ez=z;m.ezi=m.img}else{delete m.ez;delete m.ezi}};
+// o desenho certo para a imagem que está na mesa, ou null (feito em outro aparelho e ainda não chegou aqui)
+async function edDados(m){let d=null;try{d=JSON.parse(await imGet(m.ed)||'null')}catch(e){}
+ if(d&&d.i===m.img)return d;
+ if(m.ez&&m.ezi===m.img){const s=await edUnzip(m.ez);let o=null;try{o=JSON.parse(s)}catch(e){}if(o&&o.c&&o.s){o.i=m.img;imPut(m.ed,JSON.stringify(o));return o}}
+ // guardado por uma versão antiga do site, sem dizer de qual imagem é: só vale no aparelho em que a imagem foi feita
+ return d&&!d.i&&!(await imGet('rx_'+m.img))&&await imGet(m.img)?d:null}
+// mapas feitos antes desta versão: o desenho entra na campanha quando ela abre no aparelho que tem ele
+async function edGuarda(c){let ch=false;for(const m of ttVe(c).maps.slice()){if(!m.ed||m.ezi===m.img&&m.ez)continue;const im=m.img,d=await edDados(m);if(!d||m.img!==im)continue;d.i=im;const s=JSON.stringify(d);await edPoeZ(m,s);imPut(m.ed,s);if(m.ez)ch=true}if(ch)X().save()}
+// refaz a imagem de um mapa do editor a partir do desenho, sem abrir o editor
+async function edRefaz(m){const E=ED;if(E.on)return false;const id=m.img,d=await edDados(m);if(!d||E.on)return false;
+ Object.assign(E,{c:d.c,r:d.r,G:d.g||edG(d.c,d.r),SW:d.c*EQ,SH:d.r*EQ,sel:null,selW:null,era:d.era||'fan'});if(E.dq)E.dq.clear();const tk=E.tk=(E.tk||0)+1,W=E.c*E.G,H=E.r*E.G,B=Math.max(48,E.G),nv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+ edPoe(d);E.cv=nv();E.g=E.cv.getContext('2d');E.oc=nv();E.og=E.oc.getContext('2d');
+ for(let y=0;y<H;){const t0=performance.now();while(y<H&&performance.now()-t0<30){edRender(0,y,W,y+B);y+=B}await new Promise(r=>setTimeout(r));if(E.tk!==tk||E.on)return false}
+ E.bake=true;edObjsDraw();E.bake=false;const f=nv(),g=f.getContext('2d');g.drawImage(E.cv,0,0);g.drawImage(E.oc,0,0);await imPut(id,f.toDataURL('image/jpeg',.85));E.cv=E.oc=E.g=E.og=null;return true}
+// põe o desenho guardado no editor
+function edPoe(d){const E=ED;E.ter=new Uint8Array(E.SW*E.SH);E.alt=new Uint8Array(E.SW*E.SH);E.rp=new Uint8Array(E.SW*E.SH);E.wd=new Float32Array(E.SW*E.SH);E.obj=[];E.wl=[];E.rm=[];if(!d)return;
+ const p=b64d(d.s);for(let i=0;i<p.length&&i<E.ter.length;i++){E.ter[i]=p[i]&7;E.rp[i]=(p[i]>>3)&1;E.alt[i]=d.v>=2?p[i]>>4:Math.min(15,(p[i]>>4)*AS)}if(d.t3){const q=b64d(d.t3);for(let i=0;i<q.length&&i<E.ter.length;i++)E.ter[i]=q[i]}E.obj=d.o||[];E.wl=d.w||[];E.rm=d.rm||[];edWater(0,0,E.SW-1,E.SH-1)}
+async function edOpen(mapId,z,lib){const E=ED,lm=lib!=null;let d=null;const m=!lm&&mapId&&ttVe(T.c).maps.find(x=>x.id===mapId),L=lm&&lib?lbAll().find(x=>x.id===lib):null;
+ if(m&&m.ed){d=await edDados(m);if(!d){toast('O desenho deste mapa está no aparelho em que ele foi feito. Abra a campanha nele uma vez, com internet, para poder editar aqui.');return}}
+ if(L){try{d=JSON.parse(await imGet('lbd_'+L.id)||'null')}catch(e){}if(!d){toast('Não achei o desenho deste mapa neste aparelho. Ele não foi aberto para não ser trocado por um mapa em branco.');return}}
  const zz=Array.isArray(z)?z:ED_Z[z||0],c=d?d.c:zz[0],r=d?d.r:zz[1];Object.assign(E,{on:true,mapId:m?m.id:'',c,r,G:(d&&d.g)||edG(c,r),redo:[],SW:c*EQ,SH:r*EQ,tool:'terr',terr:3,size:1.2,rel:1,tree:'carvalho',tgrp:'arv',rock:'pedra',shape:'brush',omode:'one',era:(d&&d.era)||'fan',bmode:'sala',roof:'telha',tpl:'casa',rshape:'ret',wshape:'reta',snap:'grade',pts:[],floor:5,wall:'pedra',door:'porta',furn:'mesa',fth:'med',fmode:'one',selW:null,sel:null,undo:[],dirty:false,grid:true,ptr:new Map(),drag:null,lm,lib:L?L.id:'',nm:L?L.n:m?m.n:'Mapa '+((lm?lbAll():tt(T.c).maps).length+1)});
- E.ter=new Uint8Array(E.SW*E.SH);E.alt=new Uint8Array(E.SW*E.SH);E.rp=new Uint8Array(E.SW*E.SH);E.wd=new Float32Array(E.SW*E.SH);E.obj=[];E.wl=[];E.rm=[];
- if(d){const p=b64d(d.s);for(let i=0;i<p.length&&i<E.ter.length;i++){E.ter[i]=p[i]&7;E.rp[i]=(p[i]>>3)&1;E.alt[i]=d.v>=2?p[i]>>4:Math.min(15,(p[i]>>4)*AS)}if(d.t3){const q=b64d(d.t3);for(let i=0;i<q.length&&i<E.ter.length;i++)E.ter[i]=q[i]}E.obj=d.o||[];E.wl=d.w||[];E.rm=d.rm||[];edWater(0,0,E.SW-1,E.SH-1)}
- edBuild();edRenderAll()}
+ edPoe(d);edBuild();edRenderAll()}
 // ambiente para o clima: grade 2×2 por quadrado (água, nível, terra/areia, rampa), copas das árvores e luzes
 const ED_TR=new Set(['carvalho','floresta','pinheiro','cerejeira','palmeira','arbusto','seca','matagal','arbustoflorido','folhagem','samambaia']),ED_LT={fogueira:[4.5,'#ffb347'],tocha:[3,'#ffc766']};Object.entries(FURN).forEach(([k,f])=>{if(f[3])ED_LT[k]=f[3]});
 // visão na mesa: trechos de parede que bloqueiam a vista (vw), janelas (wn: deixam ver, não deixam passar),
@@ -10515,13 +10577,13 @@ function edEnv(){const E=ED,gw=E.c*2,gh=E.r*2,u=new Uint8Array(gw*gh);const gs=n
  return {env:{gw,gh,g:b64e(u),tr:E.obj.filter(o=>ED_TR.has(o.k)).map(o=>[r(o.x),r(o.y),r((o.s||1)*E.G*.5)]),ob:E.obj.filter(o=>!ED_TR.has(o.k)&&!FURN[o.k]&&!ED_DR[o.k]&&o.k!=='flores'&&!ED_PL.has(o.k)).map(o=>[r(o.x),r(o.y),r((o.s||1)*E.G*.5),o.k==='tronco'?1:0,+(o.r||0).toFixed(2)]),fu:E.obj.filter(o=>FURN[o.k]&&!ED_FLAT.has(o.k)).map(o=>[r(o.x),r(o.y),r(FURN[o.k][1]*E.G*(o.s||1)),r(FURN[o.k][2]*E.G*(o.s||1)),+(o.r||0).toFixed(2),ED_RD.has(o.k)?1:0,(FURN[o.k][3]||o.k==='poco')?1:0]),wl:E.wl.map(w=>[r(w.a[0]),r(w.a[1]),r(w.b[0]),r(w.b[1])]),wt:WT(E.G)},...edVis(),lt:E.obj.filter(o=>ED_LT[o.k]).map(o=>[r(o.x),r(o.y),r(ED_LT[o.k][0]*E.G*(o.s||1)),ED_LT[o.k][1]])}}
 async function edSave(){const E=ED;if(!T.c)return;edFlush();const btn=document.querySelector('#edov [data-e=save]');if(btn){btn.disabled=true;btn.textContent='Salvando…'}
  try{E.sel=null;E.selW=null;E.bake=true;edObjsDraw();E.bake=false;const W=E.c*E.G,H=E.r*E.G,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(E.cv,0,0);g.drawImage(E.oc,0,0);edObjsDraw();
-  const src=cv.toDataURL('image/jpeg',.85),id=uid();await imPut(id,src);
+  const src=cv.toDataURL('image/jpeg',.85),id=uid();if(!await imPut(id,src))throw 0;
   const pk=new Uint8Array(E.ter.length);for(let i=0;i<pk.length;i++)pk[i]=E.ter[i]|(E.rp[i]<<3)|(E.alt[i]<<4);
   const o2=tt(T.c);let m=E.mapId&&o2.maps.find(x=>x.id===E.mapId);
-  if(!m){m={id:uid(),n:E.nm,tok:[],dr:[],fog:{on:0,rev:[]},gon:1,gc:'#000',go:.28};o2.maps.push(m)}
-  const ek=m.ed||('ed_'+m.id);await imPut(ek,JSON.stringify({v:2,era:E.era,c:E.c,r:E.r,g:E.G,s:b64e(pk),t3:b64e(E.ter),o:E.obj,w:E.wl,rm:E.rm}));
-  const od=new Map((m.dw||[]).map(d=>[d.id,d.o]));Object.assign(m,{img:id,iw:W,ih:H,gs:E.G,gx:0,gy:0,ed:ek},edEnv());(m.dw||[]).forEach(d=>{if(od.get(d.id))d.o=1});o2.cur=m.id;E.dirty=false;edClose();T.sel=null;T.fitted=0;await loadImg();fit();panel('');pub();pubImg(T.c.code,id);toast('Mapa na mesa. Os jogadores já veem.')}
- catch(err){if(btn){btn.disabled=false;btn.textContent='Pôr na mesa'}toast('Não deu para salvar o mapa')}}
+  const novo=!m;if(!m){m={id:uid(),n:E.nm,tok:[],dr:[],fog:{on:0,rev:[]},gon:1,gc:'#000',go:.28};o2.maps.push(m)}
+  const ek=m.ed||('ed_'+m.id),js=JSON.stringify({v:2,i:id,era:E.era,c:E.c,r:E.r,g:E.G,s:b64e(pk),t3:b64e(E.ter),o:E.obj,w:E.wl,rm:E.rm});if(!await imPut(ek,js)){if(novo)o2.maps=o2.maps.filter(x=>x!==m);throw 0}
+  const od=new Map((m.dw||[]).map(d=>[d.id,d.o])),velha=m.img;Object.assign(m,{img:id,iw:W,ih:H,gs:E.G,gx:0,gy:0,ed:ek},edEnv());await edPoeZ(m,js);imFora(T.c.code,velha);(m.dw||[]).forEach(d=>{if(od.get(d.id))d.o=1});o2.cur=m.id;E.dirty=false;edClose();T.sel=null;T.fitted=0;await loadImg();fit();panel('');pub();pubImg(T.c.code,id);toast('Mapa na mesa. Os jogadores já veem.')}
+ catch(err){if(btn){btn.disabled=false;btn.textContent='Pôr na mesa'}toast('Não deu para salvar o mapa. Veja se o aparelho ainda tem espaço.')}}
 function edClose(){ED.on=false;ED.tk=(ED.tk||0)+1;const ov=document.getElementById('edov');if(ov)ov.remove();const h=document.getElementById('edhost');if(h){h.remove();document.body.style.overflow='';if(!LB.send)lbRender()}}
 // ---------- Criador de mapas: tela própria na barra principal (fora do Tabletop) ----------
 // Os mapas ficam neste aparelho: a lista em localStorage (fc_maplib) e o resto no IndexedDB (fc_tt):
@@ -10536,15 +10598,16 @@ async function lbSave(go){const E=ED;edFlush();const btn=document.querySelector(
   const img=uid(),id=E.lib||uid(),k=Math.min(1,360/W),tc=document.createElement('canvas');tc.width=Math.round(W*k);tc.height=Math.round(H*k);tc.getContext('2d').drawImage(cv,0,0,tc.width,tc.height);
   const pk=new Uint8Array(E.ter.length);for(let i=0;i<pk.length;i++)pk[i]=E.ter[i]|(E.rp[i]<<3)|(E.alt[i]<<4);
   const ok=(await Promise.all([imPut(img,cv.toDataURL('image/jpeg',.85)),imPut('lbt_'+id,tc.toDataURL('image/jpeg',.72)),imPut('lbd_'+id,JSON.stringify({v:2,era:E.era,c:E.c,r:E.r,g:E.G,s:b64e(pk),t3:b64e(E.ter),o:E.obj,w:E.wl,rm:E.rm})),imPut('lbv_'+id,JSON.stringify(edEnv()))])).every(Boolean);
-  if(!ok)throw 0;const A=lbAll().filter(x=>x.id!==id);A.unshift({id,n:E.nm,c:E.c,r:E.r,era:E.era,img,iw:W,ih:H,gs:E.G,t:Date.now()});if(!lbSet(A))throw 0;E.lib=id;E.dirty=false}
+  if(!ok)throw 0;const ant=(lbAll().find(x=>x.id===id)||{}).img,A=lbAll().filter(x=>x.id!==id);A.unshift({id,n:E.nm,c:E.c,r:E.r,era:E.era,img,iw:W,ih:H,gs:E.G,t:Date.now()});if(!lbSet(A))throw 0;E.lib=id;E.dirty=false;imSolta([ant])}
   if(go){LB.send=E.lib;edClose();lbRender();return}
   if(btn){btn.disabled=false;btn.innerHTML=tx}toast('Mapa salvo neste aparelho')}
  catch(err){if(btn){btn.disabled=false;btn.innerHTML=tx}toast('Não deu para salvar o mapa')}}
 // copia um mapa do Criador para a campanha (ou atualiza a cópia que já está lá)
 async function lbToCamp(id,c){const L=lbAll().find(x=>x.id===id);if(!L||!c)return null;let env=null;try{env=JSON.parse(await imGet('lbv_'+id)||'null')}catch(e){}const ed=await imGet('lbd_'+id);if(!env||!ed)return null;
  const o=tt(c);let m=o.maps.find(x=>x.lib===id);if(!m){m={id:uid(),n:L.n,tok:[],dr:[],fog:{on:0,rev:[]},gon:1,gc:'#000',go:.28,lib:id};o.maps.push(m)}
- const od=new Map((m.dw||[]).map(d=>[d.id,d.o]));await imPut('ed_'+m.id,ed);
- Object.assign(m,{n:L.n,img:L.img,iw:L.iw,ih:L.ih,gs:L.gs,gx:0,gy:0,ed:'ed_'+m.id},env);(m.dw||[]).forEach(d=>{if(od.get(d.id))d.o=1});
+ let js=ed;try{js=JSON.stringify(Object.assign(JSON.parse(ed),{i:L.img}))}catch(e){}
+ const od=new Map((m.dw||[]).map(d=>[d.id,d.o])),velha=m.img;await imPut('ed_'+m.id,js);
+ Object.assign(m,{n:L.n,img:L.img,iw:L.iw,ih:L.ih,gs:L.gs,gx:0,gy:0,ed:'ed_'+m.id},env);await edPoeZ(m,js);if(velha!==m.img)imFora(c.code,velha);(m.dw||[]).forEach(d=>{if(od.get(d.id))d.o=1});
  // escadas ligadas a outro mapa do Criador apontam para a cópia dele nesta campanha
  o.maps.forEach(x=>(x.stl||[]).forEach(q=>{if(q.to&&!o.maps.some(y=>y.id===q.to)){const y=o.maps.find(y=>y.lib===q.to);if(y)q.to=y.id}}));
  o.cur=m.id;return m}
@@ -10601,7 +10664,7 @@ document.addEventListener('click',async e=>{const b=e.target&&e.target.closest?e
  if(a==='sx'){LB.send='';lbRender();return}
  if(a==='ask'){LB.del=v;lbRender();return}
  if(a==='nd'){LB.del='';lbRender();return}
- if(a==='del'){lbSet(lbAll().filter(x=>x.id!==v));LB.del='';lbRender();toast('Mapa apagado deste aparelho');return}
+ if(a==='del'){const L=lbAll().find(x=>x.id===v);lbSet(lbAll().filter(x=>x.id!==v));LB.del='';lbRender();toast('Mapa apagado deste aparelho');imSolta(['lbd_'+v,'lbv_'+v,'lbt_'+v,L&&L.img]);return}
  if(a==='gm'){LB.send='';if(window.openSys)openSys('gm');return}
  if(a==='to'){const c=(X().camps()||[]).find(x=>x.id===v);if(!c)return;b.disabled=true;const m=await lbToCamp(LB.send,c);if(!m){b.disabled=false;toast('Não deu para levar o mapa. Abra e salve de novo.');return}
   LB.send='';X().save();if(X().goTT)X().goTT(c.id);openGM(c);if(m.img)pubImg(c.code,m.img);toast('Mapa na mesa. Os jogadores já veem.')}});
@@ -11056,27 +11119,53 @@ function wxSet(o){const m=curMap();if(!m||!T.gm)return;const wx=wxOf(m);m.wx={w:
   const C=160,H0=66,H1=98,a=(m.wx.h-12)/24*6.2832,kx=C+(H0+H1)/2*Math.sin(a),ky=C-(H0+H1)/2*Math.cos(a),k=el.querySelector('.wxk');k.setAttribute('cx',kx);k.setAttribute('cy',ky);k.nextElementSibling.setAttribute('transform',`translate(${kx-9} ${ky-9})`);
   el.querySelector('.wxt').textContent=hTxt(m.wx.h);el.querySelector('.wxn').textContent=hName(m.wx.h)}else wxDraw();pub()}
 // ---------- sincronização ----------
-const LAST={};
+const LAST={},HPV={};
 let pubT=0;
+// o que os jogadores recebem dos tokens: nada escondido nem embaixo da névoa sai do aparelho do mestre
+const tkPub=(c,m)=>(m.tok||[]).filter(o=>!o.hid&&(o.pid||fogVe(m,o.x,o.y))).map(o=>{if(!o.pid)return o;const q=Object.assign({},o),h=hpOf(c,o);if(h)q.hp=h;else delete q.hp;return q});
+// chegou a ficha de um jogador: a barrinha de vida do token dele acompanha
+window.ttPl=(c,pid)=>{const m=c.tt&&curMapOf(c),o=m&&(m.tok||[]).find(x=>x.pid===pid);if(!o)return;const h=JSON.stringify(hpOf(c,o)),k=c.id+pid;if(HPV[k]===h)return;HPV[k]=h;if(T.on&&T.gm&&T.c===c)draw();if(X().host(c)){clearTimeout(HPV.t);HPV.t=setTimeout(()=>pubFor(c),400)}};
 function pub(){if(!T.gm||!T.c)return;clearTimeout(pubT);pubT=setTimeout(pubNow,250)}
 function pubNow(){const c=T.c;if(!c)return;const m=curMapOf(c);const room=X().room(c.code);
- const st={m:m?{id:m.id,n:m.n,img:m.img||'',iw:m.iw,ih:m.ih,gs:m.gs,gx:m.gx||0,gy:m.gy||0,gon:m.gon,gc:m.gc,go:m.go,fog:m.fog||null,dr:m.dr||[],tok:(m.tok||[]).filter(o=>!o.hid),env:m.env||null,lt:m.lt||null,wx:m.wx||null,vw:m.vw||null,wn:m.wn||null,dw:m.dw||null,rf:m.rf||null,vis:m.vis??null,rfx:m.rfx||0,stl:m.stl||null}:null,sy:c.sy||'t20'};
+ const st={m:m?{id:m.id,n:m.n,img:m.img||'',iw:m.iw,ih:m.ih,gs:m.gs,gx:m.gx||0,gy:m.gy||0,gon:m.gon,gc:m.gc,go:m.go,fog:m.fog||null,dr:m.dr||[],tok:tkPub(c,m),env:m.env||null,lt:m.lt||null,wx:m.wx||null,vw:m.vw||null,wn:m.wn||null,dw:m.dw||null,rf:m.rf||null,vis:m.vis??null,rfx:m.rfx||0,stl:m.stl||null}:null,sy:c.sy||'t20'};
  room.pubX('tt/s',st,true);X().save()}
 async function pubImg(code,id){const s=await imGet(id);if(!s)return;const room=X().room(code);const n=Math.ceil(s.length/CH);
  room.pubX('tt/i/'+id,{n},true);for(let i=0;i<n;i++){room.pubX('tt/i/'+id+'/'+i,{d:s.slice(i*CH,(i+1)*CH)},true);await new Promise(r=>setTimeout(r,40))}}
-const IMIN={};
-function askImg(id){const e=IMIN[id];if(e&&Date.now()-e.ask<4000)return;(IMIN[id]=IMIN[id]||{ch:[],n:0}).ask=Date.now();X().room(T.code).pubX('tt/r',{img:id},false)}
+// IMIN: imagens chegando em pedaços. VI: última vez que um pedaço passou pela sala
+const IMIN={},VI={},RESP={};
+function askImg(id){let e=IMIN[id];if(e&&e.done)e=IMIN[id]=null;if(e&&Date.now()-e.ask<4000||Date.now()-(VI[id]||0)<4000)return;(IMIN[id]=IMIN[id]||{ch:[],n:0}).ask=Date.now();X().room(T.code).pubX('tt/r',{img:id},false)}
+// alguém pediu a imagem de um mapa: o servidor da campanha manda na hora; outro aparelho que tenha a imagem manda se ninguém mandou antes
+async function respImg(k,id){const L=(X().camps()||[]).filter(c=>X().norm(c.code)===k),c=L.find(c=>X().host(c)),l=LAST[k];
+ if(!L.some(c=>ttVe(c).maps.some(m=>m.img===id))&&!(l&&l.m&&l.m.img===id))return;if(Date.now()-(RESP[id]||0)<6000||!await imGet(id))return;
+ if(!c){const t=Date.now();await new Promise(r=>setTimeout(r,1500+Math.random()*2500));if((VI[id]||0)>t)return}RESP[id]=Date.now();pubImg(k,id)}
+// imagem que saiu de uso: sai do aparelho (se nenhum outro mapa usa) e da sala
+async function imFora(code,id){if(!id||imUsadas().has(id))return;const s=await imGet(id);await imDel([id,'rx_'+id]);if(!s)return;const r=X().room(code);for(let i=0,n=Math.ceil(s.length/CH);i<n;i++)r.clearSub('tt/i/'+id+'/'+i);r.clearSub('tt/i/'+id)}
+// jogador: o movimento só vale quando a mesa volta do mestre com o token no lugar novo. Se ele estiver fora, fica guardado e vai quando ele voltar
+const MVP={};
+function mvGo(k){const v=MVP[k];if(!v)return;v.n++;v.e=Date.now();X().room(v.code).pubX('tt/m',{id:v.id,pid:v.pid,x:v.x,y:v.y},false);clearTimeout(v.tm);
+ v.tm=setTimeout(()=>{if(MVP[k]!==v)return;if(v.n<3&&X().gmOn(k)){mvGo(k);return}if(!v.av){v.av=1;if(T.on&&T.k===k)toast('O mestre está fora do site agora. O movimento fica guardado e vai quando ele voltar.')}},4000)}
+function mvPoe(k,o){const v=MVP[k];if(!v)return;const t=o&&o.m&&o.m.id===v.m&&(o.m.tok||[]).find(x=>x.id===v.id);
+ if(!t||Date.now()-v.t>108e5||Math.abs(t.x-v.x)<2&&Math.abs(t.y-v.y)<2){clearTimeout(v.tm);delete MVP[k];return}
+ t.x=v.x;t.y=v.y;if(Date.now()-v.e>2500){if(v.n>12)delete MVP[k];else mvGo(k)}}
 window.ttRx=(k,q,o)=>{if(!o)return;
- if(q[0]==='s'){LAST[k]=o;if(T.on&&!T.gm&&T.k===k){T.st=o;const im=document.getElementById('ttimg');loadImg();draw()}return}
- if(q[0]==='i'&&q[1]){const id=q[1],e=IMIN[id]||(IMIN[id]={ch:[],n:0});if(q.length===2){e.n=o.n}else{e.ch[+q[2]]=o.d}
-  if(e.n&&e.ch.filter(Boolean).length===e.n&&!e.done){e.done=1;imPut(id,e.ch.join('')).then(()=>{if(T.on)loadImg()})}return}
- if(q[0]==='r'&&o.img){const c=(X().camps()||[]).find(c=>X().norm(c.code)===k&&X().host(c));if(c)pubImg(c.code,o.img);return}
+ if(q[0]==='s'){mvPoe(k,o);LAST[k]=o;ULT[k]=Date.now();if(T.on&&!T.gm&&T.k===k){const a=T.st&&T.st.m,n=o.m,troca=!!n&&(!a||a.id!==n.id),pega=T.drag&&T.drag.k==='tok'&&T.drag.o,L=n&&n.tok;
+   // o token que o jogador está arrastando continua no dedo dele
+   if(pega&&!troca&&L){const j=L.findIndex(x=>x.id===pega.id);if(j>=0){pega.hp=L[j].hp;L[j]=pega}}
+   T.st=o;if(troca){limpaToque();T.sel=null}loadImg();draw();if(troca&&(!n.img||a)){home();if(!n.img)T.fitted=1}}return}
+ if(q[0]==='i'&&q[1]){const id=q[1];VI[id]=Date.now();if(TEM.has(id)||(!(T.on&&(curMap()||{}).img===id)&&!(LAST[k]&&LAST[k].m&&LAST[k].m.img===id)))return;
+  const e=IMIN[id]||(IMIN[id]={ch:[],n:0});if(q.length===2){e.n=o.n}else{e.ch[+q[2]]=o.d}
+  if(e.n&&e.ch.filter(Boolean).length===e.n&&!e.done){e.done=1;const s=e.ch.join('');e.ch=[];imPut('rx_'+id,'1').then(()=>imPut(id,s)).then(()=>{if(T.on)loadImg()})}
+  else if(T.on&&ESP.id===id&&e.n&&Date.now()-(e.pt||0)>400){e.pt=Date.now();const l=document.getElementById('ttld');if(l&&!l.hidden)ldTx(l,`Carregando o mapa… ${Math.round(e.ch.filter(Boolean).length/e.n*100)}%`)}return}
+ if(q[0]==='r'&&o.img){respImg(k,String(o.img));return}
  if(q[0]==='m'){const c=(X().camps()||[]).find(c=>X().norm(c.code)===k&&X().host(c));if(!c)return;const m=curMapOf(c);const t=m&&(m.tok||[]).find(x=>x.id===o.id);if(!t||!t.pid||t.pid!==o.pid)return;
   t.x=+o.x;t.y=+o.y;if(T.on&&T.gm&&T.c===c)draw();if(T.c===c||!T.on){T.c=T.c||c}pubFor(c);return}
  if(q[0]==='d'){const c=(X().camps()||[]).find(c=>X().norm(c.code)===k&&X().host(c));if(!c)return;const m=curMapOf(c);const d=m&&(m.dw||[]).find(x=>x.id===o.id);if(!d)return;
   const g=m.gs||70;if(!(m.tok||[]).some(t=>t.pid&&t.pid===o.pid&&Math.hypot(t.x-d.x,t.y-d.y)<g*2.6))return;d.o=o.o?1:0;if(T.on&&T.gm&&T.c===c)draw();pubFor(c);return}
  if(q[0]==='p'){if(T.on&&T.k===k&&o.by!==T.pid)addPing(o.x,o.y,o.c)}};
 const pubFor=c=>{const keep=T.c;T.c=c;pubNow();T.c=keep};
+// jogador abriu uma porta: se a mesa não responder, a porta volta e ele fica sabendo por quê
+const ULT={};
+const portaEsp=(k,d)=>{const t=Date.now(),v=d.o;setTimeout(()=>{if((ULT[k]||0)>t||!T.on||T.k!==k)return;d.o=v?0:1;T.vk=null;draw();toast('O mestre está fora do site agora. A porta só abre quando ele voltar.')},5000)};
 // ---------- marcação ----------
 function addPing(x,y,c){const p={x,y,c:c||'#e2533b',k:0};T.ping.push(p);const t0=performance.now();const step=t=>{p.k=Math.min(1,(t-t0)/1400);draw();if(p.k<1&&T.on)requestAnimationFrame(step);else{T.ping=T.ping.filter(z=>z!==p);draw()}};requestAnimationFrame(step)}
 // ---------- vista ----------
@@ -11089,7 +11178,7 @@ const freeAt=(m,x,y)=>{const g=m.gs||70,L=toks();for(let r=0;r<8;r++)for(let dy=
 function goStair(m,q){const o2=tt(T.c),d=o2.maps.find(x=>x.id===q.to);if(!d){toast(lbAll().some(x=>x.id===q.to)?'Leve o mapa ligado a esta escada para a campanha primeiro':'O mapa ligado não existe mais');return}const g=m.gs||70,mv=(m.tok||[]).filter(t=>t.pid&&Math.hypot(t.x-q.x,t.y-q.y)<g*3.2);
  const back=(d.stl||[]).find(z=>z.to===m.id)||(d.stl||[]).find(z=>!z.to),tx=back?back.x:(d.iw||1600)/2,ty=back?back.y:(d.ih||1000)/2,dg=d.gs||70;d.tok=d.tok||[];
  mv.forEach(t=>{m.tok=m.tok.filter(x=>x!==t);d.tok=d.tok.filter(x=>x.id!==t.id);let p=[tx,ty];for(let r=1;r<9;r++){let f=null;for(let dy=-r;dy<=r&&!f;dy++)for(let dx=-r;dx<=r&&!f;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const px=snapC(d,tx+dx*dg,t.s),py=snapC(d,ty+dy*dg,t.s);if(px>0&&py>0&&px<(d.iw||1600)&&py<(d.ih||1000)&&!d.tok.some(o=>Math.abs(o.x-px)<dg*.6&&Math.abs(o.y-py)<dg*.6))f=[px,py]}if(f){p=f;break}}t.x=p[0];t.y=p[1];d.tok.push(t)});
- o2.cur=d.id;T.sel=null;T.fitted=0;T.vk=null;loadImg();fit();pub();if(d.img)pubImg(T.c.code,d.img);toast((mv.length?mv.map(t=>t.n).join(', ')+' foram para ':'Indo para ')+d.n)}
+ o2.cur=d.id;T.sel=null;T.fitted=0;T.vk=null;loadImg();fit();pub();if(d.img)pubImg(T.c.code,d.img);toast((mv.length?mv.map(t=>t.n).join(', ')+(mv.length>1?' foram para ':' foi para '):'Indo para ')+d.n)}
 const snapC=(m,v,s)=>{const g=m.gs||70,o=(s||1)%2?g/2:0;return Math.round((v-o-(0))/g)*g+o};
 // ---------- eventos ----------
 function bind(ov){const st=document.getElementById('ttst');
@@ -11145,15 +11234,18 @@ function bind(ov){const st=document.getElementById('ttst');
  st.addEventListener('pointerdown',e=>{if(e.target.closest('#ttctx,#ttpan,#ttwx'))return;e.preventDefault();st.setPointerCapture(e.pointerId);T.ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(T.ptr.size===2){const [a,b]=[...T.ptr.values()];const d=T.drag;if(d&&d.k==='tok'){d.o.x=d.ox;d.o.y=d.oy}T.meas=null;T.drag={k:'pinch',d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],z:T.vp.z,x:T.vp.x,y:T.vp.y};draw();return}
   const [wx,wy]=W2(e.clientX,e.clientY),tk=e.target.closest('.tttk'),m=curMap();
-  if(T.tool==='move'&&!tk&&m&&(m.stl||[]).length){const q=m.stl.find(q=>q.to&&Math.hypot(q.x-wx,q.y-wy)<Math.max(q.r,(m.gs||70)*.5));if(q){T.drag=null;if(T.gm)goStair(m,q);else toast('Peça ao mestre para levar o grupo por aqui');return}}
-  if(T.tool==='move'&&!tk&&m&&(m.dw||[]).length){const g=m.gs||70,d=m.dw.find(d=>Math.hypot(d.x-wx,d.y-wy)<Math.max(g*.42,d.w*.45));
-   if(d){T.drag=null;if(T.gm){d.o=d.o?0:1;draw();pub()}else{const can=toks().some(o=>o.pid===T.pid&&Math.hypot(o.x-d.x,o.y-d.y)<g*2.6);if(!can){toast('Chegue perto da porta para abrir');return}d.o=d.o?0:1;draw();X().room(T.code).pubX('tt/d',{id:d.id,pid:T.pid,o:d.o},false)}return}}
   if(T.tool==='ping'){addPing(wx,wy,T.gm?'#e2533b':'#2f6fd6');X().room(T.code).pubX('tt/p',{x:wx,y:wy,c:T.gm?'#e2533b':'#2f6fd6',by:T.pid},false);T.drag=null;return}
   if(T.tool==='meas'){T.meas=[[wx,wy],[wx,wy]];T.drag={k:'meas'};draw();return}
   if(T.tool==='draw'&&T.gm&&m){T.drag={k:'draw',p:`M${wx.toFixed(1)} ${wy.toFixed(1)}`,c:'#e2533b',lx:wx,ly:wy};return}
   if(T.tool==='fog'&&T.gm&&m){T.drag={k:'fog',sx:wx,sy:wy,r:[wx,wy,0,0]};return}
   if(tk){const o=toks().find(x=>x.id===tk.dataset.id);const can=T.gm||(o&&o.pid&&o.pid===T.pid);T.sel=o?o.id:null;if(o&&can){T.drag={k:'tok',o,sx:wx,sy:wy,ox:o.x,oy:o.y,mv:0}}else T.drag={k:'pan',sx:e.clientX,sy:e.clientY,x:T.vp.x,y:T.vp.y};draw();return}
-  T.sel=null;T.drag={k:'pan',sx:e.clientX,sy:e.clientY,x:T.vp.x,y:T.vp.y};draw()});
+  // porta ou escada embaixo do dedo: age só se for um toque (ao soltar, sem arrastar nem fazer pinça)
+  let alvo=null;if(T.tool==='move'&&m){const g=m.gs||70,q=(m.stl||[]).find(q=>q.to&&Math.hypot(q.x-wx,q.y-wy)<Math.max(q.r,g*.5)),d=!q&&(m.dw||[]).find(d=>Math.hypot(d.x-wx,d.y-wy)<Math.max(g*.42,d.w*.45));if(q||d)alvo=q?{q}:{d}}
+  T.sel=null;T.drag={k:'pan',sx:e.clientX,sy:e.clientY,x:T.vp.x,y:T.vp.y,alvo,m};draw()});
+ const toca=({q,d},m)=>{if(q){if(T.gm)goStair(m,q);else toast('Peça ao mestre para levar o grupo por aqui');return}
+  if(T.gm){d.o=d.o?0:1;draw();pub();return}
+  if(!toks().some(o=>o.pid===T.pid&&Math.hypot(o.x-d.x,o.y-d.y)<(m.gs||70)*2.6)){toast('Chegue perto da porta para abrir');return}
+  d.o=d.o?0:1;draw();X().room(T.code).pubX('tt/d',{id:d.id,pid:T.pid,o:d.o},false);portaEsp(T.k,d)};
  st.addEventListener('pointermove',e=>{if(!T.ptr.has(e.pointerId)||!T.drag)return;T.ptr.set(e.pointerId,[e.clientX,e.clientY]);const d=T.drag,v=T.vp;
   if(d.k==='pinch'&&T.ptr.size>=2){const [a,b]=[...T.ptr.values()];const nd=Math.hypot(a[0]-b[0],a[1]-b[1]),mm=[(a[0]+b[0])/2,(a[1]+b[1])/2];const s0=st.getBoundingClientRect();const nz=Math.max(.08,Math.min(5,d.z*nd/d.d));const px=d.m[0]-s0.left,py=d.m[1]-s0.top;v.z=nz;v.x=px-(px-d.x)*nz/d.z+(mm[0]-d.m[0]);v.y=py-(py-d.y)*nz/d.z+(mm[1]-d.m[1]);draw();return}
   if(d.k==='pan'){v.x=d.x+e.clientX-d.sx;v.y=d.y+e.clientY-d.sy;draw();return}
@@ -11163,7 +11255,8 @@ function bind(ov){const st=document.getElementById('ttst');
   if(d.k==='draw'){if(Math.hypot(wx-d.lx,wy-d.ly)>3/v.z){d.p+=`L${wx.toFixed(1)} ${wy.toFixed(1)}`;d.lx=wx;d.ly=wy;draw()}return}
   if(d.k==='fog'){d.r=[Math.min(wx,d.sx),Math.min(wy,d.sy),Math.abs(wx-d.sx),Math.abs(wy-d.sy)];draw();return}});
  const up=e=>{T.ptr.delete(e.pointerId);const d=T.drag;if(!d)return;if(d.k==='pinch'){if(!T.ptr.size)T.drag=null;return}if(T.ptr.size)return;T.drag=null;const m=curMap();
-  if(d.k==='tok'){if(d.mv&&m){d.o.x=snapC(m,d.o.x,d.o.s);d.o.y=snapC(m,d.o.y,d.o.s);T.meas=null;if(!T.gm&&vBlocked(m,d.ox,d.oy,d.o.x,d.o.y)){d.o.x=d.ox;d.o.y=d.oy;toast('Tem uma parede no caminho');draw();return}if(T.gm)pub();else X().room(T.code).pubX('tt/m',{id:d.o.id,pid:T.pid,x:d.o.x,y:d.o.y},false)}else T.meas=null}
+  if(d.k==='pan'&&d.alvo&&e.type==='pointerup'&&m&&m===d.m&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8){T.vp.x=d.x;T.vp.y=d.y;toca(d.alvo,m);if(T.on)draw();return}
+  if(d.k==='tok'){if(d.mv&&m){d.o.x=snapC(m,d.o.x,d.o.s);d.o.y=snapC(m,d.o.y,d.o.s);T.meas=null;if(!T.gm&&vBlocked(m,d.ox,d.oy,d.o.x,d.o.y)){d.o.x=d.ox;d.o.y=d.oy;toast('Tem uma parede no caminho');draw();return}if(T.gm)pub();else{clearTimeout((MVP[T.k]||{}).tm);MVP[T.k]={id:d.o.id,pid:T.pid,code:T.code,m:m.id,x:d.o.x,y:d.o.y,t:Date.now(),n:0};mvGo(T.k)}}else T.meas=null}
   if(d.k==='meas'){setTimeout(()=>{if(!T.drag){T.meas=null;draw()}},1600)}
   if(d.k==='draw'&&m){if(d.p.includes('L')){(m.dr=m.dr||[]).push({p:d.p,c:d.c,w:6});pub()}}
   if(d.k==='fog'&&m){if(d.r[2]>8&&d.r[3]>8){m.fog=m.fog||{on:1,rev:[]};m.fog.rev.push(d.r.map(Math.round));pub()}}
@@ -11199,7 +11292,7 @@ const st=document.createElement('style');st.textContent=`
 .tttk i{position:absolute;left:8%;right:8%;bottom:-3px;height:5px;border-radius:3px;background:rgba(0,0,0,.6);overflow:hidden}.tttk i u{display:block;height:100%;background:#3ccf6e}
 .tttk.on{box-shadow:0 0 0 3px #fff,0 0 0 7px #4f8cff,0 4px 10px rgba(0,0,0,.45)}.tttk.hid{opacity:.45;outline:2px dashed #fff;outline-offset:3px}.tttk.mine{box-shadow:0 0 0 3px #ffd35a,0 4px 10px rgba(0,0,0,.45)}
 #ttctx[hidden],#ttpan[hidden],.ttload[hidden]{display:none!important}
-.ttload{position:absolute;inset:0;display:grid;place-items:center;color:#9aa1ad;font-weight:600;pointer-events:none}
+.ttload{position:absolute;inset:0;display:grid;place-items:center;color:#9aa1ad;font-weight:600;pointer-events:none;padding:0 max(28px,calc(50% - 230px));text-align:center;line-height:1.45}.ttload>span{background:rgba(31,36,48,.94);color:#eef0f4;border-radius:12px;padding:11px 16px}
 #ttctx{position:absolute;z-index:5;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#252932;border-radius:14px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .ttcn{font-size:15px;margin-right:4px}.ttcb{border:0;background:#353a45;border-radius:9px;padding:8px 11px;font:600 13px Inter,system-ui,sans-serif;color:#eef0f4;cursor:pointer;min-height:36px}.ttdel{color:#ff8a80}
 .ttcols{display:flex;gap:4px}.ttcols button{width:24px;height:24px;border-radius:50%;border:2px solid #252932;box-shadow:0 0 0 1px #555;cursor:pointer}.ttcols button[aria-pressed=true]{box-shadow:0 0 0 2.5px #fff}
@@ -13803,7 +13896,12 @@ GM.camps.forEach(campFix);
 // não contam: fichas e presença dos jogadores (chegam pela sala em todo aparelho) e quem é o servidor (tem data própria, hts)
 const chs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
 const PLV=['s','sm','t','seen','jn','mv'];
-const ckey=c=>{try{const o=Object.assign({},c);['host','hts','hn','ha','mt'].forEach(k=>delete o[k]);const pl={};Object.keys(c.pl||{}).forEach(k=>{const p=Object.assign({},c.pl[k]);PLV.forEach(f=>delete p[f]);pl[k]=p});o.pl=pl;return chs(JSON.stringify(o))}catch(e){return ''}};
+const ckey=c=>{try{const o=Object.assign({},c);['host','hts','hn','ha','mt'].forEach(k=>delete o[k]);const pl={};Object.keys(c.pl||{}).forEach(k=>{const p=Object.assign({},c.pl[k]);PLV.forEach(f=>delete p[f]);pl[k]=p});o.pl=pl;
+ // o desenho compactado dos mapas (ez) tem junção própria, e abrir a aba Tabletop sem mapas não é mudança
+ if(o.tt){if(!o.tt.cur&&!(o.tt.maps||[]).length)delete o.tt;else o.tt=Object.assign({},o.tt,{maps:(o.tt.maps||[]).map(m=>{if(!m.ez)return m;const q=Object.assign({},m);delete q.ez;delete q.ezi;return q})})}
+ return chs(JSON.stringify(o))}catch(e){return ''}};
+// o desenho de um mapa feito em outro aparelho entra aqui, qualquer que seja a versão mais nova da campanha
+const ezJunta=(c,L)=>{let ch=false;((c.tt||{}).maps||[]).forEach(m=>{if(!m.img||m.ez&&m.ezi===m.img)return;const r=L.find(x=>x&&x.id===m.id&&x.ez&&x.ezi===m.img);if(r){m.ez=r.ez;m.ezi=r.ezi;ch=true}});return ch};
 const CK={};GM.camps.forEach(c=>{CK[c.id]=ckey(c)});
 const mtBump=()=>{const t=Date.now();GM.camps.forEach(c=>{const k=ckey(c);if(CK[c.id]!==k){if(CK[c.id]!==undefined||!c.mt)c.mt=t;CK[c.id]=k}})};
 let gmT=0;
@@ -13853,8 +13951,10 @@ window.gmMergeRemote=raw=>{let o;try{o=JSON.parse(raw)}catch(e){return}if(!o||!A
   if(drMerge(c,rc0))ch=true;
   // quadros brancos: cada quadro fica com a versão mais nova (u), sem perder os desenhados nos dois aparelhos
   if(window.qdMerge&&(Array.isArray(rc0.qd)||Array.isArray(rc0.qdel))){const m=window.qdMerge(c,rc0);if(m.ch){c.qd=m.qd;c.qdel=m.qdel;ch=true}}
+  const mpA=((c.tt||{}).maps||[]).slice();
   if((+rc0.mt||0)>(+c.mt||0)){const rc=cpy(rc0),keep={notas:c.notas,ndel:c.ndel,dia:c.dia,drdel:c.drdel,qd:c.qd,qdel:c.qdel,host:c.host,hts:c.hts,hn:c.hn,ha:c.ha,pl:c.pl};
    Object.keys(c).forEach(k=>{if(!(k in rc))delete c[k]});Object.assign(c,rc,keep,{pl:rc.pl||{}});plKeep(c,keep.pl);campFix(c);ch=true}
+  if(ezJunta(c,mpA.concat((rc0.tt||{}).maps||[])))ch=true;
   const h=hostMerge(c,rc0);if(h)ch=true;if(h===2)lost.push(c);
   CK[c.id]=ckey(c)});
  if(!ch)return;
@@ -13882,7 +13982,7 @@ addEventListener('storage',e=>{if(e.key===K_GM&&e.newValue)gmPuxa();else if(e.ke
 const ago=t=>{if(!t)return 'nunca';const s=Math.max(0,Math.round((Date.now()-t)/1000));if(s<45)return 'agora';const m=Math.round(s/60);if(m<60)return 'há '+m+' min';const h=Math.round(m/60);if(h<24)return 'há '+h+' h';const d=Math.round(h/24);return 'há '+d+(d>1?' dias':' dia')};
 const isOn=p=>!!(p&&p.seen&&Date.now()-p.seen<75e3);
 const camp=()=>GM.camps.find(c=>c.id===GMS.camp);
-window.gmTT={camp:()=>camp(),camps:()=>GM.camps,save:()=>gmSave(),host:c=>isHost(c),room:code=>roomFor(code),lk:()=>LK,sheet:id=>sheetBy(id),sum:x=>summary(x),norm:c=>FC.norm(c),render:()=>{if(typeof SYS!=='undefined'&&SYS==='gm'&&GMS.tab==='tt')campRender()},view:pid=>viewOpen(pid),goTT:id=>{const c=GM.camps.find(x=>x.id===id);if(!c)return;gedStop();GMS.camp=id;GMS.view=null;GMS.tab='tt';if(c.sy)GMS.sys=c.sy;ROset(false);SYS='gm';cur=null;themeHub();roomSync();hostTake(c);campRender();window.scrollTo(0,0)}};
+window.gmTT={sl:s=>slOf(s),gmOn:k=>Date.now()-(GMSEEN[k]||0)<75e3,camp:()=>camp(),camps:()=>GM.camps,save:()=>gmSave(),host:c=>isHost(c),room:code=>roomFor(code),lk:()=>LK,sheet:id=>sheetBy(id),sum:x=>summary(x),norm:c=>FC.norm(c),render:()=>{if(typeof SYS!=='undefined'&&SYS==='gm'&&GMS.tab==='tt')campRender()},view:pid=>viewOpen(pid),goTT:id=>{const c=GM.camps.find(x=>x.id===id);if(!c)return;gedStop();GMS.camp=id;GMS.view=null;GMS.tab='tt';if(c.sy)GMS.sys=c.sy;ROset(false);SYS='gm';cur=null;themeHub();roomSync();hostTake(c);campRender();window.scrollTo(0,0)}};
 window.gmBoard={camp:()=>camp(),save:()=>gmSave(),render:()=>{if(typeof SYS!=='undefined'&&SYS==='gm'&&GMS.tab==='qd')campRender()},host:c=>isHost(c)};
 const sheetBy=id=>db.find(x=>x.id===id);
 const ini1=s=>((s||'?').trim().charAt(0)||'?').toUpperCase();
@@ -13971,7 +14071,7 @@ function onP(k,pid,o,ret){
   if(!(GMS.ed===pid&&GMS.camp===c.id&&gedChega(c,pl,o.s))){pl.s=o.s;
    // mudanças do mestre que ainda não tinham chegado no jogador
    if(pl.ge){if(o.s.priv||(o.s.gme||[]).includes(pl.ge.i))delete pl.ge;else{pl.s=gePoe(cp(o.s),pl.ge);geSm(pl);gePend(c,pid)}}}
-  gmSave();
+  gmSave();try{if(window.ttPl)ttPl(c,pid)}catch(e){}
   if(GMS.camp===c.id){if(GMS.view===pid)viewSoon();else listSoon()}})}
 function onHB(k,pid,o){if(pid==='gm'){if(Date.now()-(GMSEEN[k]||0)>6e4&&linksBy(k).length)setTimeout(hbNow,200+Math.random()*900);GMSEEN[k]=Date.now();mesaRefresh();mesaPopRender();return}campsBy(k).forEach(c=>{const pl=c.pl[pid];if(!pl)return;pl.seen=Date.now();if(o&&o.mv)pl.mv=o.mv;if(pl.ge&&GMS.ed!==pid)gePend(c,pid);if(GMS.camp===c.id&&!GMS.view)listSoon()})}
 function onRM(k,pid){campsBy(k).forEach(c=>{const pl=c.pl[pid];if(!pl)return;const nm=smOf(pl).n||'Um jogador';delete c.pl[pid];gmSave();if(GMS.camp===c.id){if(GMS.view===pid){toast(nm+' saiu da campanha')}else{toast(nm+' saiu da campanha');listSoon(1)}}})}

@@ -859,13 +859,17 @@ const pick=(c,...k)=>{for(const x of k){const v=str(c[x]);if(v&&v!=='—')return
 const LC=new Map();// guarda o nome já visto de cada código, para as abas que não têm a lista na tela
 const lab=v=>{if(!v)return '';try{for(const o of D.querySelectorAll('#fxfhd select option,#app select option'))if(o.value===v&&o.textContent.trim()&&!/^—/.test(o.textContent.trim())){const t=o.textContent.trim();LC.set(v,t);return t}}catch(e){}return LC.get(v)||v};
 const arr=a=>Array.isArray(a)?a.map(x=>typeof x==='string'?x:x&&str(x.n||x.c||x.id||x.k||'')).filter(Boolean):[];
+// nome escrito no resumo da ficha (o campo guarda só o código, e a lista com os nomes nem sempre está na tela)
+const sm=(c,s)=>{try{const f=window[s+'Sum'];return f?f(JSON.parse(JSON.stringify(c))):null}catch(e){return null}};
 function info(c,s){
- if(s==='vm'){const g=str(c.ger);return {nome:pick(c,'nome')||'Sem nome',raca:lab(pick(c,'cla')),cl:lab(pick(c,'pred')),nv:g?(/^\d+$/.test(g)?g+'ª geração':g):'',org:'',foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador'),L:{rc:'Clã',cl:'Predador',nv:'Geração'}}}
+ if(s==='vm'){const g=str(c.ger),m=sm(c,s)||{};return {nome:pick(c,'nome')||'Sem nome',raca:str(m.r)||lab(pick(c,'cla')),cl:lab(pick(c,'pred')),nv:g?(/^\d+$/.test(g)?g+'ª geração':g):'',org:'',foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador'),L:{rc:'Clã',cl:'Predador',nv:'Geração'}}}
  let cl=pick(c,'classe','cls','esp');if(!cl)for(const k of ['cls','cl','classes']){const L=arr(c[k]);if(L.length){cl=L.map(lab).join(' / ');break}}
  let nv=c.nivel!=null?c.nivel:c.nv;nv=str(nv);if(Array.isArray(c.cls)&&c.cls.length>1){const t=c.cls.reduce((a,x)=>a+(+x.l||0),0);if(t)nv=String(t)}
  if(!nv)for(const k of ['cls','cl','classes'])if(Array.isArray(c[k])&&c[k].length){const t=c[k].reduce((a,x)=>a+(+(x&&(x.l||x.nv))||0),0);if(t){nv=String(t);break}}
- if(s==='op'&&c.nex!=null)nv='NEX '+c.nex+'%';
- return {nome:pick(c,'nome')||'Sem nome',raca:lab(pick(c,'raca','especie','org','ancestralidade','povo')),cl:lab(cl),nv,org:lab(pick(c,'origem','bg','orig','antecedente','fam','passado')),foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador')}}
+ // na Ordem a classe é um código e c.nex é a posição na tabela (9 = NEX 45%): os textos vêm do resumo da própria ficha
+ if(s==='op')try{const m=window.opSum(c);cl=m.k;nv=m.lvt}catch(e){}
+ const rs=['cl','fu','ij'].includes(s)?sm(c,s)||{}:{};if(str(rs.k))cl=str(rs.k);if(['fu','ij'].includes(s)&&rs.nv)nv=str(rs.nv);
+ return {nome:pick(c,'nome')||'Sem nome',raca:(s==='ij'&&str(rs.r))||lab(pick(c,'raca','especie','org','ancestralidade','povo')),cl:lab(cl),nv,org:lab(pick(c,'origem','bg','orig','antecedente','fam','passado')),foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador')}}
 const IC={
  org:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 15.5c2.5-1 5.5-4 8-7.5-3.5 2.5-6.5 5.5-7.5 8z"/></svg>',
  cl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1"/></svg>',

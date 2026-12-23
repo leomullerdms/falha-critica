@@ -33,7 +33,7 @@ function clMig(c){try{Object.keys(c.per).forEach(k=>{c.per[k]=cl0(c.per[k])*2});
   else if(i.k==='item'){const x=CLD.itens.find(y=>y.n===i.n);if(x)i.e=x.e}})}catch(e){}}
 const clFix=c=>{c.sis='cl';c.nome??='';c.jogador??='';c.origem??='';c.cls??='';c.nivel=clNv(c);c.escola??='';
  c.atr??={};CLK.forEach(a=>{if(c.atr[a]===undefined)c.atr[a]=1});c.per??={};c.hab??=[];c.sub??=[];c.mg??=[];c.it??=[];c.din??={b:0,p:0,o:0};c.cond??=[];
- c.atrx??=0;c.hpD??=0;c.mpU??=0;c.uso??={};c.notas??='';c.dfx??=0;c.dmx??=0;c.rc??={com:0,agua:0,mun:''};c.susp??=0;c.tri??='';
+ c.atrx??=0;c.hpD??=0;c.mpU??=0;c.uso??={};c.usc??={};c.ef??=[];c.tv??=0;c.tm??=0;c.notas??='';c.dfx??=0;c.dmx??=0;c.rc??={com:0,agua:0,mun:''};c.susp??=0;c.tri??='';
  if((+c.clv||1)<2)clMig(c);c.clv=2;return c};
 const clNovo=()=>clFix({id:Date.now()+''+Math.random().toString(36).slice(2,6)});
 const clHas=(c,id)=>c.cond.includes(id);
@@ -54,15 +54,14 @@ const CLB={
  's:Arcanista:Arcanismo Aprimorado':{sk:{arcanismo:2}},
  's:Monge Zen:Ki Tranquilo':{sk:{concentracao:2,intuicao:2}}
 };
-const CLEQSK={'Túnica de Couro':{furtividade:2},'Cota de Malha':{furtividade:-1},'Armadura de Ossos':{intimidacao_fisica:1},'Armadura de Ossos Encantada':{furtividade:-1},'Ferro Negro':{acrobacia:-2},'Escudo Torre':{acrobacia:-1}};
+const CLEQSK={'Espadão (2 Mãos)':{intimidacao_fisica:1},'Túnica de Couro':{furtividade:2},'Cota de Malha':{furtividade:-1},'Armadura de Ossos':{intimidacao_fisica:1},'Armadura de Ossos Encantada':{furtividade:-1},'Ferro Negro':{acrobacia:-2},'Escudo Torre':{acrobacia:-1}};
 // ---------- habilidades ----------
-const clUse=(t,tp)=>{const s=(t||'')+' '+(tp||'');const m=s.match(/(?:1\s*vez|1x|uma vez)\s*(?:por|\/)\s*(descanso|combate|cena|dia|sess[ãa]o)/i);if(m)return m[1].toLowerCase().replace('ã','a');return /\(\s*1\s*\/\s*cena\s*\)/i.test(s)?'cena':''};
-const clCost=a=>{const tp=a.t||'',d=a.d||'';if(a.src==='o'||a.src==='t')return 0;if(/^Passiva/i.test(tp))return 0;
+const clUse=(t,tp)=>{const s=(t||'')+' '+(tp||'');if(/\bpor combate, sem Mana/i.test(s)||/^Totem por combate/i.test(s))return 'combate';const m=s.match(/(?:1\s*vez|1x|uma vez)\s*(?:por|\/)\s*(descanso|combate|cena|dia|sess[ãa]o)/i);if(m)return m[1].toLowerCase().replace('ã','a');return /\(\s*1\s*\/\s*cena\s*\)/i.test(s)?'cena':''};
+const clCost=a=>{const tp=a.t||'',d=a.d||'';if(a.src==='o')return 0;if(a.src==='t'){const m=d.match(/gasta (\d+) MP/i);return m?+m[1]:0}if(/^Passiva/i.test(tp))return 0;
  if(a.src==='s'){const m=d.replace(/recupera\s*\d+\s*MP/gi,'').match(/(\d+)\s*MP\b/i);return m?+m[1]:0}
  let m=tp.match(/\((\d+)\s*MP\)/i);if(m)return +m[1];
  if(/\(\s*\d+\s*\/\s*cena\s*\)|\(1 Ação\)/i.test(tp))return 0;
- if(/não gasta MP|sem gastar Mana|sem consumir nenhum/i.test(d))return 0;
- if(a.src==='i')return /Ativa/i.test(tp)?0:0;
+ if(/não gasta MP|sem gastar Mana|sem consumir nenhum|, sem Mana/i.test(d))return 0;
  return /Ativa/i.test(tp)?1:0};
 const clPassive=a=>a.src!=='s'&&/^Passiva/i.test(a.t||'')&&!/Especial/i.test(a.t||'');
 function clAbils(c){const k=CLC(c.cls),o=[],org=CLO(c.origem);
@@ -79,22 +78,28 @@ const clVeste=c=>c.it.filter(i=>i.k==='veste'&&i.eq);
 const clArmas=c=>c.it.filter(i=>i.k==='arma'&&i.eq);
 const clSlots=c=>c.it.reduce((s,i)=>s+cl0(i.sl)*Math.max(1,cl0(i.q)||1),0);
 // ---------- cálculo ----------
+// soma dos efeitos em andamento (bloco FCEF do index.html)
+const clE=(c,k,f)=>window.FCEF?FCEF.sum(c,k,f):0,clEL=c=>window.FCEF?FCEF.list(c):[];
+const clRO=()=>document.documentElement.classList.contains('ro');
 function clCalc(c){const k=CLC(c.cls),N=clNv(c),r={k,N};
  r.atrTot=8+(N-1)+clInt(c.atrx);r.atrUsed=CLK.reduce((s,a)=>s+cl0(c.atr[a]),0);r.atrLeft=r.atrTot-r.atrUsed;
  const ab=clAbils(c);r.ab=ab;
  const arms=clArms(c),esc=clEsc(c),vs=clVeste(c),armas=clArmas(c);
- const bon={df:[],mg:[],sk:{}};const addSk=(id,v,why)=>{(bon.sk[id]=bon.sk[id]||[]).push([why,v])};
+ const bon={df:[],mg:[],sk:{},ts:{}};const addSk=(id,v,why)=>{(bon.sk[id]=bon.sk[id]||[]).push([why,v])};
  ab.forEach(a=>{const b=CLB[a.key];if(!b)return;
   if(b.w==='arm23'&&!arms.some(x=>x.t==='m'||x.t==='p'))return;
   if(b.w==='arm1'&&arms.some(x=>x.t==='m'||x.t==='p'))return;
   if(b.w==='unarm'&&armas.length)return;
   if(b.df)bon.df.push([a.n,b.df]);if(b.mg)bon.mg.push([a.n,b.mg]);
   if(b.sk)Object.keys(b.sk).forEach(s=>addSk(s,b.sk[s],a.n))});
- [...arms,esc,...vs].filter(Boolean).forEach(i=>{const e=CLEQSK[i.n];if(e)Object.keys(e).forEach(s=>addSk(s,e[s],i.n))});
+ [...arms,esc,...vs,...armas].filter(Boolean).forEach(i=>{const e=CLEQSK[i.n];if(e)Object.keys(e).forEach(s=>addSk(s,e[s],i.n))});
  if(window.fcHB){fcHB.parts(c,'cl','def').forEach(p=>bon.df.push(p));CLSK.forEach(s=>fcHB.parts(c,'cl','sk',s.id).forEach(([n,v])=>addSk(s.id,v,n)))}
  if(clHas(c,'abencoado'))bon.mg.push(['Abençoado',2]);
  if(clHas(c,'aura')){bon.df.push(['Aura Protetora',1]);bon.mg.push(['Aura Protetora',1])}
  if(clHas(c,'imparavel'))bon.df.push(['Imparável',-2]);
+ {const a=clE(c,'df'),b=clE(c,'mg');if(a)bon.df.push(['Efeitos',a]);if(b)bon.mg.push(['Efeitos',b])}
+ if(!esc&&armas.length===1&&armas[0].n==='Cajado de Combate')bon.df.push(['Cajado com 2 mãos',2]);
+ r.placas=arms.some(x=>x.n==='Armadura de Placas');
  if(k){r.hp=k.hp[0]+k.hp[1]*N;r.mp=k.mp[0]+k.mp[1]*N;r.sl=k.sl[0]+k.sl[1]*N;
   r.dfp=[['base',k.df[0]],[CLAN[k.df[1]],clA(c,k.df[1])]];r.mgp=k.mg?[[k.n,k.mg]]:[]}
  else{r.hp=r.mp=r.sl=0;r.dfp=[];r.mgp=[]}
@@ -115,11 +120,19 @@ function clCalc(c){const k=CLC(c.cls),N=clNv(c),r={k,N};
  if(hk('h:guerreiro:Mestre das Armas')){r.wb.ac+=2;r.wb.n.push('Mestre das Armas +2 no ataque corpo a corpo')}
  if(hk('s:Mestre de Artes Marciais:Golpe de Precisão')){r.wb.un='1d6';r.wb.n.push('Golpe de Precisão +1d6 no dano desarmado')}
  if(meio&&hk('h:danger:Adrenalina Insana')){r.wb.a+=2;r.wb.n.push('Adrenalina Insana +2 nos ataques (vida em 50% ou menos)')}
- if(meio&&hk('i:danger:Adrenalina Brutal')){const mx=hk('s:Imprudente:Adrenalina Máxima');r.wb.dd.push(mx?'2d4':'1d8');r.wb.n.push((mx?'Adrenalina Máxima +2d4':'Adrenalina Brutal +1d8')+' no dano (vida em 50% ou menos)')}
+ if(meio&&hk('i:danger:Adrenalina Brutal')){const mx=hk('s:Imprudente:Adrenalina Máxima')&&r.hpA<r.hp/2;r.wb.dd.push(mx?'2d4':'1d8');r.wb.n.push((mx?'Adrenalina Máxima +2d4':'Adrenalina Brutal +1d8')+' no dano (vida em 50% ou menos)')}
  if(r.hpA<r.hp/2&&hk('s:Berserker:Sangue Quente')){r.wb.dd.push('1d4');r.wb.n.push('Sangue Quente +1d4 no dano (vida abaixo de 50%)')}
- if(q25&&hk('h:guerreiro:Espírito Indomável')){r.wb.d+=2;r.dfp.push(['Espírito Indomável',2]);r.df+=2;addSk('resistencia',2,'Espírito Indomável');r.wb.n.push('Espírito Indomável +2 no dano, +2 DEF Física e +2 em Resistência (vida em 25% ou menos)')}
- if(r.hpA<r.hp/2&&hk('h:ladino:Sangue Frio')){CLSK.filter(s=>s.a==='ref').forEach(s=>addSk(s.id,2,'Sangue Frio'));r.auto.push('Sangue Frio +2 nos testes de Reflexo (vida abaixo da metade)')}
- // perícias
+ // Espírito Indomável: depois de ligar, vale até o fim do combate, mesmo que a vida suba (c.ind)
+ r.ind=hk('h:guerreiro:Espírito Indomável')&&(q25||!!c.ind);
+ if(r.ind){r.wb.d+=2;r.dfp.push(['Espírito Indomável',2]);r.df+=2;CLSK.filter(s=>s.a==='for').forEach(s=>addSk(s.id,2,'Espírito Indomável'));r.wb.n.push('Espírito Indomável +2 no dano, +2 DEF Física e +2 em Fortitude (até o fim do combate)')}
+ if(r.hpA<r.hp/2&&hk('h:ladino:Sangue Frio')){CLSK.filter(s=>s.a==='ref').forEach(s=>(bon.ts[s.id]=bon.ts[s.id]||[]).push(['Sangue Frio',2]));r.auto.push('Sangue Frio +2 nos testes de Reflexo (vida abaixo da metade)')}
+ r.wb.a+=clE(c,'atk');r.wb.d+=clE(c,'dmg');
+ // o que muda só o teste de um atributo (condições e efeitos): não entra na CD das magias, na Esquiva nem no Bloqueio
+ const tst=a=>{const L=[],C=(id,n,v)=>{if(clHas(c,id))L.push([n,v])};C('envenenado','Envenenado',-2);
+  if(a==='ref'){C('rapido','Rápido',2);C('queimado','Queimado',-2)}if(a==='int'||a==='for')C('focado','Focado',2);
+  const e=clE(c,'tst')+(a==='ref'?clE(c,'ref'):0);if(e)L.push(['Efeitos',e]);return L};
+ r.at={};CLK.forEach(a=>{r.at[a]=tst(a).reduce((s,x)=>s+x[1],0)});
+ // perícias: t = o que se soma ao rolar; f = o valor da perícia, sem o que muda só testes
  r.sk={};r.pool={};r.spent={};
  CLK.forEach(a=>{r.pool[a]=2*cl0(c.atr[a]);r.spent[a]=0});
  CLSK.forEach(s=>{const p=cl0(c.per[s.id]);r.spent[s.a]+=p;const parts=[];
@@ -127,21 +140,20 @@ function clCalc(c){const k=CLC(c.cls),N=clNv(c),r={k,N};
   if(k&&k.ch.includes(s.a))parts.push(['atributo-chave',2]);
   if(k&&k.id==='bardo'&&!p)parts.push(['Versátil',1]);
   (bon.sk[s.id]||[]).forEach(x=>parts.push(x));
-  if(clHas(c,'inspirado'))parts.push(['Inspirado',2]);
-  if(clHas(c,'envenenado'))parts.push(['Envenenado',-2]);
-  if(clHas(c,'confuso'))parts.push(['Confuso',-2]);
   if(clHas(c,'vigoroso')&&s.id==='resistencia')parts.push(['Vigoroso',1]);
-  if(s.a==='ref'&&clHas(c,'rapido'))parts.push(['Rápido',2]);
-  if(s.a==='ref'&&clHas(c,'queimado'))parts.push(['Queimado',-2]);
-  if((s.a==='int'||s.a==='for')&&clHas(c,'focado'))parts.push(['Focado',2]);
-  r.sk[s.id]={t:parts.reduce((x,y)=>x+y[1],0),p:parts}});
+  const f=parts.reduce((x,y)=>x+y[1],0),es=clE(c,'s_'+s.id);
+  if(clHas(c,'inspirado'))parts.push(['Inspirado',2]);
+  if(clHas(c,'confuso'))parts.push(['Confuso',-2]);
+  (bon.ts[s.id]||[]).concat(tst(s.a)).forEach(x=>parts.push(x));if(es)parts.push(['Efeito',es]);
+  r.sk[s.id]={t:parts.reduce((x,y)=>x+y[1],0),f,p:parts}});
  r.habMax=Math.floor(N/2);r.subMax=N>=7?3:N>=5?2:N>=3?1:0;
  // reações (1 por rodada): Esquiva soma Acrobacia; Bloqueio soma Resistência e reduz o dano em (Armadura + Resistência) ÷ 2
- const sk=id=>r.sk[id]?r.sk[id].t:0;
+ const sk=id=>r.sk[id]?r.sk[id].f:0,skt=id=>r.sk[id]?r.sk[id].t:0;
  const flu=!armas.length&&ab.some(a=>a.key==='s:Mestre de Artes Marciais:Defesa Fluida')&&sk('acrobacia')>sk('resistencia');
  r.blk=flu?'acrobacia':'resistencia';r.esq=r.df+sk('acrobacia');r.blq=r.df+sk(r.blk);r.blr=Math.max(0,Math.floor((r.arm+sk(r.blk))/2));
  // testes contra magias (não existe mais DEF Mágica) e CD das magias do personagem
- r.tRef=sk('acrobacia')+r.mg;r.tRes=sk('resistencia')+r.mg;r.cd=8+clA(c,'int')+sk('arcanismo');
+ r.tRef=skt('acrobacia')+r.mg;r.tRes=skt('resistencia')+r.mg;r.cd=8+clA(c,'int')+sk('arcanismo')+clE(c,'cd');
+ r.arq=hk('h:mistico:Arquimago')?c.arq||c.escola:'';r.afi=hk('h:mistico:Afinidade Mística')?c.afi||c.escola:'';
  r.ini=clA(c,'ref')+(armas.some(w=>w.n==='Sabre')?2:0);
  const mist=k&&k.id==='mistico',mm=c.mg.filter(m=>m.cat!=='r');r.mist=mist;
  r.mgN=mist?mm.filter(m=>m.esc!==c.escola).length:mm.length;r.mgMax=mist?N:Math.max(0,N-2);
@@ -160,7 +172,7 @@ function clRender(){const c=clc;if(!c)return;SYS='cl';clTheme(true);
  $('#ttl').textContent=c.nome||'Nova ficha';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar às fichas');
  if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();return}
  const n=$('#nav');n.hidden=false;n.innerHTML=CLTABS.map(([k,l])=>`<button data-clx="tab" data-k="${k}" class="${CLT===k?'on':''}">${l}</button>`).join('');
- const y=window.scrollY,R=clCalc(c);
+ const y=window.scrollY,R=clCalc(c);if(R.ind&&!c.ind&&!clRO()){c.ind=1;save()}
  $('#app').innerHTML=clBody(CLT,c,R);
  window.scrollTo(0,y)}
 const clPick=(lb,v,t,ph)=>`<div><label>${lb}</label><button type="button" class="pgb${v?'':' vz'}" data-clx="pop" data-t="${t}"><span>${esc(v||ph)}</span><i>›</i></button></div>`;
@@ -174,7 +186,7 @@ function clGeral(c,R){const k=R.k,o=CLO(c.origem),e=CLE(c.escola);let h=window.m
  // atributos
  const L=R.atrLeft;
  h+=clBox('Atributos',`${slimSw(c.semlim,'data-clx="slim"')}<div class="mut clmt">Pontos: <b style="color:${L<0?'var(--bad,var(--red))':'inherit'}">${L<0?'faltam '+(-L):'restam '+L}</b> de ${R.atrTot}</div><div class="mut clmt fold">Cada atributo começa com 1 e você tem +3 para distribuir (+1 por nível a partir do 2º); pode zerar um atributo para reforçar outro. Nenhum atributo passa de ${CLMAX}. Cada ponto de atributo dá 2 pontos de perícia nas perícias ligadas a ele. Os atributos somam no dano; testes e reações usam as perícias.</div><div class="cla"><div class="cla-n"><b>Pontos extras</b><small>ajuste do mestre ou da mesa (pode ser negativo)</small></div>${clStep('atrx',clInt(c.atrx),{lb:'Pontos extras de atributo'})}</div>`+
- CLK.map(a=>{const v=cl0(c.atr[a]),ef=clA(c,a),ch=k&&k.ch.includes(a);return `<div class="cla"><div class="cla-n"><b>${CLAN[a]}</b>${ch?' <span class="clch">chave</span>':''}<small>soma no dano: ${clSg(ef)}${ef!==v?' (Exausto)':''}</small>${v===0?`<div class="clw">Atributo 0: nos testes ligados a ele, rerrole o dado de maior resultado; sem Críticos (nem Menor, nem Supremo).</div>`:''}</div>${clRl('ratr',a,CLAN[a])}${clStep('atr.'+a,v,{dn:v<=0,up:(L<=0||v>=CLMAX)&&!c.semlim,lb:CLAN[a]})}</div>`}).join(''));
+ CLK.map(a=>{const v=cl0(c.atr[a]),ef=clA(c,a),ch=k&&k.ch.includes(a);return `<div class="cla"><div class="cla-n"><b>${CLAN[a]}</b>${ch?' <span class="clch">chave</span>':''}<small>soma no dano: ${clSg(ef)}${ef!==v?' (Exausto)':''}</small>${ef<=0?`<div class="clw">Atributo 0: nos testes ligados a ele, rerrole o dado de maior resultado; sem Críticos (nem Menor, nem Supremo).</div>`:''}</div>${clRl('ratr',a,CLAN[a])}${clStep('atr.'+a,v,{dn:v<=0,up:(L<=0||v>=CLMAX)&&!c.semlim,lb:CLAN[a]})}</div>`}).join(''));
  // suspeita (PaxVita)
  {const sv=Math.max(0,Math.min(6,cl0(c.susp))),S=(CLD.susp||[])[sv];
  h+=clBox('Suspeita (PaxVita)',`<div class="cla"><div class="cla-n"><b>${S?esc(S[1]):''}</b><small>${S?esc(S[2]):''}</small></div>${clStep('susp',sv,{dn:sv<=0,up:sv>=6,lb:'Suspeita'})}</div><div class="mut clmt fold">Trilha do grupo, de 0 a 6, controlada pelo Mestre. Sobe: usar energia em público +1; combater agentes +1; matar um agente +2; ser identificado +2. Desce: ficar discreto por uma semana −1; disfarce ou suborno bem-sucedidos −1; ajuda de aliados da Luz −1. Com 3 ou mais, preços +25%; com 5 ou mais, os comerciantes não vendem ao grupo.</div>`)}
@@ -183,8 +195,8 @@ function clGeral(c,R){const k=R.k,o=CLO(c.origem),e=CLE(c.escola);let h=window.m
 function clCom(c,R){const k=R.k;let h=k?'':clBox('Recursos','<div class="mut clmt">Escolha a classe na aba Geral para ver vida, mana e defesa.</div>');
  // recursos
  if(k){
- h+=clBox('Recursos',`<div class="clrs"><div><label>Vida (HP)</label><div class="st clst"><button type="button" data-clx="hp" data-r="hpD" data-cld="1" aria-label="Perder 1 de vida">−</button><input type="number" inputmode="numeric" data-clhp="hp" value="${R.hpA}" aria-label="Vida atual"><button type="button" data-clx="hp" data-r="hpD" data-cld="-1" aria-label="Recuperar 1 de vida">+</button></div><div class="mut clmt">máx ${R.hp} · ${k.hp[0]} + ${k.hp[1]} × nível</div>${R.hpA<=R.hpMin?'<div class="clw">Morto.</div>':R.hpA<=0?`<div class="clw">Caído e sangrando: sofre 1d6 no início de cada turno seu e morre em ${R.hpMin}. Estabilizar: 3d8 + Medicina contra CD 16 (1ª rodada), 20 (2ª) e 24 (3ª em diante).</div><button type="button" class="clus" data-clx="bleed">Sangrar (1d6)</button>`:''}</div>
- <div><label>Mana (MP)</label><div class="st clst"><button type="button" data-clx="hp" data-r="mpU" data-cld="1" aria-label="Gastar 1 de mana">−</button><input type="number" inputmode="numeric" data-clhp="mp" value="${R.mpA}" aria-label="Mana atual"><button type="button" data-clx="hp" data-r="mpU" data-cld="-1" aria-label="Recuperar 1 de mana">+</button></div><div class="mut clmt">máx ${R.mp} · ${k.mp[0]} + ${k.mp[1]} × nível</div></div></div>
+ h+=clBox('Recursos',`<div class="clrs"><div><label>Vida (HP)</label><div class="st clst"><button type="button" data-clx="hp" data-r="hpD" data-cld="1" aria-label="Perder 1 de vida">−</button><input type="number" inputmode="numeric" data-clhp="hp" value="${R.hpA}" aria-label="Vida atual"><button type="button" data-clx="hp" data-r="hpD" data-cld="-1" aria-label="Recuperar 1 de vida">+</button></div><div class="mut clmt">máx ${R.hp} · ${k.hp[0]} + ${k.hp[1]} × nível</div><label class="cltp">Temporária <input type="number" inputmode="numeric" min="0" data-clk="tv" data-cln="n" value="${cl0(c.tv)}"></label>${R.hpA<=R.hpMin?'<div class="clw">Morto.</div>':R.hpA<=0?`<div class="clw">Caído e sangrando: sofre 1d6 no início de cada turno seu e morre em ${R.hpMin}. Estabilizar: 3d8 + Medicina contra CD 16 (1ª rodada), 20 (2ª) e 24 (3ª em diante).</div><button type="button" class="clus" data-clx="bleed">Sangrar (1d6)</button>`:''}</div>
+ <div><label>Mana (MP)</label><div class="st clst"><button type="button" data-clx="hp" data-r="mpU" data-cld="1" aria-label="Gastar 1 de mana">−</button><input type="number" inputmode="numeric" data-clhp="mp" value="${R.mpA}" aria-label="Mana atual"><button type="button" data-clx="hp" data-r="mpU" data-cld="-1" aria-label="Recuperar 1 de mana">+</button></div><div class="mut clmt">máx ${R.mp} · ${k.mp[0]} + ${k.mp[1]} × nível</div><label class="cltp">Temporária <input type="number" inputmode="numeric" min="0" data-clk="tm" data-cln="n" value="${cl0(c.tm)}"></label></div></div>
  <div class="mut clmt">Armazenamento: <b style="color:${clSlots(c)>R.sl?'var(--bad,var(--red))':'inherit'}">${clSlots(c)}/${R.sl}</b> slots (${k.sl[0]} + ${k.sl[1]} × nível)</div>
  <div class="clbt"><button type="button" class="btn" data-clx="rest" data-k="combate">Fim do combate</button><button type="button" class="btn" data-clx="rest" data-k="cena">Fim da cena</button><button type="button" class="btn" data-clx="rest" data-k="curto">Descanso bom</button><button type="button" class="btn r" data-clx="rest" data-k="longo">Descanso total</button></div><div class="mut clmt fold">Descanso ruim (local perigoso, sem vigília ou menos de 8 h): não recupera nada. Bom: 8 h, ao menos 1 vigília, local razoavelmente seguro, 1 Comida e 1 Água; recupera metade do HP e do MP e as habilidades 1x por descanso. Total: 8 h em base própria ou cidade/vilarejo aliado (em outras cidades só com Suspeita 3 ou menos); recupera tudo, remove condições negativas e recarrega as habilidades 1x por dia.</div>`);
  const bk=R.blk==='acrobacia'?'Acrobacia':'Resistência';
@@ -196,12 +208,14 @@ function clCom(c,R){const k=R.k;let h=k?'':clBox('Recursos','<div class="mut clm
  <div class="cla"><div class="cla-n"><b>Iniciativa</b><small>3d8 ${clSg(R.ini)} · Reflexo${R.ini!==clA(c,'ref')?' + Sabre':''}${clHas(c,'rapido')?' · Rápido: age antes':''}</small></div>${clRl('rini','ini','Iniciativa')}</div>
  <div class="row"><div><label>Bônus extra DEF Fís.</label><input type="number" inputmode="numeric" data-clk="dfx" data-cln="i" value="${c.dfx||0}"></div><div><label>Bônus extra contra magias</label><input type="number" inputmode="numeric" data-clk="dmx" data-cln="i" value="${c.dmx||0}"></div></div>`);
  }
- if(k&&k.id==='monge')h+=clBox('Ataque desarmado (Monge)',`<div class="clatk">${clWInfo(c,R,CLUNA)}</div><div class="clatkb">${clAtkOpts(c,R,CLUNA).map((o,j)=>`<button type="button" class="rbtn rl" data-clx="catk" data-i="u" data-o="${j}">Atacar</button>`).join('')}<button type="button" class="rbtn rl" data-clx="cdmg" data-i="u">Só o dano</button></div>`);
+ if(k&&window.FCEF)h+=clBox('Efeitos em andamento',FCEF.html(c));
+ const bts=(i,x)=>`<div class="clatkb">${clAtkOpts(c,R,i).map((o,j)=>`<button type="button" class="rbtn rl" data-clx="catk" data-i="${x}" data-o="${j}">Atacar${o.lb?' ('+o.lb+')':''}</button>`).join('')}<button type="button" class="rbtn rl" data-clx="cdmg" data-i="${x}">Só o dano</button></div>`;
+ const un=k?`<div class="clit"><div class="clabh"><b>Ataque desarmado</b></div><div class="clatk">${clWInfo(c,R,clUna(c))}</div>${bts(clUna(c),'u')}${k.id==='monge'?'':'<div class="mut clmt fold">O livro só dá o dado de 1d6 ao Monge. Nas outras classes, o golpe usa Atletismo e causa a sua Vitalidade.</div>'}</div>`:'';
  {const W=c.it.map((i,x)=>[i,x]).filter(([i])=>i.k==='arma'&&i.eq);
- h+=clBox('Ataques',W.map(([i,x])=>`<div class="clit eq"><div class="clabh"><b>${esc(i.n)}</b></div><div class="clatk">${clWInfo(c,R,i)}</div><div class="clatkb">${clAtkOpts(c,R,i).map((o,j)=>`<button type="button" class="rbtn rl" data-clx="catk" data-i="${x}" data-o="${j}">Atacar${o.lb?' ('+o.lb+')':''}</button>`).join('')}<button type="button" class="rbtn rl" data-clx="cdmg" data-i="${x}">Só o dano</button></div></div>`).join('')||'<div class="mut clmt">Nenhuma arma equipada. Adicione e equipe na aba Itens.</div>')}
+ h+=clBox('Ataques',(k&&k.id==='monge'?un:'')+(W.map(([i,x])=>`<div class="clit eq"><div class="clabh"><b>${esc(i.n)}</b></div><div class="clatk">${clWInfo(c,R,i)}</div>${bts(i,x)}</div>`).join('')||(k&&k.id==='monge'?'':'<div class="mut clmt">Nenhuma arma equipada. Adicione e equipe na aba Itens.</div>'))+(k&&k.id==='monge'?'':un))}
  // condições
  const ac=c.cond.map(id=>CLD.conds.find(x=>x.id===id)).filter(Boolean);
- h+=clBox('Condições',(ac.length?ac.map(x=>`<div class="clcn ${x.k==='+'?'pos':'neg'}"><div><b>${esc(x.n)}</b><button type="button" data-clx="rm" data-t="cond" data-id="${x.id}" aria-label="Remover ${esc(x.n)}">✕</button></div><div class="mut">${esc(x.d)}</div></div>`).join(''):'<div class="mut clmt">Nenhuma condição ativa.</div>')+`<div class="row"><button type="button" class="btn" data-clx="pop" data-t="cond">+ Condição</button></div>`);
+ h+=clBox('Condições',(ac.length?ac.map(x=>`<div class="clcn ${x.k==='+'?'pos':'neg'}"><div><b>${esc(x.n)}</b><button type="button" data-clx="rm" data-t="cond" data-id="${x.id}" aria-label="Remover ${esc(x.n)}">✕</button></div><div class="mut">${esc(x.d)}</div></div>`).join(''):'<div class="mut clmt">Nenhuma condição ativa.</div>')+`<div class="row"><button type="button" class="btn" data-clx="pop" data-t="cond">+ Condição</button>${window.FCEF&&c.cond.some(x=>CLTRN.includes(x))?'<button type="button" class="btn" data-clx="cturn">Começar turno</button>':''}</div>`);
  return h}
 function clNot(c){return fcNotasH(c,'data-clk',{ge:'notas'})}
 function clPer(c,R){const k=R.k;let h=`<div class="mut clmt fold" style="margin:14px 4px 0">Cada ponto de atributo dá <b>2 pontos de perícia</b> para as perícias ligadas a ele, e cada ponto vale <b>+1</b> na rolagem de 3d8${k?' (atributos-chave dão +2 em todas as perícias deles)':''}. Testes e reações usam as perícias. Toque no valor de uma perícia para ver de onde vem o total.</div>`;
@@ -210,10 +224,14 @@ function clPer(c,R){const k=R.k;let h=`<div class="mut clmt fold" style="margin:
   a.s.map(s=>{const x=R.sk[s.id],p=cl0(c.per[s.id]),op=CLP&&CLP.t==='sk'&&CLP.id===s.id;return `<div class="clsk" data-sk="${s.id}"><div class="cla"><div class="cla-n" role="button" tabindex="0" aria-label="Ver descrição de ${esc(s.n)}"><b>${esc(s.n)}</b></div>${clRl('rsk',s.id,s.n)}${clStep('per.'+s.id,p,{dn:p<=0,up:left<=0&&!c.semlim,lb:s.n})}<button type="button" class="clbd" data-clx="skinfo" data-id="${s.id}" aria-label="Detalhar ${esc(s.n)}">${clSg(x.t)}</button></div><div class="clsd">${esc(s.d)}</div>${CLARM==='sk:'+s.id?`<div class="mut clmt clbk">${x.p.length?x.p.map(y=>esc(y[0])+' '+clSg(y[1])).join(' · '):'sem bônus'}</div>`:''}</div>`}).join(''))});
  return h}
 function clAbCard(c,a,R){const used=c.uso[a.key],pas=clPassive(a),cost=a.c;let tag=pas?'Passiva':a.src==='s'?'':(a.t||'');
- const eg=clHas(c,'energico')&&cost>0?Math.max(1,cost-1):cost;
+ const X=CLX[a.key]||null,eg=clEg(c,X&&X.c||cost);
  let btn='';
- if(a.u){btn=used?`<button type="button" class="clus on" data-clx="use" data-key="${esc(a.key)}" data-u="${a.u}">Usada · toque para desfazer</button>`:`<button type="button" class="clus" data-clx="use" data-key="${esc(a.key)}" data-u="${a.u}" data-c="${eg}">Usar${eg?' (−'+eg+'\u00a0MP)':''}</button>`}
- else if(cost>0)btn=`<button type="button" class="clus" data-clx="use" data-key="${esc(a.key)}" data-u="" data-c="${eg}">Usar (−${eg}&nbsp;MP)</button>`;
+ if(CLAT[a.key]&&!used)btn='<div class="mut clmt">Escolha esta habilidade ao tocar em Atacar.</div>'+(X&&X.l?`<button type="button" class="clus" data-clx="use" data-key="${esc(a.key)}" data-u="" data-c="0">${X.l}</button>`:'');
+ else if(CLMGK[a.key]&&!used)btn='<div class="mut clmt">'+CLMGK[a.key]+'</div>';
+ else if(a.u){btn=used?`<button type="button" class="clus on" data-clx="use" data-key="${esc(a.key)}" data-u="${a.u}">Usada · toque para desfazer</button>`:`<button type="button" class="clus" data-clx="use" data-key="${esc(a.key)}" data-u="${a.u}" data-c="${eg}">${X&&X.l||'Usar'}${eg?' (−'+eg+'\u00a0MP)':''}</button>`}
+ else if(eg>0||X)btn=`<button type="button" class="clus" data-clx="use" data-key="${esc(a.key)}" data-u="" data-c="${eg}">${X&&X.l||'Usar'}${eg?' (−'+eg+'\u00a0MP)':''}</button>`;
+ const en=a.key==='h:mistico:Arquimago'?'arq':a.key==='h:mistico:Afinidade Mística'?'afi':'';
+ if(en)btn+=`<div class="clacts" role="radiogroup" aria-label="Energia">${CLD.escolas.map(e=>`<button type="button" class="clus${R[en]===e.id?' on':''}" data-clx="enr" data-k="${en}" data-id="${e.id}">${esc(e.n)}</button>`).join('')}</div>`;
  return `<div class="clab${used?' used':''}"><div class="clabh"><b>${esc(a.n)}</b>${tag?`<span class="cltg">${esc(tag)}</span>`:''}${a.u?`<span class="cltg u">1×/${a.u==='sessao'?'sessão':a.u}</span>`:''}</div><div class="cld">${esc(a.d)}</div>${btn}</div>`}
 // ---------- trilha própria da ficha (c.trs): cada jogador tem a sua, colada como código na própria ficha ----------
 // c.trs={n,e,cols:[[nível,rótulo]...],h:[{lv,n,t,d,lend,ev:[[nível,texto,custoMP,tipo?]...]}]}; não aparece em nenhuma lista do site
@@ -262,12 +280,15 @@ function clHab(c,R){const k=R.k;let h='';
  return h}
 function clMagAcc(c,R){const mist=R.k&&R.k.id==='mistico';return CLD.cat.map(x=>{const lv=mist?x.mist:x.out;return {...x,lv,ok:lv!==null&&R.N>=lv,why:lv===null?'Só Místicos realizam rituais':R.N<lv?'Disponível no nível '+lv:''}})}
 const clMgBase=m=>+m.mp||(CLD.cat.find(x=>x.id===m.cat)||{mp:0}).mp;
+const clMgCd=(c,R,m)=>R.cd+clMgBase(m)+(R.afi&&m.esc===R.afi?2:0);
+// ritual de quem não é Místico: quem decide o custo é o Mestre
+const clMgSem=(c,m)=>m.cat==='r'&&c.cls!=='mistico'&&!+m.mp;
 function clMgCost(c,m){const base=clMgBase(m);let v=base;if(clHas(c,'energico'))v-=1;if(clVeste(c).some(i=>i.n==='Túnica Arcana Suprema'))v-=1;return Math.max(1,v)}
 function clMag(c,R){const e=CLE(c.escola),acc=clMagAcc(c,R),mist=R.k&&R.k.id==='mistico';let h='';
  h+=clBox('Energia',`<div class="row">${clPick('Energia',e?e.n:'','esc','Nenhuma')}</div>${e?`<div class="mut clmt fold">${esc(e.d)}</div>`:'<div class="mut clmt fold">Escolha a força da Luz com que a sua alma sintoniza para poder conjurar feitiços. Personagens comuns só usam magias da própria energia.</div>'}`);
- h+=clBox('Acesso e custo',acc.map(x=>`<div class="clac${x.ok?'':' off'}"><div><b>${x.n}</b> · ${x.mp} MP</div><span>${x.ok?'liberada':esc(x.why)}</span></div>`).join('')+`<div class="mut clmt">${mist?'Místico: simples no nível 1, médias no 3, avançadas no 7 e ritualísticas no 9. Magias Médias e Avançadas de outra energia funcionam 1 nível abaixo.':'Simples no nível 3, médias no 5 e avançadas no 7. No nível 9, Rituais com custo definido pelo Mestre.'} <br><b>Magia acerta sempre:</b> o alvo faz o teste da magia (Reflexo ou Resistência) contra a CD = 8 + Inteligência + Arcanismo + custo da magia em MP. <b>Sua CD:</b> ${R.cd} + custo (Simples ${R.cd+2} · Média ${R.cd+4} · Avançada ${R.cd+7}). Dano: dado fixo da magia ${clSg(clA(c,'int'))} (Inteligência); metade se o alvo passar.</div>`);
+ h+=clBox('Acesso e custo',acc.map(x=>`<div class="clac${x.ok?'':' off'}"><div><b>${x.n}</b> · ${x.mp} MP</div><span>${x.ok?'liberada':esc(x.why)}</span></div>`).join('')+`<div class="mut clmt">${mist?'Místico: simples no nível 1, médias no 3, avançadas no 7 e ritualísticas no 9. Magias Médias e Avançadas de outra energia funcionam 1 nível abaixo.':'Simples no nível 3, médias no 5 e avançadas no 7. No nível 9, Rituais com custo definido pelo Mestre.'} <br><b>Magia acerta sempre:</b> o alvo faz o teste da magia (Reflexo ou Resistência) contra a CD = 8 + Inteligência + Arcanismo + custo da magia em MP. <b>Sua CD:</b> ${R.cd} + custo (Simples ${R.cd+2} · Média ${R.cd+4} · Avançada ${R.cd+7}${R.afi?' · mais 2 em '+esc((CLE(R.afi)||{}).n||''):''}). Dano: dado fixo da magia ${clSg(clA(c,'int'))} (Inteligência); metade se o alvo passar.</div>`);
  const L=c.mg,mo=R.mgN>R.mgMax;
- h+=clBox('Magias',`<div class="mut clmt">${mist?`Começa com 3 magias e aprende todas as da sua energia conforme o nível libera. <b style="color:${mo?'var(--bad,var(--red))':'inherit'}">Magias de outras energias: ${R.mgN} de ${R.mgMax}</b> (1 por nível, vendo outro conjurador ou por pergaminho).`:`<b style="color:${mo?'var(--bad,var(--red))':'inherit'}">Magias conhecidas: ${R.mgN} de ${R.mgMax}</b> (1 nova por nível a partir do 3º; rituais não contam). Magias novas além disso vêm por observação ou grimório.`}</div>`+(L.length?L.map((m,i)=>{const es=CLE(m.esc),ct=CLD.cat.find(x=>x.id===m.cat),cs=clMgCost(c,m),ext=es&&e&&es.id!==e.id,ok=(acc.find(x=>x.id===m.cat)||{}).ok;return `<div class="clmg${ok?'':' off'}"><div class="clabh"><b>${esc(m.n||'Magia sem nome')}</b><span class="cltg">${ct?ct.n:''}</span>${es?`<span class="cltg">${es.n}${ext&&m.cat!=='s'?' · 1 nível abaixo':''}</span>`:''}<span class="cltg">CD ${R.cd+clMgBase(m)}${m.ts?' · '+(m.ts==='ref'?'Reflexo':'Resistência'):''}</span></div>${m.d?`<div class="cld">${esc(m.d)}</div>`:''}${ok?'':`<div class="mut clmt" style="color:var(--bad,var(--red))">Ainda não liberada neste nível.</div>`}<div class="clacts"><button type="button" class="clus" data-clx="cast" data-i="${i}">Conjurar (−${cs}&nbsp;MP)</button><button type="button" class="clus ghost" data-clx="pop" data-t="mg" data-i="${i}">Editar</button></div></div>`}).join(''):'<div class="mut clmt">Nenhuma magia ainda. Escolha da lista do livro ou crie a sua respeitando as regras de criação; o custo vem da categoria.</div>')+`<div class="row"><button type="button" class="btn" data-clx="pop" data-t="mg" data-i="-1"${c.escola?'':' disabled'}>+ Nova magia</button></div>${c.escola?'':'<div class="mut clmt">Escolha uma energia para aprender magias.</div>'}`);
+ h+=clBox('Magias',`<div class="mut clmt">${mist?`Começa com 3 magias e aprende todas as da sua energia conforme o nível libera (elas entram sozinhas na lista). <b style="color:${mo?'var(--bad,var(--red))':'inherit'}">Magias de outras energias: ${R.mgN} de ${R.mgMax}</b> (1 por nível, vendo outro conjurador ou por pergaminho).`:`<b style="color:${mo?'var(--bad,var(--red))':'inherit'}">Magias conhecidas: ${R.mgN} de ${R.mgMax}</b> (1 nova por nível a partir do 3º; rituais não contam). Magias novas além disso vêm por observação ou grimório.`}</div>`+(L.length?L.map((m,i)=>{const es=CLE(m.esc),ct=CLD.cat.find(x=>x.id===m.cat),cs=clMgCost(c,m),ext=es&&e&&es.id!==e.id,ok=(acc.find(x=>x.id===m.cat)||{}).ok;return `<div class="clmg${ok?'':' off'}"><div class="clabh"><b>${esc(m.n||'Magia sem nome')}</b><span class="cltg">${ct?ct.n:''}</span>${es?`<span class="cltg">${es.n}${ext&&m.cat!=='s'?' · 1 nível abaixo':''}</span>`:''}<span class="cltg">CD ${clMgCd(c,R,m)}${m.ts?' · '+(m.ts==='ref'?'Reflexo':'Resistência'):''}</span></div>${m.d?`<div class="cld">${esc(m.d)}</div>`:''}${ok?'':`<div class="mut clmt" style="color:var(--bad,var(--red))">Ainda não liberada neste nível.</div>`}<div class="clacts"><button type="button" class="clus" data-clx="cast" data-i="${i}">${clMgSem(c,m)?'Conjurar (custo do Mestre)':'Conjurar (−'+cs+'\u00a0MP)'}</button><button type="button" class="clus ghost" data-clx="pop" data-t="mg" data-i="${i}">Editar</button></div></div>`}).join(''):'<div class="mut clmt">Nenhuma magia ainda. Escolha da lista do livro ou crie a sua respeitando as regras de criação; o custo vem da categoria.</div>')+`<div class="row"><button type="button" class="btn" data-clx="pop" data-t="mg" data-i="-1"${c.escola?'':' disabled'}>+ Nova magia</button></div>${c.escola?'':'<div class="mut clmt">Escolha uma energia para aprender magias.</div>'}`);
  return h}
 const clRl=(k,id,n)=>`<button type="button" class="clrl" data-clx="${k}" data-id="${id}" aria-label="Rolar ${esc(n)}" title="Rolar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2 20.7 7v10L12 22 3.3 17V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7 16.3 14.5H7.7z" fill="currentColor"/></svg></button>`;
 // teste do sistema: 3d8 + bônus; com atributo 0, rerrola o dado de maior valor
@@ -275,38 +296,51 @@ window.fcHBad=window.fcHBad||{};
 fcHBad.cl={calc:c=>clCalc(c),cur:()=>typeof SYS!=='undefined'&&SYS==='cl'?clc:null,lv:c=>clNv(c),render:()=>clRender(),sk:()=>CLSK.map(s=>[s.id,s.n]),atr:()=>CLK.map(a=>[a,CLAN[a]]),rec:()=>[['hp','HP'],['mp','MP']],
  spend:(c,r,v)=>{const R=clCalc(c);if(r==='mp'){if(R.mpA<v){toast('MP insuficiente ('+R.mpA+' de '+v+')');return false}c.mpU=cl0(c.mpU)+v;return true}if(r==='hp'){c.hpD=cl0(c.hpD)+v;return true}return true},
  items:c=>(c.it||[]).filter(i=>i.hb&&(i.eq||!['arma','arm','esc','veste'].includes(i.k))),
- addItem:(c,h)=>{c.it.push(h.ik==='arma'?{n:h.n,k:'arma',q:1,sl:cl0(h.esp),dd:h.dano||'1d6',at:h.w==='dist'?'ref':'vit',e:h.d||'',hb:h.id}:h.ik==='prot'?{n:h.n,k:'arm',q:1,sl:cl0(h.esp),t:'l',df:cl0(h.def),dm:0,e:h.d||'',hb:h.id}:{n:h.n,k:'item',q:1,sl:cl0(h.esp),e:h.d||'',hb:h.id})}};
+ addItem:(c,h)=>{c.it.push(h.ik==='arma'?{n:h.n,k:'arma',q:1,sl:cl0(h.esp),dd:h.dano||'1d6',at:h.w==='dist'?'ref':'vit',dist:h.w==='dist'?1:0,e:h.d||'',hb:h.id}:h.ik==='prot'?{n:h.n,k:'arm',q:1,sl:cl0(h.esp),t:'l',df:cl0(h.def),dm:0,e:h.d||'',hb:h.id}:{n:h.n,k:'item',q:1,sl:cl0(h.esp),e:h.d||'',hb:h.id})}};
 // 3d8 + bônus. Todo 8 é rolado de novo e somado (1 explosão por dado; o dano não explode).
 // Dois 8 naturais = Crítico Menor (dados de dano ×2); três = Crítico Supremo (×3); três 1 = Falha Crítica.
+// o: nt avisos, hf dano pela metade, mm multiplica os dados de dano, dis/adv motivo da desvantagem/vantagem, w20 dano extra se os 3d8
+// somarem 20 ou mais, n8 aviso com dois 8, n24 aviso com três 8, rr/r2 botões do resultado.
 // Atributo 0: rerrola o dado de maior valor e não tem Críticos. Vantagem/desvantagem: rola 2 vezes e fica com o melhor/pior.
-function clRoll3(t,b,zero,dx){let adv='n';try{adv=window.fcAdvGet?fcAdvGet():'n';if(adv!=='n')fcAdvSet('n')}catch(e){}
- const one=()=>{const d=[1,2,3].map(()=>({f:8,v:fcRnd(8)}));let drop=null;if(zero){const vs=d.map(x=>x.v);drop=vs.indexOf(Math.max(...vs));d.push({f:8,v:fcRnd(8)})}
+// dano pela metade (Enfraquecido) ou em dobro (Última Cartada)
+const clHf=(x,hf,db)=>{let tot=Math.max(0,x.tot),sub=x.sub||String(x.b);if(db){tot*=2;sub='('+sub+') × 2'}if(hf){tot=Math.floor(tot/2);sub='('+sub+') ÷ 2'}return {d:x.d,b:x.b,tot,sub}};
+function clRoll3(t,b,zero,dx,o={}){let adv='n';const c=clc,px=clE(c,'prx'),dv=clE(c,'dv'),apo=clE(c,'apo');b+=px;try{adv=window.fcAdvGet?fcAdvGet():'n';if(adv!=='n')fcAdvSet('n')}catch(e){}
+ if(o.dis)adv=adv==='v'?'n':'d';if(o.adv)adv=adv==='d'?'n':'v';
+ const one=()=>{const d=[1,2,3].map((x,i)=>({f:8,v:dv&&!i?dv:fcRnd(8)}));let drop=null;if(zero){const vs=d.map(x=>x.v);drop=vs.indexOf(Math.max(...vs));d.push({f:8,v:fcRnd(8)})}
   const nat=d.filter((x,i)=>i!==drop).map(x=>x.v),ex=nat.filter(v=>v===8).map(()=>({f:8,v:fcRnd(8)}));
   const tot=nat.reduce((s,v)=>s+v,0)+ex.reduce((s,x)=>s+x.v,0)+b,n8=d.slice(0,3).filter((x,i)=>i!==drop&&x.v===8).length;
   return {d:d.concat(ex),drop,nat,ex,tot,mu:zero?0:n8>=3?3:n8===2?2:0,fail:nat.filter(v=>v===1).length>=3}};
  let r=one(),an='';if(adv!=='n'){const r2=one(),best=adv==='v'?(r2.tot>r.tot?r2:r):(r2.tot<r.tot?r2:r);an=(adv==='v'?'Vantagem':'Desvantagem')+': '+r.tot+' e '+r2.tot+', fica com '+best.tot;r=best}
- const nt=[];if(an)nt.push(an);if(r.ex.length)nt.push(r.ex.length+(r.ex.length>1?' dados explodiram':' dado explodiu')+' (8)');
+ const nt=(o.nt||[]).slice(),s3=r.nat.reduce((s,v)=>s+v,0),n8=r.nat.filter(v=>v===8).length;if(an)nt.push(an+(o.dis&&adv==='d'?' ('+o.dis+')':''));if(px)nt.push('Bônus do próximo teste: '+clSg(px));if(dv)nt.push('Dado Viciado: '+dv);if(r.ex.length)nt.push(r.ex.length+(r.ex.length>1?' dados explodiram':' dado explodiu')+' (8)');
  if(r.fail)nt.push('Falha Crítica! (três 1)');else if(r.mu===3)nt.push('Crítico Supremo! (três 8)'+(dx?'':': sucesso automático em qualquer CD'));else if(r.mu===2)nt.push('Crítico Menor! (dois 8)'+(dx?'':': sucesso automático até CD 14'));
  if(zero)nt.push('Atributo 0: rerrolou o dado de maior valor, sem Críticos');
- let dmg=null;if(dx){const e=r.mu?String(dx).replace(/(\d*)d(\d+)/gi,(m,n,f)=>((+n||1)*r.mu)+'d'+f):dx,x=fcEx(e);if(x.ok)dmg={t:'Dano',d:x.d,b:x.b,tot:Math.max(0,x.tot),sub:x.sub,crit:!!r.mu,critTx:r.mu===3?'Crítico Supremo ×3':r.mu===2?'Crítico Menor ×2':''}}
- fcRoll({t,d:r.d,drop:r.drop,b,tot:r.tot,sub:r.nat.join(' + ')+(r.ex.length?' + '+r.ex.map(x=>x.v).join(' + '):'')+(b?(b>0?' + ':' − ')+Math.abs(b):''),note:nt.join(' · '),tone:r.fail?'fail':r.mu?'crit':'',dmg,sys:'cl'})}
+ let dmg=null;if(dx){const mu=(r.mu||1)*(o.mm||1);if(o.w20&&s3>=20){dx+='+'+o.w20;nt.push('Soma 20 ou mais: +'+o.w20+' de dano')}const e=mu>1?String(dx).replace(/(-\s*)?(\d*)d(\d+)/gi,(m,s,n,f)=>s?m:((+n||1)*mu)+'d'+f):dx,x=fcEx(e);if(x.ok)dmg={t:'Dano',...clHf(x,o.hf,apo&&s3>=18),crit:!!r.mu,critTx:r.mu===3?'Crítico Supremo ×3':r.mu===2?'Crítico Menor ×2':''}}
+ if(n8>=2&&o.n8)nt.push(o.n8);if(n8>=3&&o.n24)nt.push(o.n24);
+ // o que se gasta ou acontece por causa da rolagem
+ let mud=false;if(c&&!clRO()){if(px||dv||apo){FCEF.end(c,e=>e.fx&&(e.fx.prx||e.fx.dv||e.fx.apo));mud=true}
+  if(apo){if(s3>=18)nt.push('Última Cartada: o efeito é dobrado');else{const v=fcRnd(8);clDano(c,v);nt.push('Última Cartada: você sofre '+v+' de dano')}}
+  if(n8>=2&&clAbils(c).some(a=>a.key==='s:Apostador:Sorte Grande')){c.mpU=Math.max(0,cl0(c.mpU)-1);nt.push('Sorte Grande: +1 MP e uma ação de movimento');mud=true}
+  if(mud){save();clRender()}}
+ fcRoll({t,d:r.d,drop:r.drop,b,rr:o.rr,r2:o.r2,tot:r.tot,sub:r.nat.join(' + ')+(r.ex.length?' + '+r.ex.map(x=>x.v).join(' + '):'')+(b?(b>0?' + ':' − ')+Math.abs(b):''),note:nt.join(' · '),tone:r.fail?'fail':r.mu?'crit':'',dmg,sys:'cl'})}
 // arma à distância (arcos, bestas, espingarda): não recebe os bônus de corpo a corpo
-const clDist=i=>!!i.mun||/à distância|alcance longo/i.test(i.e||'');
-const clWB=(c,R,i)=>{const W=R.wb||{a:0,ac:0,d:0,dd:[],un:''};const o={a:W.a+(clDist(i)?0:W.ac),d:W.d,dd:W.dd.slice()};if(W.un&&i===CLUNA)o.dd.push(W.un);return o};
-function clAtkOpts(c,R,i){const ma=String(i.mat??'').trim(),md=String(i.mdm??'').trim(),cego=clHas(c,'cego')?3:0,fo=clHas(c,'fortalecido')?3:0;
- const HW={w:'cc',hb:i.hb},H=t=>window.fcHB?fcHB.v(c,'cl',t,HW):0,hd=(window.fcHB?fcHB.dice(c,'cl',HW):[]).concat(clWB(c,R,i).dd),wb=clWB(c,R,i);
- const mk=(lb,at,sk)=>{const dm=clA(c,at)+fo+H('dmg')+wb.d;return {lb,at,b:R.sk[sk].t-cego+H('atk')+wb.a,dmg:(i.dd||'')+(dm?(dm>0?'+':'')+dm:'')+(hd.length?'+'+hd.join('+'):''),zero:clA(c,at)===0}};
+const clDist=i=>!!i.mun||!!i.dist||/à distância|alcance longo/i.test(i.e||'');
+const clWB=(c,R,i)=>{const W=R.wb||{a:0,ac:0,d:0,dd:[],un:''};const o={a:W.a+(clDist(i)?0:W.ac)+(i.n==='Cutelo Élfico'?1:0),d:W.d,dd:W.dd.slice()};if(W.un&&i.una)o.dd.push(W.un);
+ clEL(c).forEach(e=>{if(e.dx&&(!e.un||i.una))o.dd.push(e.dx[0])});return o};
+const clExp=(dd,L,n)=>([dd,...L].filter(Boolean).join('+')+(n?(n>0?'+':'')+n:'')).replace(/^\+/,'')||'0';
+function clAtkOpts(c,R,i){const ma=String(i.mat??'').trim(),md=String(i.mdm??'').trim(),dist=clDist(i),pen=(clHas(c,'cego')?3:0)+(dist&&clHas(c,'amedrontado')?2:0),fo=clHas(c,'fortalecido')?3:0;
+ const HW={w:dist?'dist':'cc',hb:i.hb},H=t=>window.fcHB?fcHB.v(c,'cl',t,HW):0,wb=clWB(c,R,i),hd=(window.fcHB?fcHB.dice(c,'cl',HW):[]).concat(wb.dd);
+ const mk=(lb,at,sk)=>{const dm=clA(c,at)+fo+H('dmg')+wb.d;return {lb,at,b:R.sk[sk].t-pen+H('atk')+wb.a,dmg:clExp(i.dd,hd,dm),base:clExp(i.dd,[],clA(c,at)+fo),hf:clHas(c,'enfraquecido')?1:0,zero:clA(c,at)<=0}};
  let L=i.at==='ref/vit'?[mk('ágil','ref','acrobacia'),mk('brutal','vit','atletismo')]:[mk('',i.at,i.at==='vit'?'atletismo':'acrobacia')];
- if(ma){const m=ma.replace(/−/g,'-').match(/([+-]\s*\d+)\s*$/);L=L.slice(0,1).map(o=>({...o,lb:'',b:m?parseInt(m[1].replace(/\s/g,'')):0}))}
- if(md)L=L.map(o=>({...o,dmg:md}));return L}
-function clWInfo(c,R,i){const ma=String(i.mat??'').trim(),md=String(i.mdm??'').trim();if(ma||md){const d=clWInfoA(c,R,i);return ma&&md?`Ataque ${esc(ma)} · dano ${esc(md)}`:ma?d.replace(/^Ataque [^·]*·/,`Ataque ${esc(ma)} ·`):d.replace(/· dano .*$/,`· dano ${esc(md)}`)}return clWInfoA(c,R,i)}
-function clWInfoA(c,R,i){const a=i.at;const lines=[];const sk=a==='vit'?'atletismo':'acrobacia';const wb=clWB(c,R,i);const mk=(at,sk2)=>{const atk=R.sk[sk2].t-(clHas(c,'cego')?3:0)+wb.a,dm=clA(c,at)+(clHas(c,'fortalecido')?3:0)+wb.d;return `Ataque 3d8 ${clSg(atk)} · dano ${i.dd||''}${wb.dd.length?' + '+wb.dd.join(' + '):''} ${clSg(dm)}`};
- if(a==='ref/vit')return mk('ref','acrobacia')+' (ágil) ou '+mk('vit','atletismo').replace(/^Ataque/,'ataque')+' (brutal)';
- return mk(a,a==='vit'?'atletismo':'acrobacia')}
-const CLUNA={n:'Ataque desarmado',dd:'1d6',at:'ref'};
-const clWpn=(c,i)=>i==='u'?CLUNA:c.it[+i];
+ if(ma){const m=ma.replace(/−/g,'-').match(/([+-]\s*\d+)\s*$/);L=L.slice(0,1).map(o=>({...o,lb:'',ma,b:m?parseInt(m[1].replace(/\s/g,'')):0}))}
+ if(md)L=L.map(o=>({...o,dmg:md,base:md}));return L}
+// o texto usa a mesma conta da rolagem
+const clWInfo=(c,R,i)=>clAtkOpts(c,R,i).map((o,j)=>`${j?'ataque':'Ataque'} ${o.ma?esc(o.ma):'3d8 '+clSg(o.b)} · dano ${esc(o.dmg.replace(/\s+/g,'').replace(/([+-])/g,(m,s,p)=>p?(s==='-'?' − ':' + '):s))}${o.hf?' (metade: Enfraquecido)':''}${o.lb?' ('+o.lb+')':''}`).join(' ou ');
+// o livro só dá dado de dano desarmado ao Monge; para os outros vale o Atletismo ("combate desarmado")
+const CLUNA={n:'Ataque desarmado',dd:'1d6',at:'ref',una:1},CLUNB={n:'Ataque desarmado',dd:'',at:'vit',una:1};
+const clUna=c=>c.cls==='monge'?CLUNA:CLUNB;
+const clWpn=(c,i)=>i==='u'?clUna(c):c.it[+i];
 function clReqOk(c,R,w){const q=String(w.rq||'');if(!q)return '';const f=[];const m1=q.match(/Nível\s*(\d+)/i),m2=q.match(/Vit\s*(\d+)/i),m3=q.match(/Ciências\s*(\d+)/i);
- if(m1&&R.N<+m1[1])f.push('nível '+m1[1]);if(m2&&cl0(c.atr.vit)<+m2[1])f.push('Vitalidade '+m2[1]);if(m3&&R.sk.ciencias.t<+m3[1])f.push('Ciências '+m3[1]);return f.join(', ')}
+ if(m1&&R.N<+m1[1])f.push('nível '+m1[1]);if(m2&&cl0(c.atr.vit)<+m2[1])f.push('Vitalidade '+m2[1]);if(m3&&R.sk.ciencias.f<+m3[1])f.push('Ciências '+m3[1]);return f.join(', ')}
 function clItn(c,R){const k=R.k;let h='';const used=clSlots(c),cap=R.sl,pc=cap?Math.min(100,Math.round(used/cap*100)):0;
  h+=clBox('Carga',`<div class="mut clmt">Slots em uso: <b style="color:${used>cap?'var(--bad,var(--red))':'inherit'}">${used}/${cap||'—'}</b>${k?'':' · escolha uma classe para saber o limite'}${used>cap?' · acima do limite':''}</div><div class="eqbr"><i style="width:${pc}%"></i></div>`);
  {const rc=c.rc,mn=rc.mun||'',hasM=c.it.some(i=>i.k==='arma'&&i.mun);
@@ -318,8 +352,221 @@ function clItn(c,R){const k=R.k;let h='';const used=clSlots(c),cap=R.sl,pc=cap?M
  h+=clBox('Equipamento',(c.it.length?c.it.map((i,x)=>{const eqk=['arma','arm','esc','veste'].includes(i.k);const q=Math.max(1,cl0(i.q)||1);
   return `<div class="clit${i.eq?' eq':''}"><div class="clabh"><b>${esc(i.n)}</b><span class="cltg">${cl0(i.sl)} slot${cl0(i.sl)===1?'':'s'}${q>1?' × '+q:''}</span>${i.eq?'<span class="cltg u">equipado</span>':''}</div>
   ${i.k==='arma'?`<div class="mut">${esc(i.dd)} + ${i.at==='ref/vit'?'Reflexo/Vitalidade':CLAN[i.at]}${i.m2?' · duas mãos':''}${i.rq?' · Requisito: '+esc(i.rq):''}</div>${i.rq&&clReqOk(c,R,i)?`<div class="clw">Requisito não atendido: ${esc(clReqOk(c,R,i))}</div>`:''}`:''}${i.k==='arm'?`<div class="mut">Armadura ${({l:'leve',m:'média',p:'pesada'})[i.t]||''} · DEF Fís. +${cl0(i.df)}${i.dm?' · +'+i.dm+' contra magias':''}</div>`:''}${i.k==='veste'&&i.dm?`<div class="mut">+${i.dm} em testes contra magias</div>`:''}${i.k==='esc'?`<div class="mut">DEF Fís. +${cl0(i.df)}</div>`:''}${i.e?`<div class="cld">${esc(i.e)}</div>`:''}${i.eq&&i.k==='arma'?`<div class="clatk">${clWInfo(c,R,i)}</div><div class="clatkb">${clAtkOpts(c,R,i).map((o,j)=>`<button type="button" class="rbtn rl" data-clx="catk" data-i="${x}" data-o="${j}">Atacar${o.lb?' ('+o.lb+')':''}</button>`).join('')}<button type="button" class="rbtn rl" data-clx="cdmg" data-i="${x}">Só o dano</button></div>`:''}${i.k==='arma'?`<details class="fdet clman"${i.mat||i.mdm?' open':''}><summary>Editar arma à mão</summary><div class="row"><div><label>Nome</label><input data-clk="it.${x}.n" value="${esc(i.n)}"></div><div><label>Dado de dano</label><input data-clk="it.${x}.dd" value="${esc(i.dd||'')}"></div></div><div class="row"><div><label>Ataque final</label><input data-clk="it.${x}.mat" value="${esc(i.mat??'')}" placeholder="ex.: 3d8 +4"></div><div><label>Dano final</label><input data-clk="it.${x}.mdm" value="${esc(i.mdm??'')}" placeholder="ex.: 2d6+3"></div></div><div class="mut clmt">Deixe vazio para calcular sozinho.</div></details>`:''}
-  <div class="clacts">${eqk?`<button type="button" class="clus${i.eq?' on':''}" data-clx="eq" data-i="${x}">${i.eq?'Desequipar':'Equipar'}</button>`:''}<div class="st clst clq">${`<button type="button" data-clx="st" data-p="it.${x}.q" data-cld="-1" aria-label="Menos um" ${q<=1?'disabled':''}>−</button><input value="${q}" readonly inputmode="none" aria-label="Quantidade"><button type="button" data-clx="st" data-p="it.${x}.q" data-cld="1" aria-label="Mais um">+</button>`}</div><button type="button" class="clus ghost" data-clx="rm" data-t="it" data-id="${x}">${CLARM==='it:'+x?'Remover?':'Remover'}</button></div></div>`}).join(''):'<div class="mut clmt">Nenhum item ainda.</div>')+`<div class="row"><button type="button" class="btn" data-clx="pop" data-t="itm">+ Adicionar item</button></div>`);
+  <div class="clacts">${CLPOT[i.n]?`<button type="button" class="clus on" data-clx="pot" data-i="${x}">Usar</button>`:''}${eqk?`<button type="button" class="clus${i.eq?' on':''}" data-clx="eq" data-i="${x}">${i.eq?'Desequipar':'Equipar'}</button>`:''}<div class="st clst clq">${`<button type="button" data-clx="st" data-p="it.${x}.q" data-cld="-1" aria-label="Menos um" ${q<=1?'disabled':''}>−</button><input value="${q}" readonly inputmode="none" aria-label="Quantidade"><button type="button" data-clx="st" data-p="it.${x}.q" data-cld="1" aria-label="Mais um">+</button>`}</div><button type="button" class="clus ghost" data-clx="rm" data-t="it" data-id="${x}">${CLARM==='it:'+x?'Remover?':'Remover'}</button></div></div>`}).join(''):'<div class="mut clmt">Nenhum item ainda.</div>')+`<div class="row"><button type="button" class="btn" data-clx="pop" data-t="itm">+ Adicionar item</button></div>`);
  return h}
+// ---------- janela de escolha ----------
+function clJan(t,body,fn){clPopClose();CLP={t:'jan'};const m=document.createElement('div');m.id='clp';document.body.append(m);document.body.style.overflow='hidden';
+ m.innerHTML=`<div class="pgw" role="dialog" aria-modal="true"><div class="pgh"><b>${esc(t)}</b><button type="button" data-clo="x" aria-label="Fechar">✕</button></div><div id="clb">${body}</div></div>`;
+ m.addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='clp'){clPopClose();return}const b=e.target.closest('[data-clo]');if(!b)return;if(b.dataset.clo==='x'){clPopClose();return}fn(b.dataset.clo)})}
+const clJanB=h=>{const b=document.getElementById('clb');if(b){const y=b.scrollTop;b.innerHTML=h;b.scrollTop=y}};
+// L: [[valor,nome,texto]]
+const clEsco=(t,p,L,fn)=>clJan(t,(p?`<div class="mut clmt">${esc(p)}</div>`:'')+`<div class="clopl">${L.map(([v,n,s])=>`<button type="button" class="clop" data-clo="${esc(v)}"><span><b>${esc(n)}</b>${s?`<small>${esc(s)}</small>`:''}</span></button>`).join('')}</div>`,v=>{clPopClose();fn(v)});
+const clOpc=(o,on)=>`<button type="button" class="clop${on?' on':''}" data-clo="o:${esc(o.id)}" aria-pressed="${!!on}"><i aria-hidden="true">${on?'✓':''}</i><span><b>${esc(o.n)}${o.c?' · '+o.c+' MP':''}</b><small>${esc(o.s)}</small></span></button>`;
+// ---------- vida, custo e condições ----------
+const clEg=(c,v)=>v>0&&clHas(c,'energico')?Math.max(1,v-1):v;
+function clDano(c,n){const t=Math.min(cl0(c.tv),n);c.tv=cl0(c.tv)-t;const R=clCalc(c);c.hpD=Math.min(R.hp-R.hpMin,cl0(c.hpD)+n-t)}
+const clCura=(c,n)=>{c.hpD=Math.max(0,cl0(c.hpD)-n)};
+const clCondOff=(c,id)=>{if(clHas(c,id)&&id==='energico')c.tm=Math.max(0,cl0(c.tm)-2);c.cond=c.cond.filter(x=>x!==id)};
+// condições que fazem algo no começo da vez
+const CLTRN=['sangramento','queimado','envenenado','abencoado','vigoroso'];
+function clTurno(c){const L=[],R=clCalc(c);
+ [['sangramento','Sangramento',4],['envenenado','Envenenado',4],['queimado','Queimado',6]].forEach(([id,n,f])=>{if(clHas(c,id)){const v=fcRnd(f);clDano(c,v);L.push(n+': você sofre '+v+' de dano (1d'+f+')')}});
+ if(R.hpA<=0&&R.hpA>R.hpMin){const v=fcRnd(6);clDano(c,v);L.push('Caído e sangrando: você sofre '+v+' de dano (1d6)')}
+ if(clHas(c,'abencoado')){const v=fcRnd(4);clCura(c,v);L.push('Abençoado: +'+v+' de vida')}
+ if(clHas(c,'vigoroso')){clCura(c,2);L.push('Vigoroso: +2 de vida')}
+ return L}
+// Místico: as magias da própria energia entram sozinhas conforme o nível libera (as que a pessoa apagou ficam em c.mgx)
+function clAuto(c){if(c.id==null)return false;const n0=JSON.stringify(c.mg.map(m=>m.n)),mist=c.cls==='mistico'&&c.escola,N=clNv(c),ok=x=>{const k=CLD.cat.find(y=>y.id===x.cat);return !!k&&N>=k.mist};
+ c.mg=c.mg.filter(m=>!m.au||(mist&&m.esc===c.escola&&ok(m)));
+ if(mist)CLD.magias.forEach(x=>{if(x.esc!==c.escola||!ok(x)||(c.mgx||[]).includes(x.n)||c.mg.some(m=>m.n===x.n))return;const m={n:x.n,cat:x.cat,esc:x.esc,d:x.d,au:1};if(x.ts)m.ts=x.ts;if(x.mp)m.mp=x.mp;c.mg.push(m)});
+ return JSON.stringify(c.mg.map(m=>m.n))!==n0}
+// ---------- opções na hora de atacar ----------
+// habilidades que se escolhem ao tocar em Atacar. dd dano extra, a/d bônus fixo, ad dado no acerto, x2 dobra os dados, sf dano em você,
+// g só uma do grupo, un só desarmado, cc só corpo a corpo, base só o dano básico, rl dado que decide, nt aviso
+const CLAT={
+ 'i:guerreiro:Golpe Poderoso':[{id:'gpd',n:'Golpe Poderoso no dano',s:'+1d6 no dano',dd:'1d6',g:'gp'},{id:'gpa',n:'Golpe Poderoso no acerto',s:'+1d6 no acerto',ad:6,g:'gp'}],
+ 'h:guerreiro:Golpe Devastador':[{s:'Dobra os dados de dano',x2:1}],
+ 'h:guerreiro:Avanço Implacável':[{s:'+2 no dano, depois de avançar até 4 m',d:2}],
+ 'h:guerreiro:Golpe Circular':[{s:'A mesma rolagem vale contra todos os adjacentes',cc:1,nt:'Golpe Circular: compare com a DEF de cada inimigo adjacente'}],
+ 'h:guerreiro:Execução Brutal':[{s:'+4 no dano se o alvo está com 50% de vida ou menos',d:4}],
+ 's:Berserker:Fúria Imparável':[{s:'+2d6 no dano; você sofre 1d4',dd:'2d6',sf:4}],
+ 's:Paladino:Golpe Sagrado':[{s:'+1d6 radiante contra corrompidos pelas Trevas',dd:'1d6'}],
+ 'i:ladino:Ataque Furtivo':[{s:'Alvo que não viu você, distraído ou flanqueado (1x por turno)',dd:'1d8',g:'fur'}],
+ 's:Assassino:Ataque Mortal':[{s:'+2d6 contra alvo totalmente desprevenido (não soma com o Furtivo)',dd:'2d6',g:'fur'}],
+ 'h:ladino:Golpe Preciso':[{s:'Ignora a DEF da armadura do alvo',nt:'Golpe Preciso: ignore o bônus de DEF da armadura do alvo'}],
+ 'h:ladino:Emboscada':[{s:'+2 no acerto no primeiro ataque, sem ter sido percebido',a:2}],
+ 'i:monge:Golpes Marcados':[{n:'Consumir a marca',s:'+1d6 no dano (1x por turno)',dd:'1d6',un:1}],
+ 'h:monge:Rajada de Golpes':[{s:'Dois ataques desarmados, cada um só com o dano básico',base:1,un:1}],
+ 'h:monge:Golpe Chi':[{s:'+1d6 no dano e ignora a armadura',dd:'1d6',nt:'Golpe Chi: ignore a armadura do alvo'}],
+ 's:Acrobata Monástico:Ataque Giratório':[{s:'A mesma rolagem vale contra todos os adjacentes',cc:1,nt:'Ataque Giratório: compare com a DEF de cada inimigo adjacente'}],
+ 'h:danger:Quebra-Limite':[{s:'+2d6 no dano; você sofre 1d6',dd:'2d6',sf:6}],
+ 'h:danger:Roleta da Sorte':[{s:'1d4: com 1 ou 2, +1d6 no dano; com 3 ou 4, −1d6',rl:'rol',on:1}],
+ 'h:danger:Morte e Glória':[{s:'Último ataque ao zerar a vida: +2d6 no dano',dd:'2d6'}],
+ 'h:danger:Tudo ou Nada':[{s:'1d6: 1 ou 2, −1d6 no dano; 3 ou 4, normal; 5 ou 6, +2d6',rl:'tud'}],
+ 'h:danger:Gambito Explosivo':[{s:'+1d8 no dano e empurra 2 m; você sofre 1d4',dd:'1d8',sf:4,nt:'Gambito Explosivo: empurra o alvo 2 m'}],
+ 's:Corredor Mortal:Ataque Duplo Arriscado':[{s:'+1d6 em dois ataques seguidos; você sofre 1d4',dd:'1d6',sf:4,two:1}],
+ 's:Punho Selvagem:Impacto Brutal':[{s:'+2d4 no dano desarmado; você sofre 1d4',dd:'2d4',sf:4,un:1}],
+ 's:Metamorfo:Forma Selvagem Aprimorada':[{s:'+2d4 no dano enquanto estiver na forma de predador',dd:'2d4',cc:1}],
+ 'o:Gladiador':[{n:'Sangue da Arena',s:'+2 no acerto diante de um público',a:2}],
+ 'o:Mercenário':[{n:'Rude e Pronto',s:'+2 no acerto (1x por combate)',a:2}]};
+const CLAW={'Lança Pesada':{id:'w1',n:'Primeiro ataque do combate',s:'Lança Pesada: +2 no acerto',a:2},'Faca de Lançamento':{id:'w2',n:'Alcance curto',s:'Faca de Lançamento: +2 no acerto',a:2}};
+const CLWN={'Punhal Duplo':'+1 ataque extra imediato (Punhal Duplo)','Mochako':'+1 ataque extra imediato (Mochako)','Maça Curta':'O crítico ignora a armadura (Maça Curta)','Chakram':'O Chakram volta para a mão'};
+function clOps(c,R,i){const L=[],dist=clDist(i);
+ R.ab.forEach(a=>(CLAT[a.key]||[]).forEach((x,j)=>{if(x.un&&!i.una||x.cc&&dist||a.u&&c.uso[a.key])return;const o={id:a.key+j,n:a.n,...x,k:a.key,u:a.u,c:clEg(c,a.c)};
+  if(a.key==='i:ladino:Ataque Furtivo'){o.dd=R.N>=4&&R.ab.some(y=>y.key==='h:ladino:Furtivo Aprimorado')?'2d8':'1d8';o.s='+'+o.dd+' no dano. '+o.s}
+  if(a.key==='s:Metamorfo:Forma Selvagem Aprimorada')o.on=clEL(c).some(e=>/^Forma (Selvagem|Primal)/.test(e.n))?1:0;
+  L.push(o)}));
+ if(CLAW[i.n])L.push(CLAW[i.n]);return L}
+function clAtkGo(c,it,j){const R=clCalc(c),L=clOps(c,R,it);
+ if(!L.length||clRO()){clAtk(c,it,j,[]);return}
+ const S=new Set(L.filter(o=>o.on).map(o=>o.id));
+ const body=()=>{const mp=L.reduce((s,o)=>s+(S.has(o.id)&&o.c||0),0);return `<div class="mut clmt">Marque o que vale neste ataque. Você tem ${R.mpA+cl0(c.tm)} MP.</div><div class="clopl">${L.map(o=>clOpc(o,S.has(o.id))).join('')}</div><button type="button" class="btn r clgo" data-clo="ok">Atacar${mp?' (−'+mp+'\u00a0MP)':''}</button>`};
+ clJan(it.n,body(),v=>{if(v==='ok'){const P=L.filter(o=>S.has(o.id)),mp=P.reduce((s,o)=>s+(o.c||0),0);if(!clSpend(c,mp))return;clPopClose();
+   P.forEach(o=>{if(o.u){c.uso[o.k]=o.u;c.usc[o.k]=o.c||0}});clAtk(c,it,j,P);return}
+  const o=L.find(x=>'o:'+x.id===v);if(!o)return;if(S.has(o.id))S.delete(o.id);else{if(o.g)L.forEach(x=>{if(x.g===o.g)S.delete(x.id)});S.add(o.id)}clJanB(body())})}
+function clAtk(c,it,j,P,seg){const R=clCalc(c),o=clAtkOpts(c,R,it)[j]||clAtkOpts(c,R,it)[0],nt=[],bs=P.some(x=>x.base);let b=o.b,dx=bs?o.base:o.dmg,mm=1,db=0;
+ if(o.hf)nt.push('Enfraquecido: metade do dano');
+ P.forEach(x=>{if(x.a)b+=x.a;if(x.d&&!bs)db+=x.d;if(x.dd&&!bs)dx+='+'+x.dd;if(x.x2)mm=2;if(x.nt)nt.push(x.nt);
+  if(x.ad){const v=fcRnd(x.ad);b+=v;nt.push(x.n+': +'+v)}
+  if(x.rl==='rol'){const v=fcRnd(4);if(!bs)dx+=v<=2?'+1d6':'-1d6';nt.push('Roleta da Sorte ('+v+'): '+(v<=2?'+1d6':'−1d6')+' no dano')}
+  if(x.rl==='tud'){const v=fcRnd(6);if(!bs)dx+=v<=2?'-1d6':v>=5?'+2d6':'';nt.push('Tudo ou Nada ('+v+'): '+(v<=2?'−1d6 no dano':v>=5?'+2d6 no dano':'dano normal'))}
+  if(x.sf&&!seg){const v=fcRnd(x.sf);clDano(c,v);nt.push(x.n+': você sofre '+v)}});
+ if(db)dx+='+'+db;
+ if(P.length)save();clRender();
+ const ve=clEL(c).filter(e=>e.fx&&e.fx.u1&&(!e.un||it.una)),two=!seg&&P.find(x=>x.base||x.two),
+  r2=two?{l:'Segundo ataque',fn:()=>clAtk(c,it,j,P.filter(x=>x.base||x.two),1)}:null,
+  rr=ve.length?{l:'Acertou: gastar o veneno',fn:()=>{FCEF.end(c,e=>ve.includes(e));save();clRender();toast('Veneno gasto')}}:null;
+ clRoll3(it.n+(seg?' · segundo ataque':'')+(o.lb?' ('+o.lb+')':''),b,o.zero,fcEx(o.dmg).ok?dx:null,{nt,hf:o.hf,mm,w20:it.n==='Machado de Guerra'?'1d6':'',
+  n8:[CLWN[it.n],R.ab.some(a=>a.key==='h:danger:Caos Vivo')?'Caos Vivo: 1 ataque bônus contra o mesmo alvo':''].filter(Boolean).join(' · '),n24:it.n==='Marreta (2 Mãos)'?'O alvo fica Atordoado por 1 turno':'',rr,r2})}
+// ---------- habilidades que rolam ou ficam ligadas ----------
+// r dado (int, car e vit viram o número da ficha), t o que ele faz, sf vale em você, sk teste de ataque, ef efeito em andamento,
+// me pergunta se é em você, mp recupera mana, c custo próprio, l texto do botão, nt aviso, pre pergunta antes de gastar
+const clMe=(c,a,go)=>clEsco(a.n,'Em quem você usa?',[['me','Em mim','Entra em “Efeitos em andamento”'],['al','Em outra pessoa','Só gasta o custo; avise quem recebe']],v=>go(v==='me'?null:{ef:null,ok:a.n+' em outra pessoa'}));
+const CLX={
+ 't:mistico':{r:'1d8',t:'red'},
+ 't:bardo':{ef:{fx:{df:2},cb:1,du:'Até o fim do combate'}},
+ 't:monge':{ef:{fx:{df:2},r:3},se:c=>clArms(c).some(x=>x.t==='p')?'Não funciona com armadura pesada':''},
+ 't:danger':{r:'1d4',t:'sorte',nt:v=>v<=2?'1 ou 2: você sofre o dano normal':'3 ou 4: anula todo o dano'},
+ 'h:guerreiro:Fúria de Batalha':{ef:{fx:{dmg:2},cb:1,du:'Até o fim do combate'}},
+ 'h:guerreiro:Muralha Intransponível':{ef:{fx:{df:4},r:1,x:'Não pode ser empurrado, derrubado nem deslocado'}},
+ 'h:guerreiro:Contra-ataque':{sk:'acrobacia',nt:'Se passar, faça o contra-ataque'},
+ 'h:guerreiro:Execução Brutal':{l:'O alvo caiu (+1 MP)',mp:1},
+ 's:Campeão:Defesa do Escudo':{r:'1d6',t:'red',l:'Cobrir um aliado (1d6)'},
+ 's:Cavaleiro:Investida Devastadora':{sk:'atletismo',r:'1d8+vit',t:'dano',nt:'Empurra 2 m; se colidir, +1d6 de dano'},
+ 'h:ladino:Veneno Improvisado':{ef:{dx:['1d6','veneno'],fx:{u1:1},mn:{l:'Acertou',k:'u1',v:1},du:'Até o próximo acerto'}},
+ 's:Envenenador:Lâmina Tóxica':{ef:{dx:['1d6','veneno'],fx:{u1:1},mn:{l:'Acertou',k:'u1',v:1},du:'Até o próximo acerto',x:'O alvo fica com −2 em Fortitude'}},
+ 's:Envenenador:Veneno Persistente':{r:'1d4',t:'dano',l:'Rolar o veneno (1d4)'},
+ 's:Trapaceiro:Armar Armadilha':{r:'1d6',t:'dano',l:'Armadilha acionada (1d6)'},
+ 's:Assassino:Sombra Letal':{sk:'furtividade',adv:1,l:'Rolar Furtividade'},
+ 'h:mistico:Canalizar Mana':{r:'1d6',t:'mana'},
+ 'h:mistico:Escudo Arcano':{ef:{fx:{df:5,mg:3},r:2}},
+ 'h:mistico:Toque Elemental':{ef:{dx:['1d6','elemental'],r:3}},
+ 'h:mistico:Olho da Verdade':{r:'1d4',t:'turnos'},
+ 'h:mistico:Explosão de Mana':{sk:'arcanismo',r:'1d8',t:'dano',nt:'Compare com a DEF de cada alvo; empurra 2 m'},
+ 'h:mistico:Transcendência Arcana':{ef:{fx:{cd:2,mg:2},r:2}},
+ 'h:mistico:Magia Expandida':{pre:(c,a,go)=>{const R=clCalc(c),A=clMagAcc(c,R),L=c.mg.map((m,i)=>[String(i),m]).filter(([,m])=>(m.cat==='s'||m.cat==='m')&&(A.find(x=>x.id===m.cat)||{}).ok);
+  if(!L.length){toast('Você não tem magia Simples ou Média');return}clEsco('Magia Expandida','Qual magia você conjura sem gastar Mana?',L.map(([i,m])=>[i,m.n,m.d]),i=>go({ok:'',fn:()=>clCast(c,+i,1)}))}},
+ 's:Cronomante:Aceleração Temporal':{me:1,ef:{fx:{ref:2},r:2,x:'+2 m de deslocamento'}},
+ 'i:bardo:Inspiração':{r:'1d8',t:'dado',nt:()=>'O aliado soma em um teste à escolha dele'},
+ 'h:bardo:Melodia Curativa':{r:'1d6+car',t:'cura'},
+ 'h:bardo:Nota Ensurdecedora':{r:'1d8',t:'dano',nt:()=>'O alvo fica com −2 em Inteligência até o fim do próximo turno'},
+ 'h:bardo:Canção da Serenidade':{r:'1d4',t:'cura'},
+ 's:Compositor:Harmonia':{c:1,r:'1d4',t:'cura',ef:{s:1,c:1,x:'Um companheiro recupera 1d4 de vida por turno'}},
+ 's:Performer de Combate:Golpe Ritmado':{c:1,ef:{s:1,c:1,dx:['1d4','']}},
+ 's:Arauto:Hino da Resistência':{c:1,ef:{s:1,c:1,x:'Aliados próximos: 2 a menos de dano mágico e +1 contra magias'}},
+ 'i:druida:Cura Primal':{r:'1d8+int',t:'cura'},
+ 'i:druida:Forma Selvagem (Básica)':{pre:(c,a,go)=>clEsco('Forma Selvagem','Em qual teste a forma ajuda (+2)?',CLSK.map(s=>[s.id,s.n,CLAN[s.a]]),id=>go({ef:{sn:' ('+CLSK.find(s=>s.id===id).n+')',fx:{['s_'+id]:2},du:'Até o fim da cena'}}))},
+ 'h:druida:Forma Primal':{pre:(c,a,go)=>clEsco('Forma Primal','Qual animal?',[['l','Lobo','+2 no dano'],['u','Urso','+2 na DEF Física'],['a','Águia','Movimento dobrado']],k=>go({ef:{r:3,...(k==='l'?{sn:' (Lobo)',fx:{dmg:2}}:k==='u'?{sn:' (Urso)',fx:{df:2}}:{sn:' (Águia)',x:'Movimento dobrado'})}}))},
+ 'h:druida:Aspecto Ancestral':{l:'Escolher o totem',pre:(c,a,go)=>clEsco('Aspecto Ancestral','Qual totem neste combate?',[['l','Lobo','+2 nos ataques'],['u','Urso','+15 de vida temporária'],['f','Falcão','Esquiva perfeita, uma vez']],k=>go({ef:{cb:1,du:'Até o fim do combate',...(k==='l'?{sn:' (Lobo)',fx:{atk:2}}:k==='u'?{sn:' (Urso)',tp:15}:{sn:' (Falcão)',x:'Esquiva perfeita: use uma vez e encerre'})}}))},
+ 'h:druida:Esporos Curativos':{r:'1d6',t:'cura',cx:['envenenado']},
+ 'h:druida:Vinha Aprisionadora':{sk:'acrobacia',nt:'Contra a DEF Física; se acertar, o alvo perde a ação de movimento'},
+ 'h:druida:Tempestade Selvagem':{r:'1d8',t:'dano'},
+ 'h:druida:Regeneração Natural':{r:'1d8',t:'cura',nt:()=>'Ao longo de 2 turnos'},
+ 'h:druida:Enxame Selvagem':{r:'1d6',t:'dano',nt:()=>'O alvo fica com −2 nos ataques até o fim do próximo turno'},
+ 'h:druida:Bênção da Lua':{me:1,ef:{fx:{mg:2},dx:['1d4','mágico'],r:3}},
+ 's:Guardião da Floresta:Casca de Carvalho':{ef:{fx:{df:2},r:3}},
+ 's:Xamã:Totem de Cura':{r:'1d4',t:'cura',ef:{r:3,x:'Companheiros próximos recuperam 1d4 de vida por turno'}},
+ 's:Invocador Natural:Semente da Vida':{r:'1d6',t:'cura'},
+ 's:Senhor das Tempestades:Fúria dos Céus':{r:'2d6',t:'dano',mais:['Alvo molhado: +1d6','1d6']},
+ 's:Senhor das Tempestades:Manto da Tempestade':{ef:{fx:{ref:2},r:3,x:'Quem encerrar o turno adjacente a você sofre 1d4 elétrico'}},
+ 'h:monge:Respiração Profunda':{r:'1d4',t:'cura',sf:1,ef:{fx:{ref:2},r:1}},
+ 'h:monge:Punho Imóvel':{sk:'acrobacia',nt:'Contra a DEF Física; se acertar, o alvo perde a próxima ação'},
+ 'h:monge:Contra-Golpe Fluido':{fn:c=>clAtkGo(c,clUna(c),0)},
+ 'h:monge:Onda de Chi':{sk:'atletismo',r:'1d8',t:'dano',nt:'Contra a DEF Física; se acertar, empurra 2 m'},
+ 'h:monge:Meditação Instantânea':{r:'1d4',t:'mana'},
+ 's:Monge do Dragão:Punho do Dragão':{ef:{dx:['1d8','espiritual desarmado'],un:1,r:1,x:'Ignora 2 pontos de DEF Física'}},
+ 's:Monge do Dragão:Rugido Interior':{sk:'atletismo',r:'1d6',t:'dano',nt:'Compare com a DEF de cada alvo; quem for atingido fica com −2 nos ataques'},
+ 'i:danger:Caos Calculado':{pre:(c,a,go)=>{const f=v=>{const n=v===6?clEg(c,1):0;if(n&&!clSpend(c,n))return;go({c2:n,fn:()=>{const q=fcRnd(4),x=fcRnd(v),b=q<=2?-x:x;if(window.FCEF)FCEF.add(c,{n:'Caos Calculado',a:'pw',fx:{prx:b},du:'Só no próximo teste'});save();clRender();fcRoll({t:'Caos Calculado',d:[{f:4,v:q},{f:v,v:x}],b:0,tot:b,sub:q+' no 1d4',note:(q<=2?'Penalidade':'Bônus')+' de '+clSg(b)+' no próximo teste',tone:q<=2?'fail':'',sys:'cl'})},ok:''})};
+  if(!clCalc(c).ab.some(x=>x.key==='s:Entropista:Caos Calculado Aprimorado')){f(4);return}clEsco('Caos Calculado','Ampliar com mais 1 MP?',[['4','Normal','+1d4 ou −1d4'],['6','Ampliado (+1 MP)','+1d6 ou −1d6']],v=>f(+v))}},
+ 'h:danger:Sede de Combate':{l:'Derrubei um inimigo',mp:1,r:'1d4',t:'cura',sf:1},
+ 'h:danger:Explosão Improvisada':{r:'2d6',t:'dano',nt:(v,c)=>{const q=fcRnd(4);if(q>1)return 'Artefato: '+q+' no 1d4, deu certo';const x=fcRnd(6);clDano(c,x);return 'Artefato: 1 no 1d4! Detonou na mão e você sofre '+x}},
+ 'h:danger:Dado Viciado':{pre:(c,a,go)=>clEsco('Dado Viciado','Qual valor um dos 3d8 do próximo teste vai ter?',[1,2,3,4,5,6,7,8].map(v=>[String(v),String(v),'']),v=>go({ef:{fx:{dv:+v},du:'Só no próximo teste',x:'Um dos dados vale '+v}}))},
+ 'h:danger:Risco Calculado':{ef:{fx:{atk:2},r:1,x:'Os ataques contra você também recebem +2'}},
+ 's:Imprudente:Risco Suicida':{ef:{fx:{atk:4},r:1,x:'Você sofre o mesmo tanto de dano extra que causar'}},
+ 's:Apostador:Última Cartada':{ef:{fx:{apo:1},du:'Só na próxima rolagem',x:'18 ou mais nos 3d8: efeito dobrado. Senão, você sofre 1d8'}},
+ 'o:Curandeiro':{r:'1d8',t:'cura'},
+ 'o:Ex-Soldado':{ef:{fx:{prx:2},du:'Só no próximo teste de Reflexo ou Vitalidade'}},
+ 'o:Acólito':{ef:{fx:{prx:2},du:'Só no próximo teste de Fortitude'}}};
+// habilidades escolhidas na hora de conjurar
+const CLMGK={'h:guerreiro:Espírito Indomável':'Liga sozinha quando a vida chega a 25% ou menos.','s:Entropista:Caos Calculado Aprimorado':'Escolha ao usar o Caos Calculado.','s:Evocador:Poder Concentrado':'Escolha esta habilidade ao tocar em Conjurar.','s:Feiticeiro:Magia Instável':'Escolha esta habilidade ao tocar em Conjurar.','h:mistico:Ritual Maior':'Escolha esta habilidade ao conjurar um ritual.'};
+const clVal=(c,s)=>String(s).replace(/\+?(int|car|vit)/g,(m,a)=>{const v=clA(c,a);return v?(v>0?'+':'')+v:''});
+function clUsar(c,key,cost,u){const a=clCalc(c).ab.find(x=>x.key===key),X=a&&CLX[key]||{};
+ if(X.se){const m=X.se(c);if(m){toast(m);return}}
+ const go=x=>{if(!clSpend(c,cost)){if(x&&x.c2)c.mpU=Math.max(0,cl0(c.mpU)-x.c2);return}if(u){c.uso[key]=u;c.usc[key]=cost+(x&&x.c2||0)}clFaz(c,a,{...X,...(x||{})},cost)};
+ if(X.pre)X.pre(c,a,go);else if(X.me)clMe(c,a,go);else go()}
+function clFaz(c,a,X,cost){const M=[];if(cost)M.push('−'+cost+' MP');
+ if(X.mp){c.mpU=Math.max(0,cl0(c.mpU)-X.mp);M.push('+'+X.mp+' MP')}
+ const V=X.r?fcEx(clVal(c,X.r)):null,nt=typeof X.nt==='function'?X.nt(V?V.tot:0,c):X.nt||'';let ef=X.ef;
+ if(X.t==='turnos')ef={r:V.tot,x:'Vê ilusões e alvos ocultos'};
+ if(ef&&window.FCEF){const{sn,...e}=ef;FCEF.add(c,{n:a.n+(sn||''),a:'pw',ky:a.key,...e,...(e.fx?{fx:{...e.fx}}:{})});if(e.tp)c.tv=cl0(c.tv)+e.tp;M.push('em andamento')}
+ let rr=null,r2=null;const N=[nt];
+ if(V&&!X.sk){const n=Math.max(0,V.tot);
+  if(X.t==='mana'){c.mpU=Math.max(0,cl0(c.mpU)-n);N.push('+'+n+' MP')}
+  else if(X.t==='cura'&&X.sf){clCura(c,n);N.push('+'+n+' de vida para você')}
+  else if(X.t==='cura'){N.push('Cura '+n);rr={l:'Somar na minha vida',fn:()=>{clCura(c,n);(X.cx||[]).forEach(x=>clCondOff(c,x));save();clRender();toast('+'+n+' de vida')}}}
+  else if(X.t==='red')N.push('Reduz o dano em '+n);
+  else if(X.t==='turnos')N.push('Dura '+n+(n>1?' turnos':' turno'));
+  if(X.mais)r2={l:X.mais[0],fn:()=>{const y=fcEx(X.mais[1]);fcRoll({t:a.n+' · dano extra',d:y.d,b:0,tot:y.tot,sub:y.sub,note:'Total com o dano extra: '+(n+y.tot),sys:'cl'})}}}
+ save();clRender();
+ if(X.fn){X.fn(c);return}
+ if(X.sk){const R=clCalc(c),s=CLSK.find(y=>y.id===X.sk);clRoll3(a.n+' · '+s.n,R.sk[s.id].t,clA(c,s.a)<=0,X.r?clVal(c,X.r):null,{nt:nt?[nt]:[],adv:X.adv,dis:s.id==='furtividade'&&R.placas?'Armadura de Placas':''});return}
+ if(V){fcRoll({t:a.n+(X.t==='dano'?' · dano':X.t==='cura'?' · cura':''),d:V.d,b:V.b,tot:Math.max(0,V.tot),sub:V.sub,note:N.filter(Boolean).join(' · '),rr,r2,sys:'cl'});return}
+ const m=X.ok!=null?[X.ok,cost?'−'+cost+' MP':''].filter(Boolean).join(' · '):a.n+(M.length?': '+M.join(' · '):'');if(m)toast(m)}
+// ---------- conjurar ----------
+function clCast(c,i,livre){const m=c.mg[i];if(!m)return;const R=clCalc(c),d=String(m.d||''),K=k=>R.ab.find(a=>a.key===k);
+ if(!livre&&clMgSem(c,m)){clPopOpen('mg',i);toast('Escreva o custo em MP que o Mestre definiu para este ritual');return}
+ const cura=/cur[ae]\w*\s+(?:at[eé]\s+)?(\d*d\d+)(\s*\+\s*int)?/i.exec(d),dn=cura?null:/(\d*d\d+)(\s*\+\s*int)?/i.exec(d),dd=cura||dn,ct=livre?0:clMgCost(c,m),L=[];
+ let ex=dd?dd[1]:'';if(dn){const f=dn[1].split('d')[1];if(K('s:Evocador:Rajada Arcana'))ex+='+1d6';if(R.arq&&m.esc===R.arq)ex+='+1d'+f}
+ if(dd&&dd[2]){const v=clA(c,'int');if(v)ex+=(v>0?'+':'')+v}
+ const tr=/\+\s*(\d+d\d+)\s+contra\s+([^.;]+)/i.exec(d);if(dn&&tr)L.push({id:'tr',n:'Alvo certo',s:'+'+tr[1]+' contra '+tr[2],dd:tr[1]});
+ const pc=K('s:Evocador:Poder Concentrado');if(pc&&m.ts)L.push({id:'pc',n:pc.n,s:'O alvo sofre −2 no teste contra a magia',c:clEg(c,1)});
+ const mi=K('s:Feiticeiro:Magia Instável');if(mi&&dd&&!c.uso[mi.key])L.push({id:'mi',n:mi.n,s:'Rola os dados duas vezes e fica com o melhor (1x por cena)',a:mi});
+ const rm=K('h:mistico:Ritual Maior');if(rm&&m.cat==='r'&&!livre&&!c.uso[rm.key])L.push({id:'rm',n:rm.n,s:'O ritual custa metade da Mana (1x por dia)',c:clEg(c,rm.c),a:rm,meia:1});
+ const S=new Set(),tot=()=>L.reduce((s,o)=>s+(S.has(o.id)&&o.c||0),0)+(S.has('rm')?Math.max(1,Math.ceil(ct/2)):ct);
+ const go=()=>{const mp=tot();if(clHas(c,'silenciado')){toast('Silenciado: não pode conjurar');return}if(!clSpend(c,mp))return;clPopClose();
+  L.forEach(o=>{if(S.has(o.id)&&o.a){c.uso[o.a.key]=o.a.u||'cena';c.usc[o.a.key]=0}});
+  const cd=clMgCd(c,R,m),N=[];if(m.ts)N.push((m.ts==='ref'?'Reflexo':'Resistência')+' CD '+cd+(S.has('pc')?' (alvo com −2)':''));
+  if(m.n==='Olhar Revelador'&&window.FCEF)FCEF.add(c,{n:m.n,a:'mg',fx:{s_percepcao:2,s_investigacao:2},x:'Vê invisíveis e ilusões em 9 m',du:'Até o fim da cena'});
+  if(m.n==='Aviso do Amanhã')N.push('Contra este ataque, a sua DEF Física é '+(R.df+3));
+  save();clRender();const cs=mp?'−'+mp+' MP':'sem gastar MP';
+  if(!dd){toast(m.n+': '+cs+(N.length?' · '+N.join(' · '):''));return}
+  let e=ex;L.forEach(o=>{if(S.has(o.id)&&o.dd)e+='+'+o.dd});let x=fcEx(e);if(S.has('mi')){const y=fcEx(e);N.push('Magia Instável: '+x.tot+' e '+y.tot);if(y.tot>x.tot)x=y}
+  const n=Math.max(0,x.tot);let rr=null,r2=null;const soma=(q,l)=>({l,fn:()=>{clCura(c,q);if(/remove todas as condi/i.test(d))c.cond=c.cond.filter(id=>{const z=CLD.conds.find(w=>w.id===id);return z&&z.k==='+'});save();clRender();toast('+'+q+' de vida')}});
+  if(cura)rr=soma(n,'Somar na minha vida');
+  else{const mt=Math.floor(n/2);if(m.ts)N.push('Se o alvo passar: '+mt);if(/você cura metade/i.test(d)){rr=soma(mt,'Falhou: curar '+mt);r2=soma(Math.floor(mt/2),'Passou: curar '+Math.floor(mt/2))}}
+  fcRoll({t:m.n+(cura?' · cura':' · dano'),d:x.d,b:x.b,tot:n,sub:x.sub,note:[cs,...N].join(' · '),rr,r2,sys:'cl'})};
+ if(!L.length||clRO()){go();return}
+ const body=()=>`<div class="mut clmt">Marque o que vale nesta magia. Você tem ${R.mpA+cl0(c.tm)} MP.</div><div class="clopl">${L.map(o=>clOpc(o,S.has(o.id))).join('')}</div><button type="button" class="btn r clgo" data-clo="ok">Conjurar${tot()?' (−'+tot()+'\u00a0MP)':''}</button>`;
+ clJan(m.n,body(),v=>{if(v==='ok'){go();return}const id=v.slice(2);if(S.has(id))S.delete(id);else S.add(id);clJanB(body())})}
+// ---------- poções ----------
+const CLPOT={'Poção de Vida':{hp:'2d6'},'Poção de Mana':{mp:'1d6'},'Elixir Maior':{hp:'4d8',mpf:10},'Antídoto':{cx:'envenenado'},'Poção de Agilidade':{cd:'rapido'}};
+function clPot(c,i){const it=c.it[i],P=it&&CLPOT[it.n];if(!P)return;
+ if(P.cx&&!clHas(c,P.cx)){toast('Você não está envenenado');return}
+ if(cl0(it.q)>1)it.q=cl0(it.q)-1;else c.it.splice(i,1);
+ let x=null,n='';if(P.hp){x=fcEx(P.hp);clCura(c,x.tot);n='+'+x.tot+' de vida'}if(P.mp){x=fcEx(P.mp);c.mpU=Math.max(0,cl0(c.mpU)-x.tot);n='+'+x.tot+' MP'}if(P.mpf){c.mpU=Math.max(0,cl0(c.mpU)-P.mpf);n+=' e +'+P.mpf+' MP'}
+ if(P.cx){clCondOff(c,P.cx);n='Envenenado removido'}if(P.cd){if(!clHas(c,P.cd)){c.cond.push(P.cd);c.rpc=1}n='você fica Rápido até o fim do combate'}
+ save();clRender();if(x)fcRoll({t:it.n,d:x.d,b:0,tot:x.tot,sub:x.sub,note:n,sys:'cl'});else toast(it.n+': '+n)}
+{const s=document.createElement('style');s.textContent=`.clopl{display:grid;gap:8px;margin:10px 0}.clop{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:46px;text-align:left;padding:9px 11px;border:1.5px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink);font:500 15px var(--text)}.clop b{display:block;font-weight:700}.clop small{display:block;color:var(--mut);font-size:13px;line-height:1.35}.clop>i{flex:none;width:22px;height:22px;border:1.5px solid var(--red);border-radius:3px;font:700 15px/20px var(--text);text-align:center;color:var(--gtx,#fff6ee)}.clop.on{border-color:var(--red)}.clop.on>i{background:var(--gbtn,var(--red))}.clgo{width:100%;position:sticky;bottom:0}.cltp{display:flex!important;align-items:center;justify-content:center;gap:8px;margin-top:6px;font-size:13px}.cltp input{width:60px;text-align:center;padding:4px 6px}`;document.head.append(s)}
 // ---------- pop-up ----------
 const CLPT={ori:'Origem',cls:'Classe',esc:'Energia',hab:'Habilidade de classe',sub:'Subclasse',cond:'Condições',mg:'Magia',itm:'Adicionar item'};
 function clPopClose(){const m=document.getElementById('clp');if(m)m.remove();CLP=null;document.body.style.overflow=''}
@@ -345,7 +592,7 @@ function clPopList(){const c=clc,R=clCalc(c),q=nrm(CLP.q||''),t=CLP.t;let h='';
   if(c.origem)h+=`<div class="pga"><button type="button" data-clp="orix">Limpar origem</button></div>`}
  else if(t==='cls'){CLD.classes.forEach(k=>{h+=clRow(esc(k.n),`Vida ${k.hp[0]}+${k.hp[1]}×nível · Mana ${k.mp[0]}+${k.mp[1]}×nível · ${k.sl[0]}+${k.sl[1]}×nível slots<br>Chave: ${k.ch.map(a=>CLAN[a]).join(' + ')} · DEF Fís. ${k.df[0]}+${CLAN[k.df[1]]}${k.mg?' · +'+k.mg+' contra magias':''}`,esc(k.papel),`<button type="button" class="go" data-clp="cls" data-id="${k.id}">${c.cls===k.id?'Escolhida':'Escolher'}</button>`,{cur:c.cls===k.id})});
   if(c.cls&&c.hab.length)h+=`<div class="pgi">Trocar de classe limpa as habilidades de classe já escolhidas.</div>`}
- else if(t==='esc'){h+=CLD.escolas.map(e=>clRow(esc(e.n),'',esc(e.d),`<button type="button" class="go" data-clp="esc" data-id="${e.id}">${c.escola===e.id?'Escolhida':'Escolher'}</button>`,{cur:c.escola===e.id})).join('');if(c.escola)h+=`<div class="pga"><button type="button" data-clp="esc" data-id="">Sem escola</button></div>`;h+=`<div class="pgi">Personagens comuns não podem usar magias de outras energias, mesmo que estudem a teoria delas. Só o Místico aprende magias de outras energias (as Médias e Avançadas funcionam 1 nível abaixo).</div>`}
+ else if(t==='esc'){h+=CLD.escolas.map(e=>clRow(esc(e.n),'',esc(e.d),`<button type="button" class="go" data-clp="esc" data-id="${e.id}">${c.escola===e.id?'Escolhida':'Escolher'}</button>`,{cur:c.escola===e.id})).join('');if(c.escola)h+=`<div class="pga"><button type="button" data-clp="esc" data-id="">Sem energia</button></div>`;h+=`<div class="pgi">Personagens comuns não podem usar magias de outras energias, mesmo que estudem a teoria delas. Só o Místico aprende magias de outras energias (as Médias e Avançadas funcionam 1 nível abaixo).</div>`}
  else if(t==='mg'){const acc=clMagAcc(c,R),es=R.mist?CLD.escolas:CLD.escolas.filter(e=>e.id===c.escola);
   es.forEach(e=>{const L=(CLD.magias||[]).filter(m=>m.esc===e.id);if(!L.length)return;h+=`<div class="mgh">${esc(e.n)}${e.id!==c.escola?' (outra energia)':''}</div>`;
    L.forEach(m=>{const ct=CLD.cat.find(x=>x.id===m.cat)||{},ok=(acc.find(x=>x.id===m.cat)||{}).ok,got=c.mg.some(x=>x.n===m.n);
@@ -374,6 +621,8 @@ function clMgForm(c){const R=clCalc(c),acc=clMagAcc(c,R),m=CLP.i>=0?c.mg[CLP.i]:
  <div class="row"><div><label>Categoria</label><select id="clmc"><option value="">Escolher…</option>${acc.map(x=>`<option value="${x.id}"${m.cat===x.id?' selected':''}${x.ok||m.cat===x.id?'':' disabled'}>${x.n} · ${x.mp} MP${x.ok?'':' (indisponível: '+x.why.toLowerCase()+')'}</option>`).join('')}</select></div></div>
  <div class="row"><div><label>Energia</label><select id="clme">${es.map(e=>`<option value="${e.id}"${(m.esc||c.escola)===e.id?' selected':''}>${e.n}${e.id!==c.escola?' (outra energia · Médias e Avançadas 1 nível abaixo)':''}</option>`).join('')}</select></div></div>
  <div class="row"><div><label>Descrição e efeito</label><textarea id="clmd" rows="5" placeholder="O que a magia faz, alcance, duração, dano…">${esc(m.d)}</textarea></div></div>
+ <div class="mut clmt">Para o botão Conjurar rolar sozinho, escreva o dado no texto. Ex.: “3d6 + Int de dano” ou “cura 2d6 + Int”.</div>
+ <div class="row"><div><label>Custo em MP</label><input id="clmp" type="number" inputmode="numeric" min="0" value="${+m.mp||''}" placeholder="vazio = o da categoria"></div></div>
  <div class="mut clmt fold">Ao presenciar uma magia, você pode tentar adaptá-la à sua energia com um teste de Arcanismo; a mesa debate a viabilidade e o mestre define novo custo, nível e limitações.</div>
  <div class="pga">${CLP.i>=0?`<button type="button" data-clp="mgdel">Apagar magia</button>`:''}<button type="button" class="go" data-clp="mgsave">Salvar</button></div></div>`}
 function clPopAct(a,b){const c=clc;if(!c){clPopClose();return}const d=b.dataset;
@@ -381,20 +630,20 @@ function clPopAct(a,b){const c=clc;if(!c){clPopClose();return}const d=b.dataset;
  if(a==='tab'){CLP.tab=d.k;CLP.q='';clPopRender();return}
  if(a==='ori'){c.origem=CLD.origens[+d.i].n;save();clPopClose();clRender();return}
  if(a==='orix'){c.origem='';save();clPopClose();clRender();return}
- if(a==='cls'){if(c.cls!==d.id){if(c.hab.length)toast('Habilidades de classe escolhidas foram limpas');c.cls=d.id;c.hab=[];save()}clPopClose();clRender();return}
- if(a==='esc'){c.escola=d.id||'';save();clPopClose();clRender();return}
+ if(a==='cls'){if(c.cls!==d.id){if(c.hab.length)toast('Habilidades de classe escolhidas foram limpas');c.cls=d.id;c.hab=[];clAuto(c);save()}clPopClose();clRender();return}
+ if(a==='esc'){c.escola=d.id||'';clAuto(c);save();clPopClose();clRender();return}
  if(a==='hab'){const R=clCalc(c);if(c.hab.length>=R.habMax||c.hab.includes(d.id))return;c.hab.push(d.id);save();clPopClose();clRender();return}
  if(a==='sub'){c.sub.push({c:d.c,n:d.id});save();clPopClose();clRender();return}
- if(a==='cond'){const i=c.cond.indexOf(d.id);if(i>=0)c.cond.splice(i,1);else c.cond.push(d.id);save();clPopRender();clRender();return}
+ if(a==='cond'){const i=c.cond.indexOf(d.id);if(i>=0)clCondOff(c,d.id);else{c.cond.push(d.id);if(d.id==='energico')c.tm=cl0(c.tm)+2}save();clPopRender();clRender();return}
  if(a==='mgsave'){const n=(document.getElementById('clmn').value||'').trim(),cat=document.getElementById('clmc').value,es=document.getElementById('clme').value,ds=document.getElementById('clmd').value;
   if(!n){toast('Dê um nome para a magia');return}if(!cat){toast('Escolha a categoria da magia');return}
-  const o=CLP.i>=0?c.mg[CLP.i]:null,m={n,cat,esc:es,d:ds};if(o&&o.ts&&o.cat===cat)m.ts=o.ts;if(o&&o.mp&&o.cat===cat)m.mp=o.mp;
+  const o=CLP.i>=0?c.mg[CLP.i]:null,m={n,cat,esc:es,d:ds};if(o&&o.ts&&o.cat===cat)m.ts=o.ts;{const mp=cl0(document.getElementById('clmp').value);if(mp)m.mp=mp}if(o&&o.au)m.au=1;
   if(!o&&!c.semlim&&cat!=='r'){const R=clCalc(c);if((!R.mist||es!==c.escola)&&R.mgN>=R.mgMax){toast(R.mist?'Limite de magias de outras energias do nível ('+R.mgMax+')':'Limite de magias conhecidas do nível ('+R.mgMax+')');return}}
   if(CLP.i>=0)c.mg[CLP.i]=m;else c.mg.push(m);save();clPopClose();clRender();return}
  if(a==='mgadd'){const x=(CLD.magias||[]).find(y=>y.n===d.n);if(!x||c.mg.some(y=>y.n===x.n))return;const R=clCalc(c);
   if(!c.semlim&&x.cat!=='r'&&(!R.mist||x.esc!==c.escola)&&R.mgN>=R.mgMax){toast(R.mist?'Limite de magias de outras energias do nível ('+R.mgMax+')':'Limite de magias conhecidas do nível ('+R.mgMax+')');return}
   const m={n:x.n,cat:x.cat,esc:x.esc,d:x.d};if(x.ts)m.ts=x.ts;if(x.mp)m.mp=x.mp;c.mg.push(m);save();toast(x.n+' aprendida');clPopClose();clRender();return}
- if(a==='mgdel'){if(CLP.i>=0){c.mg.splice(CLP.i,1);save()}clPopClose();clRender();return}
+ if(a==='mgdel'){if(CLP.i>=0){{const m=c.mg[CLP.i];if(m&&m.au)(c.mgx=c.mgx||[]).push(m.n)}c.mg.splice(CLP.i,1);save()}clPopClose();clRender();return}
  if(a==='itadd'){let it=null;const i=+d.i;
   if(d.k==='arma'){const w=CLD.armas[i];it={n:w.n,k:'arma',q:1,sl:w.sl,dd:w.dd,at:w.at,m2:w.m2,e:w.e};if(w.rq)it.rq=w.rq;if(w.mun)it.mun=1}
   else if(d.k==='arm'){const x=CLD.armaduras[i];it={n:x.n,k:'arm',q:1,sl:x.sl,t:x.t,df:x.df,dm:x.dm,e:x.e}}
@@ -407,11 +656,12 @@ function clPopAct(a,b){const c=clc;if(!c){clPopClose();return}const d=b.dataset;
   c.it.push({n,k:'item',q:Math.max(1,cl0(document.getElementById('clcq').value)||1),sl:cl0(document.getElementById('clcs').value),e:document.getElementById('clcd').value||''});save();toast(n+' adicionado');clPopClose();clRender();return}}
 // ---------- ações ----------
 const clBack=()=>{if(clc){trans(()=>{clc=null;clHome()},-1)}else goHub()};
-function clUsePer(c,per){Object.keys(c.uso).forEach(k=>{if(per.includes(c.uso[k]))delete c.uso[k]})}
+function clUsePer(c,per){Object.keys(c.uso).forEach(k=>{if(per.includes(c.uso[k])){delete c.uso[k];delete c.usc[k]}})}
 function clRest(c,kind){const R=clCalc(c);
+ if(window.FCEF)FCEF.end(c,e=>kind!=='combate'||e.r!=null||e.s||e.cb);c.ind=0;if(c.rpc){clCondOff(c,'rapido');c.rpc=0}if(kind!=='combate')c.tv=c.tm=0;
  if(kind==='combate'){clUsePer(c,['combate']);toast('Fim do combate: usos “por combate” recarregados')}
  else if(kind==='cena'){clUsePer(c,['combate','cena']);toast('Fim da cena: usos “por cena” e “por combate” recarregados')}
- else if(kind==='curto'){clUsePer(c,['combate','cena','descanso']);const ex=clHas(c,'exausto'),and=CLO(c.origem)&&c.origem==='Andarilho';
+ else if(kind==='curto'){c.cond=c.cond.filter(x=>x!=='sangramento');clUsePer(c,['combate','cena','descanso']);const ex=clHas(c,'exausto'),and=CLO(c.origem)&&c.origem==='Andarilho';
   const hp=and?R.hp:Math.floor(R.hp/2),mp=Math.floor(R.mp/2/(ex?2:1));c.hpD=Math.max(0,cl0(c.hpD)-hp);c.mpU=Math.max(0,cl0(c.mpU)-mp);
   const rc=c.rc,food=cl0(rc.com)>0&&cl0(rc.agua)>0;if(food){rc.com=cl0(rc.com)-1;rc.agua=cl0(rc.agua)-1}
   toast('Descanso bom: +'+hp+' HP'+(and?' (Andarilho)':'')+', +'+mp+' MP'+(ex?' (Exausto)':'')+(food?' · −1 Comida e −1 Água':' · sem Comida/Água na ficha: confirme com o Mestre'))}
@@ -419,26 +669,26 @@ function clRest(c,kind){const R=clCalc(c);
  save();clRender()}
 function clSpend(c,cost){const R=clCalc(c);if(cost<=0)return true;
  if(clHas(c,'silenciado')){toast('Silenciado: não pode conjurar nem ativar habilidades que gastam mana');return false}
- if(R.mpA<cost){toast('MP insuficiente ('+R.mpA+' de '+cost+')');return false}
- c.mpU=cl0(c.mpU)+cost;return true}
+ const av=R.mpA+cl0(c.tm),tp=Math.min(cl0(c.tm),cost);if(av<cost){toast('MP insuficiente ('+av+' de '+cost+')');return false}
+ c.tm=cl0(c.tm)-tp;c.mpU=cl0(c.mpU)+cost-tp;return true}
 function clClick(e){if(SYS!=='cl')return;const b=e.target&&e.target.closest?e.target.closest('[data-clx]'):null;if(!b)return;const d=b.dataset,a=d.clx,c=clc;
- if(a==='ratr'&&c){const v=clA(c,d.id);clRoll3(CLAN[d.id],v,v===0);return}
- if(a==='rsv'&&c){const R=clCalc(c),ref=d.id==='ref';clRoll3('Contra magia · '+(ref?'Reflexo':'Resistência'),ref?R.tRef:R.tRes,clA(c,ref?'ref':'vit')===0);return}
- if(a==='rini'&&c){const R=clCalc(c);clRoll3('Iniciativa',R.ini,clA(c,'ref')===0);return}
+ if(a==='ratr'&&c){const v=clA(c,d.id);clRoll3(CLAN[d.id],v+clCalc(c).at[d.id],v<=0);return}
+ if(a==='rsv'&&c){const R=clCalc(c),ref=d.id==='ref';clRoll3('Contra magia · '+(ref?'Reflexo':'Resistência'),ref?R.tRef:R.tRes,clA(c,ref?'ref':'vit')<=0);return}
+ if(a==='rini'&&c){const R=clCalc(c);clRoll3('Iniciativa',R.ini,clA(c,'ref')<=0);return}
  if(a==='bleed'&&c){const R=clCalc(c),v=fcRnd(6);c.hpD=Math.min(R.hp-R.hpMin,cl0(c.hpD)+v);save();clRender();fcRoll({t:'Sangramento',d:[{f:6,v}],b:0,tot:v,sub:String(v),note:'Dano por estar caído',sys:'cl'});return}
  if(a==='rmun'&&c){const mn=c.rc.mun,f=+String(mn).replace('d','');if(!f)return;const v=fcRnd(f),nx={d12:'d8',d8:'d6',d6:'d4',d4:'0'}[mn];if(v===1)c.rc.mun=nx;save();clRender();fcRoll({t:'Munição ('+mn+')',d:[{f,v}],b:0,tot:v,sub:String(v),note:v===1?(nx==='0'?'Caiu 1 no d4: a munição acabou':'Caiu 1: o dado desce para '+nx):'Munição ok',tone:v===1?'fail':'',sys:'cl'});return}
  if(a==='mun'&&c){c.rc.mun=d.v;save();clRender();return}
- if(a==='rsk'&&c){const R=clCalc(c),s=CLSK.find(x=>x.id===d.id);if(!s)return;clRoll3(s.n,R.sk[s.id].t,clA(c,s.a)===0);return}
- if((a==='catk'||a==='cdmg')&&c){const R=clCalc(c),it=clWpn(c,d.i);if(!it)return;const o=clAtkOpts(c,R,it)[+d.o||0];const x=fcEx(o.dmg);const dmg=x.ok?{t:'Dano',d:x.d,b:x.b,tot:Math.max(0,x.tot),sub:x.sub}:null;
-  if(a==='cdmg'){if(!dmg){toast('Defina o dado de dano da arma');return}fcRoll(Object.assign({t:it.n+' · dano'},dmg));return}
-  clRoll3(it.n+(o.lb?' ('+o.lb+')':''),o.b,o.zero,x.ok?o.dmg:null);return}
+ if(a==='rsk'&&c){const R=clCalc(c),s=CLSK.find(x=>x.id===d.id);if(!s)return;clRoll3(s.n,R.sk[s.id].t,clA(c,s.a)<=0,null,{dis:s.id==='furtividade'&&R.placas?'Armadura de Placas':''});return}
+ if((a==='catk'||a==='cdmg')&&c){const R=clCalc(c),it=clWpn(c,d.i);if(!it)return;
+  if(a==='cdmg'){const o=clAtkOpts(c,R,it)[+d.o||0],x=fcEx(o.dmg);if(!x.ok){toast('Defina o dado de dano da arma');return}fcRoll({t:it.n+' · dano',...clHf(x,o.hf),note:o.hf?'Enfraquecido: metade do dano':'',sys:'cl'});return}
+  clAtkGo(c,it,+d.o||0);return}
  if(a==='new'){trans(()=>{clc=clNovo();db.unshift(clc);save();CLT='geral';clRender()},1);return}
- if(a==='open'){const id=d.id;trans(()=>{const f=db.find(x=>x.id===id);if(!f)return;clc=clFix(f);CLT='geral';CLARM='';clRender()},1);return}
+ if(a==='open'){const id=d.id;trans(()=>{const f=db.find(x=>x.id===id);if(!f)return;clc=clFix(f);if(clAuto(clc))save();CLT='geral';CLARM='';clRender()},1);return}
  if(a==='del'){if(CLARM===d.id){fcTrash(d.id);CLARM='';save();clHome()}else{CLARM=d.id;clHome();setTimeout(()=>{if(CLARM===d.id&&!clc){CLARM='';if(SYS==='cl'&&!clc)clHome()}},3000)}return}
  if(!c)return;
  if(a==='tab'){if(d.k===CLT)return;const ks=CLTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(CLT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{CLT=nt;CLARM='';clRender();window.scrollTo(0,0)},dir,TR_ABA);return}
  if(a==='st'){const p=d.p.split('.'),dl=+d.cld;const R=clCalc(c);
-  if(p[0]==='nivel'){c.nivel=Math.min(10,Math.max(1,clNv(c)+dl))}
+  if(p[0]==='nivel'){c.nivel=Math.min(10,Math.max(1,clNv(c)+dl));clAuto(c)}
   else if(p[0]==='atrx'){c.atrx=Math.max(-5,Math.min(10,clInt(c.atrx)+dl))}
   else if(p[0]==='atr'){const v=cl0(c.atr[p[1]])+dl;if(v<0)return;if(dl>0&&(R.atrLeft<=0||v>CLMAX)&&!c.semlim)return;c.atr[p[1]]=v}
   else if(p[0]==='susp'){c.susp=Math.max(0,Math.min(6,cl0(c.susp)+dl))}
@@ -447,12 +697,12 @@ function clClick(e){if(SYS!=='cl')return;const b=e.target&&e.target.closest?e.ta
   else if(p[0]==='it'){const it=c.it[+p[1]];if(!it)return;it.q=Math.max(1,(cl0(it.q)||1)+dl)}
   save();clRender();return}
  if(a==='slim'){c.semlim=c.semlim?0:1;save();clRender();toast(c.semlim?'Sem limites ligado nesta ficha':'Limites das regras de volta');return}
- if(a==='hp'){const R=clCalc(c),r=d.r,dl=+d.cld;c[r]=Math.max(0,Math.min(r==='hpD'?R.hp-R.hpMin:R.mp,cl0(c[r])+dl));save();clRender();return}
+ if(a==='hp'){const R=clCalc(c),r=d.r,dl=+d.cld,q=r==='hpD'?'tv':'tm';if(dl>0&&cl0(c[q])){c[q]=cl0(c[q])-1;save();clRender();return}c[r]=Math.max(0,Math.min(r==='hpD'?R.hp-R.hpMin:R.mp,cl0(c[r])+dl));save();clRender();return}
  if(a==='rest'){clRest(c,d.k);return}
  if(a==='pop'){clPopOpen(d.t,d.i);return}
  if(a==='skinfo'){CLARM=CLARM==='sk:'+d.id?'':'sk:'+d.id;clRender();return}
  if(a==='rm'){const t=d.t;
-  if(t==='cond'){c.cond=c.cond.filter(x=>x!==d.id)}
+  if(t==='cond')clCondOff(c,d.id);
   else if(t==='hab'){c.hab=c.hab.filter(x=>x!==d.id)}
   else if(t==='sub'){c.sub.splice(+d.id,1)}
   else if(t==='it'){const k='it:'+d.id;if(CLARM!==k){CLARM=k;clRender();setTimeout(()=>{if(CLARM===k){CLARM='';if(clc===c&&CLT==='itn')clRender()}},3000);return}CLARM='';c.it.splice(+d.id,1)}
@@ -460,10 +710,13 @@ function clClick(e){if(SYS!=='cl')return;const b=e.target&&e.target.closest?e.ta
  if(a==='trsin'){clTrsIn=!clTrsIn;clRender();if(clTrsIn)setTimeout(()=>{const t=document.getElementById('cltrsin');if(t)t.focus()},30);return}
  if(a==='trsok'){const el=document.getElementById('cltrsin'),t=clTrsParse(el&&el.value);if(!t){toast('Código de trilha inválido');return}c.trs=t;clTrsIn=false;save();clRender();toast('Trilha '+t.n+' na ficha');return}
  if(a==='trsrm'){if(clTrsRm<Date.now()){clTrsRm=Date.now()+4000;clRender();setTimeout(()=>{if(clTrsRm&&clTrsRm<=Date.now()){clTrsRm=0;if(SYS==='cl'&&clc===c)clRender()}},4100);return}clTrsRm=0;delete c.trs;Object.keys(c.uso||{}).forEach(k=>{if(k.indexOf('r:')===0)delete c.uso[k]});save();clRender();toast('Trilha tirada da ficha');return}
- if(a==='use'){const R=clCalc(c),key=d.key,cost=+d.c||0;
-  if(c.uso[key]){delete c.uso[key];save();clRender();return}
-  if(!clSpend(c,cost))return;if(d.u)c.uso[key]=d.u;save();clRender();if(cost)toast('−'+cost+' MP');return}
- if(a==='cast'){const m=c.mg[+d.i];if(!m)return;const cs=clMgCost(c,m);if(!clSpend(c,cs))return;save();clRender();toast(m.n+': −'+cs+' MP');return}
+ if(a==='use'){const key=d.key;
+  if(c.uso[key]){const v=cl0(c.usc[key]);delete c.uso[key];delete c.usc[key];c.mpU=Math.max(0,cl0(c.mpU)-v);if(window.FCEF)FCEF.end(c,e=>e.ky===key);save();clRender();if(v)toast('+'+v+' MP de volta');return}
+  clUsar(c,key,+d.c||0,d.u);return}
+ if(a==='enr'){c[d.k]=d.id;save();clRender();return}
+ if(a==='cturn'){if(window.FCEF){FCEF.turn(c);clRender()}return}
+ if(a==='pot'){clPot(c,+d.i);return}
+ if(a==='cast'){clCast(c,+d.i);return}
  if(a==='eq'){const it=c.it[+d.i];if(!it)return;
   if(!it.eq){
    if(it.k==='arm'){const R=clCalc(c);
@@ -481,15 +734,20 @@ document.addEventListener('input',e=>{const t=e.target,p=t.dataset&&t.dataset.cl
  if(t.dataset.cln==='n')v=cl0(v);else if(t.dataset.cln==='i')v=clInt(v);
  const q=p.split('.');let o=clc;for(let j=0;j<q.length-1;j++){if(o[q[j]]==null)o[q[j]]={};o=o[q[j]]}o[q[q.length-1]]=v;save();
  {const m=/^it\.(\d+)\./.exec(p),it=m&&clc.it[+m[1]],box=t.closest('.clit');if(it&&box){const k=box.querySelector('.clatk');if(k&&it.eq)k.innerHTML=clWInfo(clc,clCalc(clc),it);const b=box.querySelector('.clabh b');if(b&&/\.n$/.test(p))b.textContent=it.n}}if(p==='nome')$('#ttl').textContent=v||'Nova ficha'});
-document.addEventListener('change',e=>{const t=e.target,r=t.dataset&&t.dataset.clhp;if(!r||!clc||SYS!=='cl')return;const R=clCalc(clc),mx=r==='hp'?R.hp:R.mp,v=Math.max(r==='hp'?R.hpMin:0,Math.min(mx,clInt(t.value)));
+document.addEventListener('change',e=>{const t=e.target,r=t.dataset&&t.dataset.clhp;if(!r||!clc||SYS!=='cl')return;const R=clCalc(clc),mx=r==='hp'?R.hp:R.mp,q=r==='hp'?'tv':'tm',cur=r==='hp'?R.hpA:R.mpA;let v=Math.max(r==='hp'?R.hpMin:0,Math.min(mx,clInt(t.value)));
+ if(v<cur&&cl0(clc[q])){const x=Math.min(cl0(clc[q]),cur-v);clc[q]=cl0(clc[q])-x;v+=x}
  if(r==='hp')clc.hpD=mx-v;else clc.mpU=mx-v;save();clRender()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.clk===undefined||!clc||SYS!=='cl')return;if(t.dataset.cln)clRender()});
 window.clView=(cp,keep)=>{clc=clFix(cp);if(!keep)CLT='geral';CLARM='';clRender()};
-window.clSum=c=>{c=clFix(c);const R=clCalc(c),k=R.k;return {sis:'cl',n:c.nome||'',jg:c.jogador||'',r:c.origem||'',k:k?k.n:'',nv:clNv(c),pv:[Math.max(0,R.hpA),R.hp,0],pm:[R.mpA,R.mp,0],df:R.df,gx:(()=>{const t=k=>R.sk&&R.sk[k]?(R.sk[k].t>=0?'+':'−')+Math.abs(R.sk[k].t):null;return [['Esquiva',k?String(R.esq):null],['Bloqueio',k?String(R.blq):null],['Percepção',t('percepcao')],['Resist.',t('resistencia')],['Coragem',t('coragem')],['Concentr.',t('concentracao')],['Intuição',t('intuicao')]].filter(x=>x[1]!=null)})(),cd:(c.cond||[]).map(id=>{const x=CLD.conds.find(y=>y.id===id);return x?[x.n,x.k]:null}).filter(Boolean)}};
+window.clSum=c=>{c=clFix(c);const R=clCalc(c),k=R.k;return {sis:'cl',n:c.nome||'',jg:c.jogador||'',r:c.origem||'',k:k?k.n:'',nv:clNv(c),pv:[R.hpA,R.hp,cl0(c.tv)],pm:[R.mpA,R.mp,cl0(c.tm)],df:R.df,gx:(()=>{const t=k=>R.sk&&R.sk[k]?(R.sk[k].t>=0?'+':'−')+Math.abs(R.sk[k].t):null;return [['Esquiva',k?String(R.esq):null],['Bloqueio',k?String(R.blq):null],['Percepção',t('percepcao')],['Resist.',t('resistencia')],['Coragem',t('coragem')],['Concentr.',t('concentracao')],['Intuição',t('intuicao')]].filter(x=>x[1]!=null)})(),cd:(c.cond||[]).map(id=>{const x=CLD.conds.find(y=>y.id===id);return x?[x.n,x.k]:null}).filter(Boolean)}};
 window.clRefresh=()=>{if(clc)clRender()};
 window.clPC={id:'cl',key:'fc_pcdock_cl',on:()=>typeof SYS!=='undefined'&&SYS==='cl'&&!!clc,tabs:()=>CLTABS,def:()=>({cols:[{w:1.3,it:[{k:'geral',h:1}]},{w:1,it:[{k:'com',h:1}]}]}),
  names:{hab:'Habilidades'},
  body:k=>clc?clBody(k,clc,clCalc(clc)):''};
+if(window.FCEF)FCEF.reg('cl',{cur:()=>clc,draw:()=>{if(clc)clRender()},pm:'MP',av:c=>clCalc(c).mpA+cl0(c.tm),pay:(c,n)=>clSpend(c,n),
+ keys:[['df','DEF Física','de DEF Física'],['mg','Contra magias','em testes contra magias'],['atk','Ataques','nos ataques'],['dmg','Dano','de dano'],['tst','Todos os testes','em todos os testes'],['ref','Testes de Reflexo','em testes de Reflexo'],['cd','CD das magias','na CD das magias'],['prx','Próximo teste','no próximo teste']],
+ hid:[...CLSK.map(s=>['s_'+s.id,s.n,'em '+s.n]),['u1','','',1],['dv','','',1],['apo','','',1]],turn:clTurno,
+ gone:(c,e)=>{if(e.tp)c.tv=Math.max(0,cl0(c.tv)-e.tp)}});
 window.clHome=clHome;window.clBack=clBack;
 window.clSheetOpen=()=>!!clc;window.clReset=()=>{clc=null};window.clCur=()=>clc;
 window.CLDBG={get c(){return clc},get t(){return CLT},calc:c=>clCalc(c||clc),get D(){return CLD},

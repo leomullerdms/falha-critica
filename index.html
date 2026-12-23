@@ -2084,6 +2084,7 @@ button.bzn:focus-visible .bzi{outline:3px solid #ffd2c8;outline-offset:6px}
 .bzben summary,.bzrg summary{font-weight:700;cursor:pointer}
 .bzben ul,.bzrg ul{margin:8px 0 4px;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.4}
 .bzben p{font-size:12px;margin:6px 0 0}
+.bzaut{display:inline-block;font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid currentColor;color:var(--ok,#4fbf8b);white-space:nowrap}
 .bznote{font-size:13px}
 .bzopt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .bzopt button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line,#444);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -4515,7 +4516,7 @@ const atrT=a=>{if(!ckOn()||ATN)return atrT0(a);const k='@'+a;if(k in CK)return C
 const atrP=a=>atrT(a)-(window.mgAtr?mgAtr(a):0);
 const atrT0=a=>num('atr.'+a)+num('atrx.'+a)+rAtr(a)+idAt(a)+arcAt(a)+barAt(a)+bdAt(a)+buAt(a)+zAt(a)+kAt(a)+clAt(a)+drAt(a)+fA(a)+guAt(a)+inAt(a)+laAt(a)+luAt(a)+noAt(a)+paAt(a)+pgAt(a)-torL(a)+eqAt(a)+(window.efAtr?efAtr(a):0)+(window.T20X_AT?T20X_AT(a):0)+(window.fcHB?fcHB.v(cur,'t20','atr',a):0);
 const rSk=k=>{const r=R();let v=(r.sk||{})[k]||0;if(r.skf)v+=(r.skf()[k]||0);if(k==='furtividade'&&famIs('Gato'))v+=2;if(k==='percepcao'||k==='reflexos')v+=inst();v+=(window.efSk?efSk(k):0)+(window.fcHB?fcHB.v(cur,'t20','sk',k):0)+bcSk(k)+caSk(k)+kvSk(k)+mtSk(k)+clSk(k)+drSk(k)+guSk(k)+laSk(k)+noSk(k)+paSk(k)+pgSk(k)+eqSk(k)+(k==='furtividade'?szM()[0]:0);if(cur.tg.insp&&bdL())v+=inspV();conds().forEach(c=>{if(cur.cd?.[c.id])v+=(c.sk?.[k]||0)+(c.all||0)});(r.ch||[]).forEach(c=>{if(c.type==='sk'&&c.eff==='+2'&&pk(c.id).includes(k))v+=2});return v};
-const rTr=k=>(window.fcHB&&fcHB.tr(cur,'t20',k))||(window.T20X_TR&&T20X_TR(k))||(R().trn||[]).includes(k)||(R().ch||[]).some(c=>c.type==='sk'&&c.eff==='train'&&pk(c.id).includes(k))||arcTr(k)||barTr(k)||bdTr(k)||buTr(k)||caTr(k)||kvTr(k)||clTr(k)||drTr(k)||guTr(k)||inTr(k)||laTr(k)||luTr(k)||noTr(k)||paTr(k)||pgTr(k)||ogTr(k);
+const rTr=k=>(window.bzTr&&bzTr(k))||(window.fcHB&&fcHB.tr(cur,'t20',k))||(window.T20X_TR&&T20X_TR(k))||(R().trn||[]).includes(k)||(R().ch||[]).some(c=>c.type==='sk'&&c.eff==='train'&&pk(c.id).includes(k))||arcTr(k)||barTr(k)||bdTr(k)||buTr(k)||caTr(k)||kvTr(k)||clTr(k)||drTr(k)||guTr(k)||inTr(k)||laTr(k)||luTr(k)||noTr(k)||paTr(k)||pgTr(k)||ogTr(k);
 const rPV=()=>{const r=R();if(typeof r.pv==='function')return r.pv();return r.pv?r.pv[0]+r.pv[1]*(Math.max(1,num('nivel'))-1):0};
 const rPM=()=>(R().pmN||0)*num('nivel')+(R().pmImpar?Math.ceil(Math.max(1,num('nivel'))/2):0)+(R().pmF?R().pmF():0);
 const CST=v=>v>4?7:v<-1?-1:[-1,0,1,2,4,7][v+1];
@@ -4544,7 +4545,7 @@ const defEp=()=>window.t20Regra&&t20Regra('ha','defep')?Math.floor(num('nivel')/
 const calcDef=()=>10+defEp()+eqDes()+(typeof R().def==='function'?R().def():(R().def||0))+eqDef()+barDef()+bcDef()+caDef()+kvDef()+mtDef()+clDef()+fDef()+iDef()+noDef()+luDef()+paDef()+pgDef()+(get('tg.allihanna')&&cur.raca==='Dahllan'?2:0)+num('arm.a.d')+escD()+num('arm.o')+(window.fcHB?fcHB.v(cur,'t20','def'):0);
 function calc(){return ckRun(calcGo)}
 function calcGo(){
- const v={def:calcDef(),dfn:window.cdDn?cdDn():'',lim:lim(),usada:usada(),max:lim()*2,sob:usada()>lim()*2?'Acima da carga máxima: nem dá para carregar tudo isso. Deixe algo para trás.':sobreC()?'Carga acima do limite: −5 de penalidade de armadura'+(cgSp()?' e −3m de deslocamento':'')+' (já na ficha).':'',bt:'+'+bt(),meio:Math.floor(num('nivel')/2),pen:penal(),rpv:rPV(),rpm:rPM(),pts:pontos(),dlim:dlim(),pvt:pvT(),pmt:pmT(),pvbd:`classe ${cPV()} · raça ${rPV()} · extras ${arcPV()+pgPV()+num('pv.max')}`,pmbd:`classe ${cPM()} · raça ${rPM()} · extras ${arcPM()+barPM()+bdPM()+bcPM()+zPM()+clPM()+drPM()+paPM()+pgPM()+num('pm.max')}`};
+ const v={def:calcDef(),dfn:window.cdDn?cdDn():'',lim:lim(),usada:usada(),max:lim()*2,sob:usada()>lim()*2?'Acima da carga máxima: nem dá para carregar tudo isso. Deixe algo para trás.':sobreC()?'Carga acima do limite: −5 de penalidade de armadura'+(cgSp()?' e −3m de deslocamento':'')+' (já na ficha).':'',bt:'+'+bt(),meio:Math.floor(num('nivel')/2),pen:penal(),rpv:rPV(),rpm:rPM(),pts:pontos(),dlim:dlim(),pvt:pvT(),pmt:pmT(),pvbd:`classe ${cPV()} · raça ${rPV()} · extras ${arcPV()+pgPV()+num('pv.max')}${window.bzTx?bzTx('pv'):''}`,pmbd:`classe ${cPM()} · raça ${rPM()} · extras ${arcPM()+barPM()+bdPM()+bcPM()+zPM()+clPM()+drPM()+paPM()+pgPM()+num('pm.max')}${window.bzTx?bzTx('pm'):''}`};
  let ch0=0;if(num('pv.at')>0&&cur.stab){cur.stab=false;ch0=1}[['pv',pvT()],['pm',pmT()]].forEach(([k,mx])=>{const au=cur[k+'Auto']!==false,q=k+'D';if(au){if(num(k+'.at')!==mx){cur[k].at=mx;ch0=1}if(cur[q]){cur[q]=0;ch0=1}}else{if(cur[q]===undefined){cur[q]=Math.max(0,mx-num(k+'.at'));ch0=1}const t2=mx-cur[q];if(num(k+'.at')!==t2){cur[k].at=t2;ch0=1}}});if(ch0){CK={c:cur};save();['pv','pm'].forEach(k=>{const i=document.querySelector('input[data-k="'+k+'.at"]');if(i)i.value=cur[k].at})}
  document.querySelectorAll('[data-c]').forEach(e=>{const c=e.dataset.c;if(c.startsWith('sk:')){const s=SK.find(x=>x[0]===c.slice(3));const t=skTot(s);e.textContent=(t>=0?'+':'')+t}else if(c.startsWith('ac:')){const x=cur.at[+c.slice(3)];e.textContent=acTxt(x)}else if(c.startsWith('md:')){e.textContent=spInfo(cur.mg[+c.slice(3)])}else if(c.startsWith('mc:')){e.textContent='(−'+spPost(mgCost(cur.mg[+c.slice(3)]))+'\u00a0PM)'}else if(c.startsWith('sc:')){const s=rSp()[+c.slice(3)];e.textContent='(−'+spPost(rcCost(s?.n))+'\u00a0PM)'}else if(c.startsWith('cr:')){e.textContent=critEff(cur.at[+c.slice(3)])}else if(c.startsWith('ak:')){e.textContent=atkT(cur.at[+c.slice(3)])}else if(c.startsWith('ad:')){e.textContent=dano(cur.at[+c.slice(3)])}else if(/^n[kdm]:/.test(c)){const x=natAt(c.slice(3));e.textContent=!x?'':c[1]==='k'?atkT(x):c[1]==='d'?dano(x):critEff(x)}else if(c.startsWith('tot:')){const t=atrT(c.slice(4));e.textContent=t>0?'+'+t:t<0?'−'+(-t):'0';e.style.color=t<0?'var(--redd)':''}else if(c.startsWith('rc:')){const r=rAtr(c.slice(3)),z=torL(c.slice(3)),id=idAt(c.slice(3));e.textContent=[r?`raça ${r>0?'+':'−'}${Math.abs(r)}`:'',id?`idade ${id>0?'+':'−'}${Math.abs(id)}`:'',z?'Tormenta −'+z:''].filter(Boolean).join(' · ')}else e.textContent=v[c]});
  document.querySelectorAll('[data-bar]').forEach(e=>{const k=e.dataset.bar,m=k==='pv'?v.pvt:v.pmt,a=num(k+'.at');e.style.width=(m>0?Math.max(0,Math.min(100,a/m*100)):0)+'%'});const u=$('#us');if(u){u.style.color=v.usada>v.lim?'var(--red)':'inherit'}
@@ -4654,7 +4655,7 @@ function geral(){return (window.mesaRow?mesaRow(cur):'')+DL('dr',RACAS.filter(r=
  `${window.slimSw?slimSw(cur.semlim,'data-t20slim="1"'):''}${(window.t20AtgH&&t20AtgH())||`<p class="ct" ${cur.semlim?'hidden':''} style="margin:20px 0 0;text-align:center">Pontos de atributo: <span class="big" style="font-size:22px" data-c="pts"></span> / ${atgTot()}</p><p class="mut" ${cur.semlim?'hidden':''} style="text-align:center;margin:0">Valor 1=1 pt · 2=2 · 3=4 · 4=7 · −1 devolve 1 ponto</p>`}<div class="g2" style="margin-top:14px">${ATR.map(a=>`${ATC(a)}`).join('')}</div>`+
  box0('Pontos de Vida',`<div class="g2"><div><label>Atuais</label>${ST('pv.at')}</div><div><label>Máx. base (classe)</label>${ST('pv.max')}</div></div><p class="mut" style="margin:6px 0 0">Total máximo: <b data-c="pvt"></b> (raça +<span data-c="rpv"></span>)</p>`)+
  box0('Pontos de Mana',`<div class="g2"><div><label>Atuais</label>${ST('pm.at')}</div><div><label>Máx. base (classe)</label>${ST('pm.max')}</div></div><p class="mut" style="margin:6px 0 0">Total máximo: <b data-c="pmt"></b> (raça +<span data-c="rpm"></span>)</p>`)+
- box('Efeitos Temporários',`<textarea data-k="efeitos" rows="4" placeholder="Condições, penalidades, perda de vida etc.">${esc(cur.efeitos)}</textarea>`)+(window.t20RgBox?t20RgBox():'')}
+ box('Efeitos Temporários',`<textarea data-k="efeitos" rows="4" placeholder="Condições, penalidades, perda de vida etc.">${esc(cur.efeitos)}</textarea>`)+(window.bzBox?bzBox():'')+(window.t20RgBox?t20RgBox():'')}
 function pericias(){let g=DL('dlof',['Alquimista','Armeiro','Engenhoqueiro','Cozinheiro']),last='';
  const rows=SK.map(s=>{const[k,nm,a,f]=s;let hd='';if(a!==last){last=a;hd=`<div class="grp">${a.toUpperCase()}</div>`}
   const name=k.startsWith('oficio')?`Ofício (<input data-k="on.${k}" list="dlof" value="${esc(cur.on[k])}" style="width:110px;display:inline">)`:nm;
@@ -4684,7 +4685,7 @@ function hab0(){const r=R();let h;
  return h+(window.t20CpxBox?t20CpxBox():'')+arcH()+barH()+bardH()+buH()+czH()+kvH()+clH()+drH()+guH()+inH()+laH()+luH()+noH()+paH()+(window.T20X_BOX?T20X_BOX():'')+ogBox()+dvBox()+mtH()+scH()+L('hb','Habilidades e Poderes',i=>F('Nome','hb.'+i+'.n')+`<label>Descrição</label><textarea data-k="hb.${i}.d" rows="3">${esc(cur.hb[i].d)}</textarea>`)+L0('mg','Magias',i=>`<div class="g3" style="grid-template-columns:2fr 1fr 1fr">${F('Nome','mg.'+i+'.n')}${F('Círculo','mg.'+i+'.ci',{t:'n'})}${F('PM','mg.'+i+'.pm')}</div>${cam()==='Mago'?chk('mg.'+i+'.me',cur.mg[i].me,'Memorizada'):''}<label>Descrição</label><textarea data-k="mg.${i}.d" rows="3">${esc(cur.mg[i].d)}</textarea>`)+(window.T20X_END?T20X_END():'')}
 function combate(){const A=(k,t)=>`<div class="row"><div>${F(t,'arm.'+k+'.n')}</div><div class="s">${F('Defesa','arm.'+k+'.d',{t:'n'})}</div><div class="s">${F('Penal.','arm.'+k+'.p',{t:'n'})}</div></div>`;
  // ordem: Recursos, Defesa (com traços e resistências), Ataques, depois o resto
- return m81H()+vitH()+dyBox()+box('Defesa',`<div class="big" style="font-size:44px" data-c="def"></div><p class="mut" style="text-align:center;margin:0">10 + Des + armadura + escudo + outros${defEp()?' + '+defEp()+' da Defesa épica':''}</p><p class="mut" data-c="dfn" style="text-align:center;margin:4px 0 0;color:var(--redd)"></p><div class="g2">${F('Outros','arm.o',{t:'n'})}${F('Redução de dano','arm.red',{t:'n'})}</div><div class="dfsep">Armadura e escudo</div>${A('a','Armadura')}${A('e','Escudo')}`+trH(1))+
+ return m81H()+vitH()+dyBox()+box('Defesa',`<div class="big" style="font-size:44px" data-c="def"></div><p class="mut" style="text-align:center;margin:0">10 + Des + armadura + escudo + outros${defEp()?' + '+defEp()+' da Defesa épica':''}${window.bzTx?bzTx('def'):''}</p><p class="mut" data-c="dfn" style="text-align:center;margin:4px 0 0;color:var(--redd)"></p><div class="g2">${F('Outros','arm.o',{t:'n'})}${F('Redução de dano','arm.red',{t:'n'})}</div><div class="dfsep">Armadura e escudo</div>${A('a','Armadura')}${A('e','Escudo')}`+trH(1))+
  box('Ataques',(R().atk||[]).map((x,i)=>{return `<div class="atk"><div class="atk-h"><b class="atk-n">${x.n}</b><span class="atk-tg">da raça · ${x.sk.charAt(0).toUpperCase()+x.sk.slice(1)}</span></div>${natRow(i)}<div class="atk-m">${x.ty} · alcance ${x.al}</div>${x.nt?`<div class="mut">${x.nt}</div>`:''}${AB[x.n]?`<button class="btn" data-ab="${x.n}">Ataque extra (−${AB[x.n].pm}&nbsp;PM)</button>`:''}</div>`}).join('')+(cur.at.map((a,i)=>atkH(a,i)||`<div style="border-bottom:2px dotted var(--line);padding-bottom:8px">${F('Arma / ataque','at.'+i+'.n')}<div class="g3">${F('Teste','at.'+i+'.t')}${F('Dano','at.'+i+'.d')}${F('Crítico','at.'+i+'.c')}${F('Tipo','at.'+i+'.ty')}${F('Alcance','at.'+i+'.al')}<div style="align-self:end"><button class="btn" data-rm="at.${i}">Remover</button></div></div></div>`).join(''))+`<button class="btn r" data-add="at" style="margin-top:10px">+ Ataque</button>`)+
  spdH()+efBox()+cdBox()+(window.rcBox?rcBox():'')+barBox()+bardBox()+bucBox()+czBox()+kvBox()+clBox()+drBox()+guBox()+inBox()+laBox()+luBox()+noBox()+paBox()+pgBox()+(window.efxBox?efxBox():'')+mtBox()}
 function equip(){return box('Dinheiro',`<div class="g3">${F('T$ (tibares)','ts',{t:'n'})}${F('TC (cobre)','tc',{t:'n'})}${F('TO (ouro)','to',{t:'n'})}</div><p class="mut">1 TC = 1/10 T$ · 1 TO = 10 T$</p>`)+
@@ -5330,7 +5331,7 @@ const eqHands=it=>{const e=eqE(it);if(!e)return 0;if(e.k==='s')return 1;if(e.k==
 const eqEso=it=>{const e=eqE(it);return !!e&&(e.cat==='Esotéricos'||/^Esotéricos espec/.test(e.sub||'')||!!(e.fx&&e.fx.m&&e.fx.eso))};
 const eqMech=it=>{const e=eqE(it);if(!e||e.k!=='i'||eqEso(it)||(e.fx&&e.fx.nv))return false;return !!e.fx||/Acessórios|Itens mágicos|Artefatos/.test(e.cat)||(it.enc||[]).length>0||(it.mel||[]).length>0||!!it.mat};
 const eqVest=()=>(cur.it||[]).filter(i=>i.eq&&eqMech(i)).sort((a,b)=>(a.eqT||0)-(b.eqT||0));
-const eqVM=()=>pgHas('Costas Largas')?5:4;
+const eqVM=()=>(pgHas('Costas Largas')?5:4)+(window.bzVM?bzVM():0);
 const eqExcl=it=>eqMech(it)&&eqVest().indexOf(it)>=eqVM();
 const eqHeld=()=>(cur.it||[]).filter(i=>i.eq&&eqHands(i)>0).reduce((s,i)=>s+eqHands(i),0);
 const eqOn=it=>it.eq&&!eqExcl(it)&&!(eqHands(it)>0&&fOn())&&(!(eqE(it)||{}).fx||eqE(it).fx.dia!==1||it.ativo);
@@ -6789,18 +6790,56 @@ window.baseLines=box=>{const w=box&&box.querySelector('.bzw');if(!w)return;const
   const my=(a.b+b.t)/2;h+=`<path class="${b.off?'off':''}" d="M${a.x} ${a.b} C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.t}"/>`});svg.innerHTML=h};
 const draw=(box,B,ed)=>{box.innerHTML=baseTree(B,ed);const w=box.querySelector('.bzw');w._B=B;requestAnimationFrame(()=>baseLines(box))};
 window.addEventListener('resize',()=>document.querySelectorAll('.bzbox').forEach(b=>baseLines(b)));
+// ---------- o que entra sozinho na ficha ----------
+// só bônus fixos; os de teste e de rolagem (perícias, resistências, ataque, dano e CD) ficam de fora, a pedido do leonardo.
+// pv, pm, def, desl (metros), cg (espaços), vm (itens vestidos), rdt (redução de dano); esc = depende de uma escolha do jogador na ficha
+const BZF={'t:poder':{pm:1},'t:fort':{def:1},'t:movel':{desl:1.5},'t:res':{pv:3},'c:despensa':{cg:2},'c:chapelaria':{vm:1},'c:suite':{pv:3,esc:1},
+ 'm:armadura':{def:1},'m:bar':{pm:1},'m:bau':{cg:1},'m:lareira':{rdt:'fogo 2'},'m:espelho':{vm:1},'m:colchao':{pv:3,esc:1},'m:prateleiras':{esc:1}};
+const bzMF=(x,m)=>m==='espelho'&&x.k!=='chapelaria'?null:BZF['m:'+m];
+// benefícios só da base, que não são de nenhum personagem
+const BZS=['guarita','domo','casaguarda','capitao','estar'];
+const bzB=()=>{const B=window.fcBaseMesa&&typeof cur!=='undefined'&&cur&&(cur.sis||'t20')==='t20'?fcBaseMesa(cur):null;return B&&TIPOS[B.tp]&&Array.isArray(B.cm)?B:null};
+const bzMbs=x=>(x.mb||[]).filter(m=>MB[m]);
+const bzCms=B=>B.cm.filter(x=>x&&CM[x.k]&&!x.dn);
+const bzSu=B=>bzCms(B).filter(x=>x.k==='suite');
+const bzPr=B=>bzCms(B).some(x=>x.k==='biblioteca'&&bzMbs(x).includes('prateleiras'));
+// [nome, efeito] de cada bônus da base que está valendo; a mesma mobília em dois cômodos conta uma vez
+const bzL=()=>ckd('BZ',()=>{const B=bzB();if(!B)return [];const L=[],jm={},su=(cur.ex||{}).bzs;if(BZF['t:'+B.tp])L.push(['Base: '+TIPOS[B.tp].n.toLowerCase(),BZF['t:'+B.tp]]);
+ bzCms(B).forEach(x=>{const f=BZF['c:'+x.k];if(f&&(x.k!=='suite'||x.id===su))L.push([CM[x.k].n,f]);
+  bzMbs(x).forEach(m=>{const g=bzMF(x,m);if(!g||jm[m]||m==='prateleiras'||(m==='colchao'&&x.id!==su))return;jm[m]=1;L.push([MB[m].n,g])})});return L});
+const bzV=k=>bzL().reduce((a,[,f])=>a+(f[k]||0),0);
+window.bzVM=()=>bzV('vm');
+window.bzTr=k=>{const e=cur&&(cur.ex||{}).bzp;if(!e||e!==k)return false;const B=bzB();return !!B&&bzPr(B)};
+window.bzTx=k=>{const v=bzV(k);return v?k==='def'?' + '+v+' da base':' · base '+v:''};
+{const hk=(n,k)=>{const o=window[n];window[n]=(...a)=>(o?o(...a):0)+(cur?bzV(k):0)};
+ window.bzLiga=()=>{delete window.bzLiga;hk('efPV','pv');hk('efPM','pm');hk('efDef','def');hk('efDesl','desl');hk('efCg','cg');
+  const or=window.efRD;window.efRD=()=>{const r=or?or():{n:0,t:[]};if(cur)bzL().forEach(([n,f])=>{if(f.rdt)r.t.push(n+': redução de '+f.rdt)});return r}}}
+const bzNum=f=>[f.pv?'+'+f.pv+' PV':'',f.pm?'+'+f.pm+' PM':'',f.def?'+'+f.def+' na Defesa':'',f.desl?'+'+String(f.desl).replace('.',',')+'m de deslocamento':'',f.cg?'+'+f.cg+' espaço'+(f.cg>1?'s':'')+' de carga':'',f.vm?'+'+f.vm+' item vestido':'',f.rdt?'redução de '+f.rdt:''].filter(Boolean).join(', ');
+// caixa na aba Geral: o que entrou, o que depende de escolha e o que fica para a hora
+window.bzBox=()=>{const B=bzB();if(!B)return '';const e=cur.ex||{},su=bzSu(B),L=bzL().map(([n,f])=>[n,bzNum(f)]),pr=bzPr(B),F=[];
+ if(pr&&e.bzp){const z=SK.find(x=>x[0]===e.bzp);if(z)L.push([MB.prateleiras.n,'treino em '+z[1]])}
+ if(!BZF['t:'+B.tp])F.push([TIPOS[B.tp].n,TIPOS[B.tp].b]);
+ const jf={};bzCms(B).forEach(x=>{if(!BZF['c:'+x.k]&&!BZS.includes(x.k))F.push([CM[x.k].n,CM[x.k].b]);bzMbs(x).forEach(m=>{if((bzMF(x,m)&&m!=='lareira')||jf[m+x.k])return;jf[m+x.k]=1;F.push([MB[m].n,m==='lareira'?'+1 na CD de efeitos de fogo.':MB[m].b])})});
+ if(su.length)F.push([CM.suite.n,'O descanso na base fica confortável.']);
+ const li=a=>a.map(([n,t])=>`<div class="hb" style="padding:4px 0"><b>${esc(n)}.</b> ${esc(t)}</div>`).join('');
+ return box('Bônus da base',`<p class="mut" style="margin:0 0 6px">${esc(B.n||'A base do grupo')} soma estes bônus sozinha na ficha. Se você já tinha digitado algum à mão, apague para não contar duas vezes.</p>`+
+  (L.length?li(L):'<p class="mut">Nenhum bônus fixo por enquanto.</p>')+
+  (su.length?`<label for="bzsu">Suíte em que você dorme</label><select id="bzsu" data-bzx="bzs"><option value="">Nenhuma</option>${su.map((x,i)=>`<option value="${esc(x.id)}" ${e.bzs===x.id?'selected':''}>Suíte${su.length>1?' '+(i+1):''} (+${bzMbs(x).includes('colchao')?6:3} PV, até 2 pessoas)</option>`).join('')}</select>`:'')+
+  (pr?`<label for="bzpr">Perícia treinada pelas prateleiras da biblioteca</label><select id="bzpr" data-bzx="bzp"><option value="">Escolha</option>${SK.filter(z=>e.bzp===z[0]||!(get('tr.'+z[0])||rTr(z[0]))).map(z=>`<option value="${z[0]}" ${e.bzp===z[0]?'selected':''}>${esc(z[1])}</option>`).join('')}</select>`:'')+
+  (F.length?`<details class="rgmd" style="margin-top:10px"><summary>Só na hora do teste ou da aventura (${F.length})</summary><p class="mut" style="margin:6px 0">Estes não entram na ficha. Lembre deles na hora de usar.</p>${li(F)}</details>`:''))};
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.bzx||typeof cur==='undefined'||!cur||document.documentElement.classList.contains('ro'))return;cur.ex??={};if(t.value)cur.ex[t.dataset.bzx]=t.value;else delete cur.ex[t.dataset.bzx];save();sheet()});
 // resumo dos benefícios para os residentes
-const benH=B=>{const L=[['Tipo · '+TIPOS[B.tp].n,TIPOS[B.tp].b]];
- B.cm.forEach(x=>{if(x.dn)return;L.push([CM[x.k].n,CM[x.k].b]);x.mb.forEach(m=>L.push(['· '+MB[m].n,MB[m].b]))});
+const benH=B=>{const L=[['Tipo · '+TIPOS[B.tp].n,TIPOS[B.tp].b,BZF['t:'+B.tp]]];
+ B.cm.forEach(x=>{if(x.dn)return;L.push([CM[x.k].n,CM[x.k].b,BZF['c:'+x.k]]);x.mb.forEach(m=>L.push(['· '+MB[m].n,MB[m].b,bzMF(x,m)]))});
  if(B.gg)L.push(['Gárgulas',MB.gargula.b]);
- return `<details class="bzben" open><summary>Benefícios dos residentes</summary><ul>${L.map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}</ul><p class="mut">Os benefícios da base contam como benefícios de estruturas: somam entre si, mas não com os de outras estruturas (dádivas, domínios, negócios).</p></details>`};
+ return `<details class="bzben" open><summary>Benefícios dos residentes</summary><ul>${L.map(([a,b,f])=>`<li><b>${esc(a)}</b> ${esc(b)}${f?` <em class="bzaut">${f.esc?'entra na ficha (o jogador escolhe)':'entra na ficha'}</em>`:''}</li>`).join('')}</ul><p class="mut">O que está marcado entra sozinho na ficha dos jogadores da campanha. Bônus de teste e de rolagem não entram: use na hora.</p><p class="mut">Os benefícios da base contam como benefícios de estruturas: somam entre si, mas não com os de outras estruturas (dádivas, domínios, negócios).</p></details>`};
 
 // ---------- mestre: aba Base ----------
 const X=()=>window.GMX;
 window.baseTab=c=>{if(!c.base)c.base=baseDefault();const B=fix(c.base),R=baseCalc(B);setTimeout(()=>{const b=document.getElementById('bzgm');if(b)draw(b,B,true)},0);if(window.base3dOn&&base3dOn())base3dUpdate(B);
  return `<div class="bzbox bzgm" id="bzgm"></div>
  <div class="bkbt bzact">${window.base3dOpen&&window.FC_B3D_ON?'<button type="button" class="go bz3d" data-bza="3d">Ver a casa em 3D</button>':''}<button type="button" class="go" data-bza="new">+ Construir cômodo</button><button type="button" data-bza="cfg">Tipo, porte e nome</button><button type="button" data-bza="gg">Gárgulas (${Math.min(B.gg,maxG(B))}/${maxG(B)})</button><button type="button" data-bza="vis" aria-pressed="${B.hid?'true':'false'}">${B.hid?'Mostrar aos jogadores':'Esconder dos jogadores'}</button></div>
- ${B.hid?'<p class="bzhid">Escondida: os jogadores não veem a base nem as metas. Devoluções de dinheiro continuam chegando.</p>':''}
+ ${B.hid?'<p class="bzhid">Escondida: os jogadores não veem a base nem as metas, e os bônus dela saem das fichas. Devoluções de dinheiro continuam chegando.</p>':''}
  <div class="bzinfo"><div><b>${R.usados}/${R.max}</b><small>cômodos</small></div><div><b>${R.seg}</b><small>segurança</small></div><div><b>${T$(R.manut)}</b><small>manutenção</small></div><div><b>CD ${R.cdCm}</b><small>construir cômodo</small></div></div>
  ${pjGM(B)}
  ${benH(B)}
@@ -14856,7 +14895,7 @@ function onGM(k,o){
   {const sh=sheetBy(id);if(o.sy==='dnd'&&o.ed&&sh&&sh.sis==='dnd'&&edSheet(sh)!==o.ed){delete LK[id];lkSave();roomSync();agSync();edBlock(sh,o);return}}
   if(lk.cn!==o.n||lk.gmn!==o.m||(lk.sy||'')!==(o.sy||'')||(lk.ed||'')!==(o.ed||'')){lk.cn=o.n||'';lk.gmn=o.m||'';lk.sy=o.sy||'';lk.ed=o.ed||'';lkSave()}
   if('rg' in o&&JSON.stringify(lk.rg||null)!==JSON.stringify(o.rg||null)){const novo='rg' in lk;lk.rg=o.rg||null;lkSave();pushOne(id,true);const s=sheetBy(id);if(s){bzOpenRefresh(s);if(novo&&typeof cur!=='undefined'&&cur&&cur.id===id)toast('O mestre mudou as regras adicionais da mesa. A ficha já está com elas')}}
-  if('ba' in o&&JSON.stringify(lk.ba||null)!==JSON.stringify(o.ba||null)){lk.ba=o.ba||null;lkSave();try{window.baseRefreshPlayer&&baseRefreshPlayer(lk.ba,lk.cn,id)}catch(e){}}
+  if('ba' in o&&JSON.stringify(lk.ba||null)!==JSON.stringify(o.ba||null)){const bo=b=>b&&!b.hid?JSON.stringify([b.tp,b.n,b.cm]):'',mu=bo(lk.ba)!==bo(o.ba);lk.ba=o.ba||null;lkSave();if(mu){const s=sheetBy(id);if(s){bzVida(s);bzOpenRefresh(s)}pushOne(id,true)}try{window.baseRefreshPlayer&&baseRefreshPlayer(lk.ba,lk.cn,id)}catch(e){}}
   if('ba' in o)try{bzSyncP(id,o.ba)}catch(e){}
   if('ag' in o&&JSON.stringify(lk.ag||null)!==JSON.stringify(o.ag||null)){lk.ag=o.ag||null;lkSave();setTimeout(agCheck,800);agSync()}});
  const had=!!CBS[k];
@@ -14921,9 +14960,14 @@ const rgDe=c=>(c.sy||'t20')==='t20'&&Array.isArray(c.compl)?{l:c.compl,r:c.regra
 // regras adicionais que valem numa ficha por causa da campanha: a do jogador ligada a uma mesa (lk.rg) ou a que o mestre está vendo (as da campanha; sem escolha, as do aparelho do jogador)
 window.fcRegrasMesa=x=>{const id=x&&x.id;if(!id)return null;const lk=LK[id];if(lk)return lk.rg?{l:lk.rg.l||[],r:lk.rg.r||{},n:lk.cn||''}:null;
  for(const c of GM.camps)for(const k in c.pl||{}){const p=c.pl[k];if(p&&p.s&&p.s.id===id)return rgDe(c)||(p.rg?{l:p.rg.l||[],r:p.rg.r||{},n:''}:{l:[],r:{},n:''})}return null};
+// base do grupo que vale numa ficha: a que o mestre mandou (lk.ba) ou, na ficha que o mestre está vendo, a da campanha
+window.fcBaseMesa=x=>{const id=x&&x.id;if(!id)return null;const lk=LK[id];if(lk)return lk.ba&&!lk.ba.hid?lk.ba:null;
+ for(const c of GM.camps)for(const k in c.pl||{}){const p=c.pl[k];if(p&&p.s&&p.s.id===id)return baseOn(c)&&!c.base.hid?c.base:null}return null};
 window.fcMesaPush=()=>pushAll(true);
-// saiu da campanha: a ficha aberta volta às regras adicionais deste aparelho
-const rgSai=(id,lk)=>{const s=lk&&lk.rg?sheetBy(id):null;if(s)bzOpenRefresh(s)};
+// a base mudou o máximo de PV ou PM: os atuais acompanham (o dano e os PM gastos ficam iguais), mesmo com a ficha fechada
+const bzVida=s=>{if(sisId(s)!=='t20')return;let ch=0;withCur(s,()=>[['pv',pvT()],['pm',pmT()]].forEach(([k,mx])=>{const q=s[k+'Auto']!==false?0:s[k+'D'];if(q===undefined||!s[k]||num(k+'.at')===mx-q)return;s[k].at=mx-q;ch=1}));if(ch)try{save()}catch(e){}};
+// saiu da campanha: a ficha aberta volta às regras adicionais deste aparelho e perde os bônus da base
+const rgSai=(id,lk)=>{const s=lk&&(lk.rg||lk.ba)?sheetBy(id):null;if(s){if(lk.ba)bzVida(s);bzOpenRefresh(s)}};
 let pubT=0;const gmPubSoon=c=>{clearTimeout(pubT);pubT=setTimeout(()=>gmPub(c),500)};
 // ---------- janelas (pop-ups) ----------
 const CLOSERS=new Map();
@@ -15180,9 +15224,9 @@ function onFim(k,o){
  if(o.h!==DEV&&campsBy(k).length)setTimeout(()=>campsBy(k).forEach(c=>{
   if(c.pend){GM.camps=GM.camps.filter(x=>x!==c);gmSaveNow();roomSync();toast('A campanha “'+(o.n||'')+'” foi apagada: esse código não vale mais.');if(GMS.camp===c.id)gmHome();return}
   if((+o.ht||0)>(+c.hts||0)){c.host=o.h;c.hn=o.hn||'';c.hts=+o.ht||0;c.ha=0;gmSaveNow();toast('A campanha “'+c.nome+'” foi apagada no seu outro aparelho. A cópia daqui continua, sem os jogadores.');if(GMS.camp===c.id&&!GMS.view)campRender()}}),contaOn()||nuvFalta()?9000:0);
- const L=linksBy(k);if(!L.length)return;const cb=CBS[k],rgF=L.filter(id=>LK[id].rg);delete CBS[k];delete LASTV[k];turnOff(k);
+ const L=linksBy(k);if(!L.length)return;const cb=CBS[k],rgF=L.filter(id=>LK[id].rg||LK[id].ba);delete CBS[k];delete LASTV[k];turnOff(k);
  L.forEach(id=>{if(cb)try{window.efOnEnd&&efOnEnd(sheetBy(id))}catch(e){}delete LK[id];delete LAST[id]});
- lkSave();roomSync();agSync();playerWake();mesaRefresh();mesaPopRender();pillSync();if(window.ttFimJog)ttFimJog(k);rgF.forEach(id=>rgSai(id,{rg:1}));
+ lkSave();roomSync();agSync();playerWake();mesaRefresh();mesaPopRender();pillSync();if(window.ttFimJog)ttFimJog(k);rgF.forEach(id=>rgSai(id,{rg:1,ba:1}));
  toast('A campanha “'+(o.n||'')+'” foi apagada pelo mestre. '+(L.length>1?'Suas fichas continuam':'Sua ficha continua')+' com você.')}
 // ---------- mestre: dentro da campanha ----------
 const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Bestiário'],['ba','Base'],['qd','Quadro'],['rl','Rolagens'],['mu','Música'],['dr','Diário'],['nt','Notas']];
@@ -17739,6 +17783,7 @@ const cdEnd=()=>{const d=cur.cnd&&cur.cnd.Doente;cur.cnd=d?{Doente:1}:{}};
  window.efNm=x=>{const L=on?on(x):[];if(!cur)return L;mgL().forEach(z=>{const e=z[1],n=z[0].n;if(!L.includes(n)&&((e.all&&1)||(e.dl&&(x.sk||'luta')==='luta')||((e.atk||e.dano||e.mg||e.st||e.dd||e.en)&&mgWk(z,x))))L.push(n)});const p=cdSk(x.sk||'luta')+cdAk(x);if(p)L.push('condições ('+mbSg(p)+' no ataque)');return L};
  window.efRD=()=>{const r=or?or():{n:0,t:[]};if(!cur)return r;const v=mgV(e=>e.rd||0);if(v){const z=mgL().find(q=>q[1].rd===v);r.n+=v;r.t.push((z?z[0].n:'Magia')+' '+v)}mgL().forEach(([x,e])=>{if(e.rdt)r.t.push(x.n+': redução de '+e.rdt)});if(cdS().has('Petrificado')){r.n+=8;r.t.push('Petrificado 8')}return r}}
 {const st=document.createElement('style');st.textContent='.mbt{font-size:13.5px;margin:2px 0 4px}.mbs{display:flex;align-items:center;gap:8px;margin:6px 0;text-transform:none;font-size:13.5px}.mbs span{flex:0 0 auto}.mbs select,.mbs input{flex:1;min-width:0;margin:0}.mbc{display:flex;gap:8px;align-items:center;text-transform:none;font-size:13.5px;color:var(--ink);margin:4px 0}.dsb button{text-align:left;line-height:1.35}.dsb small{font-weight:500;opacity:.85}#efw .mga{cursor:pointer}';document.head.append(st)}
+if(window.bzLiga)bzLiga(); // bônus fixos da base do grupo
 // ===== MAGIAS ATIVAS, CONDIÇÕES E DESCANSO (fim) =====
 // ===== EFEITOS NOS OUTROS SISTEMAS (início) =====
 // A lista "Efeitos em andamento" para as fichas das partes de m/. Cada sistema se registra com FCEF.reg('ij',{...}) e mostra

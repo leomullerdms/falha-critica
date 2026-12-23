@@ -120,7 +120,7 @@ const CSS=`
 #cfw .cfw-more summary{cursor:pointer;color:var(--red);font-weight:700;font-size:14px}
 #cfw .box{margin-top:14px}
 /* botões de usar em jogo (gastar PM, ligar habilidade) não servem na criação: só as escolhas aparecem */
-#cfw[data-sis="t20"] .box button.btn:not([data-pgo]):not([data-ogo]):not([data-dvo]):not([data-add]):not([data-rm]){display:none}
+#cfw[data-sis="t20"] .box button.btn:not([data-pgo]):not([data-ogo]):not([data-dvo]):not([data-add]):not([data-rm]):not([data-atgr]){display:none}
 /* chaves de livros e regras (Ordem Paranormal) */
 #cfw .cfw-tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin:0 0 6px}
 #cfw .cfw-sw{display:flex;gap:12px;align-items:center;text-align:left;padding:13px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s}
@@ -273,11 +273,13 @@ const T20=(()=>{
   {id:'con',n:'Conceito',t:'Quem é o seu personagem?',d:'Comece pelo nome. Se ainda não pensou em um, tudo bem: dá para escolher depois, na ficha.'},
   {id:'rac',n:'Raça',t:'Escolha a raça',d:'A raça é o povo do personagem. Ela muda os atributos, o deslocamento e dá habilidades próprias. Toque em uma para ver tudo o que ela dá.'},
   {id:'cla',n:'Classe',t:'Escolha a classe',d:'A classe é a profissão de aventureiro: diz como você luta, quantos Pontos de Vida (PV) e de Mana (PM) tem e quais perícias treina.'},
-  {id:'atr',n:'Atributos',t:'Distribua os atributos',d:'Você tem 10 pontos para gastar. Cada atributo começa em 0. Subir para 1 custa 1 ponto, para 2 custa 2, para 3 custa 4 e para 4 custa 7. Baixar um atributo para −1 devolve 1 ponto. O total já soma a sua raça.'},
+  {id:'atr',n:'Atributos',t:'Distribua os atributos',get d(){return (W.t20AtgTx&&t20AtgTx())||'Você tem '+totP()+' pontos para gastar. Cada atributo começa em 0. Subir para 1 custa 1 ponto, para 2 custa 2, para 3 custa 4 e para 4 custa 7. Baixar um atributo para −1 devolve 1 ponto. O total já soma a sua raça.'}},
   {id:'ori',n:'Origem',t:'Escolha a origem',d:'A origem é o que o personagem fazia antes de ser aventureiro. Ela dá itens e você escolhe dois benefícios: perícias treinadas ou poderes.'},
   {id:'div',n:'Divindade',t:'Escolha uma divindade (opcional)',d:'Ser devoto de um deus dá um poder concedido, mas traz obrigações e restrições. Clérigos, druidas e paladinos precisam ter uma divindade. As que não aceitam a sua raça ou classe aparecem apagadas.'},
   {id:'rev',n:'Revisão',t:'Tudo pronto?',d:'Confira o resumo. Você pode voltar a qualquer passo tocando nele na barra de cima. Ao criar, a ficha abre já preenchida.'}];
  const R0=()=>(C&&RACE[C.raca])||null;
+ // regra adicional "Geração de atributos": 5 ou 15 pontos no lugar de 10, ou valores para repartir (t20AtgH)
+ const totP=()=>{try{return atgTot()}catch(e){return 10}};
  const livro=src=>!src||!W.t20Livro||t20Livro(src);
  const racas=()=>RACAS.filter(r=>RACE[r]&&livro(RACE[r].src));
  const classes=()=>CLASSES.filter(c=>!W.T20_CSRC||!T20_CSRC[c]||livro(T20_CSRC[c]));
@@ -287,6 +289,7 @@ const T20=(()=>{
  const faltas=h=>{const r=[];String(h).replace(/>([^<>]{2,160}?)\s*\((\d+)\/(\d+)\)\s*</g,(m,lb,a,b)=>{if(+a<+b)r.push(lb.replace(/:.*$/,'').trim());return m});return r};
  const caixaRaca=()=>{const r=R0();if(!r)return '';let h=`<p class="mut">${E(r.attr)} · Deslocamento ${E(r.desloc)} · ${E(r.tam)}</p>`;
   h+=(r.ch||[]).map(c=>{try{return chHtml0(c)}catch(e){return ''}}).join('');
+  try{if(W.t20RabH)h+=t20RabH()}catch(e){}
   h+=(r.hab||[]).map(([t,d])=>`<div class="hb"><b class="ct">${E(t)}.</b> ${d}</div>`).join('');return box('Raça: '+E(C.raca),h)};
  const caixaClasse=()=>{if(!cls1())return '';let h='';const F=['arcH','barH','bardH','buH','czH','kvH','clH','drH','guH','inH','laH','luH','noH','paH'];
   for(const f of F){try{const fn=Function('return typeof '+f+'==="function"?'+f+':null')();if(fn)h+=fn()}catch(e){}}
@@ -296,7 +299,7 @@ const T20=(()=>{
   case 'con':return !!(C.nome||'').trim();
   case 'rac':return !!R0()&&!faltas(caixaRaca()).length;
   case 'cla':return !!cls1()&&!faltas(caixaClasse()).length;
-  case 'atr':try{return C.semlim?ATR.some(a=>num('atr.'+a)):pontos()===0}catch(e){return false}
+  case 'atr':try{return C.semlim?ATR.some(a=>num('atr.'+a)):W.t20AtgOk?t20AtgOk():pontos()===0}catch(e){return false}
   case 'ori':return !!(C.og&&C.og.n);
   case 'div':return S&&S.vis&&S.vis.has(PASSOS.findIndex(p=>p.id==='div'))&&(!C.divindade||!!(C.dv&&C.dv.n))&&!precisaDv();
   case 'rev':return PASSOS.every(p=>p.id==='rev'||feito(p.id))}return false};
@@ -310,9 +313,9 @@ const T20=(()=>{
   if(id==='cla'){const sel=cls1();
    return `<div class="cfw-cards">${classes().map(n=>{const c=CLSg(n)||{};return `<button type="button" class="cfw-cd${n===sel?' on':''}" data-cfw="cls" data-v="${E(n)}" aria-pressed="${n===sel}"><b>${E(n)}</b>${CD[n]?`<span>${E(CD[n])}</span>`:''}${c.pvi?`<span class="k">${c.pvi} PV + Constituição · ${c.pmn} PM por nível</span>`:''}${CK[n]?`<span class="m">Atributos mais importantes: ${CK[n].map(a=>AN[a][0]).join(' e ')}</span>`:''}</button>`}).join('')}</div>${sel?`<h3 class="cfw-sec" id="cfrd">Escolhas de ${E(sel)} no 1º nível</h3><p class="cfw-d">São as mesmas escolhas da ficha. O que você não escolher agora fica marcado na aba Habilidades.</p>`+caixaClasse():''}`}
   if(id==='atr'){const k=CK[cls1()]||[];
-   return `${W.slimSw?`<p>${slimSw(C.semlim,'data-t20slim="1"')}</p>`:''}${C.semlim?`<div class="cfw-hint">Sem limite de pontos: use quando o mestre combinou outro jeito de gerar atributos (rolagem, valores fixos...). Digite os valores com os botões.</div>`:`<div class="cfw-pts"><span>Pontos para gastar:</span><span class="big" data-c="pts"></span><span>/ 10</span></div>`}
+   return `${W.slimSw?`<p>${slimSw(C.semlim,'data-t20slim="1"')}</p>`:''}${C.semlim?`<div class="cfw-hint">Sem limite de pontos: use quando o mestre combinou outro jeito de gerar atributos (rolagem, valores fixos...). Digite os valores com os botões.</div>`:(W.t20AtgH&&t20AtgH())||`<div class="cfw-pts"><span>Pontos para gastar:</span><span class="big" data-c="pts"></span><span>/ ${totP()}</span></div>`}
    ${k.length?`<div class="cfw-hint">Para <b>${E(cls1())}</b>, os atributos mais importantes são <b>${k.map(a=>AN[a][0]).join(' e ')}</b>.</div>`:''}
-   <div class="cfw-at">${ATR.map(a=>`<div class="cfw-ac${k.includes(a)?' key':''}"><h4>${AN[a][0]}${k.includes(a)?'<em>importante</em>':''}</h4><div class="tt"><b data-c="tot:${a}"></b><small>total</small></div><div class="st">${ST('atr.'+a)}</div><p>${AN[a][1]}</p><p class="rc" data-c="rc:${a}"></p></div>`).join('')}</div>`}
+   <div class="cfw-at">${ATR.map(a=>`<div class="cfw-ac${k.includes(a)?' key':''}"><h4>${AN[a][0]}${k.includes(a)?'<em>importante</em>':''}</h4><div class="tt"><b data-c="tot:${a}"></b><small>total</small></div>${W.t20AtgOn&&t20AtgOn()?'':`<div class="st">${ST('atr.'+a)}</div>`}<p>${AN[a][1]}</p><p class="rc" data-c="rc:${a}"></p></div>`).join('')}</div>`}
   if(id==='ori'){const sel=C.origem&&ogMatch(C.origem);
    const pw=s=>s.map(p=>p==='@Combate'?'um poder de combate':p==='@Tormenta'?'um poder da Tormenta':p).join(', ');
    let h='',lst=`<div class="cfw-cards">${origens().map(n=>{const o=OGD[n];return `<button type="button" class="cfw-cd${n===sel?' on':''}" data-cfw="ori" data-v="${E(n)}" aria-pressed="${n===sel}"><b>${E(n)}</b>${o.sk&&o.sk.length?`<span class="m"><b style="font-size:inherit;padding:0">Perícias:</b> ${E(o.sk.join(', '))}</span>`:''}${o.pw&&o.pw.length?`<span class="m"><b style="font-size:inherit;padding:0">Poderes:</b> ${E(pw(o.pw))}</span>`:''}${o.uni&&PGD[o.uni]?`<span class="k">${E(o.uni)}</span><span class="m">${E(PGD[o.uni].d||'')}</span>`:''}</button>`}).join('')}</div>`;
@@ -331,7 +334,7 @@ const T20=(()=>{
    const tr=[];try{SK.forEach(s=>{if(get('tr.'+s[0])||rTr(s[0]))tr.push(s[1])})}catch(e){}
    const fl=[];if(!(C.nome||'').trim())fl.push(['con','o nome']);if(!R0())fl.push(['rac','a raça']);else faltas(caixaRaca()).forEach(x=>fl.push(['rac',x]));
    if(!cls1())fl.push(['cla','a classe']);else faltas(caixaClasse()).forEach(x=>fl.push(['cla',x]));
-   try{if(!C.semlim&&pontos()>0)fl.push(['atr',pontos()+' ponto'+(pontos()>1?'s':'')+' de atributo'])}catch(e){}
+   try{const fa=C.semlim?'':W.t20AtgFalta?t20AtgFalta():pontos()>0?pontos()+' ponto'+(pontos()>1?'s':'')+' de atributo':'';if(fa)fl.push(['atr',fa])}catch(e){}
    if(!(C.og&&C.og.n))fl.push(['ori','a origem e os benefícios']);if(precisaDv())fl.push(['div','a divindade']);else if(C.divindade&&dvMatch(C.divindade)&&!(C.dv&&C.dv.n))fl.push(['div','o poder concedido']);
    const ix=k=>PASSOS.findIndex(p=>p.id===k);let int=0;try{int=atrT('int')}catch(e){}
    return `${fl.length?`<div class="cfw-hint cfw-warn"><b style="display:block;margin-bottom:4px">Ainda falta escolher:</b>${fl.map(([k,t])=>`<button type="button" class="btn" data-cfw="go:${ix(k)}" style="margin:4px 4px 0 0">${E(t)}</button>`).join('')}<span style="display:block;margin-top:8px">Toque em um item para voltar a ele. Você também pode criar a ficha assim mesmo e terminar depois, nela.</span></div>`:`<div class="cfw-hint"><b>Tudo escolhido.</b> Toque em "Criar ficha" para abrir a ficha.</div>`}
@@ -342,12 +345,13 @@ const T20=(()=>{
    <div><small>Divindade</small><b>${E(C.divindade||'Nenhuma')}</b></div>
    <div><small>Perícias treinadas</small><b style="font-size:15px">${E(tr.join(', ')||'Nenhuma ainda')}</b></div></div>
    ${int>0?`<div class="cfw-hint">Com Inteligência ${int}, você ainda treina <b>${int} perícia${int>1?'s':''} a mais</b> à sua escolha: marque na aba Perícias da ficha.</div>`:''}
+   ${W.t20RgDica&&t20RgDica()?`<div class="cfw-hint">${E(t20RgDica())}</div>`:''}
    <div class="cfw-hint">Depois de criar, a ficha pergunta pelo <b>equipamento inicial</b> na aba Itens. Magias e poderes de nível mais alto ficam na aba Habilidades e na subida de nível.</div>`}
   return ''};
  const depois=id=>{try{calc()}catch(e){}};
  const acao=(a,b)=>{ativar();const v=b.dataset.v;
   if(a==='livros'){P.hidden=true;try{t20Cfg(()=>{setTimeout(()=>{if(P){P.hidden=false;render(false)}},450)},{titulo:'Livros e regras',botao:'Voltar ao passo a passo',onX:()=>setTimeout(()=>{if(P){P.hidden=false;render(false)}},450)})}catch(e){P.hidden=false}return}
-  if(a==='raca'){if(C.raca!==v){const o=RACE[C.raca];(o&&o.ch||[]).forEach(c=>{delete C.ch[c.id];if(C.ex)delete C.ex[c.id]});if(o&&(o.ch||[]).some(c=>c.type==='pw'))C.rp=[];
+  if(a==='raca'){if(C.raca!==v){const o=RACE[C.raca];(o&&o.ch||[]).forEach(c=>{delete C.ch[c.id];if(C.ex)delete C.ex[c.id]});if(o&&(o.ch||[]).some(c=>c.type==='pw'))C.rp=[];delete C.rab;
     C.raca=v;const r=RACE[v];C.desloc=r.desloc+(RX[v]&&RX[v].dx?' · '+RX[v].dx:'');C.tamanho=r.tam;save()}render(false);const d=P.querySelector('#cfrd');if(d)try{d.scrollIntoView({block:'start'})}catch(e){}return}
   if(a==='cls'){if(cls1()!==v){C.cls=[{n:v,l:1}];try{syncLv()}catch(e){}save()}render(false);const d=P.querySelector('#cfrd');if(d)try{d.scrollIntoView({block:'start'})}catch(e){}return}
   if(a==='ori'){if(!(C.og&&C.og.n===v)){if(C.og)try{ogRemove()}catch(e){}C.origem=v;save()}render(false);try{ogOpen(v)}catch(e){}return}

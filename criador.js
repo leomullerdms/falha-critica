@@ -195,7 +195,9 @@ function abrirP(){if(!P){P=D.createElement('div');P.id='cfw';D.body.appendChild(
   P.addEventListener('click',pClick);
   // a ficha guarda o personagem em "cur": antes de qualquer toque, o personagem do passo a passo volta a ser o atual
   ['pointerdown','click','input','change','keydown'].forEach(t=>P.addEventListener(t,()=>{if(S)S.w.ativar()},true));
-  P.addEventListener('input',()=>guardar());}
+  P.addEventListener('input',()=>guardar());
+ // listas (select): redesenha só depois da escolha; redesenhar no toque fechava a lista antes de escolher
+ P.addEventListener('change',e=>{if(e.target.tagName==='SELECT')W.fcCfRender()});}
  P.hidden=false;D.documentElement.classList.add('cfw-on')}
 function fecharP(){if(P){const p=P;P=null;p.classList.remove('on');setTimeout(()=>p.remove(),180)}D.documentElement.classList.remove('cfw-on');S=null}
 function guardar(){if(!S)return;try{rPor(S.id,{i:S.i,vis:[...S.vis],c:S.w.dados()})}catch(e){}}
@@ -219,7 +221,7 @@ W.fcCfRender=()=>{clearTimeout(rT);rT=setTimeout(()=>render(false),0)};
 function irPara(k){if(!S)return;const L=S.w.passos();k=Math.max(0,Math.min(L.length-1,k));if(k===S.i)return;S.i=k;render(true)}
 function pClick(e){const b=e.target.closest('[data-cfw]');
  if(!b){// toques nas caixas da ficha (escolhas, poderes...): a ficha atualiza os dados; depois o passo é redesenhado
-  if(e.target.closest('button,[role="button"],.chip,input[type="checkbox"],select'))W.fcCfRender();return}
+  if(e.target.closest('button,[role="button"],.chip,input[type="checkbox"]'))W.fcCfRender();return}
  const a=b.dataset.cfw;
  if(a==='x'){guardar();const id=S&&S.id,w=S&&S.w;fecharP();if(w)w.sair();T('O progresso ficou guardado. Abra o Criador de fichas para continuar.');return}
  if(a==='ant'){irPara(S.i-1);return}

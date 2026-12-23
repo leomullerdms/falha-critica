@@ -835,7 +835,7 @@ if(D.readyState==='complete')ini();else addEventListener('load',ini);
 // Fica no canto de baixo, por cima do site. No primeiro toque baixa o criador.js (Ficha do zero ou Assistência, passo a passo).
 // O criador.js define window.fcCriadorAbrir; se ele não carregar, o botão mostra um aviso.
 (()=>{
-const CFV='3';// versão do criador.js: troque quando mudar o criador.js
+const CFV='4';// versão do criador.js: troque quando mudar o criador.js
 const D=document;
 const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>';
 let fab=null;

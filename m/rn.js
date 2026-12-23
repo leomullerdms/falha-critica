@@ -94,7 +94,7 @@ const D=()=>ND;
 const nLoad=()=>{if(ND)return Promise.resolve(ND);if(NLD)return NLD;
  NLD=(async()=>{if(typeof DecompressionStream==='undefined')throw new Error('Este navegador é antigo demais. Atualize o navegador.');
   let b=typeof RN_Z==='string'&&RN_Z?RN_Z:'';
-  if(!b){const r=await fetch('rn.dat'+(window.RN_V?'?v='+window.RN_V:''));if(!r.ok)throw new Error('Não deu para baixar as regras. Confira a internet.');b=(await r.text()).trim()}
+  if(!b){const r=await fetch('rn.dat'+(window.RN_V?'?v='+window.RN_V:'')).catch(()=>({}));if(!r.ok)throw new Error('Não deu para baixar as regras. Confira a internet.');b=(await r.text()).trim()}
   const bin=Uint8Array.from(atob(b),ch=>ch.charCodeAt(0));
   ND=JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   ND.SP={};ND.sp.forEach(s=>{s={n:s[0],lv:s[1],my:s[2],cl:s[3],or:s[4]};ND.SP[s.n]=s});ND.spl=Object.values(ND.SP);

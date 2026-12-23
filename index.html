@@ -15009,7 +15009,7 @@ window.fcRollHist=k=>window.fcHist('mesa');
  const mk=()=>{const top=document.querySelector('.top');if(!top)return null;let b=document.getElementById('fcadv');if(b)return b;b=document.createElement('button');b.id='fcadv';b.type='button';b.hidden=true;b.innerHTML='<b></b>';
   b.addEventListener('click',()=>{const m=window.fcAdvGet?fcAdvGet():'n',nx=m==='n'?'v':m==='v'?'d':'n';if(window.fcAdvSet)fcAdvSet(nx);try{toast(nx==='n'?'Rolagem normal':nx==='v'?'Vantagem: a próxima rolagem usa 2 dados e fica com o maior':'Desvantagem: a próxima rolagem usa 2 dados e fica com o menor')}catch(e){}});
   const h=document.getElementById('fchb');if(h&&h.parentNode===top)top.insertBefore(b,h);else{const ref=document.getElementById('cfg');if(ref&&ref.parentNode===top)top.insertBefore(b,ref);else top.append(b)}paint(b);return b};
- const upd=()=>{const b=mk();if(!b)return;const on=!!sheetNow()&&!(typeof SYS!=='undefined'&&SYS==='vm');b.hidden=!on;if(!on&&window.fcAdvGet&&fcAdvGet()!=='n')fcAdvSet('n')};
+ const upd=()=>{const b=mk();if(!b)return;const on=!!sheetNow()&&!(typeof SYS!=='undefined'&&(SYS==='vm'||SYS==='fu'));b.hidden=!on;if(!on&&window.fcAdvGet&&fcAdvGet()!=='n')fcAdvSet('n')};
  document.addEventListener('fcadv',()=>{const b=document.getElementById('fcadv');if(b)paint(b)});
  const go=()=>{upd();const app=document.getElementById('app');if(app)new MutationObserver(upd).observe(app,{childList:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
@@ -15045,7 +15045,11 @@ function grab(app){
 const FPACT=/^[\s+\-−×✕▾▴›‹…⋯]*(adicionar|remover|rolar|escolher|apagar|trocar|abrir|fechar|ver\b|usar|gastar|descans|nov[oa]\b|limpar|editar|salvar|copiar|mais\b|menos\b|desfazer|marcar|desmarcar|aplicar|ativar|desativar|ligar|desligar|recuperar|passar|enviar|baixar|importar|exportar|compartilhar|entrar|sair|voltar|confirmar|cancelar|multiclasse|toque|mostrar|esconder|zerar|ajustar|atacar|lançar|conjurar|definir|selecionar|buscar|procurar|organizar|criar|pegar|comprar|vender|equipar|guardar|subir de|level|reiniciar|resetar)/i;
 function tidy(c){
  c.querySelectorAll('[data-fpx],script,style,template,dialog,.fcfoto,.fxv,.mais,.rwarn,[aria-hidden="true"]:not(.big):not([data-c])').forEach(e=>e.remove());
- c.querySelectorAll('.fxb,p.fd,details[data-fpdc]').forEach(e=>e.setAttribute('data-fpd',''));
+ // sem os textos completos, some só o texto: o nome (o título do bloco que abre) continua
+ c.querySelectorAll('.fxb,p.fd').forEach(e=>e.setAttribute('data-fpd',''));
+ c.querySelectorAll('details[data-fpdc]').forEach(e=>{const s=[...e.children].find(x=>x.tagName==='SUMMARY');if(!s||!s.textContent.trim()){e.setAttribute('data-fpd','');return}[...e.childNodes].forEach(x=>{if(x===s)return;if(x.nodeType===1)x.setAttribute('data-fpd','');else if(x.nodeType===3&&x.data.trim()){const n=document.createElement('span');n.setAttribute('data-fpd','');x.replaceWith(n);n.append(x)}})});
+ // bolinhas do Vampiro (Atributos, Habilidades, Disciplinas…) viram o número
+ c.querySelectorAll('.vdots').forEach(e=>{const n=document.createElement('span');n.className='bv';n.textContent=e.querySelectorAll('.vd.on').length;e.replaceWith(n)});
  // dicas de uso do app ("toque em…") não fazem sentido no papel
  c.querySelectorAll('.mut,small,p').forEach(e=>{if(c.contains(e)&&!e.querySelector('[data-c],b,input,select,textarea')&&/\b(toque|toc[a-z]*|clique|arraste)\b/i.test(e.textContent))e.remove()});
  // escolhas feitas continuam aparecendo; o resto dos botões some
@@ -15069,6 +15073,12 @@ function tidy(c){
  c.querySelectorAll('label').forEach(l=>{if(!l.textContent.trim()&&!l.querySelector('.cb,.v'))l.remove()});
  c.querySelectorAll('[style]').forEach(e=>{const s=e.style;['color','background','backgroundColor','backgroundImage','borderColor','boxShadow','position','top','left','right','bottom','width','height','maxHeight','overflow','font','fontFamily','fontSize'].forEach(p=>{s[p]=''})});
  c.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(a=>{if(/^(on|data-(?!c$|fpd$))|^(id|tabindex|title|aria-|role)/.test(a.name))e.removeAttribute(a.name)})});
+ // na tela o espaço entre um texto e outro vem do desenho; no papel ele precisa estar escrito
+ c.querySelectorAll('b,small,span,i,em,strong,label,summary').forEach(e=>{const p=e.previousSibling,n=e.nextSibling;if(!e.textContent)return;
+  if(p&&p.nodeType===3&&/\p{Ll}$/u.test(p.data)&&/^\p{Lu}/u.test(e.textContent))e.before(' ');
+  if(p&&p.nodeType===1&&p.tagName!=='BR'&&/[\p{L}\d)%]$/u.test(p.textContent)&&/^[\p{L}\d]/u.test(e.textContent))e.before(' ');
+  if(n&&n.nodeType===3&&/^\d+$/.test(e.textContent.trim())&&/^\p{L}{2,}/u.test(n.data))e.after(' ');
+  if(n&&n.nodeType===3&&/^\p{Lu}$/u.test(e.textContent.trim())&&/^\p{Ll}{3}/u.test(n.data))e.after(' ')});
  // caixas que ficaram sem conteúdo
  for(let k=0;k<3;k++)c.querySelectorAll('section,div').forEach(e=>{if(!e.textContent.trim()&&!e.querySelector('img,.v,.ta,.cb,.big,.tot'))e.remove()});
  return c.innerHTML}
@@ -15678,6 +15688,11 @@ const rup={
 const OE=k=>(OPD.el||{})[k]||k;
 const OSK=k=>{const s=OPD.sk.find(x=>x.id===k);return s?s.n:k};
 const ver=(v,lb)=>v?`<p><b>${lb} (+${v[0]} PE${v[1]?', exige '+E(v[1]):''}):</b> ${E(v[2])}</p>`:'';
+const OPB={op:'Livro básico',sah:'Sobrevivendo ao Horror',as:'Arquivos Secretos'};
+const opF={id:'bk',lb:'Livro',opts:()=>[['','Todos os livros']].concat(Object.entries(OPB)),t:(x,v)=>(x.src||'op')===v};
+const opS=x=>x.src&&OPB[x.src]?OPB[x.src]:'';
+const OPE=a=>[a.p&&{simples:'Simples',taticas:'Tática',pesadas:'Pesada'}[a.p],{cc:'corpo a corpo',disp:'disparo',fogo:'arma de fogo',arr:'arremesso'}[a.g],{leve:'leve','1m':'uma mão','2m':'duas mãos'}[a.e],a.al&&'alcance '+a.al.toLowerCase(),String(a.t||'').split('/').map(x=>({C:'corte',I:'impacto',P:'perfuração',B:'balístico',F:'fogo'}[x]||x)).join('/'),a.cat!=null&&'categoria '+(['0','I','II','III','IV'][a.cat]||a.cat)].filter(Boolean);
+const opSk=o=>{const L=[];if((o.sk||[]).length)L.push(o.sk.map(OSK).join(', '));if(o.skPairs)L.push(o.skPairs.map(p=>p.map(OSK).join(' e ')).join(' ou '));if(o.livre)L.push(L.length?'mais '+o.livre+' à escolha':o.livre+' à escolha (do mestre)');return L.join(', ')};
 const op={
  t:'Regras, classes e rituais',
  s:()=>`${OPD.classes.length} classes, ${OPD.origens.length} origens, ${OPD.ppar.length+OPD.pwg.length} poderes e ${OPD.rit.length} rituais`,
@@ -15687,17 +15702,17 @@ const op={
    ...OPD.sk.map(s=>({n:s.n,s:'Perícia · '+(OPD.atr.find(a=>a.id===s.a)||{}).ab,h:P(s.d)})),
    {n:'Condições',h:OPD.cond.map(c=>B(c.n,c.x)).join('')},
    {n:'Patentes',h:OPD.pat.map(p=>`<p><b>${E(p.n)}</b> · ${p.pp} PP · crédito ${E(p.cr)} · itens por categoria (I a IV): ${p.lim.join(', ')}</p>`).join('')}]],
-  ['cls','Classes',()=>OPD.classes.map(k=>({n:k.n,s:`PV ${k.pv[0]}+VIG (+${k.pv[1]}) · PE ${k.pe[0]}+PRE (+${k.pe[1]}) · SAN ${k.san[0]} (+${k.san[1]})`,k:[].concat(k.pw||[],k.tri||[]).map(x=>x.n).join(' '),
+  ['cls','Classes',()=>OPD.classes.map(k=>({n:k.n,src:k.src,s:`PV ${k.pv[0]}+VIG (+${k.pv[1]}) · PE ${k.pe[0]}+PRE (+${k.pe[1]}) · SAN ${k.san[0]} (+${k.san[1]})${opS(k)?' · '+opS(k):''}`,k:[].concat(k.pw||[],k.tri||[]).map(x=>x.n).join(' '),
    h:L('Proficiências',k.prof)+(k.hab||[]).map(x=>B(x[1]+' (NEX '+x[0]+'%)',x[2])).join('')+H5('Poderes de '+k.n)+(k.pw||[]).map(x=>B(x.n,x.d)).join('')+
-    (k.tri||[]).map(t=>H5('Trilha: '+t.n)+(t.h||[]).map(x=>B(x[1]+' (NEX '+x[0]+'%)',x[2])).join('')).join('')}))],
-  ['ori','Origens',()=>OPD.origens.map(o=>({n:o.n,s:'Perícias: '+(o.sk||[]).map(OSK).join(', '),h:B(o.p,o.d)}))],
-  ['pod','Poderes',()=>[].concat(OPD.pwg.map(p=>({n:p.n,c:'g',s:'Poder geral',h:P(p.d)})),OPD.ppar.map(p=>({n:p.n,c:'p',s:'Paranormal'+(p.el?' · '+OE(p.el):''),h:P(p.d)+B('Afinidade',p.af)}))),
-   [{id:'c',lb:'Tipo',opts:()=>[['','Todos'],['g','Gerais'],['p','Paranormais']],t:(x,v)=>x.c===v}]],
-  ['rit','Rituais',()=>OPD.rit.map(r=>({n:r.n,c:String(r.c),el:r.el,s:[ord(r.c)+' círculo',(r.el||[]).map(OE).join('/')].join(' · '),
+    (k.tri||[]).map(t=>H5('Trilha: '+t.n+(opS(t)?' ('+opS(t)+')':''))+(t.h||[]).map(x=>B(x[1]+' (NEX '+x[0]+'%)',x[2])).join('')).join('')})),[opF]],
+  ['ori','Origens',()=>OPD.origens.map(o=>({n:o.n,src:o.src,s:['Perícias: '+opSk(o),opS(o)].filter(Boolean).join(' · '),h:B(o.p,o.d)})),[opF]],
+  ['pod','Poderes',()=>[].concat(OPD.pwg.map(p=>({n:p.n,src:p.src,c:'g',s:['Poder geral',opS(p)].filter(Boolean).join(' · '),h:P(p.d)})),OPD.ppar.map(p=>({n:p.n,src:p.src,c:'p',s:['Paranormal',p.el&&OE(p.el),opS(p)].filter(Boolean).join(' · '),h:P(p.d)+B('Afinidade',p.af)}))),
+   [{id:'c',lb:'Tipo',opts:()=>[['','Todos'],['g','Gerais'],['p','Paranormais']],t:(x,v)=>x.c===v},opF]],
+  ['rit','Rituais',()=>OPD.rit.map(r=>({n:r.n,src:r.src,c:String(r.c),el:r.el,s:[ord(r.c)+' círculo',(r.el||[]).map(OE).join('/'),opS(r)].filter(Boolean).join(' · '),
    h:`<div class="ytcm"><span><small>Execução</small>${E(r.ex||'—')}</span><span><small>Alcance</small>${E(r.al||'—')}</span><span><small>Duração</small>${E(r.du||'—')}</span>${r.av&&r.av[0]?`<span><small>${E(r.av[0])}</small>${E(r.av[1])}</span>`:''}${r.re?`<span><small>Resistência</small>${E(r.re)}</span>`:''}</div>`+P(r.ef)+ver(r.dis,'Discente')+ver(r.ver,'Verdadeiro')})),
-   [{id:'c',lb:'Círculo',opts:()=>[['','Todos'],['1','1º'],['2','2º'],['3','3º'],['4','4º']],t:(x,v)=>x.c===v},{id:'el',lb:'Elemento',opts:()=>[['','Todos']].concat(Object.entries(OPD.el||{})),t:(x,v)=>(x.el||[]).includes(v)}]],
-  ['itn','Itens',()=>[].concat(OPD.armas.map(a=>({n:a.n,s:['Arma',a.d,a.cr].filter(Boolean).join(' · '),h:P(a.x)})),OPD.prot.map(a=>({n:a.n,s:'Proteção · +'+a.def+' Defesa',h:P(a.x)})),OPD.ger.map(a=>({n:a.n,s:a.g,h:P(a.x)})),
-   OPD.ams.map(a=>({n:a.n,s:'Item amaldiçoado · '+OE(a.el),h:P(a.x)})),OPD.mal.map(a=>({n:a.n,s:'Maldição · '+OE(a.el),h:P(a.x)})))]
+   [{id:'c',lb:'Círculo',opts:()=>[['','Todos'],['1','1º'],['2','2º'],['3','3º'],['4','4º']],t:(x,v)=>x.c===v},{id:'el',lb:'Elemento',opts:()=>[['','Todos']].concat(Object.entries(OPD.el||{})),t:(x,v)=>(x.el||[]).includes(v)},opF]],
+  ['itn','Itens',()=>[].concat(OPD.armas.map(a=>({n:a.n,src:a.src,s:['Arma',a.d,a.cr&&'crítico '+a.cr,...OPE(a),opS(a)].filter(Boolean).join(' · '),h:P(a.x)})),OPD.prot.map(a=>({n:a.n,src:a.src,s:['Proteção',a.def?'+'+a.def+' Defesa':'',opS(a)].filter(Boolean).join(' · '),h:P(a.x)})),OPD.ger.map(a=>({n:a.n,src:a.src,s:[a.g,opS(a)].filter(Boolean).join(' · '),h:P(a.x)})),
+   OPD.ams.map(a=>({n:a.n,src:a.src,s:['Item amaldiçoado',OE(a.el),opS(a)].filter(Boolean).join(' · '),h:P(a.x)})),OPD.mal.map(a=>({n:a.n,s:'Maldição · '+OE(a.el),h:P(a.x)}))),[opF]]
  ]};
 // ---------- Feiticeiros & Maldições ----------
 const FAPT={au:'Aura',bar:'Barreiras',cl:'Controle e Leitura',dom:'Domínio',er:'Energia Reversa',esp:'Especiais'};

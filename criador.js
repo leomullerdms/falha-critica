@@ -428,8 +428,10 @@ function MOD(cfg){
   if(r&&r.c&&r.c.id){c=r.c;PK=c.__pk||{};delete c.__pk;if(!db.some(x=>x.id===c.id))db.unshift(c);save();semAnim(()=>{try{W[cfg.id+'Home']()}catch(e){}});
    const b=await espera(()=>q(`#app [data-${cfg.x}="open"][data-id="${c.id}"]`)[0],5000);if(b)semAnim(()=>b.click());c=await espera(()=>{const x=cur();return x&&x.id===c.id?x:null},5000)}
   else{PK={};const antes=new Set(db.map(x=>x.id));semAnim(()=>{botaoNovo().click();if(cfg.aposNovo)cfg.aposNovo()});
-   // alguns sistemas mostram antes a tela de livros e regras: espera a pessoa terminar
-   c=await espera(()=>{const x=cur();return x&&!antes.has(x.id)?x:null},600000)}
+   // D&D pergunta antes a versão das regras: espera a pessoa escolher. Se ela fechar a janela e tocar em outra coisa, ou sair do sistema,
+   // o passo a passo desiste (senão ele abriria sozinho por cima da próxima ficha criada)
+   let fora=false;const ouve=e=>{if(e.isTrusted&&!(e.target.closest&&e.target.closest('.pgw,[role="dialog"]')))fora=true};D.addEventListener('click',ouve,true);
+   c=await espera(()=>{const x=cur();return x&&!antes.has(x.id)?x:fora||SYS!==cfg.id?'x':null},600000);D.removeEventListener('click',ouve,true);if(c==='x')c=null}
   if(!c){return}
   C=c;const i=db.indexOf(C);if(i>=0){db.splice(i,1);save()}
   aba('geral');await tick(30);

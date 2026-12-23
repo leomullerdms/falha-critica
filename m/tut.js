@@ -12,6 +12,7 @@ if((window.FC_ONLY&&!window.FC_ONLY.includes('opr'))||(Array.isArray(window.FC_N
 const TS={v:null};
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 window.tutHome=()=>{TS.v=null;render()};
+(window.FC_NIV=window.FC_NIV||{}).tut=()=>TS.v?1:0;
 window.tutBack=()=>{if(TS.v){const vd=document.querySelector('.tutv video');if(vd)vd.pause();trans(()=>{TS.v=null;render();window.scrollTo(0,0)},-1);return}if(typeof goHub==='function')goHub()};
 const seen=()=>{try{return JSON.parse(localStorage.getItem('fc_tut')||'[]')}catch(e){return []}};
 function render(){if(typeof SYS==='undefined'||SYS!=='tut')return;document.documentElement.classList.remove('cl','rup','op','hubm');

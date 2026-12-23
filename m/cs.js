@@ -205,7 +205,7 @@ const testLbl=(S,b)=>S.dd.tp==='pool'?b+(b===1?' dado':' dados'):S.dd.tp==='d100
 
 // ---------- estado da tela ----------
 // v: 'home' (lista de sistemas) · 'sys' (um sistema e suas fichas) · 'ed' (editor) · 'ficha'
-const V={los:new Set(),v:'home',sid:'',ed:null,eds:'bas',dirty:false,arm:false,c:null,tab:'ficha',pk:null,upd:{}};
+const V={los:new Set(),v:'home',sid:'',ed:null,eds:'bas',dirty:false,c:null,tab:'ficha',pk:null,upd:{}};
 const theme=on=>{const L=document.documentElement.classList;if(on){L.remove('hubm','cl','rup','op','fm','opr','dnd','ij','fu','rn')}L.toggle('csm',!!on)};
 const nav=(on,tabs)=>{const n=$$('#nav');if(!n)return;n.hidden=!on;n.classList.toggle('ynav',!!on);if(on){n.innerHTML=tabs.map(([k,l])=>`<button data-cs="tab" data-k="${k}" class="${V.tab===k?'on':''}">${E(l)}</button>`).join('');const b=n.querySelector('.on');if(b){const L=b.offsetLeft,W=b.offsetWidth;if(L<n.scrollLeft||L+W>n.scrollLeft+n.clientWidth)n.scrollLeft=Math.max(0,L-(n.clientWidth-W)/2)}}};
 const head=(t,bk)=>{const T=$$('#ttl');if(T)T.textContent=t;const b=$$('#bk');if(b){b.hidden=false;b.setAttribute('aria-label',bk||'Voltar')}};
@@ -223,9 +223,11 @@ window.csView=(c,keep)=>{SYS='cs';V.c=c;V.sid=c.csid;V.v='ficha';if(!keep)V.tab=
 window.csAbrir=id=>{const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===id);if(!c)return;if(!sysGet(c.csid)){toast('O sistema desta ficha não está mais neste aparelho. Baixe ou peça o sistema de novo para abrir.');return}csView(c);window.scrollTo(0,0)};
 window.csName=c=>{const S=c&&sysGet(c.csid);return S?S.n:'Sistema da comunidade'};
 const go=(fn,dir)=>{if(typeof trans==='function')trans(()=>{fn();window.scrollTo(0,0)},dir);else{fn();window.scrollTo(0,0)}};
+(window.FC_NIV=window.FC_NIV||{}).cs=()=>V.v==='home'?0:V.v==='ficha'||V.v==='ed'&&V.ed&&sysGet(V.ed.id)?2:1;
+(window.FC_SUJO=window.FC_SUJO||{}).cs={on:()=>typeof SYS!=='undefined'&&SYS==='cs'&&V.v==='ed'&&!!V.ed&&V.dirty,off:()=>{V.dirty=false}};
 window.csBack=()=>{
  if(V.pk){pkClose();return}
- if(V.v==='ed'){if(V.dirty&&!V.arm){V.arm=true;toast('Há mudanças sem salvar. Toque em voltar de novo para sair sem salvar.');setTimeout(()=>{V.arm=false},4000);return}V.arm=false;V.dirty=false;const id=V.ed.id;V.ed=null;go(()=>{V.v=sysGet(id)?'sys':'home';V.sid=id;render()},-1);return}
+ if(V.v==='ed'){if(V.dirty&&window.fcSair){fcSair('Este sistema tem mudanças que ainda não foram salvas.',()=>{V.dirty=false;csBack()},()=>{const b=document.querySelector('#app [data-cs="esave"]');if(b)b.click()});return}V.dirty=false;const id=V.ed.id;V.ed=null;go(()=>{V.v=sysGet(id)?'sys':'home';V.sid=id;render()},-1);return}
  if(V.v==='ficha'){const id=V.c&&V.c.csid;V.c=null;go(()=>{V.v='sys';V.sid=id;nav(false);render()},-1);return}
  if(V.v==='sys'){go(()=>{V.v='home';render()},-1);return}
  theme(false);if(typeof goHub==='function')goHub()};

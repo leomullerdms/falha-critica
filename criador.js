@@ -155,7 +155,10 @@ const st=D.createElement('style');st.id='cfcss';st.textContent=CSS;D.head.append
 // ---------- janela de escolha (botão flutuante) ----------
 let M=null;
 function mClose(){if(!M)return;const m=M;M=null;m.classList.remove('on');setTimeout(()=>m.remove(),180);D.documentElement.classList.remove('cfm-on')}
-function mShow(html){if(!M){M=D.createElement('div');M.id='cfm';D.body.appendChild(M);requestAnimationFrame(()=>M&&M.classList.add('on'));
+function mShow(html){if(!M){M=D.createElement('div');M.id='cfm';
+  // botão voltar do celular: volta uma tela desta janela (a mesma seta "Voltar" dela) e só depois fecha
+  const bk=()=>M&&M.querySelector('.cfm-bk');M.fcNiv=()=>M?(bk()?(bk().dataset.cfm==='ini'?2:3):1):0;M.fcVolta=()=>{if(bk())bk().click();else mClose()};
+  D.body.appendChild(M);requestAnimationFrame(()=>M&&M.classList.add('on'));
   M.addEventListener('click',mClick)}
  M.innerHTML=`<div class="cfm-c" role="dialog" aria-modal="true" aria-labelledby="cfmt"><button type="button" class="cfm-x" data-cfm="x" aria-label="Fechar">${IC.x}</button>${html}</div>`;
  const f=M.querySelector('.cfm-op,.cfm-sy,.go');if(f)try{f.focus({preventScroll:true})}catch(e){}}
@@ -191,7 +194,11 @@ const rTirar=id=>{try{localStorage.removeItem(RK(id))}catch(e){}};
 let P=null,S=null;// P: elemento; S: {id, w: definição do sistema, i: passo atual, vis: passos já vistos}
 function wzStart(id,cont){const w=WZ[id];if(!w)return;const r=cont?rLer(id):null;if(!cont)rTirar(id);
  w.start(r,()=>{S={id,w,i:r?Math.min(r.i||0,w.passos().length-1):0,vis:new Set(r&&r.vis||[0])};abrirP();render(true)})}
-function abrirP(){if(!P){P=D.createElement('div');P.id='cfw';D.body.appendChild(P);requestAnimationFrame(()=>P&&P.classList.add('on'));
+function fechaX(){guardar();const w=S&&S.w;fecharP();if(w)w.sair();T('O progresso ficou guardado. Abra o Criador de fichas para continuar.')}
+function abrirP(){if(!P){P=D.createElement('div');P.id='cfw';
+  // botão voltar do celular: volta um passo; no primeiro, fecha guardando o progresso
+  P.fcNiv=()=>S?1+S.i:0;P.fcVolta=()=>{if(!S)return;if(S.i>0)irPara(S.i-1);else fechaX()};
+  D.body.appendChild(P);requestAnimationFrame(()=>P&&P.classList.add('on'));
   P.addEventListener('click',pClick);
   // a ficha guarda o personagem em "cur": antes de qualquer toque, o personagem do passo a passo volta a ser o atual
   ['pointerdown','click','input','change','keydown'].forEach(t=>P.addEventListener(t,()=>{if(S)S.w.ativar()},true));
@@ -221,7 +228,7 @@ function pClick(e){const b=e.target.closest('[data-cfw]');
  if(!b){// toques nas caixas da ficha (escolhas, poderes...): a ficha atualiza os dados; depois o passo é redesenhado
   if(e.target.closest('button,[role="button"],.chip,input[type="checkbox"],select'))W.fcCfRender();return}
  const a=b.dataset.cfw;
- if(a==='x'){guardar();const id=S&&S.id,w=S&&S.w;fecharP();if(w)w.sair();T('O progresso ficou guardado. Abra o Criador de fichas para continuar.');return}
+ if(a==='x'){fechaX();return}
  if(a==='ant'){irPara(S.i-1);return}
  if(a==='prox'){irPara(S.i+1);return}
  if(a.startsWith('go:')){irPara(+a.slice(3));return}

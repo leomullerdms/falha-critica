@@ -2235,7 +2235,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'c0f8f14196',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'28d2af0350',ij:'4832b74dbb',op:'768e3ebd46',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'d57f679bab',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'28d2af0350',ij:'4832b74dbb',op:'768e3ebd46',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -5687,17 +5687,17 @@ bkInit();bkPersist();bkSnap(false,'abertura');
 // Transições do app: telas e abas deslizam de lado; pop-ups sobem de baixo e descem ao fechar.
 // Tudo é ignorado quando o aparelho pede movimento reduzido.
 const MOV_RED=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-let TRN=0;
+let TRN=0,TRF=0;// TRF: troca em andamento, a tela nova ainda não entrou
 const TR_SIS={a:130,b:240,d:28},TR_ABA={a:90,b:200,d:20};
 // troca o conteúdo de #app: o atual sai para um lado e o novo entra pelo outro (dir 1 = avançar, -1 = voltar).
 // Se vier outro toque no meio, vale o último.
 function trans(fn,dir,o){
  o=o||TR_SIS;const a=document.getElementById('app'),H=document.documentElement;
  if(!a||!a.animate||MOV_RED()){fn();return}
- const id=++TRN;try{a.getAnimations().forEach(x=>x.cancel())}catch(e){}
+ const id=++TRN;TRF=id;try{a.getAnimations().forEach(x=>x.cancel())}catch(e){}
  H.classList.add('trn');let done=false,ex=null;
  const fim=()=>{if(TRN===id)H.classList.remove('trn')};
- const go=()=>{if(done||TRN!==id)return;done=true;
+ const go=()=>{if(done||TRN!==id)return;done=true;TRF=0;
   try{fn();window.scrollTo(0,0)}catch(e){fim();throw e}
   const n=a.animate([{opacity:0,transform:`translateX(${o.d*dir}px)`},{opacity:1,transform:'none'}],{duration:o.b,easing:'cubic-bezier(.2,.8,.2,1)'});
   if(ex)ex.cancel();n.onfinish=fim;n.oncancel=fim;setTimeout(fim,o.b+260)};
@@ -7408,8 +7408,10 @@ const app=()=>document.getElementById('app');
 window.hbHome=keep=>{if(!keep){HS.v='list';HS.e=null;HS.ss=''}render()};
 // abre um homebrew direto (a publicação da própria pessoa, na Comunidade)
 window.hbAbrir=id=>{const h=get(id);if(!h)return;FCM.go(h.sis,()=>{HS.ss=h.sis;HS.q='';HS.dirty=false;HS.fxp=false;HS.e=h.k==='ficha'?h:JSON.parse(JSON.stringify(h));HS.v=h.k==='ficha'?'fv':'ed';render();window.scrollTo(0,0)})};
-window.hbBack=()=>{if(HS.v==='ed'&&HS.dirty&&!HS.arm){HS.arm=true;toast('Há mudanças sem salvar. Toque em voltar de novo para sair sem salvar.');setTimeout(()=>{HS.arm=false},4000);return}
- HS.arm=false;if(HS.v==='list'){if(typeof goHub==='function')goHub();return}
+(window.FC_NIV=window.FC_NIV||{}).hb=()=>HS.v==='list'?0:HS.v==='new2'||(HS.v==='ed'||HS.v==='fv')&&HS.ss?2:1;
+(window.FC_SUJO=window.FC_SUJO||{}).hb={on:()=>typeof SYS!=='undefined'&&SYS==='hb'&&HS.v==='ed'&&HS.dirty,off:()=>{HS.dirty=false}};
+window.hbBack=()=>{if(HS.v==='ed'&&HS.dirty){fcSair('Este homebrew tem mudanças que ainda não foram salvas.',()=>{HS.dirty=false;hbBack()},()=>{const b=document.querySelector('#app [data-hbu="save"]');if(b)b.click();setTimeout(()=>{if(HS.v==='ed'&&!HS.dirty)hbBack()},60)});return}
+ if(HS.v==='list'){if(typeof goHub==='function')goHub();return}
  const back=HS.v==='ed'||HS.v==='fv'?(HS.ss?'sys':'list'):HS.v==='new2'?'new1':HS.v==='sys'?'list':'list';
  trans(()=>{HS.v=back;if(back!=='ed')HS.e=null;HS.dirty=false;render();window.scrollTo(0,0)},-1)};
 const ICON={regra:'§',ori:'⌂',pod:'✦',rit:'✺',item:'⚔',cri:'☠',ficha:'☰',cls:'♛',tri:'⟡',raca:'❖'};
@@ -7888,6 +7890,7 @@ FCP.pubH=(uid,p,posts,o={})=>{p=p||{};const dl=(posts||[]).reduce((a,x)=>a+(x.dl
 // ---------- meu perfil ----------
 const PS={p:null,st:'',err:'',nk:'',chk:'',busy:false,posts:null,view:'edit'};
 window.perfilHome=()=>{PS.view='edit';const u=me();PS._u=u?u.uid:'';render();loadMe()};
+(window.FC_NIV=window.FC_NIV||{}).perfil=()=>PS.view==='pub'?1:0;
 window.perfilBack=()=>{if(PS.view==='pub'){PS.view='edit';render();window.scrollTo(0,0);return}if(typeof goHub==='function')goHub()};
 async function loadMe(force){const u=me();if(!u){render();return}if(PS.p&&PS.uid===u.uid&&!force){render();return}PS.st='load';render();
  try{const a=await api();const [p,posts]=await Promise.all([a.perfilGet(u.uid),a.commMine(u.uid).catch(()=>[])]);PS.uid=u.uid;
@@ -7995,7 +7998,12 @@ async function load(tab,force){if(!force&&CS.data[tab])return;CS.st[tab]='load';
 const filt=L=>L.filter(x=>(!CS.rv||x.rv)&&sysOn().includes(x.sis)&&(!CS.fs||x.sis===CS.fs)&&(!CS.fk||x.k===CS.fk)&&(!CS.q||N(x.n+' '+x.d+' '+au(x)).includes(N(CS.q))));
 // ---------- telas ----------
 window.comHome=()=>{CS.v='list';CS.det=null;CS.pub=null;render();load(CS.tab)};
-window.comBack=()=>{if(CS.v==='prof'){trans(()=>{CS.v=CS.det?'det':'list';render();window.scrollTo(0,0)},-1);return}if(CS.from==='hb'&&CS.v==='pub'){CS.from='';CS.v='list';CS.pub=null;trans(()=>{SYS='hb';hbHome(true);window.scrollTo(0,0)},-1);return}if(CS.v==='list'){if(typeof goHub==='function')goHub();return}trans(()=>{CS.v='list';CS.det=null;CS.pub=null;render();window.scrollTo(0,0)},-1)};
+(window.FC_NIV=window.FC_NIV||{}).com=()=>CS.v==='list'?0:CS.v==='prof'&&CS.det?2:1;
+// nome ou descrição mudados na tela "Compartilhar" e ainda não publicados
+const pubSujo=()=>{const P=CS.pub,n=document.getElementById('cmn'),d=document.getElementById('cmd');return !!(typeof SYS!=='undefined'&&SYS==='com'&&CS.v==='pub'&&P&&P.sel&&n&&d&&!CS.busy&&(n.value.trim()!==String(P.n||'').trim()||d.value.trim()!==String(P.d||'').trim()))};
+(window.FC_SUJO=window.FC_SUJO||{}).com={on:pubSujo,off:()=>{CS.pub=null}};
+window.comBack=()=>{if(pubSujo()){fcSair('O que você escreveu aqui ainda não foi publicado.',()=>{CS.pub=null;comBack()});return}
+ if(CS.v==='prof'){trans(()=>{CS.v=CS.det?'det':'list';render();window.scrollTo(0,0)},-1);return}if(CS.from==='hb'&&CS.v==='pub'){CS.from='';CS.v='list';CS.pub=null;trans(()=>{SYS='hb';hbHome(true);window.scrollTo(0,0)},-1);return}if(CS.v==='list'){if(typeof goHub==='function')goHub();return}trans(()=>{CS.v='list';CS.det=null;CS.pub=null;render();window.scrollTo(0,0)},-1)};
 function render(){if(typeof SYS==='undefined'||SYS!=='com')return;document.documentElement.classList.remove('cl','rup','op','hubm');
  const T=document.getElementById('ttl');if(T)T.textContent=CS.v==='prof'?'Perfil':CS.v==='det'&&CS.det?CS.det.n:CS.v==='pub'?'Compartilhar':'Comunidade';if(T&&CS.v==='list'){const _b=document.createElement('span');_b.className='fcbeta';_b.textContent='Beta';T.append(_b)}
  const bk=document.getElementById('bk');if(bk)bk.hidden=false;const nav=document.getElementById('nav');if(nav)nav.hidden=true;
@@ -8365,6 +8373,7 @@ window.chatShareTo=t=>{ST.share=String(t||'').slice(0,MAXD);stop('dm');ST.dm=nul
 window.chatOpenGrp=gid=>{ST.pendG=gid;if(typeof openSys==='function')openSys('chat')};
 // publica a chave deste aparelho (a aba Mesas chama ao entrar numa mesa, para o grupo já poder cifrar para você)
 window.fcChatKey=async()=>{const u=me();if(!u||!online()||!SUB)return;try{const a=await api();await publishKey(a,u.uid)}catch(e){}};
+(window.FC_NIV=window.FC_NIV||{}).chat=()=>ST.v==='prof'?(ST.prof&&ST.prof.from==='dm'&&ST.dm?2:1):ST.v==='dm'?1:0;
 window.chatBack=()=>{if(ST.v==='prof'){const f=ST.prof&&ST.prof.from||'pub';ST.prof=null;ST.v=f==='dm'&&!ST.dm?'dms':f;trans(()=>{render();start()},-1);return}
  if(ST.v==='dm'){stop('dm');ST.dm=null;ST.v='dms';trans(()=>{render();start()},-1);return}stopAll();if(typeof goHub==='function')goHub()};
 const onChat=()=>typeof SYS!=='undefined'&&SYS==='chat';
@@ -8792,7 +8801,12 @@ async function grp(m){const u=me();if(!m||m.st!=='ok'||!isIn(m,u&&u.uid))return;
 window.mesaHome=()=>{MS.v='list';MS.id=null;MS.cur=null;MS.f=null;render();load(MS.tab,true)};
 window.mesaOpen=id=>{const go=()=>{MS.v='det';MS.id=id;MS.cur=null;render();watch(id)};if(typeof SYS!=='undefined'&&SYS==='mesa'){trans(go,1);return}
  if(typeof openSys!=='function')return;MS.pendOpen=id;openSys('mesa')};
-window.mesaBack=()=>{if(MS.v==='form'&&MS.f&&MS.f.id){MS.f=null;MS.v='det';trans(()=>{render();watch(MS.id)},-1);return}
+(window.FC_NIV=window.FC_NIV||{}).mesa=()=>MS.v==='list'?0:MS.v==='form'&&MS.f&&MS.f.id?2:1;
+// anúncio com algo mudado e ainda não publicado
+const formSujo=()=>{if(MS.v!=='form'||!MS.f||MS.busy||!onMesa())return false;readForm();return JSON.stringify(MS.f)!==MS.f0};
+(window.FC_SUJO=window.FC_SUJO||{}).mesa={on:formSujo,off:()=>{MS.f0=JSON.stringify(MS.f)}};
+window.mesaBack=()=>{if(formSujo()){fcSair('O anúncio da mesa ainda não foi '+(MS.f.id?'salvo.':'publicado.'),()=>{MS.f0=JSON.stringify(MS.f);mesaBack()});return}
+ if(MS.v==='form'&&MS.f&&MS.f.id){MS.f=null;MS.v='det';trans(()=>{render();watch(MS.id)},-1);return}
  if(MS.v!=='list'){unwatch();MS.v='list';MS.id=null;MS.cur=null;MS.f=null;trans(()=>{render();window.scrollTo(0,0);load(MS.tab,true)},-1);return}if(typeof goHub==='function')goHub()};
 function render(){if(!onMesa())return;if(MS.pendOpen){const id=MS.pendOpen;MS.pendOpen=null;MS.v='det';MS.id=id;MS.cur=null;watch(id)}
  document.documentElement.classList.remove('cl','rup','op','hubm');
@@ -8930,8 +8944,8 @@ document.addEventListener('click',async e=>{if(!onMesa())return;const b=e.target
  if(a==='fs'||a==='fk'){MS[a]=MS[a]===b.dataset.v?'':b.dataset.v;if(a==='fs'&&!b.dataset.v)MS.fs='';render();return}
  if(a==='retry'){load(MS.tab,true);return}
  if(a==='open'){mesaOpen(b.dataset.id);return}
- if(a==='new'){if(!await gate())return;MS.f=blank();MS.f.a18=has18();MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1);return}
- if(a==='edit'&&m){MS.f={id:m.id,gm:m.ms===(me()||{}).uid,sis:m.sis,so:m.so||'',dias:(m.dias||[]).slice(),hi:m.hi,hf:m.hf,fq:m.fq,on:m.on||'',vg:m.vg,n:m.n||'',d:m.d||'',ob:m.ob||''};unwatch();MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1);return}
+ if(a==='new'){if(!await gate())return;MS.f=blank();MS.f.a18=has18();MS.f0=JSON.stringify(MS.f);MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1);return}
+ if(a==='edit'&&m){MS.f={id:m.id,gm:m.ms===(me()||{}).uid,sis:m.sis,so:m.so||'',dias:(m.dias||[]).slice(),hi:m.hi,hf:m.hf,fq:m.fq,on:m.on||'',vg:m.vg,n:m.n||'',d:m.d||'',ob:m.ob||''};MS.f0=JSON.stringify(MS.f);unwatch();MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1);return}
  if(MS.v==='form'&&MS.f){const f=MS.f;readForm();
   if(a==='fcr'){f.cr=b.dataset.v;render();return}if(a==='fsis'){f.sis=b.dataset.v;render();return}if(a==='ffq'){f.fq=b.dataset.v;render();return}
   if(a==='fdia'){const i=+b.dataset.v;f.dias=f.dias.includes(i)?f.dias.filter(x=>x!==i):f.dias.concat(i);render();return}
@@ -9129,7 +9143,7 @@ function keep(use){const o=RR&&RR.got;if(!o||!window.fcHB)return;const src='sh:'
  closeM();toast(n?'Guardado nos Homebrews, em '+SN[o.sis]:'Isso já está nos seus Homebrews');
  try{if(typeof SYS!=='undefined'&&SYS==='hb'&&window.hbHome)hbHome(true)}catch(e){}}
 // link direto: …#receber=XXXXXXXXXXXX
-const deep=()=>{const m=String(location.hash||'').match(/^#receber=([A-Za-z0-9-]{12,16})/i);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}shareRecv(m[1])};
+const deep=()=>{const m=String(location.hash||'').match(/^#receber=([A-Za-z0-9-]{12,16})/i);if(!m)return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}shareRecv(m[1])};
 setTimeout(deep,800);addEventListener('hashchange',deep);
 const st=document.createElement('style');st.textContent=`.shcode{font:800 30px/1.1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-align:center;padding:16px 8px;margin:10px 0;border:2px dashed var(--line);border-radius:14px;user-select:all;word-break:break-all}
 .shn{text-align:center}.shp{width:100%;margin-bottom:10px}.shm{margin-top:10px}.shpv{margin-top:10px}#shin{font:700 20px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase}`;document.head.append(st);
@@ -9215,6 +9229,7 @@ async function load(force){if(sisView()){if(!sisHas())await sisSync().catch(()=>
  catch(e){AS.err.g=String(e&&e.message)==='local'?'local':errTx(e)}AS.busy=false;paint()}
 // ---------- telas ----------
 window.admHome=()=>{AS.det=null;AS.au=null;AS.sd=null;render();load()};
+(window.FC_NIV=window.FC_NIV||{}).adm=()=>AS.sd&&!sisView()?1:(AS.det?1:0)+(AS.au?1:0);
 window.admBack=()=>{if(AS.sd&&!sisView()){trans(()=>{AS.sd=null;render();window.scrollTo(0,0)},-1);return}if(AS.det&&AS.au){trans(()=>{AS.det=null;render();window.scrollTo(0,0)},-1);return}if(AS.au){trans(()=>{AS.au=null;AS.bf=null;render();window.scrollTo(0,0)},-1);return}if(AS.det){trans(()=>{AS.det=null;render();window.scrollTo(0,0)},-1);return}if(typeof goHub==='function')goHub()};
 function render(){if(typeof SYS==='undefined'||SYS!=='adm')return;document.documentElement.classList.remove('cl','rup','op','hubm');
  const sv=sisView(),T=document.getElementById('ttl');if(T)T.textContent=sv?'Dados do sistema':AS.sd?sysNm(AS.sd):AS.det?'Publicação':AS.au?'Autor':'Administração';
@@ -9473,6 +9488,8 @@ document.head.append(st);
 // Dados em campanha.qd = [{id,n,u,vp:{x,y,z},it:[...]}], salvos junto com a campanha (gmBoard.save()).
 // Item: {id,t:'note'|'text'|'rect'|'ell'|'line'|'pen'|'img',x,y,w,h,c,tx,fs,p:[[x,y]...],ar,src}
 // Quadros apagados ficam em campanha.qdel (ids) para não voltarem pela sincronização entre aparelhos.
+// Cada item guarda a hora da última mudança (m) e os itens apagados ficam em quadro.del ({id:hora}): assim o que foi
+// desenhado em dois aparelhos se junta. A hora do quadro (u) só anda quando algo muda; olhar ou mover a câmera não conta.
 (()=>{
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const G=()=>window.gmBoard;
@@ -9495,25 +9512,42 @@ const TOOLS=[['sel','Selecionar','<path d="M6 3l13 8-6 1.5L10 19z" fill="current
  ['img','Imagem','<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>']];
 const ic=(p,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${p}</svg>`;
 const Q={c:null,b:null,tool:'sel',sel:null,ed:null,hist:[],fut:[],ptr:new Map(),drag:null,col:{note:NOTE[0],ink:INK[0]}};
-const boards=c=>(c.qd=c.qd||[]);
-const save=()=>{if(Q.b)Q.b.u=Date.now();if(G())G().save()};
-const snap=()=>{Q.hist.push(JSON.stringify(Q.b.it));if(Q.hist.length>60)Q.hist.shift();Q.fut=[]};
+const boards=c=>Array.isArray(c.qd)?c.qd:[];
+const sig=o=>{const r=Object.assign({},o);delete r.m;return JSON.stringify(r)};
+// como o quadro estava na última gravação: nome, ordem e cada item, para saber o que mudou de verdade
+const base=b=>({n:b.n||'',o:b.it.map(o=>o.id).join(),i:new Map(b.it.map(o=>[o.id,{s:sig(o),m:+o.m||0}]))});
+const marca=()=>{const b=Q.b,v=Q.sg;if(!b||!v)return;const t=Math.max(Date.now(),(+b.u||0)+1),has=new Set();let ch=(b.n||'')!==v.n||b.it.map(o=>o.id).join()!==v.o;
+ b.it.forEach(o=>{has.add(o.id);const a=v.i.get(o.id);if(a&&a.s===sig(o)){if(a.m)o.m=a.m;return}o.m=t;ch=true;if(b.del)delete b.del[o.id]});
+ v.i.forEach((a,id)=>{if(!has.has(id))(b.del=b.del||{})[id]=t});
+ if(!ch)return;b.u=t;poda(b);Q.sg=base(b)};
+const poda=b=>{const k=Object.keys(b.del||{});if(k.length>300)k.sort((x,y)=>b.del[x]-b.del[y]).slice(0,k.length-300).forEach(i=>delete b.del[i])};
+const save=()=>{marca();if(G())G().save()};
+const snap=()=>{Q.pf=Q.fut;Q.hist.push(JSON.stringify(Q.b.it));if(Q.hist.length>60)Q.hist.shift();Q.fut=[]};
+// o gesto não mudou nada (só tocou no item): Desfazer e Refazer ficam como estavam
+const unsnap=()=>{const h=Q.hist.pop();Q.fut=Q.pf||[];return h};
 const byId=id=>Q.b.it.find(x=>x.id===id);
 const TXT=['note','text','rect','ell'],RSZ=['note','text','rect','ell','img'];
 // ---------- sincronização entre aparelhos ----------
-// cada quadro fica com a versão mais nova (u); o quadro aberto e em uso neste aparelho não é trocado no meio de um gesto
+// os itens dos dois lados se somam: de cada item fica a versão mais nova (m) e saem os apagados. O quadro aberto e em uso
+// neste aparelho não é trocado no meio de um gesto. Itens sem hora (feitos antes disso) seguem o quadro mais novo (u)
+const junta=(a,r)=>{const ua=+a.u||0,ur=+r.u||0;if(ua===ur)return a;const nv=ur>ua?r:a,ve=ur>ua?a:r;const del=Object.assign({},ve.del);Object.keys(nv.del||{}).forEach(i=>{del[i]=Math.max(+del[i]||0,+nv.del[i]||0)});
+ poda({del});
+ const J=x=>Array.isArray(x.it)?x.it:[],vi=new Map(J(ve).map(o=>[o.id,o])),seen=new Set(),it=[];let mudou=Object.keys(del).some(i=>del[i]!==(nv.del||{})[i]);
+ J(nv).forEach(o=>{seen.add(o.id);const p=vi.get(o.id),w=p&&(+p.m||0)>(+o.m||0)?p:o;if((+del[o.id]||0)>(+w.m||0)){mudou=true;return}if(w!==o)mudou=true;it.push(w)});
+ J(ve).forEach(o=>{if(seen.has(o.id)||!o.m||(+del[o.id]||0)>=+o.m)return;mudou=true;it.push(o)});
+ const b=JSON.parse(JSON.stringify(Object.assign({},nv,{it})));if(a.vp)b.vp=a.vp;if(Object.keys(del).length)b.del=del;if(mudou)b.u=Math.max(ua,ur)+1;return b};
 window.qdMerge=(c,rc)=>{const L=Array.isArray(c.qd)?c.qd:[],R=Array.isArray(rc&&rc.qd)?rc.qd:[];
  const del=[...new Set([...(c.qdel||[]),...((rc&&rc.qdel)||[])])].slice(-200);const dl=new Set(del);
  const busy=Q.b&&(Q.drag||Q.ed)?Q.b.id:null;const out=[],seen=new Set();let ch=false;
  L.forEach(b=>{if(!b||!b.id||dl.has(b.id)){ch=true;return}const r=R.find(x=>x&&x.id===b.id);seen.add(b.id);
-  if(r&&b.id!==busy&&(+r.u||0)>(+b.u||0)){out.push(JSON.parse(JSON.stringify(r)));ch=true}else out.push(b)});
+  const n=r&&b.id!==busy?junta(b,r):b;if(n!==b&&(+n.u||0)!==(+b.u||0))ch=true;out.push(n!==b&&(+n.u||0)===(+b.u||0)?b:n)});
  R.forEach(r=>{if(!r||!r.id||seen.has(r.id)||dl.has(r.id))return;out.push(JSON.parse(JSON.stringify(r)));ch=true});
  if(del.length&&JSON.stringify(del)!==JSON.stringify(c.qdel||[]))ch=true;
  return {qd:out,qdel:del,ch}};
 // depois de chegar uma versão de outro aparelho: o quadro aberto passa a apontar para os dados novos
 window.qdRemote=()=>{if(!Q.b||!document.getElementById('qdov'))return;const c=(G()&&G().camp())||Q.c;if(!c)return;Q.c=c;
  const nb=boards(c).find(x=>x.id===Q.b.id);if(!nb){Q.b=null;const ov=document.getElementById('qdov');if(ov)ov.remove();document.body.style.overflow='';toast('Este quadro foi apagado em outro aparelho');return}
- if(nb!==Q.b){Q.b=nb;nb.vp=nb.vp||{x:0,y:0,z:1};Q.hist=[];Q.fut=[];if(Q.sel&&!byId(Q.sel))Q.sel=null;const n=document.querySelector('#qdov .qdname');if(n)n.textContent=nb.n||'Quadro';draw()}};
+ if(nb!==Q.b){Q.b=nb;Q.sg=base(nb);nb.vp=nb.vp||{x:0,y:0,z:1};Q.hist=[];Q.fut=[];if(Q.sel&&!byId(Q.sel))Q.sel=null;const n=document.querySelector('#qdov .qdname');if(n)n.textContent=nb.n||'Quadro';draw()}};
 // ---------- aba na campanha ----------
 const bbox=it=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;it.forEach(o=>{const b=box(o);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])});return it.length?[x0,y0,x1-x0,y1-y0]:[0,0,800,500]};
 const box=o=>{if(o.t==='pen'||o.t==='line'){const xs=o.p.map(p=>p[0]+o.x),ys=o.p.map(p=>p[1]+o.y);const a=Math.min(...xs),b=Math.min(...ys);return [a,b,Math.max(...xs)-a||1,Math.max(...ys)-b||1]}return [o.x,o.y,o.w,o.h]};
@@ -9523,7 +9557,7 @@ window.qdTab=c=>{const L=boards(c),host=G()&&G().host(c);
  ${L.length?`<div class="qdgrid">${L.map(card).join('')}</div>`:'<p class="mut qdempty">Nenhum quadro ainda.</p>'}
  ${host||!L.length?`<div class="bkbt"><button type="button" class="btn r" data-qd="new">+ Novo quadro</button></div>`:''}</div>`};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-qd]'):null;if(!b||typeof SYS==='undefined'||SYS!=='gm')return;const a=b.dataset.qd,c=G()&&G().camp();if(!c)return;
- if(a==='new'){const n='Quadro '+(boards(c).length+1);const bd={id:uid(),n,u:Date.now(),vp:{x:40,y:80,z:1},it:[{id:uid(),t:'note',x:40,y:40,w:200,h:150,c:NOTE[0],tx:'Toque duas vezes para escrever'}]};boards(c).push(bd);save();openB(c,bd);return}
+ if(a==='new'){const n='Quadro '+(boards(c).length+1);const bd={id:uid(),n,u:Date.now(),vp:{x:40,y:80,z:1},it:[{id:uid(),t:'note',x:40,y:40,w:200,h:150,c:NOTE[0],tx:'Toque duas vezes para escrever'}]};c.qd=boards(c).concat([bd]);save();openB(c,bd);return}
  if(a==='open'){const bd=boards(c).find(x=>x.id===b.dataset.id);if(bd)openB(c,bd)}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.matches&&t.matches('.qdcard')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 // ---------- desenho ----------
@@ -9547,8 +9581,12 @@ const selSvg=o=>{const b=box(o),z=Q.b.vp.z,tc=COARSE(),h=(tc?10:7)/z,hit=(tc?24:
  return r+hd('nw',x0,y0)+hd('ne',x1,y0)+hd('sw',x0,y1)+hd('se',x1,y1)};
 const markers=()=>[...new Set(INK.concat(Q.b.it.filter(o=>o.t==='line').map(o=>o.c)))].map(c=>`<marker id="qdar-${c.slice(1)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('');
 // ---------- tela cheia ----------
-function openB(c,bd){try{ACC=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#c0392b'}catch(e){}Q.c=c;Q.b=bd;Q.sel=null;Q.ed=null;Q.drag=null;Q.ptr.clear();Q.hist=[];Q.fut=[];Q.tool='sel';bd.vp=bd.vp||{x:0,y:0,z:1};
- let ov=document.getElementById('qdov');if(ov)ov.remove();ov=document.createElement('div');ov.id='qdov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Quadro '+(bd.n||''));
+function openB(c,bd){try{ACC=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#c0392b'}catch(e){}Q.c=c;Q.b=bd;Q.sg=base(bd);Q.sel=null;Q.ed=null;Q.drag=null;Q.ptr.clear();Q.hist=[];Q.fut=[];Q.tool='sel';bd.vp=bd.vp||{x:0,y:0,z:1};
+ let ov=document.getElementById('qdov');if(ov)ov.remove();ov=document.createElement('div');ov.id='qdov';ov.setAttribute('role','dialog');
+ // botão voltar do celular: termina o texto e fecha o menu antes de sair do quadro
+ ov.fcNiv=()=>1+(Q.ed?1:0)+((document.getElementById('qdmn')||{}).innerHTML?1:0);
+ ov.fcVolta=()=>{const m=document.getElementById('qdmn'),t=document.querySelector('#qdedit textarea');if(m&&m.innerHTML)m.innerHTML='';else if(Q.ed&&t)t.blur();else close()};
+ ov.setAttribute('aria-label','Quadro '+(bd.n||''));
  ov.innerHTML=`<div class="qdtop"><button type="button" class="qdb" data-q="close" aria-label="Fechar o quadro">${ic('<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')}</button><button type="button" class="qdname" data-q="ren" title="Renomear">${E(bd.n||'Quadro')}</button><span class="qdsp"></span><div class="qdzoom"><button type="button" class="qdb" data-q="zout" aria-label="Afastar">−</button><button type="button" class="qdzv" data-q="fit" title="Ver tudo">100%</button><button type="button" class="qdb" data-q="zin" aria-label="Aproximar">+</button></div>
   <button type="button" class="qdb" data-q="undo" aria-label="Desfazer">${ic('<path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/>')}</button><button type="button" class="qdb" data-q="redo" aria-label="Refazer">${ic('<path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/>')}</button>
   <button type="button" class="qdb" data-q="menu" aria-label="Mais opções">${ic('<circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/>')}</button></div>
@@ -9578,7 +9616,9 @@ function draw(){const w=document.getElementById('qdw');if(!w||!Q.b)return;
  lastZ=Q.b.vp.z;paint();view();
  document.querySelectorAll('#qdov .qdt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===Q.tool));
  const ud=document.querySelector('#qdov [data-q=undo]'),rd=document.querySelector('#qdov [data-q=redo]');if(ud)ud.disabled=!Q.hist.length;if(rd)rd.disabled=!Q.fut.length;
- document.getElementById('qdst').dataset.tool=Q.tool}
+ document.getElementById('qdst').dataset.tool=Q.tool;
+ // o botão tocado sumiu da tela (ex.: Apagar): devolve o teclado ao quadro, para os atalhos continuarem valendo
+ if(document.activeElement===document.body){const ov=document.getElementById('qdov');if(ov)ov.focus({preventScroll:true})}}
 // barra do item selecionado (no computador flutua sobre o item; no celular fica embaixo, no lugar das ferramentas)
 function ctx(){const el=document.getElementById('qdctx'),ov=document.getElementById('qdov');if(!el)return;const o=Q.sel&&byId(Q.sel);
  if(!o||(Q.drag&&Q.drag.act)||Q.ed){if(!el.hidden){el.innerHTML='';el.hidden=true;el._k=''}if(ov)ov.classList.toggle('qdsel',!!(o&&!Q.ed&&NARROW()));return}
@@ -9611,7 +9651,7 @@ function resize(d,wx,wy){const o=d.o,k=d.k.slice(1),mw=30,mh=24;let x0=d.ox,y0=d
  if(k.includes('n'))y0=Math.min(y1-mh,sn(d.oy+wy-d.wy));else y1=Math.max(y0+mh,sn(d.oy+d.oh+wy-d.wy));
  if(o.t==='img'&&d.ow&&d.oh){const ar=d.ow/d.oh;let w=x1-x0,h=y1-y0;if(w/h>ar)h=w/ar;else w=h*ar;if(k.includes('w'))x0=x1-w;else x1=x0+w;if(k.includes('n'))y0=y1-h;else y1=y0+h}
  o.x=x0;o.y=y0;o.w=x1-x0;o.h=y1-y0}
-function cancelDrag(){const d=Q.drag;if(!d)return;if(d.h&&Q.hist.length){Q.b.it=JSON.parse(Q.hist.pop());if(Q.sel&&!byId(Q.sel))Q.sel=null}Q.drag=null}
+function cancelDrag(){const d=Q.drag;if(!d)return;if(d.h&&Q.hist.length){Q.b.it=JSON.parse(unsnap());if(Q.sel&&!byId(Q.sel))Q.sel=null}Q.drag=null}
 function bind(ov){const st=document.getElementById('qdst');
  ov.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const a=b.dataset.q,o=Q.sel&&byId(Q.sel);
   if(a==='close')return close();
@@ -9678,8 +9718,8 @@ function bind(ov){const st=document.getElementById('qdst');
   if(e.type==='pointercancel'&&d.h&&d.k!=='move'){Q.drag=d;cancelDrag();draw();return}
   if(d.k==='make'){if(d.o.w<12||d.o.h<12){d.o.w=160;d.o.h=d.o.t==='ell'?160:110;d.o.x=sn(d.wx-d.o.w/2);d.o.y=sn(d.wy-d.o.h/2)}Q.tool='sel'}
   if(d.k==='line'){const b=d.o.p[1];if(Math.hypot(b[0],b[1])<10)d.o.p[1]=[140,0];Q.tool='sel'}
-  if(d.k==='pen'&&d.o.p.length<2){Q.b.it=Q.b.it.filter(x=>x!==d.o);Q.hist.pop()}
-  if(d.k==='move'&&(!d.act||(d.o.x===d.ox&&d.o.y===d.oy))){Q.hist.pop();
+  if(d.k==='pen'&&d.o.p.length<2){Q.b.it=Q.b.it.filter(x=>x!==d.o);unsnap()}
+  if(d.k==='move'&&(!d.act||(d.o.x===d.ox&&d.o.y===d.oy))){unsnap();
    // dois toques rápidos no mesmo item (sem arrastar) abrem a escrita
    if(!d.act){const now=Date.now();if(lastId===d.o.id&&now-lastTap<400&&TXT.includes(d.o.t)){lastTap=0;editText(d.o);return}lastTap=now;lastId=d.o.id}}
   else if(d.k!=='pan')save();draw()};
@@ -9792,6 +9832,10 @@ const limpaToque=()=>{T.ptr.clear();T.drag=null;T.meas=null;T.vk=null;T.fitted=0
 function openPlayer(code,pid,sid){T.gm=false;T.c=null;T.code=code;T.k=X().norm(code);T.pid=pid;T.sid=sid;T.sel=null;T.tool='move';T.panel='';T.st=LAST[T.k]||null;limpaToque();X().room(code);build();loadImg()}
 window.ttOpenPlayer=openPlayer;
 function build(){let ov=document.getElementById('ttov');if(ov)ov.remove();ov=document.createElement('div');ov.id='ttov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Tabletop');T.on=true;
+ // botão voltar do celular: editor de mapa, roda do clima e painéis fecham antes do tabletop
+ ov.fcNiv=()=>1+edNiv()+(T.panel?1:0)+(document.getElementById('ttwx')?1:0);
+ ov.fcVolta=()=>{if(document.getElementById('edov')){edVolta();return}const w=document.getElementById('ttwx');if(w)w.remove();else if(T.panel)panel('');else close()};
+
  const tools=T.gm?[['move','Mover','<path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],['meas','Régua','<path d="M3 17L17 3l4 4L7 21z M7 13l2 2M10 10l2 2M13 7l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'],['draw','Desenhar','<path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],['fog','Névoa','<path d="M4 9h12M7 13h13M4 17h10M15 5l2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'],['ping','Marcar','<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>']]
   :[['move','Mover','<path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],['meas','Régua','<path d="M3 17L17 3l4 4L7 21z M7 13l2 2M10 10l2 2M13 7l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'],['ping','Marcar','<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>']];
  ov.innerHTML=`<div class="tttop"><button type="button" class="ttb" data-t="close" aria-label="Fechar o tabletop"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -10584,6 +10628,13 @@ async function edSave(){const E=ED;if(!T.c)return;edFlush();const btn=document.q
   const ek=m.ed||('ed_'+m.id),js=JSON.stringify({v:2,i:id,era:E.era,c:E.c,r:E.r,g:E.G,s:b64e(pk),t3:b64e(E.ter),o:E.obj,w:E.wl,rm:E.rm});if(!await imPut(ek,js)){if(novo)o2.maps=o2.maps.filter(x=>x!==m);throw 0}
   const od=new Map((m.dw||[]).map(d=>[d.id,d.o])),velha=m.img;Object.assign(m,{img:id,iw:W,ih:H,gs:E.G,gx:0,gy:0,ed:ek},edEnv());await edPoeZ(m,js);imFora(T.c.code,velha);(m.dw||[]).forEach(d=>{if(od.get(d.id))d.o=1});o2.cur=m.id;E.dirty=false;edClose();T.sel=null;T.fitted=0;await loadImg();fit();panel('');pub();pubImg(T.c.code,id);toast('Mapa na mesa. Os jogadores já veem.')}
  catch(err){if(btn){btn.disabled=false;btn.textContent='Pôr na mesa'}toast('Não deu para salvar o mapa. Veja se o aparelho ainda tem espaço.')}}
+// sair do editor: com mudanças não salvas, pergunta antes
+function edSair(){const E=ED;if(!E.dirty){edClose();return}
+ fcSair('Este mapa tem mudanças que ainda não foram salvas.',()=>{E.dirty=false;edClose()},async()=>{if(E.lm){await lbSave();if(E.on&&!E.dirty)edClose()}else edSave()})}
+(window.FC_SUJO=window.FC_SUJO||{}).edmapa={on:()=>!!(ED.on&&ED.dirty&&document.getElementById('edov')),off:()=>{ED.dirty=false}};
+// botão voltar do celular: primeiro o menu ou a janela de tamanho, depois o editor
+const edNiv=()=>{if(!document.getElementById('edov'))return 0;const m=document.getElementById('edmn');return 1+((m&&!m.hidden)||document.getElementById('edrsz')?1:0)};
+const edVolta=()=>{const m=document.getElementById('edmn');if(document.getElementById('edrsz'))edRszClose();else if(m&&!m.hidden)edMenu(false);else edSair()};
 function edClose(){ED.on=false;ED.tk=(ED.tk||0)+1;const ov=document.getElementById('edov');if(ov)ov.remove();const h=document.getElementById('edhost');if(h){h.remove();document.body.style.overflow='';if(!LB.send)lbRender()}}
 // ---------- Criador de mapas: tela própria na barra principal (fora do Tabletop) ----------
 // Os mapas ficam neste aparelho: a lista em localStorage (fc_maplib) e o resto no IndexedDB (fc_tt):
@@ -10592,7 +10643,7 @@ function edClose(){ED.on=false;ED.tk=(ED.tk||0)+1;const ov=document.getElementBy
 const LBK='fc_maplib',LB={send:'',del:'',cz:null};
 const lbAll=()=>{try{const a=JSON.parse(localStorage.getItem(LBK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id):[]}catch(e){return []}};
 const lbSet=a=>{try{localStorage.setItem(LBK,JSON.stringify(a));return true}catch(e){return false}};
-function edHost(){let h=document.getElementById('edhost');if(!h){h=document.createElement('div');h.id='edhost';h.setAttribute('role','dialog');h.setAttribute('aria-label','Criador de mapas');document.body.append(h);document.body.style.overflow='hidden'}return h}
+function edHost(){let h=document.getElementById('edhost');if(!h){h=document.createElement('div');h.id='edhost';h.setAttribute('role','dialog');h.setAttribute('aria-label','Criador de mapas');h.fcNiv=()=>edNiv()||1;h.fcVolta=edVolta;document.body.append(h);document.body.style.overflow='hidden'}return h}
 async function lbSave(go){const E=ED;edFlush();const btn=document.querySelector(`#edov [data-e=${go?'tott':'save'}]`),tx=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.textContent='Salvando…'}
  try{if(E.dirty||!E.lib){E.sel=null;E.selW=null;E.bake=true;edObjsDraw();E.bake=false;const W=E.c*E.G,H=E.r*E.G,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(E.cv,0,0);g.drawImage(E.oc,0,0);edObjsDraw();
   const img=uid(),id=E.lib||uid(),k=Math.min(1,360/W),tc=document.createElement('canvas');tc.width=Math.round(W*k);tc.height=Math.round(H*k);tc.getContext('2d').drawImage(cv,0,0,tc.width,tc.height);
@@ -10650,6 +10701,7 @@ async function lbDup(id){const A=lbAll(),L=A.find(x=>x.id===id);if(!L)return fal
  const n=uid(),img=im?uid():L.img,ok=(await Promise.all([imPut('lbd_'+n,d),imPut('lbv_'+n,v),t?imPut('lbt_'+n,t):true,im?imPut(img,im):true])).every(Boolean);if(!ok)return false;
  const B=lbAll(),i=B.findIndex(x=>x.id===id);B.splice(i<0?0:i,0,{...L,id:n,n:(L.n+' (cópia)').slice(0,40),img,t:Date.now()});return lbSet(B)}
 window.mapaHome=()=>{LB.send='';LB.del='';LB.cz=null;lbRender();window.scrollTo(0,0)};
+(window.FC_NIV=window.FC_NIV||{}).mapa=()=>LB.cz||LB.send?1:0;
 window.mapaBack=()=>{if(LB.cz){LB.cz=null;lbRender();return}if(LB.send){LB.send='';lbRender();return}if(typeof goHub==='function')goHub()};
 document.addEventListener('click',async e=>{const b=e.target&&e.target.closest?e.target.closest('[data-lb]'):null;if(!b||typeof SYS==='undefined'||SYS!=='mapa'||document.getElementById('edhost'))return;const a=b.dataset.lb,v=b.dataset.v;
  if(a==='new'){edOpen('',+v,'');return}
@@ -10759,7 +10811,7 @@ function edBind(ov){const E=ED,st=document.getElementById('edst');
  ov.addEventListener('input',e=>{if(e.target.dataset.e==='size'){E.size=+e.target.value}if(e.target.dataset.e==='rszv')edRszUpd()});
  ov.addEventListener('change',e=>{if(e.target.dataset.e!=='sto')return;const o=E.sel&&E.obj.find(x=>x.id===E.sel);if(!o)return;edSnap('o');if(e.target.value)o.to=e.target.value;else delete o.to;toast(e.target.value?'Escada ligada. Na mesa, toque nela para levar o grupo.':'Ligação removida')});
  ov.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.e,o=E.sel&&E.obj.find(x=>x.id===E.sel);
-  if(a==='close'){if(E.dirty&&b.dataset.arm!=='1'){b.dataset.arm='1';toast('Toque de novo para sair sem salvar');setTimeout(()=>{b.dataset.arm=''},3000);return}edClose();return}
+  if(a==='close'){edSair();return}
   if(a==='save')return E.lm?lbSave():edSave();
   if(a==='tott')return lbSave(true);
   if(a!=='more')edMenu(false);
@@ -13899,6 +13951,8 @@ const PLV=['s','sm','t','seen','jn','mv'];
 const ckey=c=>{try{const o=Object.assign({},c);['host','hts','hn','ha','mt'].forEach(k=>delete o[k]);const pl={};Object.keys(c.pl||{}).forEach(k=>{const p=Object.assign({},c.pl[k]);PLV.forEach(f=>delete p[f]);pl[k]=p});o.pl=pl;
  // o desenho compactado dos mapas (ez) tem junção própria, e abrir a aba Tabletop sem mapas não é mudança
  if(o.tt){if(!o.tt.cur&&!(o.tt.maps||[]).length)delete o.tt;else o.tt=Object.assign({},o.tt,{maps:(o.tt.maps||[]).map(m=>{if(!m.ez)return m;const q=Object.assign({},m);delete q.ez;delete q.ezi;return q})})}
+ // olhar um quadro branco (aproximar, arrastar a tela) também não
+ if(Array.isArray(o.qd)){if(o.qd.length)o.qd=o.qd.map(b=>{const q=Object.assign({},b);delete q.vp;return q});else delete o.qd}
  return chs(JSON.stringify(o))}catch(e){return ''}};
 // o desenho de um mapa feito em outro aparelho entra aqui, qualquer que seja a versão mais nova da campanha
 const ezJunta=(c,L)=>{let ch=false;((c.tt||{}).maps||[]).forEach(m=>{if(!m.img||m.ez&&m.ezi===m.img)return;const r=L.find(x=>x&&x.id===m.id&&x.ez&&x.ezi===m.img);if(r){m.ez=r.ez;m.ezi=r.ezi;ch=true}});return ch};
@@ -15263,7 +15317,8 @@ function mdOpen(){const c=camp();if(!c)return;if(MDF&&MDF.url)URL.revokeObjectUR
   catch(e){toast(e&&e.message==='grande'?'Arquivo grande demais: o limite é '+Math.round(MD_MAX/1048576)+' MB':'Não deu para ler esse arquivo')}});
  mdRecent()}
 // ---------- entrada por link (#c=CODIGO) e início ----------
-try{const m=String(location.hash||'').match(/[#&]c=([A-Za-z0-9]{16})/);if(m){localStorage.setItem(K_PJ,m[1].toUpperCase());history.replaceState(history.state,'',location.pathname+location.search);setTimeout(()=>toast('Código da campanha recebido. Abra a ficha do personagem e toque em “Mesa online”.'),900)}}catch(e){}
+// convite por link: ao abrir o site e também com o site já aberto (colar o link na mesma aba)
+const convite=()=>{try{const m=String(location.hash||'').match(/[#&]c=([A-Za-z0-9]{16})/);if(m){localStorage.setItem(K_PJ,m[1].toUpperCase());history.replaceState(history.state,'',location.pathname+location.search);setTimeout(()=>toast('Código da campanha recebido. Abra a ficha do personagem e toque em “Mesa online”.'),900)}}catch(e){}};convite();addEventListener('hashchange',convite);
 Object.assign(window.GMX||(window.GMX={}),{roomFor,lkOf:id=>LK[id],cbFix,gmSave,gmPubSoon,campRender,uid,popOpen,popBody,popClose,tab:()=>(window.pcWinOn&&pcWinOn())?'cb':GMS.tab,goTab:k=>{if(window.pcWinOn&&pcWinOn()&&window.pcOpenPanel){pcOpenPanel(k);return}GMS.tab=k;campRender()}});
 // ---------- ficha privada ----------
 // Ligada, a campanha (mestre e outros jogadores) recebe só o nome do personagem e do jogador. Desligada, a ficha volta a ser enviada inteira.
@@ -15548,7 +15603,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.dataset.fp==='x'){close();return}if(t.dataset.fp==='d'&&FP){FP.desc=!FP.desc;opts();paint();return}if(t.dataset.fp==='p'){go();return}
  const k=t.dataset.fpt;if(k&&FP){if(FP.off.has(k))FP.off.delete(k);else if(FP.tabs.length-FP.off.size>1)FP.off.add(k);else{toast('Deixe pelo menos uma parte da ficha');return}opts();paint()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('fpov'))close()});
-let T0=0;window.addEventListener('popstate',()=>{if(document.getElementById('fpov')&&Date.now()-T0>700)close()});
+let T0=0;
 window.fcPrint=open;
 const st=document.createElement('style');st.textContent=`#fpov{position:fixed;inset:0;z-index:9000;background:#3b3632;overflow:auto;-webkit-overflow-scrolling:touch;color:#f3ede4;font-family:'Alegreya Sans',Inter,system-ui,sans-serif}
 #fpov .fptb{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#1a1416;box-shadow:0 2px 10px rgba(0,0,0,.35)}
@@ -16134,47 +16189,85 @@ new MutationObserver(()=>{if(!on())document.documentElement.classList.remove('rg
 })();
 // ===== REGRAS E BESTIÁRIO NA TELA DE CADA SISTEMA (fim) =====
 // ===== NAVEGAÇÃO (botão voltar do navegador e do celular) =====
-// Cada nível (sistema aberto, ficha aberta, cada pop-up) vira uma entrada no histórico do navegador.
-// Voltar fecha o pop-up de cima; depois a ficha; depois o sistema. Na tela de sistemas, voltar sai do app.
-let HD=0,NAVB=false,NAVT=0;
-const navPops=()=>[...document.body.children].filter(e=>e.firstElementChild&&e.firstElementChild.classList&&e.firstElementChild.classList.contains('pgw'));
+// Cada coisa aberta vira uma entrada no histórico: a aba ou o sistema, a tela de dentro dele (conversa, "Nova mesa",
+// editor), a ficha, a campanha e cada janela por cima. Voltar desfaz UMA por vez, de cima para baixo; no Início, sai do site.
+// - FC_NIV[aba]=()=>n: quantos níveis há abaixo da tela principal da aba (a seta ‹ do topo desfaz um por vez);
+// - janelas de tela cheia com passos próprios levam no elemento fcNiv() (quantos níveis) e fcVolta() (desfaz um);
+// - FC_SUJO[nome]={on,off}: tela com algo ainda não salvo. Sair dela pergunta antes; off() descarta.
+// O histórico só pode crescer depois de um toque: o Chrome pula as entradas criadas sozinhas logo depois de um Voltar.
+let HD=0,NAVB=false,NAVT=0,NAVG=0,NAVR=0;
+const NAVX=new Set(['app','nav','toast','fcsp','fcmld','fcdiag','fxbar','fxpf','fxap','fcdice','ttback']);
+// fcFim: janela que já foi fechada e só está terminando de sumir
+const navJan=e=>{const f=e.firstElementChild;if(f&&f.classList&&f.classList.contains('pgw'))return !(e.fcFim>Date.now());
+ if(e.hidden||e.fcFim>Date.now()||NAVX.has(e.id)||/^(SCRIPT|STYLE|LINK|TEMPLATE|INPUT|TEXTAREA|A)$/.test(e.tagName))return false;const c=getComputedStyle(e);
+ if(c.position!=='fixed'&&c.position!=='absolute'||c.display==='none'||c.visibility==='hidden'||c.pointerEvents==='none'||+c.opacity<.05)return false;
+ const r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*.35};
+// janelas abertas, a de cima por último
+const navPops=()=>[...document.body.children].filter(navJan).map((e,i)=>[+getComputedStyle(e).zIndex||0,i,e]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
 const navSheet=()=>!!cur||!!(window.clSheetOpen&&clSheetOpen())||!!(window.rupSheetOpen&&rupSheetOpen())||!!(window.opSheetOpen&&opSheetOpen())||!!(window.fmSheetOpen&&fmSheetOpen())||!!(window.oprSheetOpen&&oprSheetOpen())||!!(window.dndSheetOpen&&dndSheetOpen())||!!(window.ijSheetOpen&&ijSheetOpen())||!!(window.fuSheetOpen&&fuSheetOpen())||!!(window.rnSheetOpen&&rnSheetOpen())||!!(window.vmSheetOpen&&vmSheetOpen())||!!(window.rgOn&&rgOn());
-const navDepth=()=>(SYS?1:0)+(navSheet()?1:0)+navPops().length+(window.gmDepth?gmDepth():0);
+const navIn=()=>{const f=(window.FC_NIV||{})[SYS];let n=0;try{n=f?+f()||0:0}catch(e){}return n+(window.CP_BACK&&document.getElementById('cpw')?1:0)+(document.getElementById('ttback')?1:0)};
+const navView=()=>window.fxView&&fxView()!=='inicio'?1:0;
+const navTop=()=>navView()+(SYS?1:0);
+const navDepth=()=>navTop()+(navSheet()?1:0)+(window.gmDepth?gmDepth():0)+navIn()+navPops().reduce((n,e)=>n+(e.fcNiv?+e.fcNiv()||0:1),0);
 function navSync(){
- if(NAVB)return;const d=navDepth();if(d===HD)return;
+ if(NAVB||NAVG)return;clearTimeout(NAVR);
+ // tela trocando: espera a nova entrar
+ if(TRF){NAVR=setTimeout(navSync,50);return}
+ const d=navDepth();if(d===HD)return;
  try{
   if(d>HD){for(let i=HD+1;i<=d;i++)history.pushState({fx:1,d:i},'');HD=d}
-  else{NAVB=true;clearTimeout(NAVT);NAVT=setTimeout(()=>{if(NAVB){NAVB=false;HD=navDepth();try{history.replaceState({fx:1,d:HD},'')}catch(e){}}},500);history.go(d-HD)}
+  else{NAVB=true;clearTimeout(NAVT);NAVT=setTimeout(()=>{if(NAVB){NAVB=false;HD=navDepth();try{history.replaceState({fx:1,d:HD},'')}catch(e){}}},900);history.go(d-HD)}
  }catch(e){HD=d;NAVB=false}
 }
-function navClosePop(m){
- const b=m.querySelector('.pgh button');
- if(b)b.click();else m.click();
-}
-function navGo(t){
- const cd=navDepth();
- if(cd<t){try{history.replaceState({fx:1,d:cd},'')}catch(e){}HD=cd;return}
- let n=0;
- while(navDepth()>t&&n++<12){
-  const ps=navPops().sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0));
-  if(!ps.length)break;
-  const before=ps.length;navClosePop(ps[ps.length-1]);
-  if(navPops().length>=before)break;
- }
- if(navDepth()>t){
-  if(t<=0)goHub();
-  else{const b=document.getElementById('bk');if(b)b.click()}
- }
- setTimeout(navSync,0);
-}
-try{history.replaceState({fx:1,d:0},'')}catch(e){}
+// fecha uma janela: o botão dela, depois Esc, depois o toque no fundo
+const navSig=o=>[o.isConnected,o.className,o.hidden,o.style.display,o.style.opacity,o.style.visibility,o.childElementCount].join('|');
+const navBt=e=>{if(!e||e.disabled)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
+const NAVXB='[data-fxap="x"],[data-e="close"],[aria-label^="Fechar"],[title^="Fechar"],[aria-label^="Sair"],[title^="Sair"],[aria-label^="Voltar"],[data-x],[data-close],.pgh button';
+function navFecha(o){const s0=navSig(o),foi=()=>navSig(o)!==s0||!navJan(o);
+ const b=[o.querySelector(':scope>.pgw>.pgh>button'),...o.querySelectorAll(NAVXB)].find(navBt)||[...o.querySelectorAll('button,[role="button"]')].find(x=>/^\s*(✕|✖|×|x|fechar|voltar|cancelar|sair|‹|←)\s*$/i.test(x.textContent||'')&&navBt(x));
+ if(b){b.click();if(foi())return}
+ try{const a=document.activeElement;(a&&o.contains(a)?a:o).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true,cancelable:true}))}catch(e){}if(foi())return;
+ try{o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}catch(e){}}
+// desfaz só o que está por cima; false quando não há nada aberto (Início)
+function navPasso(){
+ const w=navPops();if(w.length){const e=w[w.length-1],s=navSig(e);if(e.fcVolta)e.fcVolta();else navFecha(e);if(navSig(e)!==s)e.fcFim=Date.now()+700;return true}
+ const t=document.getElementById('ttback');if(t){t.click();return true}
+ if(SYS||navSheet()){const b=document.getElementById('bk');if(b)b.click();else goHub();return true}
+ if(navView()&&window.fxVista){fxVista('inicio');return true}
+ return false}
+// leva a tela até o nível HD, um passo por vez; para se algo segurou (pergunta de "sair sem salvar", por exemplo)
+function navGo(){
+ clearTimeout(NAVG);NAVG=0;if(TRF){NAVG=setTimeout(navGo,40);return}
+ const d=navDepth();if(d<=HD){navSync();return}
+ // vários níveis de uma vez (segurar o Voltar e escolher o começo): vai direto para o Início
+ if(HD<=0&&d>1&&SYS&&!navPops().length&&!navSujo()){if(navView()&&window.fxVista)fxVista('inicio');else goHub()}else navPasso();
+ NAVG=setTimeout(()=>{NAVG=0;if(TRF){navGo();return}const n=navDepth();if(n<d&&n>HD)navGo();else navSync()},0)}
+// para o botão voltar do app de Android (tema.js): dentro() = há algo aberto além da tela principal da aba
+window.FC_NAV={passo:()=>TRF?true:navPasso(),dentro:()=>navDepth()>navTop()};
+// ---------- algo ainda não salvo ----------
+const navSujo=()=>Object.values(window.FC_SUJO||{}).find(x=>{try{return x.on()}catch(e){return false}})||null;
+window.fcSujo=()=>navSujo();
+addEventListener('beforeunload',e=>{if(window.FC_SAI||!navSujo())return;e.preventDefault();e.returnValue=''});
+// pergunta antes de sair (seta do topo, Voltar do celular e barra de baixo). salvar: opcional, salva e sai
+window.fcSair=(tx,sair,salvar)=>{const v=document.getElementById('fcperg');if(v)v.remove();const m=document.createElement('div');m.id='fcperg';m.className='gmw';m.style.zIndex=9500;const ov=document.body.style.overflow;
+ m.innerHTML=`<div class="pgw" role="alertdialog" aria-modal="true" aria-labelledby="fcpgt" aria-describedby="fcpgx"><div class="pgh"><b id="fcpgt">Sair sem salvar?</b><button type="button" data-fcp="x" aria-label="Fechar">✕</button></div><div class="gmb"><p id="fcpgx" style="margin:4px 2px 14px;line-height:1.45">${esc(tx)}</p>${salvar?'<div class="bkbt"><button type="button" class="btn r" data-fcp="salvar">Salvar e sair</button></div>':''}<div class="bkbt"><button type="button" class="btn${salvar?'':' r'}" data-fcp="x">Continuar aqui</button></div><div class="bkbt"><button type="button" class="btn" data-fcp="sair">Sair sem salvar</button></div></div></div>`;
+ m.addEventListener('click',e=>{const b=e.target===m?{dataset:{fcp:'x'}}:e.target.closest('[data-fcp]');if(!b)return;m.remove();document.body.style.overflow=ov;const a=b.dataset.fcp;if(a==='sair')sair();else if(a==='salvar')salvar()});
+ document.body.append(m);const f=m.querySelector('.btn');if(f)try{f.focus({preventScroll:true})}catch(e){}};
+// recarregou no meio do histórico: volta para a primeira entrada, para o Voltar não precisar de vários toques
+try{const st=history.state;if(st&&st.fx&&+st.d>0)HD=+st.d;else history.replaceState({fx:1,d:0},'')}catch(e){}
 addEventListener('popstate',e=>{
- const t=e.state&&e.state.fx?e.state.d:0;
+ const t=e.state&&e.state.fx?+e.state.d||0:0;
  if(NAVB){NAVB=false;clearTimeout(NAVT);HD=t;navSync();return}
- HD=t;navGo(t);
+ // link com # aberto com o site já aberto (convite, receber ficha): começa do Início, e o link abre a janela dele
+ if(!(e.state&&e.state.fx)){HD=0;try{history.replaceState({fx:1,d:0},'')}catch(er){}if(!navSujo()){navPops().forEach(w=>{navFecha(w);w.fcFim=Date.now()+700});if(SYS)goHub()}setTimeout(navSync,400);return}
+ if(!NAVG&&!TRF){const d=navDepth();if(d<t){try{history.replaceState({fx:1,d},'')}catch(er){}HD=d;return}}
+ HD=t;navGo();
 });
 new MutationObserver(navSync).observe(document.getElementById('app'),{childList:true});
 new MutationObserver(navSync).observe(document.body,{childList:true});
+// painéis e telas que abrem sem trocar nada no body: confere depois de cada toque (e de novo quando a animação termina)
+['click','keyup'].forEach(t=>document.addEventListener(t,e=>{if(t==='keyup'&&e.key!=='Escape'&&e.key!=='Enter')return;setTimeout(navSync,0);clearTimeout(navSync.t);navSync.t=setTimeout(navSync,320)},true));
+setTimeout(navSync,0);
 // ===== NAVEGAÇÃO (fim) =====
 // ===== texto recolhido (T20 + CL): descrições longas e notas de ajuda viram 1–2 linhas com ▾ =====
 (()=>{
@@ -16546,7 +16639,7 @@ function xferOpen(mode,code){
 window.xferOpen=xferOpen;
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-xfer]'):null;if(b){e.preventDefault();xferOpen()}});
 // link com o código (…#transferir=XXXX-XXXX-XXXX): abre direto a busca, mas só importa depois que a pessoa confirmar
-const xDeep=()=>{const m=String(location.hash||'').match(/^#transferir=([A-Za-z0-9-]{12,16})/i);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}xferOpen('recv',m[1])};
+const xDeep=()=>{const m=String(location.hash||'').match(/^#transferir=([A-Za-z0-9-]{12,16})/i);if(!m)return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}xferOpen('recv',m[1])};
 setTimeout(()=>{sResume();xDeep()},700);addEventListener('hashchange',xDeep);
 })();
 // ===== PASSAR FICHAS PARA OUTRO APARELHO (fim) =====

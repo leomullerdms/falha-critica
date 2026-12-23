@@ -178,9 +178,7 @@ function setView(v,cb){const go=()=>{fxView=v;H.dataset.fxv=v;try{sessionStorage
  const gh=G('goHub');if(!gh)return;fxView=v;H.dataset.fxv=v;gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))go();else if(++t<30)setTimeout(w,80)};w()}
 window.fxView=()=>fxView;
 // botão voltar do celular: numa das telas (Minhas fichas, Biblioteca, Ferramentas) volta para o Início antes de sair
-(()=>{let tries=0;const wrap=()=>{const o=window.FC_VOLTAR;if(typeof o!=='function'){if(++tries<50)setTimeout(wrap,200);return}if(o.fx)return;
- const f=function(){if(D.getElementById('fxdr')){closeDrawer();return true}if(D.getElementById('fxsch')){closeSearch();return true}
-  const r=o.apply(this,arguments);if(r)return r;if(G('SYS')==null&&fxView!=='inicio'){setView('inicio');return true}return r};f.fx=1;window.FC_VOLTAR=f};wrap()})();
+window.fxVista=v=>setView(v);
 const fotoOf=c=>c&&typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'';
 function fichasView(){const w=D.createElement('section');w.className='fx-fv';w.dataset.v='fichas';let fs='',q='';
  const draw=()=>{const db=(G('db')||[]).filter(c=>c&&c.id&&visible(c)),r=rec();
@@ -308,7 +306,8 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
   const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb;fxNav(k)});
  return bar}
 // leva para uma parte do site (usado pela barra, pelo menu das três barrinhas e pela tela inicial)
-function fxNav(k){const onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
+function fxNav(k){const sj=window.fcSujo&&fcSujo();if(sj){fcSair('Há algo nesta tela que ainda não foi salvo.',()=>{sj.off();fxNav(k)});return}
+ const onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
  const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
  const os=id=>{if(G('SYS')!==id&&G('openSys'))G('openSys')(id)};
  const V={i:'inicio',f:'fichas',b:'bib',s:'bib',t:'ferr'};
@@ -441,7 +440,7 @@ window.addEventListener('fc-chat-unread',e=>bellSet(e.detail));
 function openDrawer(){let m=D.getElementById('fxdr');if(m)m.remove();const S=SYS(),has=id=>S.some(x=>x.id===id);
  const it=[['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['b','Biblioteca',IC.book],has('hb')&&['hb','Homebrews',IC.stack],has('com')&&['c','Comunidade',IC.users],has('mesa')&&['me','Mesas',IC.mesa],has('chat')&&['ch','Chat',IC.chat],['t','Ferramentas',IC.tool],['m','Mestre',IC.crown],has('mapa')&&['ma','Criador de mapas',IC.map],
   has('perfil')&&['pf','Configurações',IC.gear],has('tut')&&['o:tut','Tutorial',IC.play],window.doaOpen&&['doa','Apoie o site',IC.heart],D.getElementById('fxap')&&['app','Baixar o app',IC.dl||IC.fplus],has('road')&&['o:road','Sobre o Falha Crítica',IC.info]].filter(Boolean);
- m=D.createElement('div');m.id='fxdr';
+ m=D.createElement('div');m.id='fxdr';m.fcVolta=closeDrawer;
  m.innerHTML=`<nav class="fxdr-p" aria-label="Menu"><div class="fxdr-h"><b>Falha<br>Crítica</b><img src="img/logo.webp?v=099d23e198" alt="" width="74" height="84"></div>${it.map(([k,l,i])=>`<button type="button" class="fxdr-i" data-fxdk="${k}">${i}<span>${l}</span></button>`).join('')}</nav>`;
  D.body.appendChild(m);D.body.style.overflow='hidden';requestAnimationFrame(()=>m.classList.add('on'));const f=m.querySelector('.fxdr-i');if(f)f.focus();
  m.addEventListener('click',e=>{if(e.target===m){closeDrawer();return}const b=e.target.closest('[data-fxdk]');if(!b)return;const k=b.dataset.fxdk;closeDrawer();
@@ -453,7 +452,7 @@ function closeDrawer(){const m=D.getElementById('fxdr');if(!m)return;m.classList
 D.addEventListener('keydown',e=>{if(e.key==='Escape'){if(D.getElementById('fxdr'))closeDrawer();if(D.getElementById('fxsch'))closeSearch()}});
 // busca: fichas, sistemas e partes do site
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function openSearch(){if(D.getElementById('fxsch'))return;const m=D.createElement('div');m.id='fxsch';
+function openSearch(){if(D.getElementById('fxsch'))return;const m=D.createElement('div');m.id='fxsch';m.fcVolta=closeSearch;
  m.innerHTML=`<div class="fxs-p" role="dialog" aria-modal="true" aria-label="Buscar"><div class="fxs-b">${IC.search}<input type="text" placeholder="Buscar fichas, sistemas e telas" aria-label="Buscar" autocomplete="off" enterkeyhint="search"><button type="button" data-fxsx aria-label="Fechar busca">✕</button></div><div class="fxs-r" role="list"></div></div>`;
  D.body.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));const inp=m.querySelector('input'),res=m.querySelector('.fxs-r');let R=[];
  const S=SYS(),has=id=>S.some(x=>x.id===id);
@@ -649,62 +648,34 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else st
 
 // ===== Botão voltar do celular (app de Android) =====
 // O app chama window.FC_VOLTAR() quando o botão voltar do sistema é tocado.
-// Ordem: fecha o que estiver aberto por cima (janela, menu, pop-up); depois a ficha ou a tela de dentro;
-// depois volta para a aba anterior; na tela inicial devolve false e o app vai para segundo plano.
+// Ordem: fecha o que estiver aberto por cima (janela, menu, pop-up); depois a ficha ou a tela de dentro (quem faz isso é o
+// FC_NAV, do index.html, o mesmo do Voltar do navegador); depois volta para a aba anterior; na tela inicial devolve false
+// e o app vai para segundo plano.
 (()=>{
 const D=document;
 const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
-const SKIP=new Set(['fxbar','toast','fcsp','fcdiag','fxpf','fxap']);
-const vis=e=>{if(!e||!e.isConnected||e.hidden)return false;const c=getComputedStyle(e);
- if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.05||c.pointerEvents==='none')return false;
- const r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*.35};
-// janelas por cima: filhos diretos do body, fixos, cobrindo boa parte da tela
-function overlays(){return [...D.body.children].filter(e=>{if(SKIP.has(e.id)||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName))return false;
- const c=getComputedStyle(e);return (c.position==='fixed'||c.position==='absolute')&&vis(e)}).sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0))}
-const sig=e=>[e.isConnected,e.className,e.hidden,e.style.display,e.style.opacity,e.style.visibility,e.childElementCount].join('|');
-const esc=t=>{const o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true,cancelable:true};try{(t||D).dispatchEvent(new KeyboardEvent('keydown',o))}catch(e){}};
-const XB='[data-fxap="x"],[data-e="close"],[aria-label^="Fechar"],[title^="Fechar"],[aria-label^="Sair"],[title^="Sair"],[aria-label^="Voltar"],[data-x],[data-close],.pgh button';
-const XT=/^\s*(✕|✖|×|x|fechar|voltar|cancelar|sair|‹|←)\s*$/i;
-function closeTop(o){const s0=sig(o),done=()=>sig(o)!==s0||!vis(o);
- // 1) botão de fechar da própria janela
- let b=[...o.querySelectorAll(XB)].find(vis2);
- if(!b)b=[...o.querySelectorAll('button,[role="button"]')].find(x=>XT.test(x.textContent||'')&&vis2(x));
- if(b&&vis2(b)){b.click();if(done())return true}
- // 2) tecla Esc (muitas janelas fecham com ela)
- esc(D.activeElement&&o.contains(D.activeElement)?D.activeElement:o);if(done())return true;
- // 3) toque no fundo escuro
- try{o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}catch(e){}if(done())return true;
- return false}
-const vis2=e=>{if(!e||e.disabled)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
 // histórico das abas de cima (Fichas, Chat, Mesas...): voltar leva para a aba anterior
 let TABS=[null],BUSY=0;
 const depth=()=>history.state&&history.state.fx?+history.state.d||0:0;
-// título da tela principal de cada sistema (o primeiro que aparece quando ele abre)
-let LAST,TOPT={};
-const ttl=()=>{const t=D.getElementById('ttl');return t?t.textContent.trim():''};
-const isTop=()=>{const s=G('SYS');if(s==null)return true;const A=window.FC_APPS||[];if(A.includes(s))return window.FC_TOPAPP?!!FC_TOPAPP():true;return depth()<=1&&(TOPT[s]==null||ttl()===TOPT[s])};
+const dentro=()=>!!(window.FC_NAV&&FC_NAV.dentro());
 function track(){const s=G('SYS');const k=s==null?null:s;
- if(k!==LAST){LAST=k;if(k!=null&&!(window.FC_APPS||[]).includes(k))TOPT[k]=ttl()}
  if(BUSY)return;
  if(k===null){TABS=[null];return}
- if(!isTop())return;
+ if(dentro())return;
  if(TABS[TABS.length-1]!==k){const i=TABS.indexOf(k);if(i>0)TABS=TABS.slice(0,i+1);else TABS.push(k);if(TABS.length>30)TABS.splice(1,1)}}
 function goTab(k){BUSY=1;setTimeout(()=>{BUSY=0;track()},900);
  if(k==null){if(depth()>=1)history.back();else{const g=G('goHub');if(g)g()}return}
  const o=G('openSys');if(o)o(k)}
 window.FC_VOLTAR=function(){
  try{
-  // 1) janela, menu ou pop-up aberto por cima
-  const ov=overlays();if(ov.length){if(closeTop(ov[ov.length-1]))return true}
   const s=G('SYS');
-  // 2) ficha aberta, pop-up contado no histórico ou tela de dentro do Mestre
-  if(s!=null&&depth()>=2){history.back();return true}
-  // 3) tela de dentro de Chat, Mesas, Comunidade...: o botão ‹ do topo
-  const bk=D.getElementById('bk');
-  if(s!=null&&!isTop()&&bk&&!bk.hidden&&vis2(bk)){bk.click();return true}
-  // 4) aba anterior
+  // 1) janela por cima, ficha aberta ou tela de dentro: fecha só a última coisa aberta
+  if(dentro()){FC_NAV.passo();return true}
+  // 2) aba anterior
   if(s!=null){if(TABS[TABS.length-1]===s)TABS.pop();const p=TABS.length?TABS[TABS.length-1]:null;goTab(p);return true}
-  // 5) tela inicial: rolou para baixo? volta ao topo primeiro
+  // 3) numa das telas da tela inicial (Minhas fichas, Biblioteca, Ferramentas): volta para o Início
+  if(window.fxView&&fxView()!=='inicio'){fxVista('inicio');return true}
+  // 4) tela inicial: rolou para baixo? volta ao topo primeiro
   if(window.scrollY>200){window.scrollTo({top:0,behavior:'smooth'});return true}
   return false
  }catch(e){return false}
@@ -840,7 +811,7 @@ if(D.readyState==='complete')ini();else addEventListener('load',ini);
 // Fica no canto de baixo, por cima do site. No primeiro toque baixa o criador.js (Ficha do zero ou Assistência, passo a passo).
 // O criador.js define window.fcCriadorAbrir; se ele não carregar, o botão mostra um aviso.
 (()=>{
-const CFV='3';// versão do criador.js: troque quando mudar o criador.js
+const CFV='4';// versão do criador.js: troque quando mudar o criador.js
 const D=document;
 const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>';
 let fab=null;

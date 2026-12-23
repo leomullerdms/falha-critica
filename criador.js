@@ -642,11 +642,13 @@ function opSw(k,c,H){const F=opF();if(!F)return;F[k]=F[k]?0:1;opNew=F[k]&&(k==='
  if(cl&&!opOn(cl)){OPDBG.pick('cls','cls',{id:D.classes.find(opOn).id});delete H.PK.cls}
  if(Array.isArray(c.rit)){const R=D.rit||[];c.rit=c.rit.filter(x=>{const r=R.find(z=>z.n===x.n);return !r||opOn(r)})}
  try{save();W.opRefresh()}catch(e){}render(false)}
+// origens que pedem uma escolha na própria ficha (caixa Origem da aba Habilidades); devolve true quando já foi feita
+const OPORI={'Treinado pela Hell Hunters':c=>['lf','pr'].includes((c.tc||{}).ohh),'Exorcizado':c=>!!(c.tc||{}).oex,'Operário':c=>!!(c.tc||{}).oopr,'Experimento':c=>!!(c.tc||{}).oexp,'Cultista Arrependido':c=>(c.pw||[]).some(p=>p.t==='o')};
 const OP=MOD({id:'op',titulo:'Ordem Paranormal',x:'ox',k:'ok',dbg:'OPDBG',
  // a janela de complementos da ficha é pulada: os livros e as regras são o primeiro passo daqui
  aposNovo:()=>{if(!opF())return;const b=D.querySelector('[data-opa="cfgnew"]');if(b)b.click()},
  acao:(a,b,c,H)=>{if(a==='opsw')opSw(b.dataset.k,c,H)},
- depoisTxt:'Depois de criar, escolha equipamento e poderes na ficha (abas Itens e Poderes). A trilha só chega em NEX 10%.',
+ depoisTxt:'Depois de criar, escolha equipamento e poderes na ficha (abas Itens e Habilidades). A trilha só chega em NEX 10%.',
  passos:[
  {id:'liv',n:'Livros',t:'Livros e regras da mesa',d:'Ligue o conteúdo adicional que a sua mesa usa: as regras de cada livro aparecem logo abaixo para você escolher. O que estiver desligado não aparece nas próximas escolhas.',se:()=>!!opF(),
   corpo:(c,H)=>{const F=opF(),as=opD().origens.some(o=>o.src==='as');const nv=opNew;opNew='';
@@ -660,8 +662,8 @@ const OP=MOD({id:'op',titulo:'Ordem Paranormal',x:'ox',k:'ok',dbg:'OPDBG',
   feito:()=>!!(S&&S.vis&&(S.i>0||S.vis.size>1))},
  {id:'con',n:'Conceito',t:'Quem é o seu agente?',d:'Comece pelo nome. Pense em como ele descobriu o paranormal e por que entrou na Ordem.',corpo:(c,H)=>conceito(c,H),feito:c=>!!String(c.nome||'').trim()},
  {id:'ori',n:'Origem',t:'Escolha a origem',d:'A origem é o que o agente fazia antes da Ordem. Ela treina duas perícias e dá um poder.',falta:'a origem',
-  corpo:(c,H)=>H.cards(opD().origens.filter(opOn).map(o=>({v:o.n,n:o.n,k:o.skPairs?o.skPairs.map(g=>g.map(opSk).join(' e ')).join(' ou '):o.sk.length?o.sk.map(opSk).join(', '):'Duas perícias à escolha do mestre',d:o.p+': '+o.d})),{key:'origem',passo:'ori'}),
-  por:(c,v)=>OPDBG.pick('ori','ori',{n:v})},
+  corpo:(c,H)=>H.cards(opD().origens.filter(opOn).map(o=>({v:o.n,n:o.n,k:o.skPairs?o.skPairs.map(g=>g.map(opSk).join(' e ')).join(' ou '):o.sk.length?o.sk.map(opSk).join(', '):'Duas perícias à escolha do mestre',d:o.p+': '+o.d})),{key:'origem',passo:'ori'})+(H.PK.ori&&OPORI[c.origem]?H.sec('Escolhas da origem','cfrd')+H.ph({tab:'pod',box:/^Origem/}):''),
+  por:(c,v)=>OPDBG.pick('ori','ori',{n:v}),feito:(c,H)=>!!H.PK.ori&&(!OPORI[c.origem]||OPORI[c.origem](c))},
  {id:'cls',n:'Classe',t:'Escolha a classe',d:'A classe diz como o agente enfrenta o paranormal: na luta, no conhecimento ou nos rituais.',falta:'a classe',
   corpo:(c,H)=>{const L=opD().classes.filter(opOn).map(k=>({v:k.id,n:k.n,k:'PV '+k.pv[0]+' + Vigor · PE '+k.pe[0]+' + Presença · Sanidade '+k.san[0],d:k.stage?(k.nota||''):k.prof,m:[(k.hab||[]).filter(h=>h[0]===5).map(h=>h[1]+': '+h[2]).join(' ')]}));
    return H.cards(L,{key:'cls',passo:'cls'})},

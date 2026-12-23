@@ -835,7 +835,7 @@ if(D.readyState==='complete')ini();else addEventListener('load',ini);
 // Fica no canto de baixo, por cima do site. No primeiro toque baixa o criador.js (Ficha do zero ou Assistência, passo a passo).
 // O criador.js define window.fcCriadorAbrir; se ele não carregar, o botão mostra um aviso.
 (()=>{
-const CFV='3';// versão do criador.js: troque quando mudar o criador.js
+const CFV='4';// versão do criador.js: troque quando mudar o criador.js
 const D=document;
 const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>';
 let fab=null;
@@ -887,7 +887,8 @@ function info(c,s){
  let cl=pick(c,'classe','cls','esp');if(!cl)for(const k of ['cls','cl','classes']){const L=arr(c[k]);if(L.length){cl=L.map(lab).join(' / ');break}}
  let nv=c.nivel!=null?c.nivel:c.nv;nv=str(nv);if(Array.isArray(c.cls)&&c.cls.length>1){const t=c.cls.reduce((a,x)=>a+(+x.l||0),0);if(t)nv=String(t)}
  if(!nv)for(const k of ['cls','cl','classes'])if(Array.isArray(c[k])&&c[k].length){const t=c[k].reduce((a,x)=>a+(+(x&&(x.l||x.nv))||0),0);if(t){nv=String(t);break}}
- if(s==='op'&&c.nex!=null)nv='NEX '+c.nex+'%';
+ // na Ordem a classe é um código e c.nex é a posição na tabela (9 = NEX 45%): os textos vêm do resumo da própria ficha
+ if(s==='op')try{const m=window.opSum(c);cl=m.k;nv=m.lvt}catch(e){}
  return {nome:pick(c,'nome')||'Sem nome',raca:lab(pick(c,'raca','especie','org','ancestralidade','povo')),cl:lab(cl),nv,org:lab(pick(c,'origem','bg','orig','antecedente','fam','passado')),foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador')}}
 const IC={
  org:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 15.5c2.5-1 5.5-4 8-7.5-3.5 2.5-6.5 5.5-7.5 8z"/></svg>',

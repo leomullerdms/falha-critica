@@ -941,7 +941,8 @@ function nCls(c,R){let h='';
  return h}
 function nItn(c,R){let h='';
  h+=nBox('Dinheiro',`<div class="zmo" style="grid-template-columns:repeat(4,1fr)">${[['po','PO'],['pp','PP'],['pc','PC'],['pl','PL']].map(([k,l])=>nIn(l,'mo.'+k,c.mo[k]||'',{n:1,ph:'0'})).join('')}</div>`);
- h+=nBox('Equipamento',`${c.inv.map((x,i)=>`<div class="yinv"><input data-rnk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-rnk="inv.${i}.q" data-rnn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-rnx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
+ h+=nBox('Carga',fcKg.box(c,'rnk',R.a.for*7.5,'fale com o mestre sobre a penalidade')+'<p class="ytip">Limite = Força × 7,5. Tamanho maior que Médio dobra o limite: escreva o seu em “Limite”.</p>');
+ h+=nBox('Equipamento',`${fcKg.head(c)}${c.inv.map((x,i)=>`<div class="yinv ykg"><input data-rnk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-rnk="inv.${i}.q" data-rnn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade">${fcKg.in("rnk",i,x)}<button type="button" class="fsx" data-rnx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
   <button type="button" class="btn" data-rnx="invadd">+ Item</button>`);
  return h}
 function nPers(c,R){return fcNotasH(c,'data-rnk',{ap:'apar',ge:'notas'})}
@@ -1154,7 +1155,7 @@ document.addEventListener('change',e=>{const t=e.target;if(typeof SYS==='undefin
  if(t.type==='checkbox'){nSet(nc,p,!!t.checked);save();nRender();return}
  if(p.startsWith('spc.')){nc.spc[p.slice(4)]=t.value;save();nRender();return}
  if(t.tagName==='SELECT'){nSet(nc,p,t.value);if(/^cls\.\d+\.id$/.test(p))nc.cls[+p.split('.')[1]].sub='';if(p==='org')nc.orv='';if(p==='pas')nc.au.pc=[];if(p==='reg'){nc.au.rl='';nc.au.rk=''}save();nRender();return}
- if(t.dataset.rnn){save();nRender()}});
+ if(t.dataset.rnn||t.dataset.kg){save();nRender()}});
 window.rnSum=c=>{c=nFix(c);let R=null;try{if(ND)R=nCalc(c)}catch(e){}const k=c._c||{};const hM=R?R.pvMax:k.pvMax||0;const mM=R?(R.manaMax||R.kiMax):(k.manaMax||k.kiMax||0);
  const hp=c.r.pv==null?hM:n0(c.r.pv),mp=R?(R.manaMax?R.mana:R.ki):(c.r.mana==null?mM:n0(c.r.mana));
  return {sis:'rn',n:c.nome||'',jg:c.jogador||'',r:k.rn||'',k:k.cn||'',nv:R?R.nv:k.nv||tot(c),pv:[hp,hM,c.r.tpv||0],pm:[mp,mM,0],df:R?R.ca:k.ca||10,cd:(c.cond||[]).map(n=>[n,'-']),gx:[['CA',String(R?R.ca:k.ca||10)],['Inic',sg(R?R.ini:k.ini||0)],['Prof',sg(R?R.pb:k.pb||2)],['CD runa',String(R?R.rcd:k.rcd||10)],['Perc',String(R?R.pp:k.pp||10)]]}};

@@ -737,7 +737,8 @@ function jTal(c,R){const d=D();let h='';
  return h}
 function jItn(c,R){let h='';
  h+=jBox('Dinheiro',`<div class="g2">${jIn('Yen de ouro (¥o)','mo.o',c.mo.o||'',{n:1,ph:'0'})}${jIn('Yen de prata (¥p)','mo.p',c.mo.p||'',{n:1,ph:'0'})}</div>`);
- h+=jBox('Equipamento',`${c.inv.map((x,i)=>`<div class="yinv"><input data-jk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-jk="inv.${i}.q" data-jn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-jx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
+ h+=jBox('Carga',fcKg.box(c,'jk',R.a.for*3,R.a.for*10<fcKg.tot(c)?'passou do máximo ('+R.a.for*10+' kg): não consegue se deslocar e fica exausto':'−2 em Acrobacia, Atletismo, Furtividade e Ladinagem e −3 m de deslocamento')+`<p class="ytip">Sem penalidade: Força × 3. Máximo: Força × 10 (${R.a.for*10} kg).</p>`);
+ h+=jBox('Equipamento',`${fcKg.head(c)}${c.inv.map((x,i)=>`<div class="yinv ykg"><input data-jk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-jk="inv.${i}.q" data-jn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade">${fcKg.in("jk",i,x)}<button type="button" class="fsx" data-jx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
   <button type="button" class="btn" data-jx="invadd">+ Item</button>${lvOf(c,'bushi')?'<p class="ytip">Sucateiro: itens mundanos custam metade para você.</p>':''}`);
  return h}
 function jPers(c,R){return fcNotasH(c,'data-jk',{ap:'apar',hi:'hist',ge:'notas'},jBox('Origem',`${jIn('Daimyo / senhor','dai',c.dai,{ph:'A quem você serve'})}${jTx('Idiomas','idi',c.idi,'Ningo e…',2)}`))}
@@ -884,7 +885,7 @@ document.addEventListener('change',e=>{const t=e.target;if(typeof SYS==='undefin
  if(t.type==='checkbox'){jSet(jc,p,t.checked?1:0);const m=/^wp\.(\d+)\.el$/.exec(p);if(m&&t.checked&&lvOf(jc,'kensei'))jc.wp.forEach((w,i)=>{if(i!==+m[1])w.el=0});save();jRender();return}
  if(t.tagName==='SELECT'){let v=t.value;if(p==='esc')v=+v;jSet(jc,p,v);if(p==='raca'){jc.rb=['',''];if(jc.v>1)jRacT(jc)}if(p==='cls.0.id'&&jc.v>1)jClsT(jc);
   const m=/^wp\.(\d+)\.k$/.exec(p);if(m){const w=jc.wp[+m[1]];if(!wMel(v))w.at='des';w.dist=wMel(v)?0:1}save();jRender();return}
- if(t.dataset.jn){save();jRender()}});
+ if(t.dataset.jn||t.dataset.kg){save();jRender()}});
 // notas de armas na lista
 const JWN={"Kakko'dai":'Enquanto usa, −1 na CA.','Granada':'Atinge todos a até 3 m; Reflexos (CD igual ao ataque) reduz à metade.','Katana':'Sempre obra-prima. Vale para Acuidade com Arma.','Wakizashi':'Sempre obra-prima.','Tanto':'Sempre obra-prima.','Nodachi':'Sempre obra-prima.','Kusari-gama':'Vale para Acuidade com Arma.'};
 if(window.FCEF)FCEF.reg('ij',{cur:()=>jc,draw:()=>{if(jc)jRender()},pm:'PM',uni:1,av:c=>jCalc(c).cur.pm,pay:(c,n)=>jPay(c,n)>=0,

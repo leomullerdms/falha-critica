@@ -310,8 +310,8 @@ function yPers(c,R){const d=D(),S=ESP(c.esp),V=S&&S.var?byN(S.var,c.var):null,P=
   <p class="ytip">As técnicas da fruta ficam na aba Técnicas (“Criar técnica” → origem Akuma no Mi). Regras completas no Capítulo 6 do Livro do Jogador.</p><button type="button" class="btn" data-yx="go" data-b="lj" data-c="Akuma no Mi">Abrir o Capítulo 6</button>`:''}`);
  return h}
 function yItn(c,R){let h='';
- h+=yBox('Equipamento',`<div class="g2">${yIn('Bellys (฿)','bel',c.bel,{ph:'0'})}<div><label>Capacidade de carga</label><input value="${R.carga} kg" readonly tabindex="-1"></div></div>
-  ${c.inv.map((x,i)=>`<div class="yinv"><input data-yk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-yk="inv.${i}.q" data-yn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-yx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')}
+ h+=yBox('Equipamento',`<div class="g2">${yIn('Bellys (฿)','bel',c.bel,{ph:'0'})}</div>${fcKg.box(c,'yk',R.carga,'fale com o mestre sobre a penalidade')}
+  ${fcKg.head(c)}${c.inv.map((x,i)=>`<div class="yinv ykg"><input data-yk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-yk="inv.${i}.q" data-yn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade">${fcKg.in("yk",i,x)}<button type="button" class="fsx" data-yx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')}
   <button type="button" class="btn" data-yx="invadd">+ Item</button>`);
  return h}
 function yNot(c,R){const d=D();let h='';
@@ -437,7 +437,7 @@ document.addEventListener('change',e=>{const t=e.target,p=t.dataset&&t.dataset.y
   if(p==='esp'){yc.var='';if(v!=='mes')yc.mes=['',''];}
   if(p==='est'){yc.set=0;yc.ap='';yc.hb.ina='';yc.tsk=[]}
   save();yRender();return}
- if(t.dataset.yn){save();yRender()}});
+ if(t.dataset.yn||t.dataset.kg){save();yRender()}});
 window.oprSum=c=>{c=yFix(c);let R=null;try{if(YD)R=yCalc(c)}catch(e){}const k=c._c||{};const pvM=R?R.pvMax:k.pvMax||0,ppM=R?R.ppMax:k.ppMax||0;
  const pv=c.r.pv==null?pvM:n0(c.r.pv),pp=c.r.pp==null?ppM:n0(c.r.pp);
  return {sis:'opr',n:c.nome||'',jg:c.jogador||'',r:k.en||'',k:k.sn||'',nv:c.nv,pv:[pv,pvM,c.r.tpv||0],pm:[pp,ppM,0],df:R?R.cr:k.cr||10,cd:(c.cond||[]).map(n=>[n,'-']),gx:[['CR',String(R?R.cr:k.cr||10)],['Inic',sg(R?R.ini:k.ini||0)],['CD Téc',String(R?R.cd:k.cd||10)],['Prof',sg(R?R.pb:k.pb||2)],['Desl',String(R?R.desl:k.desl||9).replace('.',',')+' m'],['Exaustão',String(c.exa||0)]]}};

@@ -107,7 +107,7 @@ const CLS=id=>ND&&ND.cls.find(x=>x.id===id)||null;
 const ORG=id=>ND&&ND.org.find(x=>x.id===id)||null;
 const lnk=(p,t)=>`<a class="nlk" href="${WIKI+p}" target="_blank" rel="noopener">${t||'Ler na wiki do Runarcana'} ↗</a>`;
 // ---------- ficha ----------
-const nNovo=()=>({id:nUid(),sis:'rn',v:1,nome:'',jogador:'',org:'hum',cls:[{id:'com',nv:1,sub:''}],a:{for:8,des:8,con:8,int:8,sab:8,car:8},ob:['',''],pulso:'',runas:[{n:'',m:['','']}]});
+const nNovo=()=>({id:nUid(),sis:'rn',v:1,nome:'',jogador:'',org:'hum',cls:[{id:'com',nv:1,sub:''}],a:{for:8,des:8,con:8,int:8,sab:8,car:8},ob:['',''],pulso:'',runas:[{n:'',m:['','']}],fxv:1});
 const nFix=c=>{c.sis='rn';
  ['nome','jogador','campanha','xp','org','orv','reg','pas','her','pe','idi','prof','notas','apar','pulso','svc','tend'].forEach(k=>{c[k]??=''});
  if(!Array.isArray(c.cls)||!c.cls.length)c.cls=[{id:'com',nv:1,sub:''}];c.cls=c.cls.filter(x=>x&&x.id);if(!c.cls.length)c.cls=[{id:'com',nv:1,sub:''}];c.cls.forEach(x=>{x.nv=cl(n0(x.nv)||1,1,20);x.sub??=''});
@@ -126,6 +126,7 @@ const nFix=c=>{c.sis='rn';
  c.am??=(String(c.her||'').trim()||String(c.prof||'').trim()||String(c.idi||'').trim())?'man':'auto';if(c.am!=='man')c.am='auto';
  c.au??={};['cp','op','pc'].forEach(k=>{if(!Array.isArray(c.au[k]))c.au[k]=[]});['rl','rk'].forEach(k=>{c.au[k]=String(c.au[k]||'')});if(!Array.isArray(c.au.ra))c.au.ra=['',''];while(c.au.ra.length<2)c.au.ra.push('');
  if(!Array.isArray(c.hz))c.hz=[];c.hz=c.hz.filter(h=>h&&h.n).map(h=>({n:String(h.n),c:Array.isArray(h.c)?h.c.map(String):[],q:String(h.q||'')}));
+ ['op','lig','lam'].forEach(k=>{if(!c[k]||typeof c[k]!=='object'||Array.isArray(c[k]))c[k]={}});
  if(!Array.isArray(c.inv))c.inv=[];c.mo??={};['pc','pp','po','pl'].forEach(k=>{c.mo[k]=nn(c.mo[k])});
  return c};
 // níveis para os PV: o 1º nível do personagem é o máximo do dado; os outros, média ou rolados (FCHP)
@@ -138,64 +139,433 @@ const lvSub=(c,sub)=>c.cls.reduce((s,x)=>s+(x.sub===sub?x.nv:0),0);
 // subclasses que conjuram: a tabela é a mesma nas quatro (Mana, truques, magias conhecidas e nível máximo por nível da classe)
 const SUBMAG={'Anima das Cicatrizes Rúnicas':'con','Trilha do Ravasz':'sab','Enclave do Arqueiro Rúnico':'sab','Cabala do Espião':'int'};
 const SUBTAB={mana:[0,0,4,6,8,9,10,13,14,15,16,17,20,21,22,23,24,25,28,30],msp:[0,0,1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,3,4,4],tr:[2,2,2,2,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4],kn:[0,0,3,4,4,4,5,6,6,7,8,8,9,10,10,11,11,11,12,13]};
+// ---------- escala de dano e tipo de arma ----------
+// Escala da wiki: 1, 1d2, 1d3, 1d4, 1d6, 1d8, 1d10, 1d12, 1d12+1d4, 1d12+1d6… (com vários dados, 6d6 vira 6d8 e 6d12 vira 6d12+1d4)
+const FS=[1,2,3,4,6,8,10,12];
+const dUp=(e,n)=>{const m=String(e||'').trim().match(/^(?:(\d*)d(\d+)|1(?!\d|d))(.*)$/i);if(!m||!n)return e;
+ const q=+(m[1]||1);let i=FS.indexOf(m[2]?+m[2]:1),r=m[3];if(i<0)return e;
+ if(i===7){let x;while((x=r.match(/^\+(\d*)d(\d+)/))&&+(x[1]||1)===1&&FS.indexOf(+x[2])>=3){i+=FS.indexOf(+x[2])-2;r=r.slice(x[0].length);if(+x[2]!==12)break}}
+ i=Math.max(0,i+n);let s=i?q+'d'+FS[Math.min(7,i)]:String(q);
+ for(i-=7;i>0;i-=5)s+='+1d'+FS[Math.min(7,2+i)];
+ return s+r};
+const dAvg=e=>String(e||'').split('+').reduce((s,x)=>{const m=x.trim().match(/^(\d*)d(\d+)$/i);return s+(m?(+(m[1]||1))*(+m[2]+1)/2:+x||0)},0);
+const dMax=L=>L.filter(Boolean).reduce((a,b)=>dAvg(b)>dAvg(a)?b:a,'');
+const NATW=/^(chifres?|garras?|mordida|cauda|presas?|ferr[aã]o|chicote de espinhos)(?![a-zà-ú])/i;
+const BODW=new Set(['Adaga','Azagaia','Chicote','Espada Curta','Foice','Lança','Han Kote','Katana','Nodachi','Nunchaku','Sai','Shuriken','Tonfa','Adaga com Corrente','Foice com Corrente','Martelo Meteoro']);
+const ASSW=/^(adaga|chakran? pequeno|chakram pequeno|dardo|espada curta|katar)(?![a-zà-ú])/i;
+const HASTE=/^(lança|lança longa|alabarda|glaive|naginata|pique|tridente|partisan|bordão)(?![a-zà-ú])/i;
+// o que a arma é: linha da lista, desarmado, natural, de fogo (curta, média, longa, canhão, lança-chamas), duas mãos…
+const nWf=w=>{const b=w.bs||w.n,X=ND.wp.find(x=>x[0]===b)||null,p=String(w.pr||(X&&X[5])||''),t=X?X[1]:'',is=r=>r.test(p),
+  W={X,b,p,t,di:nDist(w),un:/^(ataque |golpes? )?desarmad|^soco(?![a-zà-ú])/i.test(w.n)||b==='Desarmado',fg:/fogo/i.test(t),
+   leve:is(/leve/i),pes:is(/pesada/i),duas:is(/duas mãos/i),vers:is(/versátil/i),acu:is(/acuidade/i),arr:is(/arremesso/i),man:is(/manopla/i),simp:/simples/i.test(t),marc:/marcial/i.test(t),arco:/^arco/i.test(b),besta:/^(besta|balestra)/i.test(b)};
+ W.nat=!W.un&&(!!w.nk||NATW.test(w.n));W.m2=W.duas||(W.vers&&!!w.m2);
+ if(W.fg){W.lch=is(/cone \d/i);W.can=is(/explosivo/i);W.med=is(/dispersão/i);W.cur=W.leve&&!W.lch;W.lon=W.duas&&!W.lch&&!W.can&&!W.med;W.bai=/^baioneta/i.test(p)}
+ W.bod=W.un||BODW.has(b)||(W.simp&&!W.di&&!W.duas&&!W.pes);
+ const v=W.vers&&p.match(/versátil \(([\dd+]+)/i);W.vd=v?v[1]:'';const im=p.match(/imprópria\s*[-−–](\d+)/i);W.im=im?+im[1]:0;
+ return W};
+// quantos dos níveis da lista já foram alcançados
+const nx=(x,...l)=>l.filter(v=>x>=v).length;
+// ---------- tamanho ----------
+// nome, CA, Furtividade para se esconder, RD
+const TAM={miu:['Miúdo',2,4,0],peq:['Pequeno',1,2,0],med:['Médio',0,0,0],gra:['Grande',-1,-1,1],eno:['Enorme',-2,-2,2]};
+const TAMK=Object.keys(TAM);
+const tamPad=c=>TAMK[(c.org==='yor'?1:2)+(c.hz.filter(h=>h.n==='Variante Colosso').length>1?1:0)];
+const tamOf=c=>TAM[c.op.tam]?c.op.tam:tamPad(c);
+// ---------- atributos do 20º nível ----------
+// subclasse, atributos, bônus, limite, escolha (sem escolha marcada, vale o maior)
+const AT20=[['Armestre',['for','des'],2,22,'arm20'],['Guardião',['con'],2,22],['Anima do Berserker',['for','con'],2,24],['Anima das Cicatrizes Rúnicas',['con'],4,24],['Anima do Lutador',['for'],4,24],['Trilha do Atrnach',['des','sab'],4,24,'atr20'],['Doutrina da Via Shinobi',['for','des','sab'],2,24]];
+// ---------- tipos de dano ----------
+const TDF=['contundente','cortante','perfurante'],TDFM=['esmagador','lacerante','incisivo'];
+const TDE=['ácido','elétrico','energético','gélido','ígneo','radiante','sombrio','trovejante','venenoso'],TDEM=['antimônico','plásmico','rúnico','glacial','incinerante','luminar','noctífero','vibracional','letífero','lunar'];
+const TDS=['necrótico','psíquico'],TDV=['disruptivo','gravitacional','cronal'];
+const TDM={esmagador:'contundente',lacerante:'cortante',incisivo:'perfurante','antimônico':'ácido','plásmico':'elétrico','rúnico':'energético',glacial:'gélido',incinerante:'ígneo',luminar:'radiante',lunar:'radiante','noctífero':'sombrio',vibracional:'trovejante','letífero':'venenoso'};
+const tdG=t=>TDF.includes(t)||TDFM.includes(t)||t==='fis'?'fis':TDS.includes(t)||t==='esp'?'esp':TDV.includes(t)||t==='ver'?'ver':'ele';
+// exceções das armaduras: a RD conta pela metade nesses tipos
+const ARMEX={'Gibão de Peles':'ácido','Segunda Pele Vastinata':'ácido','Peitoral Vastinata':'ácido','Camisão de Malha':'elétrico','Lórica de Escamas':'elétrico','Couraça Peitoral':'elétrico','Placas Parcial':'elétrico','Cota de Anéis':'elétrico','Cota de Malha':'elétrico'};
+const ARMMET=/malha|escamas|couraça|placas|anéis|talas|peitoral/i;
+// ---------- estilos de luta ----------
+const EST=[['arr','Arremessar','com bod'],['arq','Arquearia','com bod cac'],['dma','Arma de Duas Mãos','com bod'],['gra','Armas Grandes','com'],['dar','Duas Armas','com bod cac'],['esc','Combate de Escudo','com'],['des','Combate Desarmado','com'],['def','Defesa','com cac'],['due','Duelismo','com bod cac'],['pha','Phalanx','com'],['pro','Proteção','com'],['dsa','Defesa sem Armadura','com'],['yaa','YAAAAAR!','com']];
+// ---------- o que a ficha soma sozinha ----------
+// No modo automático, nFx junta os bônus de classe, subclasse, origem, herança, estilo de luta, runa e tamanho.
+//  v = soma por campo · log = de onde veio cada número (lista em Combate) · op = escolhas (aba Habilid.) · tg = efeitos de liga e desliga (Combate)
+//  w = contas dos ataques, recebem (A = conta, W = o que a arma é, w = arma da ficha) · mk = marcas de uma arma (Astra, Arma Vinculada…) · nat = ataques prontos
+//  rd = reduções de dano {v, src, t: tipos ou 'fis' 'ele' 'esp' 'ver'} · vat = de onde vem vantagem (v) ou desvantagem (d) em cada teste
+// No modo manual nada disso entra: só os usos, as CDs e o número de ataques continuam aparecendo.
+const FXL={pv:'PV máximos',ca:'Classe de Armadura',ini:'Iniciativa',desl:'Deslocamento',mana:'Mana máxima',ki:'Ki máximo',lon:'Mana no descanso longo',pp:'Percepção passiva',cd:'CD de magia',atm:'Ataque mágico',rcd:'CD das Runas'};
+function nFx(c,R){
+ const on=c.am==='auto',M=R.m,p=R.pb,h=Math.floor(p/2),nv=R.nv,A=R.A,S=R.S,AU=R.au;
+ const F={on,v:{},log:[],op:[],tg:[],w:[],wa:[],mk:[],nat:[],cab:[],da:[],min:[],rd:[],vat:{},res:{},ska:{},sp:[],cura:[],cast:{},med:0,falta:[],imu:'',resA:''};
+ const L=id=>lvOf(c,id),Sb=s=>lvSub(c,s),m1=k=>Math.max(1,M[k]),hz=n=>on&&c.hz.some(x=>x.n===n);
+ const nu=A[0]==='Sem armadura',se=S[0]==='Sem escudo',lev=A[1]==='Leve',pes=A[1]==='Pesada',solto=nu||lev; // solto = sem armadura média nem pesada
+ const add=(k,v,src,sempre)=>{if((on||sempre)&&v){F.v[k]=(F.v[k]||0)+v;F.log.push([k,v,src])}};
+ // escolha que muda números: guarda em c.op[k]; o = {jogo: muda no meio do combate, req: avisa enquanto não escolher}
+ const ch=(k,lb,opts,dica,o={})=>{if(!on)return '';const v=String(c.op[k]||''),ok=opts.some(x=>(Array.isArray(x)?x[0]:x)===v);F.op.push(Object.assign({k,lb,opts,dica:dica||'',v:ok?v:''},o));if(!ok&&o.req!==0)F.falta.push(lb);return ok?v:''};
+ // efeito de liga e desliga: guarda em c.lig[k]; o = {uso, ki, brav, tpv, prox: desliga depois do próximo ataque, dano: desliga ao sofrer dano, pad: já começa ligado}
+ const tg=(k,lb,sub,o={})=>{if(!on)return false;const lig=c.lig[k]===undefined?!!o.pad:!!c.lig[k];F.tg.push(Object.assign({k,lb,sub:sub||'',on:lig},o));return lig};
+ const W=f=>{if(on)F.w.push(f)},WA=f=>{if(on)F.wa.push(f)}; // WA = troca de atributo, conta antes das outras
+ const mk=(k,lb,f,o)=>{if(on)F.mk.push(Object.assign({k,lb,f},o||{}))};
+ const nat=(k,n,dn,ty,cr,at,src,o)=>{if(on)F.nat.push(Object.assign({k,n,dn,ty,cr,at,src},o||{}))};
+ const rd=(v,src,t)=>{if(on&&v>0)F.rd.push({v,src,t})};
+ const vat=(k,s,src)=>{(F.vat[k]=F.vat[k]||{v:[],d:[]})[s].push(src)};
+ const res=(t,src)=>{if(on)[].concat(t).forEach(x=>{(F.res[x]=F.res[x]||[]).push(src)})};
+ // perícia: proficiência, ou especialização para quem já tem (so = só proficiência)
+ const up=(n,src,so)=>{if(!on||!AU||!SKN.includes(n))return;const x=AU.sk[n]||(AU.sk[n]={p:0,src:[]});x.p=so?Math.max(1,x.p):x.p>=1?2:1;x.src.push(src)};
+ // bônus fixo em uma perícia
+ const skb=(n,v,src)=>{if(!on||!v)return;const x=AU.sk[n]||(AU.sk[n]={p:0,src:[]});x.b=(x.b||0)+v;x.src.push(src+' '+sg(v))};
+ // soma por nível: f(proficiência daquele nível de personagem, nível na classe)
+ const porNv=(id,f)=>R.hpL.reduce((s,l,j)=>s+(!id||l.k===id?f(2+Math.floor(j/4),l.i):0),0);
+ const meio=(k)=>Math.floor(M[k]/2);
+ let x;
+ // tamanho
+ R.tam=tamOf(c);{const T=TAM[R.tam];add('ca',T[1],'Tamanho '+T[0]);skb('Furtividade',T[2],'Tamanho '+T[0]);rd(T[3],'Tamanho '+T[0],['fis','ele','esp'])}
+ // escudo de torre e armaduras barulhentas valem nos dois modos
+ if(S[0]==='Escudo de Torre')['des','sv:des'].forEach(k=>vat(k,'d','Escudo de Torre'));
+ if(A[6])vat('Furtividade','d',A[0]);
+ // ----- escolhas do 20º nível e das técnicas -----
+ if(L('com'))ch('tec','Atributo das Técnicas de Combate',[['for','Força'],['des','Destreza']],'Vale para a CD. Pela regra, depois de escolher não muda mais.',{req:0,vazio:'O maior dos dois'});
+ if(Sb('Armestre')>=20)ch('arm20','+2 do 20º nível (Armestre)',[['for','Força'],['des','Destreza']],'',{req:0,vazio:'O maior dos dois'});
+ if(Sb('Trilha do Atrnach')>=20)ch('atr20','+4 do 20º nível (Atrnach)',[['des','Destreza'],['sab','Sabedoria']],'',{req:0,vazio:'O maior dos dois'});
+ // ----- estilo de luta -----
+ const LE=[['com',L('com')],['bod',L('bod')>=2?L('bod'):0],['cac',L('cac')>=3?L('cac'):0]],EO=EST.filter(e=>LE.some(([k,l])=>l&&e[2].includes(k)));
+ const es=EO.length?ch('est','Estilo de luta ativo',EO.map(e=>[e[0],e[1]]),'Só um vale por vez. Dá para trocar durante o combate.',{jogo:1}):'';
+ if(es){const e=EST.find(y=>y[0]===es),q=Math.max(...LE.filter(([k,l])=>l&&e[2].includes(k)).map(([k,l])=>1+nx(l,es==='arr'&&k==='com'?9:8,16))),n='Estilo '+e[1];
+  if(es==='arr'){WA((A,W)=>{if(W.arr)A.pode(['for','des'],n)});W((A,W)=>{if(W.arr)A.add(n,{a:q,d:q})})}
+  if(es==='arq')W((A,W)=>{if(W.di&&(W.simp||W.marc))A.add(n,{a:h})});
+  if(es==='dma')W((A,W)=>{if(!W.m2)return;if(A.ad==='for'&&M.for>0)A.xm=2;A.add(n+(A.xm===2?' (FOR em dobro)':''),{a:q,d:q})});
+  if(es==='gra')W((A,W)=>{if(!W.di&&W.m2){A.add(n,{a:q,d:q});A.obs.push('role de novo os dados de dano 1 e 2')}});
+  if(es==='des')W((A,W)=>{if(W.un){A.dado('1d4',n);A.add(n,{a:q})}});
+  if(es==='due')W((A,W)=>{if(!W.di&&!W.m2&&!W.un&&!W.nat&&!W.man)A.add(n,{a:q,d:2*q})});
+  if(es==='def'&&!nu){add('ca',1,n);rd(h,n,['fis','ele','ver'])}
+  if(es==='dsa'&&nu&&se)F.cab.push([10+M.des+M.con,n+': 10 + DES + CON',1]);
+  if(es==='pha'&&!se&&tg('pha','Abrir mão do escudo','Phalanx: '+sg(q)+' no ataque com arma de haste e sem a CA do escudo até o fim do turno')){add('ca',-S[1],n);W((A,W)=>{if(HASTE.test(W.b))A.add(n,{a:q})})}}
+ // escudo usado como arma (Guardião ou estilo Combate de Escudo)
+ {const g=Sb('Guardião'),i=['Broquel','Escudo Leve','Escudo Pesado','Escudo de Torre'].indexOf(S[0]);if(i>=0&&(g||es==='esc'))nat('escudo','Golpe de escudo',g?dUp(['1d4','1d6','1d8','1d10'][i],es==='esc'?1:0):i<2?'1d4':'1d6','contundente','x2','for',g?'Guardião':'Combate de Escudo')}
+ // ----- Combatente -----
+ if((x=Sb('Armestre'))){const e={a:h,cat:1+nx(x,7,18,20),mg:nx(x,7,18,20),mu:nx(x,18,20)};mk('vin','Arma Vinculada',W=>!W.di&&!W.un&&!W.nat);W((A,W,w)=>{if(w.vin)A.add('Arma Vinculada',e)});
+  if(x>=3&&tg('vin1','Primeiro ataque no inimigo','Armestre: +1'+R.pd[0]+' de dano com a Arma Vinculada',{prox:1}))W((A,W,w)=>{if(w.vin)A.add('Primeiro ataque',{ex:'1'+R.pd[0]})})}
+ if(Sb('Belator')&&tg('troca','Trocou de arma','Ataques Versáteis: soma metade do atributo no acerto e no dano do ataque com a arma nova'))W(A=>{const k=Math.max(0,Math.floor(M[A.at]/2));A.add('Ataques Versáteis',{a:k,d:k})});
+ if((x=Sb('Guardião'))){add('ini',5,'Guardião');if(x>=20)F.g20=1}
+ if((x=Sb('Strategos'))>=14&&tg('desp','Desprezo','+'+Math.max(1,1+M.car)+' na CA até o fim do seu próximo turno'))add('ca',1+M.car,'Desprezo');
+ if(x>=20&&tg('perf','Perfeição em Combate','10 minutos: +2 na CA, +10 pés, 1d10 de dano, vantagem nos ataques e 25 PV temporários',{uso:'perf',tpv:25})){add('ca',2,'Perfeição em Combate');add('desl',10,'Perfeição em Combate');['for','con'].forEach(k=>vat('sv:'+k,'v','Perfeição em Combate'));W((A,W,w)=>{if(w.p){A.add('Perfeição em Combate',{ex:'1d10'});A.vat.push('Perfeição em Combate')}})}
+ // ----- Bruto -----
+ if((x=L('bru'))){if(nu)F.cab.push([10+M.des+M.con,'Bruto: 10 + DES + CON',1]);if(x>=7&&on)vat('ini','v','Instinto Selvagem');
+  const k=nx(x,5,9,13,17);if(k)W((A,W)=>{if(!W.di)A.add('Crítico Brutal',{cc:k})});
+  if(c.furia&&!pes){res(TDF,'Fúria');if(on)['for','sv:for'].forEach(k=>vat(k,'v','Fúria'))}
+  if((x=Sb('Anima do Berserker'))){add('pv',porNv('bru',P=>P),'Berserker');if(x>=10)W((A,W)=>{if(!W.di)A.add('Berserker',{cat:c.furia&&!pes?2:1})})}
+  if((x=Sb('Anima do Lutador'))){up('Atletismo','Anima do Lutador');const f=c.furia&&!pes?1:0,b=nx(x,6,12,18),e={a:b,d:b,cat:f,mg:nx(x,10,16),mu:nx(x,20)};W((A,W)=>{if(W.un||W.nat){A.dado(['1d4','1d6','1d8','1d10','1d12'][nx(x,5,10,16,20)],'Lutador');A.add('Lutador',e)}})}
+  if((x=Sb('Anima das Cicatrizes Rúnicas'))>=6&&c.furia&&!pes&&R.fd)F.sp.push({id:'bru',t:'Em Fúria, soma '+R.fd+' ao dano',d:R.fd})}
+ // ----- Atirador -----
+ if((x=L('ati'))){if(on)F.ska.Tecnologia='sab';const e14=x>=14?1:0;mk('ast','Astra',W=>W.fg);
+  const fg=c.wp.some(w=>nWf(w).fg),aki=Sb('Trilha do Desperado')&&c.op.dsp==='aki';
+  W((A,W,w)=>{if(w.ast)A.add('Astra',{a:e14,d:p,cat:e14});else if(aki&&w.as2)A.add('2ª Astra',{a:e14,d:h,cat:e14})});
+  if((x=Sb('Trilha do Atrnach'))){const s=ch('atr','Estilo de assinatura do Atrnach',[['med','Armas Médias'],['bai','Baioneta']]);
+   if(fg&&M.sab>2)F.med=M.sab;if(x>=3)add('pv',at(CLS('ati').res[0][2],L('ati')),'Atrnach: Bravura máxima');
+   if(s==='med'){if(x>=6)W((A,W,w)=>{if(w.ast&&W.med)A.add('Armas Médias',{d:p})});if(tg('perto','Alvo a até 5 pés','Dispersão: +'+h+' de dano com armas médias'))W((A,W)=>{if(W.med)A.add('Alvo a até 5 pés',{d:h})})}
+   if(x>=10&&tg('tudo','Tudo ou Nada','−2 na CA até o começo do seu próximo turno'))add('ca',-2,'Tudo ou Nada')}
+  if((x=Sb('Trilha do Desperado'))){const s=ch('dsp','Estilo de assinatura do Desperado',[['cur','Armas Curtas'],['aki','Akimbo']]);if(s==='aki')mk('as2','2ª Astra',W=>W.fg);
+   if(nu&&se)F.cab.push([10+M.des+M.sab,'Desperado: 10 + DES + SAB',1]);
+   if(nu&&tg('disp','Disparada do Desperado','+'+h+' na CA e +10 pés até o começo do seu próximo turno')){add('ca',h,'Disparada');add('desl',10,'Disparada')}
+   if(x>=3&&solto)add('desl',10,'Desperado');if(x>=6)add('ini',p,'Desperado');if(x>=17&&on)vat('ini','v','Desperado');
+   if(s==='cur')W((A,W)=>{if(W.cur)A.add('Armas Curtas',{a:h,d:h})})}
+  if((x=Sb('Trilha do Ravasz'))){const s=ch('rav','Estilo de assinatura do Ravasz',[['lev','Armas Leves'],['med','Armas Médias'],['lon','Armas Longas'],['can','Canhões']]);
+   if(s==='lev')F.cast.ati={cd:Math.max(0,M.des),src:'Armas Leves'};if(s==='can')F.sp.push({id:'ati',t:'Canhões: +'+(p+M.sab)+' no dano das magias',b:p+M.sab})}
+  if((x=Sb('Trilha do Vanator'))){const s=ch('van','Estilo de assinatura do Vanator',[['lon','Armas Longas'],['can','Canhões']]);
+   if(s==='lon')W((A,W)=>{if(W.lon)A.add('Armas Longas (alcance normal)',{a:h})});
+   if(s==='can'&&x>=20&&tg('van20','Primeiro acerto da rodada','Canhões: +'+x+' de dano, uma vez por rodada',{prox:1}))W((A,W)=>{if(W.can)A.add('Canhões',{d:x})});
+   if(x>=3&&tg('mira','Na Mira','+2 no acerto e no dano contra o alvo marcado',{brav:1}))W((A,W)=>{if(W.fg)A.add('Na Mira',{a:2,d:2})});
+   if(x>=6){up('Investigação','Trilha do Vanator');up('Percepção','Trilha do Vanator')}}}
+ // ----- Bodisatva -----
+ if((x=L('bod'))){const livre=nu&&se,md=at(CLS('bod').ma,x),gl=Sb('Doutrina do Mosteiro de Shojin')>=3;
+  const bw=(W,w)=>W.bod||w.hak||w.foc||(gl&&/^(glaive|naginata)/i.test(W.b));F.bw=bw;
+  if(livre)WA((A,W,w)=>{if(bw(W,w)&&!W.nat){A.pode(['for','des'],'Bodisatva');A.dado(md,'Dado Marcial')}});
+  if(x>=2&&livre)add('desl',10+5*nx(x,6,10,14,18),'Movimento sem Armadura',1);
+  if(x>=4&&M.sab>1&&tg('intui','Intuição de Combate','+'+meio('sab')+' no acerto por '+p+' rodadas',{uso:'intui'}))W(A=>A.add('Intuição de Combate',{a:meio('sab')}));
+  if((x=Sb('Doutrina da Dança das Lâminas'))){const mx=[1,2,4,6,8][nx(x,6,11,17,20)],a=on?cl(nn(c.lam.a),0,mx):0,d=on?cl(nn(c.lam.d),0,mx-a):0;if(on)R.lam={a,d,max:mx};
+   add('ca',Math.floor(d/2),'Lâminas em defesa');add('ki',-Math.max(0,a+d-1),'Lâminas em uso');
+   nat('navori','Lâminas Navori',dMax(['1d4',md]),'cortante','x2',M.sab>M.des?'sab':'des','Dança das Lâminas');
+   WA((A,W,w)=>{if(/navori/i.test(w.n))A.pode(['sab','des'],'Dança das Lâminas',1)});W((A,W,w)=>{if(!/navori/i.test(w.n))return;if(a>1)A.add(a+' lâminas em ataque',{a:Math.floor(a/2),d:a-1});if(x>=20&&a>=4)A.add('Graça Navori',{cat:1,mg:2,mu:2})})}
+  if((x=Sb('Doutrina do Mosteiro de Shojin'))){if(nu)add('ca',1,'Shojin');const s=x>=17?ch('sho','Assinatura do Dragão (Shojin)',[['garra','Garra do Dragão'],['cauda','Cauda do Dragão']]):'';
+   const k=1+nx(x,15)+(s==='garra'?1:0),g=nx(x,3),u=nx(x,6,18);W((A,W,w)=>{if(W.un)A.add('Shojin',{cat:k,mg:g,mu:u});else if(bw(W,w)&&(g||u))A.add('Shojin',{mg:g,mu:u})})}
+  if((x=Sb('Doutrina da Técnica Hakensai'))){const s=ch('hak','Elemento Hakensai',[['agua','Água'],['terra','Terra'],['fogo','Fogo'],['ar','Ar'],['gelo','Gelo'],['raio','Raio']]);mk('hak','Arma Elemental',W=>!W.di&&!W.un&&!W.nat&&!W.pes);
+   if(s==='terra'&&nu&&tg('rocha','Camada de rocha','+'+h+' na CA. Some quando você sofre dano; refaça com uma ação bônus',{pad:1,dano:1}))add('ca',h,'Hakensai da Terra');
+   if(s==='ar'&&tg('vento','Escudo de vento','+1 na CA e RD '+p+'. Some quando você sofre dano; volta depois de andar 30 pés',{pad:1,dano:1})){add('ca',1,'Hakensai do Ar');rd(p,'Hakensai do Ar',['fis','ele'])}
+   if(s==='raio'){if(L('bod')>=2&&livre)add('desl',5*p,'Hakensai do Raio');if(x>=3)add('ini',M.sab,'Hakensai do Raio')}
+   if(x>=3&&tg('esqr','Esquiva Rápida','+1 na CA depois de atacar com a Arma Elemental, até o começo do próximo turno'))add('ca',1,'Esquiva Rápida');
+   if(x>=15&&s){const t={agua:'letífero',terra:'vibracional',fogo:'incinerante',ar:'antimônico',gelo:'glacial',raio:'plásmico'}[s];res([t,TDM[t]],'Hakensai')}}
+  if((x=Sb('Doutrina da Via Shinobi'))){mk('foc','Foco Neiyar',W=>W.bod&&!W.un,{max:1+nx(x,9,15)});const e={cat:1,mg:nx(x,6),mu:nx(x,15)};W((A,W,w)=>{if(w.foc)A.add('Foco Neiyar',e)})}}
+ // ----- Caçador -----
+ if((x=L('cac'))){if(on)vat('ini','v','Explorador Natural');
+  const f20=Sb('Enclave do Mestre da Caça')>=20;
+  if(tg('fav','Alvo é Inimigo Favorito','+'+(p+h)+' no dano das armas'+(f20?', vantagem, crítico e dado melhores, dano dobrado':'')))W((A,W)=>{A.add('Inimigo Favorito',{d:p+h});if(f20){A.add('Aniquilador',{cat:1,mg:1});A.vat.push('Aniquilador');A.obs.push('dano final dobrado')}});
+  if(x>=2&&tg('presa','Presa marcada','Consciência Primitiva: +1d6 no dano contra o alvo marcado, por 1 hora',{uso:'consc'}))W(A=>A.add('Presa marcada',{ex:'1d6'}));
+  if(x>=14&&tg('templ','Tempestade de Lâminas','Trunfo: +2 na CA',{uso:'trunfo'}))add('ca',2,'Tempestade de Lâminas');
+  if((x=Sb('Enclave do Amigo das Feras'))>=7){const s=ch('feras','Combate Cruel (Amigo das Feras)',[['nat','Armadura Natural'],['fera','Fera de Guerra'],['selv','Ataques Selvagens'],['ten','Tenacidade']]);
+   if(s==='nat'&&solto&&se)add('ca',1,'Armadura Natural');if(s==='ten')W((A,W)=>{if(W.simp||W.marc||W.nat)A.add('Tenacidade',{d:2})});
+   if(s==='selv'&&tg('selv','Atacando junto do companheiro','+2 no acerto'))W(A=>A.add('Ataques Selvagens',{a:2}))}
+  if((x=Sb('Enclave do Arqueiro Rúnico'))){if(x>=3){const s=ch('arqp','Perícia do Arqueiro Rúnico',['Arcanismo','Natureza']);if(s)up(s,'Arqueiro Rúnico')}
+   mk('run','Arco Rúnico',W=>W.arco);const l20=x>=20?Math.floor(L('cac')/2):0;if(x>=3)W((A,W,w)=>{if(w.run)A.add('Arco Rúnico',{a:1,d:1+l20,ex:x>=17?'1d8':''})});
+   if(x>=11){const s=ch('imp','Impulso Rúnico',[['esc','Escudo Rúnico'],['ati','Atirador Rúnico']],'',{req:0});if(s!=='ati'&&tg('escr','Escudo Rúnico','+2 na CA por 1 minuto'))add('ca',2,'Escudo Rúnico');if(s!=='esc'&&tg('atir','Atirador Rúnico','Vantagem e +1d8 rúnico com o Arco Rúnico',{uso:'atirr'}))W((A,W,w)=>{if(w.run){A.add('Atirador Rúnico',{ex:'1d8'});A.vat.push('Atirador Rúnico')}})}}
+  if((x=Sb('Enclave do Mestre da Caça'))){
+   if(x>=7){const s=ch('tat','Táticas (Mestre da Caça)',[['multi','Defesa Contra Ataques Múltiplos'],['vigia','Precisão do Vigia'],['aco','Vontade de Aço']]);if(s==='vigia'&&M.sab>0&&tg('vigia','Favorito a mais de 20 pés','Precisão do Vigia: +'+2*M.sab+' no dano',{}))W(A=>A.add('Precisão do Vigia',{d:2*M.sab}))}
+   if(x>=9){const t=nx(x,9,14,17),V=[['forte','Armas Fortalecidas'],['visc','Ataque Visceral'],['veloz','Defesa Veloz']],s=[1,2,3].slice(0,t).map(i=>ch('var'+i,'Variar Ataques'+(t>1?' ('+i+'ª)':''),V));
+    if(s.includes('forte'))W((A,W)=>{if(!W.un&&!W.nat)A.add('Armas Fortalecidas',{mg:1})});if(s.includes('veloz')&&!pes&&se)F.da.push([p,'Defesa Veloz'])}
+   if(x>=17){W(A=>A.add('Leve como o Vento',{mg:1}));if(solto&&se)add('desl',5*Math.max(0,M.des,M.sab),'Leve como o Vento')}}}
+ // ----- Mercurial -----
+ if((x=L('mer'))){
+  if((x=Sb('Cabala do Ás Rúnico'))){nat('munr','Munição Rúnica','1d6','energético','x2',M.des>=M.for?'des':'for','Ás Rúnico',{di:true,pr:'Acuidade, arremesso ('+(x>=5?'60/120':'20/60')+' pés)'});const e={cat:nx(x,5,20),mg:nx(x,20),mu:nx(x,20)};if(x>=5)W((A,W,w)=>{if(w.nk==='munr')A.add('Ás Rúnico',e)})}
+  if((x=Sb('Cabala do Assassino'))>=13)W((A,W)=>{if(ASSW.test(W.b))A.add('Arma Assassina',{cat:1,mg:1,mu:1})});
+  if(Sb('Cabala do Espião')>=3)up('Investigação','Cabala do Espião');
+  if((x=Sb('Cabala do Explorador'))>=3){up('Prestidigitação','Cabala do Explorador');const e={d:Math.max(0,M.int)*(x>=11?2:1),mg:1,mu:nx(x,11)};W((A,W)=>{if(W.besta||W.fg)A.add('Explorador',e)});if(x>=11)F.tal=1;if(x>=13)res('venenoso','Explorador')}}
+ // ----- Xamã -----
+ if((x=L('xam'))){if(x>=2)W((A,W)=>{if(!W.di)A.add('Aliados Espirituais',{d:h})});
+  const pr=Sb('Caminho do Propagador'),ca=Sb('Caminho do Canalizador');
+  if(x>=2){const s=ch('post','Postura ativa',[['perm','Permanência'],['agil','Agilidade'],['dom','Domínio'],['impa','Impacto'],['fero','Ferocidade'],['enge','Engenhosidade']],'Entrar em uma postura custa 1 Ki. Você conhece '+(1+nx(x,6,15,17))+'.',{jogo:1,req:0,vazio:'Nenhuma'});
+   if(s==='perm')add('ca',pr>=6?3:2,'Postura da Permanência');if(s==='agil')add('desl',5*h,'Postura da Agilidade');if(s==='dom')up('Intimidação','Postura do Domínio',1);
+   if(s==='enge'){up('Atletismo','Postura da Engenhosidade',ca>=6?0:1);if(ca>=6&&AU&&AU.sk.Atletismo)AU.sk.Atletismo.p=2;if(ca>=6||pr>=6)rd(h,'Postura da Engenhosidade',['fis','ele'])}
+   if(s==='impa'){const t=ch('impt','Resistência da postura do Impacto',TDF,'',{jogo:1});if(t)res(t,'Postura do Impacto')}
+   if(s&&tg('pers','Efeito persistente da postura',{perm:'Resistência a dano elemental por 1 minuto',agil:'Proficiência em salvaguarda de Destreza por 1 minuto',impa:'+10 pés de deslocamento por 1 minuto'}[s]||'Dura 1 minuto')){if(s==='perm')res(TDE,'Postura da Permanência');if(s==='impa')add('desl',10,'Postura do Impacto');if(s==='agil')F.svDes='Postura da Agilidade'}}
+  if((x=ca)){if(nu)F.cab.push([10+M.des+M.sab,'Canalizador: 10 + DES + SAB',1]);add('pv',porNv('xam',P=>Math.floor(P/2)),'Canalizador');
+   const et=x>=12&&tg('etera','Força Etérea','+'+h+' no dano desarmado por 1 minuto',{ki:5});WA((A,W)=>{if(W.un){A.dado('1d4','Canalizador');A.podeAtq('sab','Canalizador')}});W((A,W)=>{if(W.un)A.add('Canalizador',{d:(x>=3?Math.max(0,M.sab):0)+(et?h:0),mg:nx(x,15),mu:nx(x,15)})})}
+  if((x=Sb('Caminho do Invocador'))){if(nu&&tg('armarc','Armadura Arcana','CA 13 + DES sem armadura, por 8 horas. Para você é de graça'))F.cab.push([13+M.des,'Armadura Arcana: 13 + DES']);
+   if(x>=3){add('ki',M.sab,'Invocador');const n=nx(x,6,8,10,12,14,16,18);F.cast.xam={tr:1,kn:n,msp:n?n+2:0,prep:M.sab+x}}}
+  if(Sb('Caminho do Metamorfo')){up('Lidar com Animais','Metamorfo',1);up('Sobrevivência','Metamorfo',1)}
+  if((x=pr)){const s=ch('aura','Tipo da Aura Etérea',[['des','Destruição'],['pro','Proteção'],['cur','Cura']],'',{jogo:1,req:0,vazio:'Nenhum'});if(tg('aura','Aura Etérea','1 minuto: meia cobertura (+2 na CA e em salvaguardas de DES)'+(s==='des'?', +'+h+' no dano corpo a corpo':s==='pro'?', RD '+p+' contra dano físico e espiritual':''),{uso:'aura',ki:1})){add('ca',2,'Aura Etérea');F.svb={k:'des',v:2,src:'Aura Etérea'};if(s==='des')W((A,W)=>{if(!W.di)A.add('Aura da Destruição',{d:h})});if(s==='pro')rd(p,'Aura da Proteção',['fis','esp'])}}}
+ // ----- Acólito -----
+ if((x=L('aco'))){if(on)F.ska['Religião']='sab';
+  if(x>=2){const s=ch('chs','Chamado Sagrado',['Protetor','Estudioso','Obreiro']);if(s==='Estudioso'){const O=['Arcanismo','História','Natureza','Persuasão','Religião'],a=ch('es1','1ª perícia do Estudioso',O),b=ch('es2','2ª perícia do Estudioso',O.filter(n=>n!==a));[a,b].filter(Boolean).forEach(n=>{up(n,'Estudioso',1);if(M.sab>0)skb(n,M.sab,'Estudioso')})}}
+  if((x=Sb('Rito Espiritual'))){const s=ch('cul','Culto do Rito Espiritual',[['anc','Ancestrais'],['mas','Máscaras'],['nag','Nagacáburos']]);if(s)mk('ido','Ídolo do culto',s==='anc'?W=>!W.di&&!W.un&&!W.nat:s==='mas'?W=>W.arco:W=>!W.un&&!W.nat);
+   if(x>=2){if(s==='anc'&&M.sab>0)W((A,W,w)=>{if(w.ido)A.add('Ancestrais',{d:M.sab})});if(s==='nag'&&!pes&&M.sab>0)F.da.push([M.sab,'Nagacáburos'])}}
+  if(Sb('Rito das Estrelas'))up('Medicina','Rito das Estrelas');
+  if((x=Sb('Rito da Natureza'))){up('Natureza','Rito da Natureza');if(x>=2)F.min.push([16+nx(x,5,11,17),'Rito da Natureza'])}
+  if((x=Sb('Rito da Forja'))){if(x>=5){if(ARMMET.test(A[0])&&M.sab>1)F.da.push([meio('sab'),'Forja Viva']);res('ígneo','Forja Viva')}if(x>=17){mk('forj','Feita por você',W=>!W.un&&!W.nat);W((A,W,w)=>{if(w.forj)A.add('A Voz da Fornalha',{cat:1,mg:1,mu:1})})}}
+  if((x=Sb('Rito da Tempestade'))){add('desl',5*p,'Rito da Tempestade');if(x>=2)res('elétrico','Rito da Tempestade');if(x>=8&&tg('eletro','Aura Eletrostática','+'+p+' na CA enquanto mantiver a concentração'))add('ca',p,'Aura Eletrostática')}
+  if((x=Sb('Rito da Sepultura'))>=2)res('necrótico','Rito da Sepultura')}
+ // ----- Arcanista -----
+ if((x=L('arc'))){const lv=x,s=ch('desp1','Despertar Arcano',['Celestial','Elemental','Espiritual']),C=F.cast.arc={};
+  if(s==='Celestial')add('mana',lv,'Despertar Celestial');
+  if(s==='Elemental'){const e=ch('dele','Elemento do Despertar',['Água','Flora','Fogo','Gelo','Magma','Tempestade','Terra','Vento']);if(e){F.elem=e;const t={Fogo:['ígneo'],Gelo:['gélido'],Magma:['ígneo'],Tempestade:['elétrico'],Terra:['contundente']}[e];if(lv>=2){if(t)rd(lv,'Despertar Elemental ('+e+')',t);else F.rdo=[lv,'Dano do seu elemento ('+e+')']}}}
+  if(lv>=2){const a=ch('assi','Assinatura Arcana',AK.filter(k=>k!=='int').map(k=>[k,AN[k]]));if(a){const m=m1(a),b=lv>=12?m:Math.max(1,Math.floor(M[a]/2));add('lon',m,'Assinatura Arcana');C.at=b;C.atsrc='Assinatura Arcana';if(lv>=7){const k=lv>=17?2*m:m;F.sp.push({id:'arc',t:'Assinatura Arcana: +'+k+' no dano ou na cura',b:k});F.cura.push([k,'Assinatura Arcana (magias)'])}}}
+  const f=ch('foco','Foco de conjuração ativo',[['caj','Cajado'],['cri','Cristal'],['has','Haste'],['var','Varinha'],['orb','Orbe'],['gri','Grimório'],['cor','Arma cortante'],['con','Arma contundente'],['per','Arma perfurante'],['fam','Familiar'],['ele','Elementos']],'',{req:0});
+  const hl=Math.max(1,Math.floor(lv/2));if(f==='cri')add('lon',Math.max(2,Math.floor(lv/2)),'Cristal');if(f==='caj')F.sp.push({id:'arc',t:'Cajado: +'+hl+' no dano',b:hl});if(f==='has')F.sp.push({id:'arc',t:'Haste: +'+hl+' na cura',b:0});
+  if(f==='var'){C.at=(C.at||0)+h;C.atsrc=[C.atsrc,'Varinha'].filter(Boolean).join(', ');F.sp.push({id:'arc',t:'Varinha: +'+h+' no dano das magias com ataque',b:0})}if(f==='gri')F.gri=1;
+  if(f==='cor'&&tg('fcor','Foco cortante','+'+h+' na CD da próxima magia',{uso:'foco'}))C.cd=h;if(f==='fam'&&tg('ffam','Familiar','+'+Math.max(1,meio('sab'))+' na CD da próxima magia',{uso:'foco'}))C.cd=Math.max(1,meio('sab'));
+  if((x=Sb('Glifo Escarlate')))add('pv',x*Math.max(0,meio('int')),'Glifo Escarlate');
+  if(Sb('Glifo de Zhonya')&&on)vat('ini','v','Glifo de Zhonya');
+  if((x=Sb('Glifo da Efígie')))up('Natureza','Glifo da Efígie');
+  if((x=Sb('Glifo das Cinzas')))F.alm=+ch('alm','Almas na Relíquia da Morte',[['0','Nenhuma'],['1','1 a 24'],['2','25 a 74'],['3','75 ou mais']],'As magias de Necromancia ganham bônus no ataque e na CD.',{jogo:1,req:0})||0;
+  if((x=Sb('Glifo Ígneo'))>=18&&tg('egide','Escudo da Égide ativo','Devorador: +'+h+' na CA'))add('ca',h,'Glifo Ígneo');
+  if(Sb('Glifo Púrpura')){const O=[['verg','“…”: Furtividade +5 com vantagem'],['marm','“A marmota ta falando”: repete uma jogada'],['tul','“Aquela tulipa… se mexeu?”: CAR na Percepção passiva'],['ped','“Essa pedra nunca faz NAAADA!”: +15 pés'],['haha','“Hahahaha, kkkk, loool, jajaja”'],['oleo','“Meus óleos…”: visão no escuro'],['ceus','“Ó céus, ó vida”'],['verde','“Prefiro verde… ou laranja!”'],['gosto','“Que gosto tem isso?”: resistência a veneno'],['roxo','“Tem um gosto meio roxo”: vantagem em Percepção'],['zzz','“ZZzZzZzz…zzz”: descanso curto em um minuto']],a=ch('pur1','1ª perturbação (Glifo Púrpura)',O),b=ch('pur2','2ª perturbação (Glifo Púrpura)',O.filter(o=>o[0]!==a));
+   [a,b].forEach(k=>{if(k==='verg'){skb('Furtividade',5,'Glifo Púrpura');vat('Furtividade','v','Glifo Púrpura')}if(k==='tul')add('pp',Math.max(0,M.car),'Glifo Púrpura');if(k==='ped')add('desl',15,'Glifo Púrpura');if(k==='gosto')res('venenoso','Glifo Púrpura');if(k==='roxo')vat('Percepção','v','Glifo Púrpura')})}}
+ // ----- origens -----
+ const o=c.org,v=c.orv;
+ const DSA=()=>F.cab.some(y=>y[2]); // já tem Defesa sem Armadura de outra fonte
+ if(o==='min'){add('pv',porNv('',P=>Math.floor(P/2)),'Constituição Poderosa');nat('chi','Chifres','1d6','perfurante','19 x3','for','Minotauro',{pd:1});
+  if(v==='Aelus'&&on)vat('ini','v','Minotauro Aelus');if(v==='Alnuk')rd(h,'Armadura Muscular',['fis','ele','ver']);if(v==='Auroque'&&nu)add('ca',1,'Minotauro Auroque')}
+ if(o==='ant'){
+  if(v==='Arbóreo'){if(nu)F.cab.push([10+M.des+M.con,'Pele de Árvore: 10 + DES + CON',1]);const f=ch('fib','Fibra do Arbóreo',['Nenhuma','Carvalho','Cedro','Cerejeira','Ébano','Ferrobrasa','Frutífero','Olmo','Petricita','Salgueiro','Sequoia']);
+   if(f==='Sequoia')W((A,W)=>{if(W.un||W.nat)A.add('Sequoia',{d:h})});if(f==='Ferrobrasa'&&M.con>0)W((A,W)=>{if(W.un)A.add('Ferrobrasa (ígneo)',{d:M.con})})}
+  if(v==='Floral')nat('esp','Chicote de Espinhos','1d4','cortante','x2',M.des>M.for?'des':'for','Floral',{pd:1,sm:1,pr:'Acuidade. O dano não soma o atributo'})}
+ if(o==='con'){const O=[['nul','Nulo: +1 na CA'],['lev','Leve: CA 13 + DES'],['med','Médio: CA 16 + DES (máx. 2), RD 1'],...(v==='Ligeiro'?[]:[['pes','Pesado: CA 19, RD 2']])],s=ch('prot','Proteção Ajustável',O,'Troque em um descanso longo. O Médio e o Pesado pedem proficiência com esse tipo de armadura. Quem tem Defesa sem Armadura fica sempre no Nulo.');
+  if(nu){const d0=DSA();if(!d0&&s==='lev')F.cab.push([13+M.des,'Proteção Leve: 13 + DES']);else if(!d0&&s==='med'){F.cab.push([16+Math.min(2,M.des),'Proteção Média: 16 + DES (máx. 2)']);rd(1,'Proteção Média',['fis','ele'])}else if(!d0&&s==='pes'){F.cab.push([19,'Proteção Pesada: 19']);rd(2,'Proteção Pesada',['fis','ele'])}else if(s)add('ca',1,'Proteção Nula')}
+  res('venenoso','Construto');
+  if(v==='Brutal'){const t=ch('conr','Resistência do Construto Brutal',['ácido','elétrico','energético','ígneo','gélido','necrótico','psíquico','radiante']);if(t)res(t,'Construto Brutal')}}
+ if(o==='yor'){if(v==='Aquático'){add('ca',p,'Escorregadio (Yordle Aquático)');res('contundente','Yordle Aquático')}if(v==='Felpudo'&&!pes)add('desl',10,'Yordle Felpudo')}
+ if(o==='tro'){nat('mor','Mordida',nv>=6?'1d8':'1d6','perfurante','x2','for','Troll',{pd:1});if(v==='Troll da Areia')up('Furtividade','Troll da Areia',1);if(v==='Troll da Selva')res('venenoso','Troll da Selva')}
+ if(o==='vas'){const d={'Oovi-Kat':5,Fauhwoon:5,Kiilash:5,Marai:-5}[v];if(d)add('desl',d,'Vastaya '+v);
+  if(v==='Shimon')W((A,W)=>{if(W.un)A.add('Shimon',{cat:1})});if(v==='Shimon'){const s=ch('shp','Perícia do Shimon',SKN);if(s)up(s,'Shimon')}
+  if(v==='Fauhwoon'){nat('chi','Chifres','1d8','contundente','x2','for','Fauhwoon');if(tg('prots','Protetores','Próximo ataque: dado uma categoria maior e +'+p+' de dano',{prox:1}))W(A=>A.add('Protetores',{cat:1,d:p}))}
+  if(v==='Kiilash'){nat('gar','Garras','1d6','cortante','x2',M.des>M.for?'des':'for','Kiilash',{pd:1,pr:'Acuidade'});nat('mor','Mordida','2d4','perfurante','x2','for','Kiilash',{pd:1})}}
+ if(o==='chi'){if(v==='Nocti'){up('Tecnologia','Nocti');const s=ch('noc','Perícia do Nocti',['Acrobacia','Prestidigitação','Furtividade']);if(s)up(s,'Nocti')}
+  if(v==='Fulgor')W((A,W)=>{if(W.di||W.acu)A.add('Fulgor',{a:h})})}
+ if(o==='dra'){const D={'Elemental Glacial':['gélido',[['chi','Chifres','1d4','perfurante','for'],['gar','Garras','1d6','cortante','fd'],['mor','Mordida','1d4','perfurante','for']]],'Elemental Infernal':['ígneo',[['chi','Chifres','1d6','perfurante','for'],['cau','Cauda','1d4','contundente','for'],['gar','Garras','1d4','cortante','des']]],'Elemental da Montanha':['trovejante',[['cau','Cauda','1d6','contundente','for'],['gar','Garras','1d4','cortante','fd'],['mor','Mordida','1d4','perfurante','for']]],'Elemental das Nuvens':['elétrico',[['chi','Chifres','1d6','perfurante','for'],['cau','Cauda','1d4','contundente','fd'],['mor','Mordida','1d4','perfurante','for']]],'Elemental do Oceano':['ácido',[['cau','Cauda','1d4','contundente','fd'],['gar','Garras','1d4','cortante','for'],['mor','Mordida','1d6','perfurante','for']]]}[v];
+  if(D){F.sopro=D[0];res(D[0],'Meio-Dragão');D[1].forEach(a=>nat(a[0],a[1],a[2],a[3],'x2',a[4]==='fd'?(M.des>M.for?'des':'for'):a[4],'Meio-Dragão'))}}
+ if(o==='run'){const s=ch('runa','Traço Armadura Natural',[['nao','Não tenho'],...AK.filter(k=>k!=='des').map(k=>[k,'10 + DES + '+AB[k]])],'',{req:0});if(AK.includes(s)&&nu)F.cab.push([10+M.des+M[s],'Armadura Natural: 10 + DES + '+AB[s]]);
+  const r=ch('runr','Traço Resistência Natural',[['nao','Não tenho'],...TDF,...TDE,...TDS],'',{req:0});if(r&&r!=='nao')res(nv>=12&&Object.keys(TDM).some(k=>TDM[k]===r)?[r,...Object.keys(TDM).filter(k=>TDM[k]===r)]:r,'Runinata');
+  [['cau','Cauda','1d4','contundente'],['gar','Garras','1d4','cortante'],['pre','Presas','1d4','perfurante'],['fer','Ferrão','1d4','perfurante'],['chi','Chifres','1d6','perfurante']].forEach(a=>nat(a[0],a[1],a[2],a[3],'x2','for','Runinata'))}
+ // ----- heranças -----
+ const HQ=n=>c.hz.filter(y=>y.n===n).map(y=>norm(y.q)).filter(Boolean);
+ if(on&&c.hz.length){
+  if(AU.pvh)add('pv',porNv('',P=>Math.floor(P/2)),(c.hz.find(y=>{const H=HZ(y.n);return H&&H[5].pv})||{n:'Herança'}).n);
+  if(AU.desl)add('desl',AU.desl,'Heranças');if(AU.pp)add('pp',AU.pp,'Heranças');
+  if(hz('Conjurador Natural'))add('ki',p,'Conjurador Natural');
+  if(hz('Guerreiro Primal')&&nu&&!DSA())F.cab.push([10+m1('con'),'Guerreiro Primal: 10 + CON']);
+  if(hz('Guerreiro Primal')&&tg('primal','Alvo ainda sem dano na rodada','Guerreiro Primal: +1d4+'+p+' no dano corpo a corpo',{prox:1}))W((A,W)=>{if(!W.di)A.add('Guerreiro Primal',{ex:'1d4',d:p})});
+  if(hz('Variante Colosso'))W((A,W)=>{if(!W.di)A.add('Variante Colosso',{d:1})});
+  if(hz('Variante Glacinata'))rd(p,'Variante Glacinata',['gélido']);
+  if(hz('Adaptação Selvagem'))rd(p,'Adaptação Selvagem',['ácido','ígneo']);
+  if(hz('Hiperatividade Rúnica')&&solto)rd(1,'Hiperatividade Rúnica',['fis','ele','ver']);
+  if(hz('Cura Ottrani'))F.cura.push([p,'Cura Ottrani']);
+  if(hz('Disciplina é Força')){const q=HQ('Disciplina é Força');W((A,W,w)=>{const n=norm(W.b),n2=norm(w.n);if(q.some(y=>n===y||n2===y||n2.startsWith(y+' ')))A.add('Disciplina é Força',{d:p})})}
+  if(hz('Fúria de Warmog'))W((A,W)=>{if(!W.di&&W.m2)A.add('Fúria de Warmog',{d:p,mg:1})});
+  if(hz('Brutalizador'))W((A,W,w)=>{if(W.un||/^chifre/i.test(w.n))A.add('Brutalizador',{cat:1,mg:1})});
+  if(hz('Madeira de Lei')){res('contundente','Madeira de Lei');W((A,W)=>{if(W.un||W.nat)A.add('Madeira de Lei',{cat:1})})}
+  if(hz('Estilo do Mar'))W((A,W)=>{if(/^(lança|tridente)(?![a-zà-ú-])/i.test(W.b)&&!/^lança (de fogo|chamas|granadas)/i.test(W.b))A.add('Estilo do Mar',{mg:1,mu:1})});
+  if(hz('Graça do Felino'))W((A,W)=>{if(W.nat)A.add('Graça do Felino',{cat:1})});
+  if(hz('Mestre de Vinhas'))W((A,W,w)=>{if(/^chicote de espinhos/i.test(w.n))A.add('Mestre de Vinhas',{a:1,cat:1})});
+  if(hz('Rocha Bruta'))W((A,W)=>{if(W.un||W.nat)A.add('Rocha Bruta',{ex:nv>=18?'1d10':nv>=12?'1d8':nv>=6?'1d6':'1d4'})});
+  if(hz('Sangue Arcano'))F.sp.push({id:'',t:'Sangue Arcano: +'+2*p+' no dano contra um alvo, ou +'+p+' contra vários',b:2*p});
+  if(hz('Floricorvus')){const s=ch('flo','Floricorvus',[['atq','Ataque mágico'],['cd','CD de magia']]);if(s==='atq'){add('atm',h,'Floricorvus');F.mgm=1}if(s==='cd')add('cd',h,'Floricorvus');F.sp.push({id:'',t:'Floricorvus: +'+p+' nos efeitos (dano ou cura)',b:p})}
+  if(hz('Resiliência Adaptativa')){const s=ch('resi','Resiliência Adaptativa',[['vel','Velocidade: metade da DES nos PV no lugar da CON'],['rig','Rigidez: metade da CON na CA no lugar da DES']]);if(s==='vel')F.cpv=meio('des');if(s==='rig')F.dca=meio('con')}
+  [['Detectar Fraquezas','int','fqi'],['Perceber Fraquezas','sab','fqs']].forEach(([n,k,q])=>{if(!hz(n)||meio(k)<1)return;const s=ch(q,n,[['dano','+'+meio(k)+' no dano dos ataques'],['atq',AN[k]+' (metade) no lugar da FOR no ataque']]);if(s==='dano')W(A=>A.add(n,{d:meio(k)}));if(s==='atq')W((A,W)=>{if(A.at==='for'&&meio(k)>M.for)A.add(n,{a:meio(k)-M.for})})});
+  if(c.hz.some(y=>y.n==='Variante Meio-Vastaya'&&/shimon/i.test(y.q)))W((A,W)=>{if(W.un)A.add('Meio-Vastaya Shimon',{cat:1})})}
+ // ----- runas e Pulso -----
+ R.ru.forEach(I=>{if(!I.X)return;const n=I.n,k='run'+I.i,ef=(c.runas[I.i].m||[]).filter(y=>y==='ef').length,u={uso:k};
+  if(n==='Bênção do Vigia'){add('pv',nv*(I.syn?2:1),n);if(tg('vigia_a','Bênção do Vigia ativa','2 rodadas: RD '+(p+ef)+', até contra dano verdadeiro, e você recebe metade do dano do aliado',u))rd(p+ef,n,['fis','ele','ver'])}
+  if(n==='Fôlego de Guerra'){rd(h,n,['fis','ele','ver']);if(I.syn)add('pv',nv,n);if(tg('folg','Fôlego de Guerra ativo','1 minuto: PV máximos e atuais + 2 × Pulso, +4 na CA, RD 5 no lugar da RD da Runa, +1 ataque e tira 1d4 de Exaustão',{...u,folg:1})){add('ca',4,n);if(c.lig.folgv)add('pv',nn(c.lig.folgv),n+' (Pulso)');F.rd=F.rd.filter(y=>y.src!==n);rd(Math.max(5,h),n,['fis','ele','ver']);F.atk1=1}}
+  if(n==='Força Adamantina'){add('mana',nv,n);if(tg('adam','Força Adamantina ativa','2 rodadas parado: +'+h+' na CD, magias 1 nível acima e com dado maior, RD '+p+'. No fim, 2 de Exaustão',{...u,exa:2})){add('cd',h,n);rd(p,n,['fis','ele','ver'])}}
+  if(n==='Escudo'&&tg('escrun','Runa Escudo ativa',(p+(I.syn?h:0))+' rodadas: +'+h+' na CA ou na salvaguarda, +10 pés e resistência ao tipo de dano que você recebeu',u)){F.resA='Runa Escudo';add('ca',h,'Runa Escudo');add('desl',10,'Runa Escudo');if(ef)rd(2,'Runa Escudo',['fis','ele','ver'])}
+  if(n==='Temerário'){const q=h*(1+(I.syn?1:0)+ef);if(tg('teme','Temerário ativo','Até o seu próximo turno: imune a dano (menos o verdadeiro), +10 pés e +'+q+' no dano. No fim, 1 de Exaustão',{...u,exa:1})){F.imu=n;add('desl',10,n);W(A=>A.add(n,{d:q}))}}
+  if(n==='Aura Elemental'){const s=ch('aurael','Elemento da Runa Aura Elemental',TDE);if(s)rd(h,n,[s])}
+  if(n==='Restauração Estelar')rd(p,n,['necrótico']);
+  if(n==='Ribombar Lancinante'&&I.syn)W((A,W,w)=>{if((W.simp||W.marc)&&!W.man&&/contundente/i.test(w.ty||''))A.add(n,{cat:1})})});
+ // tipos do Pulso: usa as escolhas novas; sem elas, lê o que estava escrito no campo antigo (c.pe)
+ {const tx=norm(c.pe),tem=L=>L.filter(t=>tx.split(' ').includes(norm(t))),mag=nv>=11;
+  if(on&&c.pulso==='esm'){const f=ch('pf','Dano físico reduzido (Pulso Esmeralda)',mag?[...TDF,...TDFM]:TDF,'',{aba:'run'})||tem(TDF)[0]||'',E=[1,2,3].slice(0,1+nx(nv,9,17)).map(i=>ch('pe'+i,'Dano elemental reduzido'+(nv>=9?' ('+i+'º)':''),mag?[...TDE,...TDEM]:TDE,'',{aba:'run'})||tem(TDE)[i-1]||'');
+   F.esm=[f,...E].filter(Boolean);if(c.pr)rd(c.pr,'Pulso Esmeralda',F.esm)}
+  if(on&&c.pulso==='rub'){const s=ch('pr1','Tipo de dano amplificado (Pulso Rubi)',mag?[...TDF,...TDFM,...TDE,...TDEM,...TDS]:[...TDF,...TDE,...TDS],'',{aba:'run'})||tem([...TDF,...TDE,...TDS])[0]||'';F.rub=s;
+   if(c.pr&&tg('rubi','Pulso Rubi no próximo ataque','+'+c.pr+' no dano'+(s?' '+s:'')+', uma vez por turno (multiplica no crítico)',{prox:1}))W(A=>{A.fx+=c.pr;A.src.push('Pulso Rubi: +'+c.pr)})}
+  if(on&&c.pulso==='ame')F.ame=ch('pa','O que o Pulso Ametista recupera',[['pv','Vida'],['mana','Mana'],['ki','Ki']],'',{aba:'run'})||(/vida/.test(tx)?'pv':/mana/.test(tx)?'mana':/ki/.test(tx)?'ki':'')}
+ return F}
+// ---------- usos e CDs das habilidades ----------
+// cada linha: [nível em que começa, chave, nome, usos, descanso, texto, {roll, heal, cu}] · cu = é cura (soma Pulso Diamante e Cura Ottrani)
+function nUsos(c,R){const M=R.m,p=R.pb,h=Math.floor(p/2),F=R.fx,L=id=>lvOf(c,id),S=s=>lvSub(c,s),m1=k=>Math.max(1,M[k]),h1=k=>Math.max(1,Math.floor(M[k]/2)),cd=k=>8+p+M[k];
+ const U=(x,T)=>{if(x)T.forEach(t=>{if(x>=t[0]&&t[3]>0)R.res.push(Object.assign({k:t[1],n:t[2],max:t[3],rec:t[4],sub:t[5]||''},t[6]||{}))})};
+ const CD=(n,v,a)=>R.cds.push([n,v,a]);R.cds=[];let x;
+ if((x=L('com'))){const e=c.op.tec,k=(e==='for'||e==='des')&&F.on?e:M.des>M.for?'des':'for',mt=F.on&&c.hz.some(y=>y.n==='Mestre Tático')?2:0,d=cd(k)+mt;CD('Técnicas de Combate',d,AB[k]);
+  U(x,[[1,'tec','Técnicas de Combate',p,'pleno','CD '+d]]);
+  U(S('Honra do Armestre')||S('Armestre'),[[7,'vinc','Vínculo Mortal',p,'pleno','Arma Vinculada conta como mágica por '+p+' rodadas']]);
+  U(S('Belator'),[[1,'maes','Maestria Flexível',2*p,'longo','Maestria com a arma por '+p+' rodadas'],[7,'mut','Combate Mutável',p,'pleno','Usa uma técnica que você não conhece']]);
+  U(S('Strategos'),[[1,'estr','Estratégia',Math.max(0,M.int+M.car),'pleno',(S('Strategos')>=18?'+2d6':'+1d4')+' em ataques e salvaguardas dos aliados'],[20,'perf','Perfeição em Combate',1,'longo','10 minutos']]);if(S('Strategos')>=14)CD('Desprezo',cd('car'),'CAR')}
+ if((x=L('bru'))){if(x>=3)CD('Ira',cd('for'),'FOR');U(x,[[3,'ira','Ira',m1('con'),'longo','CD '+cd('for')]]);
+  U(S('Anima das Cicatrizes Rúnicas'),[[6,'cicobj','Objetos imbuídos com magia',m1('sab'),'pleno'],[10,'cicabs','Absorver magia',nx(x,10,15,20),'pleno','Salvaguarda de CON, CD 12 + nível da magia'],[14,'cicsob','Runa de Sobrecarga',h1('con'),'pleno'],[18,'cicgue','Runa de Guerra',h1('con'),'pleno']]);
+  U(S('Anima do Lutador'),[[18,'marcha','Marcha de Ataque',h,'pleno']])}
+ if((x=L('ati'))){if(x>=2)CD('Truques de Tiro',cd('des'),'DES');U(x,[[18,'costas','Costas Quentes',h1('sab'),'longo']]);
+  U(S('Trilha do Atrnach'),[[1,'encar','Encarando o Perigo',p,'curto'],[10,'tudo','Tudo ou Nada',m1('sab'),'longo','3 de Bravura: o acerto vira crítico'],[13,'raspao','De Raspão',h,'longo'],[17,'perigo','Eu Sou o Perigo',1,'longo','Vantagem contra a morte']]);
+  U(S('Trilha do Ravasz'),[[6,'munenc','Munições encantadas a mais',Math.max(0,M.sab),'longo'],[17,'marcar','Marca Rúnica',1,'longo']]);
+  U(S('Trilha do Vanator'),[[10,'vancon','Mestre das Condições',p,'longo']])}
+ if((x=L('bod'))){CD('Ki (Sutras)',cd('sab')-R.ex,'SAB');U(x,[[4,'intui','Intuição de Combate',Math.max(0,M.sab),'pleno','+'+Math.max(0,Math.floor(M.sab/2))+' no acerto por '+p+' rodadas']]);
+  U(S('Doutrina da Dança das Lâminas'),[[15,'vang','Lâmina da Vanguarda',Math.max(0,M.sab),'pleno','8d6 cortante, CD '+(cd('sab')-R.ex),{roll:'8d6'}]]);
+  U(S('Doutrina da Via Shinobi'),[[1,'neio','Neio',p,'pleno','+'+Math.max(0,x>=9?M.sab:Math.floor(M.sab/2))+' em uma jogada'],[15,'plen','Plenitude Corporal',h,'pleno','Resistência ao dano recebido']])}
+ if((x=L('cac'))){U(x,[[2,'consc','Consciência Primitiva',m1('sab'),'pleno','Marca a presa: +1d6 de dano por 1 hora'],[14,'trunfo','Trunfo',h1('sab'),'longo','CD '+cd('sab')]]);if(x>=14)CD('Trunfo',cd('sab'),'SAB');
+  const a=S('Enclave do Arqueiro Rúnico'),d=cd('sab')+(a>=20?M.sab:0);if(a>=3)CD('Disparo Rúnico',d,'SAB');U(a,[[3,'dispr','Disparo Rúnico',2+2*nx(a,7,10,15,18),'longo','CD '+d],[11,'atirr','Impulso Rúnico: Atirador Rúnico',1,'pleno'],[13,'egidr','Égide Rúnica',1,'longo','Refaz a salvaguarda contra uma magia']]);
+  U(S('Enclave do Mestre da Caça'),[[13,'cacap','Caça Aprimorada',h,'pleno']])}
+ if((x=L('mer'))){U(x,[[18,'golpe','Golpe de Sorte',h1('int'),'longo']]);
+  {const a=S('Cabala do Ás Rúnico'),d=['1d6','1d8','1d10','1d12'][nx(a,5,11,17)];U(a,[[1,'cargar','Carga Rúnica',4+nx(a,4,7,10,13,16,19),'longo','Dado '+d.slice(1),{roll:d}]])}
+  U(S('Cabala do Assassino'),[[7,'invis','Espreitar: Invisibilidade',m1('int'),'pleno'],[7,'shunpo','Espreitar: Shunpo',m1('int'),'pleno'],[11,'invest','Ataque de Investida',m1('des'),'pleno']]);if(S('Cabala do Assassino')>=9)CD('Ciclone de Adagas',cd('des'),'DES');
+  U(S('Cabala do Espião'),[[7,'maginv','Magia Invisível',h,'pleno'],[9,'fraq','Criar Fraqueza (inimigo)',m1('int'),'pleno'],[9,'fraqa','Criar Fraqueza (aliado)',m1('car'),'pleno'],[11,'engan','Enganar',h1('int'),'pleno','Modificar Memória']]);
+  U(S('Cabala do Explorador'),[[3,'encarm','Encontrar Armadilhas',1,'pleno'],[7,'detmag','Detectar Magia',Math.max(0,S('Cabala do Explorador')>=13?M.int:Math.floor(M.int/2)),'pleno'],[13,'ident','Identificar',m1('int'),'pleno'],[20,'expvid','Experiência de Vida',p,'pleno']])}
+ if((x=L('xam'))){U(x,[[13,'feral','Unidade Feral',Math.max(0,Math.floor(M.sab/2)),'pleno']]);
+  U(S('Caminho do Canalizador'),[[18,'poss','Possessão Protetora',1,'pleno']]);U(S('Caminho do Invocador'),[[9,'linhas','Linhas Espectrais',h,'pleno']]);
+  U(S('Caminho do Metamorfo'),[[1,'forma','Forma Selvagem',x>=20?99:p,'pleno',(10+x)+' PV temporários',{tpv:10+x}],[13,'formah','Forma Híbrida',1,'longo'],[17,'formas','Forma Superior',1,'pleno'],[18,'aumred','Aumentar/Reduzir',p,'pleno'],[20,'metam','Metamorfose',m1('sab'),'pleno']]);
+  U(S('Caminho do Propagador'),[[1,'aura','Aura Etérea',x>=20?99:p,'pleno','1 Ki, 1 minuto']])}
+ if((x=L('aco'))){const d=(R.cast.find(k=>k.id==='aco')||{cd:cd('sab')}).cd,n=S;if(x>=2)CD('Liturgia',d,'SAB');
+  U(x,[[2,'litur','Liturgia',p,'pleno','CD '+d],[2,'liturob','Liturgia do Obreiro',F.on&&c.op.chs==='Obreiro'?1:0,'longo','1 uso a mais por descanso longo'],[10,'interv','Intervenção Quintessencial',1,'pleno']]);
+  U(n('Rito Espiritual'),[[1,'bencesp','Bênção do Espírito',Math.max(1,x+m1('sab')),'pleno'],[6,'golpet','Golpe Etéreo',m1('sab'),'longo'],[11,'recep','Receptáculo Etéreo',Math.max(1,p+M.sab),'pleno'],[14,'testesp','Teste de Espírito',m1('sab'),'pleno'],[17,'salto','Salto de Fé',1,'pleno'],[20,'restflu','Restaurar o Fluxo',m1('sab'),'pleno','Restauração menor e maior']]);
+  {const e=n('Rito das Estrelas'),q=3+nx(e,9,13,17);U(e,[[1,'toque','Toque curativo',2*p,'longo','1d6+'+p+' PV',{roll:'1d6+'+p,cu:1}],[5,'chamest','Chamado Estelar',m1('sab'),'pleno',q+'d8+'+p,{roll:q+'d8+'+p}],[8,'revit','Revitalizar',m1('sab'),'pleno'],[11,'infus','Infusão Astral',h,'longo'],[14,'silen','Silêncio',m1('sab'),'pleno'],[20,'restvid','Restaurar a Vida',1,'pleno'],[20,'regen','Regeneração',m1('sab'),'pleno']])}
+  {const e=n('Rito da Forja'),q=2+nx(e,10,14,18)+'d6',f=4+nx(e,16,20)+'d6';U(e,[[1,'dadiva','Dádiva da Forja',p,'longo'],[6,'almaf','Alma da Forja',m1('con'),'pleno',q,{roll:q}],[11,'fole','Fôlego do Fole',m1('con'),'pleno',f+' ígneo',{roll:f}],[14,'toquef','Toque da Forja',p,'pleno'],[20,'chamf','Chamado do Deus da Forja',1,'longo']])}
+  {const e=n('Rito das Marés'),q=2+nx(e,6,10,14,18)+'d6';U(e,[[1,'mareo','Maré Oscilante',m1('sab'),'pleno'],[2,'domflu','Domar o Fluxo',m1('sab'),'pleno','Reduz '+m1('sab')*(e>=10?2:1)+' do dano'],[5,'vazan','Vazante e Fluxo',m1('sab'),'pleno',q,{roll:q,cu:1}],[6,'conjmar','Conjurador das Marés',m1('sab'),'pleno','Criar ou destruir água'],[8,'aurapr','Aura Protetora',h1('sab'),'pleno'],[11,'prisao','Prisão Aquática',m1('sab'),'pleno','4d8',{roll:'4d8'}],[14,'criamar','Cria do Mar',m1('sab'),'pleno','6d10',{roll:'6d10'}],[17,'tsuna','Tsunami',1,'pleno'],[20,'gronda','Grande Onda',m1('sab'),'longo','Jato d’água']])}
+  U(n('Rito da Natureza'),[[5,'raizes','Encantador de Raízes',m1('sab'),'pleno','Para cada magia da característica'],[8,'virente','Crescimento Virente',Math.max(1,Math.floor(x/2)),'pleno'],[11,'floresc','Florescimento Fatal',h,'pleno'],[14,'protnat','Proteção da Natureza',1,'pleno'],[17,'retrib','Retribuir Bênção',h1('sab'),'pleno']]);
+  {const e=n('Rito da Sepultura'),q=2+nx(e,10,14,18)+'d8';U(e,[[5,'repouso','Repouso Tranquilo',m1('sab'),'pleno'],[6,'extrema','Extrema-Unção',p,'pleno',q,{roll:q}],[8,'prociss','Procissão Sombria',m1('sab'),'pleno'],[14,'donzela','Donzela das Lamentações',h1('sab'),'pleno'],[17,'investd','Investidura dos Mortos',h,'pleno'],[20,'necrop','Animar Mortos e Revivificar',m1('sab'),'pleno']])}
+  U(n('Rito da Tempestade'),[[1,'prottem','Proteção da Tempestade',m1('sab'),'pleno','2d8+'+2*x+' PV temporários',{roll:'2d8+'+2*x}],[11,'afinid','Afinidade da Tempestade',p,'longo'],[14,'ventos','Ventos de Guerra',Math.max(0,M.sab),'pleno','Lufada de vento'],[20,'contven','Controlar os Ventos',Math.max(0,M.sab),'pleno']])}
+ if((x=L('arc'))){const f=F.on?c.op.foco:'',a20=(k,n,r)=>[20,'arc20',n,m1(k||'int'),r||'pleno','Duas magias sem gastar Mana'];
+  if(['cor','con','per','fam','ele'].includes(f))U(x,[[1,'foco','Foco de conjuração',h,'pleno',{cor:'+'+h+' na CD da magia',con:'Alvo pode ficar Enfraquecido',per:'Ignora meia cobertura',fam:'+'+h1('sab')+' na CD da magia',ele:'Rola de novo '+h+' dado(s) de dano'}[f]]]);
+  U(S('Glifo das Cinzas'),[a20('','Arcano das Cinzas')]);U(S('Glifo da Efígie'),[a20('','Arcano da Invocação')]);U(S('Glifo Elementalista'),[[1,'domele','Domar Elementos',p,'pleno','+1 de Mana na magia'],a20('','Arcano Elemental')]);
+  U(S('Glifo Escarlate'),[[14,'arcvit','Arcanum Vitæ',m1('con'),'pleno'],a20('','Arcano Carmesim')]);U(S('Glifo Ígneo'),[a20('','Arcano das Chamas')]);
+  U(S('Glifo do Magus'),[[8,'ctrlmana','Controle de Mana',h1('int'),'pleno'],[14,'varia','Variação Arcana',h1('int'),'pleno','Para cada opção'],[18,'trancar','Trançar Arcano',1,'pleno'],a20('','Arcano do Magistrado')]);
+  {const P=F.on?[c.op.pur1,c.op.pur2]:[];U(S('Glifo Púrpura'),[[1,'marmota','A marmota ta falando',P.includes('marm')?h:0,'pleno','Repete uma jogada'],[1,'cochilo','Descanso curto em um minuto',P.includes('zzz')?1:0,'longo'],[14,'transmog','Transmogular!',h1('int'),'pleno'],a20('','Arcano Púrpura')])}
+  U(S('Glifo da Tecelã'),[[14,'muro','Muro da Tecelã',m1('sab'),'pleno'],[18,'sismo','Controle Sísmico',1,'pleno'],a20('','Arcano da Terra')]);
+  U(S('Glifo Vítreo'),[[1,'jmente','Janela da Mente',1,'pleno'],[1,'jmente1','Janela da Mente: refazer um 1',1,'pleno'],[8,'persist','Persistência',m1('car'),'pleno'],[14,'jalma','Janela da Alma',m1('car'),'pleno','Para cada opção'],[18,'espmen','Especialização Mental',m1('car'),'pleno'],a20('','Arcano da Mente')]);
+  U(S('Glifo de Zhonya'),[[1,'tempoe','Tempo Engarrafado',m1('int'),'pleno'],[8,'prottmp','Proteção do Tempo',h1('int'),'pleno'],a20('','Arcano do Tempo','longo')])}
+ // origem
+ const nv=R.nv,o=c.org,v=c.orv,G=['1d4','1d6','2d4','2d6','3d4'][cl(p-2,0,4)],O=T=>U(nv,T);
+ if(o==='min')O([[1,'reativ','Reativos',v==='Aelus'?h:0,'pleno'],[1,'palavr','Palavras dos Alnuk',v==='Alnuk'?p:0,'longo'],[1,'urro','Urro do Auroque',v==='Auroque'?m1('con'):0,'longo','CD '+(10+p+M.con)]]);
+ if(o==='con')O([[1,'ultra','Ultrapassar os limites',v==='Brutal'?h:0,'longo','40 pés por 3 turnos'],[1,'geoloc','Geolocalização',v==='Emissário'?p:0,'longo'],[1,'cinet','Energia Cinética',v==='Ligeiro'?h:0,'longo']]);
+ if(o==='yor'){O([[1,'glam','Glamour',h,'pleno','Dado '+G,{roll:G}]]);if(v==='Feérico')CD('Essência Feérica',cd('car'),'CAR')}
+ if(o==='tro')O([[1,'cacada','Em Caçada',v==='Troll do Gelo'?p:0,'pleno','+15 pés de deslocamento']]);
+ if(o==='chi')O([[1,'energia','Energia Chireana',h,'longo'],[1,'geoloc','Geolocalização',v==='Fulgor'?p:0,'longo']]);
+ if(o==='ant'){O([[1,'cedro','Fibra de Cedro: criar muda',F.on&&v==='Arbóreo'&&c.op.fib==='Cedro'?1:0,'longo'],[1,'cerej','Fibra de Cerejeira: névoa',F.on&&v==='Arbóreo'&&c.op.fib==='Cerejeira'?1:0,'longo']]);if(v==='Floral')CD('Floral',cd('con'),'CON')}
+ if(o==='dra'){const d=p+'d6';if(nv>=2)CD('Arma de Sopro',cd('con'),'CON');O([[2,'sopro','Arma de Sopro',p,'pleno',d+(F.sopro?' '+F.sopro:'')+', CD '+cd('con'),{roll:d}],[8,'drac','Forma Dracônica',h,'pleno']])}
+ if(o==='vas'){const s=x=>v===x;if(s('Oovi-Kat'))CD('Clone',cd('car'),'CAR');if(s('Marai'))CD('Sonar',cd('con'),'CON');const so='1d4+'+(p+M.con),re=p+Math.max(0,Math.floor(M.sab/2));
+  O([[1,'clone','Clone',s('Oovi-Kat')?p:0,'pleno','CD '+cd('car')],[1,'sonar','Sonar',s('Marai')?p:0,'pleno',so+', CD '+cd('con'),{roll:so}],[1,'semlim','Sem Limites',s('Shimon')?p:0,'pleno'],[1,'simia','Fúria Símia',s('Shimon')?2*p:0,'pleno'],[1,'autosac','Autosacrifício',s('Ottrani')?Math.max(1,Math.floor(nv/2)):0,'pleno'],[1,'resgate','Resgate',s('Ottrani')?p:0,'pleno',re+' PV',{roll:String(re),cu:1}],[1,'plumad','Plumadagas',s('Lhotlan')?3+p:0,'pleno'],[1,'fogove','Fogo Vesani',s('Vesani')?p:0,'longo'],[1,'devorar','Devorar',s('Vesani')?h:0,'longo']])}
+ // heranças e runas
+ if(F.on){const T=n=>c.hz.some(y=>y.n===n)?1:0;
+  O([[1,'bioen','Energia (Bioenergia)',T('Bioenergia')*p,'longo'],[1,'hiper','Hiperatividade Rúnica',T('Hiperatividade Rúnica')*h,'pleno'],[1,'rocha','Rocha Bruta',T('Rocha Bruta')*p,'pleno','CD '+cd('con')],[1,'anfib','Constituição Anfíbia',T('Constituição Anfíbia')*h,'pleno',R.pd[1]+'+'+nv+' PV',{roll:R.pd[1]+'+'+nv,heal:1,cu:1}],[1,'fottr','Força Ottrani',T('Força Ottrani')*p,'pleno','Dano contundente: +1 categoria, margem e multiplicador']]);
+  if(T('Rocha Bruta'))CD('Rocha Bruta',cd('con'),'CON');if(R.ru.some(I=>I.X&&I.n==='Selo da Lua Minguante'))O([[1,'selo','Segredo Lunar',h,'pleno','Uso a mais para outra Runa']])}}
 function nCalc(c){const R={},d=ND;
  R.nv=Math.min(20,tot(c));R.pb=2+Math.floor((R.nv-1)/4);
  R.ob={};AK.forEach(k=>R.ob[k]=0);if(c.ob[0])R.ob[c.ob[0]]+=2;if(c.ob[1]&&c.ob[1]!==c.ob[0])R.ob[c.ob[1]]+=1;
- R.a={};AK.forEach(k=>{R.a[k]=c.a[k]+R.ob[k]+c.ax[k]});R.m={};AK.forEach(k=>R.m[k]=md(R.a[k]));const M=R.m;
+ R.a={};AK.forEach(k=>{R.a[k]=c.a[k]+R.ob[k]+c.ax[k]});
+ // aumento de atributo do 20º nível de algumas subclasses (só no automático)
+ R.fa={};if(c.am==='auto')AT20.forEach(([s,ks,v,mx,op])=>{if(lvSub(c,s)<20)return;const L=op?[ks.includes(c.op[op])?c.op[op]:ks.reduce((a,b)=>R.a[b]>R.a[a]?b:a)]:ks;L.forEach(k=>{const n=c.semlim?R.a[k]+v:Math.max(R.a[k],Math.min(mx,R.a[k]+v));if(n>R.a[k]){R.fa[k]=(R.fa[k]||0)+n-R.a[k];R.a[k]=n}})});
+ R.m={};AK.forEach(k=>R.m[k]=md(R.a[k]));const M=R.m;
  R.ex=c.exa;
  const C0=CLS(c.cls[0].id);R.C0=C0;
  const svs=C0?[...C0.sv,...(C0.svc&&C0.svc.includes(c.svc)?[c.svc]:[])]:[];if(lvOf(c,'mer')>=15)svs.push('sab');
  const AU=R.au=c.am==='auto'?nAuto(c,R):null;if(AU)AU.sv.forEach(k=>{if(!svs.includes(k))svs.push(k)});
- R.sv={};AK.forEach(k=>{const st=svs.includes(k),p=st||!!c.svx[k];R.sv[k]={p,st,b:M[k]+(p?R.pb:0)-R.ex}});
- R.sk={};SKL.forEach(([n,a])=>{const s=c.pk[n],A=AU&&AU.sk[n],ap=A?A.p:0,p=Math.max(s.p,ap);R.sk[n]={a,p,ap,src:A?A.src:[],b:M[a]+(p===2?2*R.pb:p===1?R.pb:0)+s.o-R.ex}});
+ R.A=d.arm.find(x=>x[0]===c.arm)||d.arm[0];R.S=d.esc.find(x=>x[0]===c.esc)||d.esc[0];R.hpL=hpL(c);
+ // runas
+ R.half=Math.max(1,Math.floor(R.nv/2));R.pd=d.pd[R.pb]||d.pd[2];
+ R.nRun=RUNLV.filter(l=>R.nv>=l).length;R.nMs=MSLV.filter(l=>R.nv>=l).length;
+ R.msUsed=c.runas.slice(0,R.nRun).reduce((s,r)=>s+r.m.filter(Boolean).length,0);
+ R.ru=c.runas.slice(0,R.nRun).map((r,i)=>{const X=d.RU[r.n];const max=Math.max(1,Math.floor(R.pb/2))+r.m.filter(m=>m==='uso').length;return {i,n:r.n,X,max,syn:!!(X&&c.pulso&&X[2].includes((d.pulso.find(p=>p[0]===c.pulso)||[])[1]||'?'))}});
+ // bônus de classe, origem, herança, runa…
+ const F=R.fx=nFx(c,R),V=k=>F.v[k]||0;R.vat=F.vat;if(F.svDes&&!svs.includes('des'))svs.push('des');
+ R.rcd=8+R.pb+R.half;R.ratk=R.pb+R.half-R.ex;
+ R.sv={};AK.forEach(k=>{const st=svs.includes(k),p=st||!!c.svx[k];R.sv[k]={p,st,b:M[k]+(p?R.pb:0)+(F.svb&&F.svb.k===k?F.svb.v:0)-R.ex}});
+ R.sk={};SKL.forEach(([n,a0])=>{const a=F.ska[n]||a0,s=c.pk[n],A=AU&&AU.sk[n],ap=A?A.p:0,p=Math.max(s.p,ap);R.sk[n]={a,p,ap,src:A?A.src:[],b:M[a]+(p===2?2*R.pb:p===1?R.pb:0)+s.o+(A&&A.b||0)-R.ex}});
  // PV: dado máximo no 1º nível, média nos seguintes
  let pv=0;R.dvs={};
  c.cls.forEach(x=>{const K=CLS(x.id);if(K)R.dvs[K.dv]=(R.dvs[K.dv]||0)+x.nv});
  // Dados de Vida gastos, separados por tipo de dado (fichas antigas só tinham o total: contam do maior para o menor)
  {const u=c.r.dvf&&typeof c.r.dvf==='object'?c.r.dvf:null,nw={};let q=c.r.dv,s=0;
   Object.keys(R.dvs).sort((x,y)=>y-x).forEach(f=>{const g=u?cl(nn(u[f]),0,R.dvs[f]):Math.min(q,R.dvs[f]);if(!u)q-=g;if(g)nw[f]=g;s+=g});c.r.dvf=nw;c.r.dv=s}
- R.hpL=hpL(c);R.hp=FCHP.calc(c,R.hpL);pv=R.hp.tot+M.con*R.hpL.length;
- if(AU&&AU.pvh)for(let i=1;i<=R.nv;i++)pv+=Math.floor((2+Math.floor((i-1)/4))/2);
+ R.hp=FCHP.calc(c,R.hpL);R.cpv=F.cpv!=null?F.cpv:M.con;pv=R.hp.tot+R.cpv*R.hpL.length+V('pv');
  R.pvMax=Math.max(1,pv+c.x.pv);R.pv=c.r.pv==null?R.pvMax:cl(c.r.pv,0,R.pvMax);
- // CA e RD
- const A=d.arm.find(x=>x[0]===c.arm)||d.arm[0],S=d.esc.find(x=>x[0]===c.esc)||d.esc[0];R.A=A;R.S=S;
- let ca;if(A[0]==='Sem armadura'){ca=10+M.des;if(lvOf(c,'bru'))ca=Math.max(ca,10+M.des+M.con)}else ca=A[2]+(A[3]===99?M.des:A[3]?Math.min(A[3],M.des):0);
- R.pes=A[1]==='Pesada';
- R.ca=ca+S[1]+c.x.ca;R.rd=[A[4],c.x.rd?String(c.x.rd):''].filter(Boolean).join(' + ');
- R.forOk=!(A[5]&&R.a.for<A[5]);
- R.ini=M.des+c.x.ini-R.ex;
- let ds=30;const bod=lvOf(c,'bod');if(bod>=2&&A[0]==='Sem armadura'&&S[0]==='Sem escudo')ds+=10+5*[6,10,14,18].filter(l=>bod>=l).length;
- if(!R.forOk)ds-=10;R.desl=Math.max(0,ds+c.x.desl+(AU?AU.desl:0));
- R.pp=10+R.sk['Percepção'].b+R.ex+(AU?AU.pp:0);
- // runas
- R.half=Math.max(1,Math.floor(R.nv/2));R.rcd=8+R.pb+R.half;R.ratk=R.pb+R.half-R.ex;
- R.pd=d.pd[R.pb]||d.pd[2];
- R.nRun=RUNLV.filter(l=>R.nv>=l).length;R.nMs=MSLV.filter(l=>R.nv>=l).length;
- R.msUsed=c.runas.slice(0,R.nRun).reduce((s,r)=>s+r.m.filter(Boolean).length,0);
- R.ru=c.runas.slice(0,R.nRun).map((r,i)=>{const X=d.RU[r.n];const max=Math.max(1,Math.floor(R.pb/2))+r.m.filter(m=>m==='uso').length;return {i,n:r.n,X,max,syn:!!(X&&c.pulso&&X[2].includes((d.pulso.find(p=>p[0]===c.pulso)||[])[1]||'?'))}});
+ // CA: a melhor conta sem armadura, ou a da armadura (Couraça Peitoral e Placas Parcial aceitam FOR ou DES)
+ const A=R.A,S=R.S,dx=F.dca!=null?F.dca:M.des,df=F.dca!=null?'metade da CON':'DES';let ca;
+ if(A[0]==='Sem armadura'){const b=[[10+dx,'Sem armadura: 10 + '+df],...F.cab].reduce((x,y)=>y[0]>x[0]?y:x);ca=b[0];R.caD=b[1]}
+ else{const lim=A[3]===99?99:A[3]?Math.max(A[3],F.med||0):0,m=/^(Couraça Peitoral|Placas Parcial)$/.test(A[0])?Math.max(dx,M.for):dx;ca=A[2]+(lim?Math.min(lim,m):0);R.caD=A[0]+': '+A[2]+(lim?' + '+(m!==dx?'FOR':df)+(lim<99?' (máx. '+lim+')':''):'')}
+ // Defesa Aprimorada não soma com outra: fica só a maior
+ if(F.on&&F.da.length){const x=F.da.reduce((a,b)=>b[0]>a[0]?b:a);F.v.ca=V('ca')+x[0];F.log.push(['ca',x[0],x[1]+' (Defesa Aprimorada)'])}
+ R.pes=A[1]==='Pesada';R.ca=ca+S[1]+c.x.ca+V('ca');
+ if(F.on)F.min.forEach(([v,s])=>{if(R.ca<v){R.ca=v;R.caD=s+': no mínimo '+v}});
+ // RD: geral (dano físico e elemental), contra dano mágico e contra tipos específicos
+ R.rda=n0(String(A[4]).split('/')[0]);R.rdm=n0((String(A[4]).match(/\/(\d+)/)||[])[1]);
+ R.rdg=R.rda+c.x.rd+F.rd.filter(x=>x.t.includes('fis')&&x.t.includes('ele')).reduce((s,x)=>s+x.v,0);
+ R.rd=R.rdg?String(R.rdg)+(R.rdm>R.rda?' ('+(R.rdg+R.rdm-R.rda)+' contra dano mágico)':''):'';
+ // força mínima da armadura e do escudo; os dois escudos grandes tiram 5 pés
+ const sPes=S[0]==='Escudo Pesado'||S[0]==='Escudo de Torre';R.sPes=sPes;R.forOk=!(A[5]&&R.a.for<A[5])&&!(sPes&&R.a.for<13);
+ R.ini=M.des+c.x.ini+V('ini')-R.ex;
+ R.desl=Math.max(0,30+V('desl')-(R.forOk?0:10)-(sPes?5:0)+c.x.desl);
+ R.pp=10+R.sk['Percepção'].b+R.ex+V('pp');
  // magia
  R.cast=[];R.manaMax=0;R.kiMax=0;R.msp=0;
  c.cls.forEach(x=>{const K=CLS(x.id);if(!K)return;
   if(K.mana){R.manaMax+=at(K.mana,x.nv);R.msp=Math.max(R.msp,at(K.msp,x.nv))}
   if(K.ki){R.kiMax+=at(K.ki,x.nv);R.msp=Math.max(R.msp,at(K.msp,x.nv))}
-  if(K.cast)R.cast.push({id:K.id,n:K.n,ab:K.cast,cd:8+R.pb+M[K.cast]+c.x.cd-R.ex,at:R.pb+M[K.cast]+c.x.atq-R.ex,tr:at(K.tr,x.nv),kn:K.kn?at(K.kn,x.nv):0,prep:K.prep===1?Math.max(1,M[K.cast]+x.nv):K.prep===2?Math.max(1,M[K.cast]+Math.floor(x.nv/2)):0,res:K.ki?'Ki':'Mana',msp:at(K.msp,x.nv),lon:K.ki?0:Math.max(0,Math.max(1,Math.floor(x.nv/2))+M[K.cast])});
+  const X=F.cast[K.id]||{};if(X.msp)R.msp=Math.max(R.msp,X.msp);
+  // o Arcanista prepara metade do nível (mínimo 1) + INT; Acólito, SAB + nível; Xamã, SAB + metade do nível
+  if(K.cast)R.cast.push({id:K.id,n:K.n,ab:K.cast,cd:8+R.pb+M[K.cast]+c.x.cd+V('cd')+(X.cd||0)-R.ex,at:R.pb+M[K.cast]+c.x.atq+V('atm')+(X.at||0)-R.ex,tr:at(K.tr,x.nv)+(X.tr||0),kn:K.kn?at(K.kn,x.nv)+(X.kn||0):0,prep:X.prep?Math.max(1,X.prep):K.id==='arc'?Math.max(1,Math.max(1,Math.floor(x.nv/2))+M.int):K.prep===1?Math.max(1,M[K.cast]+x.nv):K.prep===2?Math.max(1,M[K.cast]+Math.floor(x.nv/2)):0,res:K.ki?'Ki':'Mana',msp:Math.max(at(K.msp,x.nv),X.msp||0),lon:K.ki?0:Math.max(0,Math.max(1,Math.floor(x.nv/2))+M[K.cast])});
   const sm=SUBMAG[x.sub];if(sm&&!K.cast){const ms=at(SUBTAB.msp,x.nv);R.manaMax+=at(SUBTAB.mana,x.nv);R.msp=Math.max(R.msp,ms);
-   R.cast.push({id:K.id,n:x.sub.replace(/^\S+ d[aeo]s? /,''),ab:sm,cd:8+R.pb+M[sm]+c.x.cd-R.ex,at:R.pb+M[sm]+c.x.atq-R.ex,tr:at(SUBTAB.tr,x.nv),kn:at(SUBTAB.kn,x.nv),prep:0,res:'Mana',msp:ms,lon:ms?Math.max(0,M[sm]):0})}});
- R.manaMax+=c.x.mana;R.manaL=R.cast.reduce((s,k)=>s+k.lon,0);
+   R.cast.push({id:K.id,n:x.sub.replace(/^\S+ d[aeo]s? /,''),ab:sm,cd:8+R.pb+M[sm]+c.x.cd+V('cd')+(X.cd||0)-R.ex,at:R.pb+M[sm]+c.x.atq+V('atm')+(X.at||0)-R.ex,tr:at(SUBTAB.tr,x.nv),kn:at(SUBTAB.kn,x.nv),prep:0,res:'Mana',msp:ms,lon:ms?Math.max(0,M[sm]):0})}});
+ R.manaMax+=c.x.mana+V('mana');R.manaL=R.cast.reduce((s,k)=>s+k.lon,0)+V('lon');
  // recursos de classe
  R.res=[];let x;
  const bodK=lvOf(c,'bod');if(bodK)R.kiMax+=at(CLS('bod').res[0][2],bodK);
- R.kiMax+=c.x.ki;if(AU){if(AU.ki.af)R.kiMax+=Math.floor(R.nv/5);if(AU.ki.fl)R.kiMax+=lvOf(c,'bod');if(AU.ki.cu)R.kiMax+=R.kiMax>0?1:2}
+ R.kiMax+=c.x.ki+V('ki');if(AU){if(AU.ki.af)R.kiMax+=Math.floor(R.nv/5);if(AU.ki.fl)R.kiMax+=lvOf(c,'bod');if(AU.ki.cu)R.kiMax+=R.kiMax>0?1:2}
+ R.kiMax=Math.max(0,R.kiMax);
  R.mana=c.r.mana==null?R.manaMax:cl(c.r.mana,0,R.manaMax);R.ki=c.r.ki==null?R.kiMax:cl(c.r.ki,0,R.kiMax);
- if((x=lvOf(c,'com'))){R.res.push({k:'folego',n:'Retomar o Fôlego',max:1,rec:'longo',sub:'1d10 + '+(M.con+x)+' PV',roll:'1d10+'+(M.con+x),heal:1});R.res.push(x>=2&&{k:'surto',n:'Surto de Ação',max:x>=17?3:x>=10?2:1,rec:'longo'});if(x>=9)R.res.push({k:'indo',n:'Indomável',max:x>=17?3:x>=13?2:1,rec:'pleno'})}
+ if((x=lvOf(c,'com'))){R.res.push({k:'folego',n:'Retomar o Fôlego',max:1+nx(lvSub(c,'Guardião'),7,20),rec:'longo',sub:'1d10 + '+(M.con+x)+' PV',roll:'1d10+'+(M.con+x),heal:1});R.res.push(x>=2&&{k:'surto',n:'Surto de Ação',max:x>=17?3:x>=10?2:1,rec:'longo'});if(x>=9)R.res.push({k:'indo',n:'Indomável',max:x>=17?3:x>=13?2:1,rec:'pleno'})}
  if((x=lvOf(c,'arc'))>=2)R.res.push({k:'arcana',n:'Pontos de Arcana',max:x,rec:'longo',sub:'Metamagia'});
  if((x=lvOf(c,'ati'))>=2)R.res.push({k:'brav',n:'Bravura',max:at(CLS('ati').res[0][2],x),rec:'curto',sub:'Bravata e Ardis'});
  if((x=lvOf(c,'bru'))){const K=CLS('bru');R.fd=at(K.fd,x);R.res.push({k:'furia',n:'Fúria',max:at(K.fu,x),rec:'pleno',sub:'+'+R.fd+' de dano'})}
  if((x=lvOf(c,'mer')))R.furt=Math.ceil(x/2)+'d6';
  if((x=lvOf(c,'bod'))){const K=CLS('bod');R.marc=at(K.ma,x);R.vel=at(K.vel,x)}
- R.res=R.res.filter(Boolean);
+ R.res=R.res.filter(Boolean);nUsos(c,R);
  c.rx.forEach((r,i)=>R.res.push({k:'x'+i,n:r.n||'Recurso',max:nn(r.max),rec:r.rec||'longo',own:i}));
- R.atks=1+(lvOf(c,'com')>=18?3:lvOf(c,'com')>=11?2:(lvOf(c,'com')>=5||lvOf(c,'ati')>=5||lvOf(c,'bru')>=5||lvOf(c,'bod')>=5)?1:0);
+ // ataques por ação: vale a classe que dá mais (elas não somam entre si)
+ {const L=id=>lvOf(c,id),s=n=>lvSub(c,n);R.atks=1+Math.max(nx(L('com'),5,11,18),nx(L('ati'),5)+nx(s('Trilha do Desperado'),13)+(c.op.dsp==='cur'?nx(s('Trilha do Desperado'),20):0),nx(L('bru'),5)+nx(s('Anima do Lutador'),10),
+  nx(L('bod'),5)+nx(s('Doutrina da Arte do Wuju'),6)+nx(s('Doutrina do Mosteiro de Shojin'),11,20)+nx(s('Doutrina da Dança das Lâminas'),17),nx(s('Enclave do Arqueiro Rúnico'),7,13),nx(s('Enclave do Mestre da Caça'),5),nx(s('Cabala do Ás Rúnico'),7,18),nx(s('Caminho do Canalizador'),9,13))+(F.atk1||0)}
  R.xpNext=R.nv<20?XP[R.nv]:null;
  const O=ORG(c.org);
  c._c={pvMax:R.pvMax,ca:R.ca,ini:R.ini,pp:R.pp,pb:R.pb,nv:R.nv,rn:O?O.n+(c.orv?' ('+c.orv+')':''):'',cn:c.cls.map(x=>{const K=CLS(x.id);return K?K.n+' '+x.nv:''}).join(' / '),manaMax:R.manaMax,kiMax:R.kiMax,rcd:R.rcd,cd:R.cast[0]?R.cast[0].cd:0};
@@ -352,11 +722,42 @@ const dnOf=s=>{const t=String(s||'').split('/')[0].trim();const m=t.match(/^(\d*
 const TYN={c:'contundente',p:'perfurante',r:'cortante'};
 // arma à distância: o que a pessoa marcou, ou o que a lista de armas diz
 const nDist=w=>{if(w.di!=null)return !!w.di;const x=ND&&ND.wp.find(y=>y[0]===w.n);return x?/distância|fogo/i.test(x[1]):/muni[cç][aã]o|\berro \d/i.test(w.pr||'')};
-// b = bônus de ataque; dn = dados; mb = bônus fixo de dano; ex = dados a mais; src = de onde vem o que a ficha somou
-function nAtq(c,R,w){const at=AK.includes(w.at)?w.at:'for',cr=crOf(w.cr),A={at,di:nDist(w),dn:String(w.dn||'').trim(),mb:R.m[at]+n0(w.dmo),b:R.m[at]+(w.p?R.pb:0)+n0(w.o)-R.ex,mg:cr.mg,mu:cr.mu,ex:[],src:[]};
- if(c.furia&&R.fd&&at==='for'&&!A.di&&!R.pes){A.ex.push(R.fd);A.src.push('Fúria +'+R.fd)}
- A.dano=A.dn?A.dn+(A.mb?(A.mb>0?'+':'')+A.mb:'')+A.ex.map(x=>'+'+x).join(''):'';
+// Conta única do ataque. b = bônus de ataque; dc = dados já na categoria certa; mb = bônus fixo do dano; ex = dados a mais;
+// dano = expressão do dano; danoc = a do crítico, quando muda (Crítico Brutal, Pulso Rubi); src = de onde veio cada parte; vat = vantagens
+const soma=(d,n)=>d+(n?(n>0?'+':'')+n:'');
+function nAtq(c,R,w){const F=R.fx,M=R.m,cr=crOf(w.cr),W=nWf(w),a0=AK.includes(w.at)?w.at:'for';
+ const A={at:a0,ad:a0,W,di:W.di,dn:String(w.dn||'').trim(),mg:cr.mg,mu:cr.mu,ba:0,bd:0,xm:1,fx:0,cat:0,cc:0,ex:[],src:[],obs:[],vat:[],
+  add(s,o){const t=[];if(o.a){A.ba+=o.a;t.push(sg(o.a)+' acerto')}if(o.d){A.bd+=o.d;t.push(sg(o.d)+' dano')}if(o.ex){A.ex.push(o.ex);t.push('+'+o.ex)}
+   if(o.cat){A.cat+=o.cat;t.push('dado '+sg(o.cat))}if(o.mg){A.mg-=o.mg;t.push('margem −'+o.mg)}if(o.mu){A.mu+=o.mu;t.push('multiplicador +'+o.mu)}if(o.cc){A.cc+=o.cc;t.push('dado +'+o.cc+' no crítico')}
+   if(t.length)A.src.push(s+': '+t.join(', '))},
+  dado(d,s){if(dAvg(d)>dAvg(A.dn)){A.dn=d;A.src.push(s+': dado '+d)}},
+  pode(L,s,sempre){if(!sempre&&!L.includes(A.ad))return;const k=L.reduce((a,b)=>M[b]>M[a]?b:a,sempre&&!L.includes(A.ad)?L[0]:A.ad);if(k!==A.ad){A.at=A.ad=k;A.src.push(s+': usa '+AB[k])}},
+  podeAtq(k,s){if(M[k]>M[A.at]){A.at=k;A.src.push(s+': '+AB[k]+' no acerto')}}};
+ // ataque pronto da origem ou da classe (chifres, garras, escudo…): o dado acompanha o nível enquanto a pessoa não mudar
+ if(w.nk&&F.on){const N=F.nat.find(n=>n.k===w.nk);if(N&&(!w.dn0||w.dn===w.dn0))A.dn=N.dn}
+ if(w.sm)A.xm=0;if(w.pd)A.add('Proficiência',{d:R.pb});
+ if(F.on){if(W.im&&(w.im||n0(w.o)>=0))A.add('Imprópria',{a:-W.im});F.wa.forEach(f=>f(A,W,w));F.w.forEach(f=>f(A,W,w))}
+ if(c.furia&&R.fd&&A.ad==='for'&&!A.di&&!R.pes){const x2=F.on&&lvSub(c,'Anima do Berserker')>=18&&R.pv<R.pvMax/2,m=String(R.fd).match(/^(\d+)(d\d+)$/),d=x2&&m?2*m[1]+m[2]:R.fd;A.ex.push(d);A.src.push('Fúria'+(x2?' em dobro':'')+': +'+d)}
+ A.mg=Math.max(2,A.mg);A.b=M[A.at]+(w.p?R.pb:0)+n0(w.o)+A.ba-R.ex;A.mb=M[A.ad]*A.xm+n0(w.dmo)+A.bd;
+ A.dc=dUp(A.dn,A.cat);const T=(d,n)=>d?soma(d,n)+A.ex.map(x=>'+'+x).join(''):'';
+ A.dano=T(A.dc,A.mb+A.fx);A.danoc=A.cc||A.fx?T(dUp(A.dn,A.cat+A.cc),A.mb+A.fx*A.mu):'';
  return A}
+// junta a vantagem que a ficha conhece com a do botão do topo (uma vantagem e uma desvantagem se anulam) e passa a observação
+const nVat=(k,fn,x)=>{const T=[].concat(k||[]).map(y=>x&&x[y]).filter(Boolean),v=[...new Set(T.flatMap(y=>y.v))],d=[...new Set(T.flatMap(y=>y.d))];
+ if(!v.length&&!d.length)return fn('');if(typeof fcAdvGet!=='function'||typeof fcAdvSet!=='function')return fn((v.length?'Vantagem: ':'Desvantagem: ')+[...v,...d].join(', '));
+ const m=fcAdvGet(),tv=v.length||m==='v',td=d.length||m==='d';fcAdvSet(tv&&td?'n':tv?'v':'d');return fn(tv&&td?'vantagem e desvantagem se anulam ('+[...v,...d].join(', ')+')':[...v,...d].join(', '))};
+// liga um efeito e paga o custo dele (uso, Ki ou Bravura). Devolve o que gastou, ou null se não deu
+function nLiga(c,R,T,pago){const g=[],usa=(k,q)=>{c.ru[k]=nn(c.ru[k])+q};let pr=null;
+ if(T.uso&&!pago){const r=T.uso.startsWith('run')?R.ru.find(I=>'run'+I.i===T.uso):R.res.find(x=>x.k===T.uso);
+  if(r&&r.max<99){if(left(c,T.uso,r.max))pr=T.uso;else if(T.uso.startsWith('run')&&R.res.some(x=>x.k==='selo')&&left(c,'selo',R.res.find(x=>x.k==='selo').max))pr='selo';else{toast('Sem usos de '+r.n);return null}}}
+ if(T.ki&&R.ki<T.ki){toast('Ki insuficiente: precisa de '+T.ki);return null}
+ if(T.brav){const r=R.res.find(x=>x.k==='brav');if(r&&!left(c,'brav',r.max)){toast('Sem pontos de Bravura');return null}}
+ if(pr){usa(pr,1);g.push(pr==='selo'?'1 uso do Segredo Lunar':'1 uso')}if(T.ki){setR(c,R,'ki',R.ki-T.ki);g.push(T.ki+' Ki')}if(T.brav){usa('brav',T.brav);g.push(T.brav+' de Bravura')}
+ if(T.tpv){c.r.tpv=Math.max(c.r.tpv,T.tpv);g.push('+'+T.tpv+' PV temporários')}
+ c.lig[T.k]=1;
+ if(T.folg){const x=nDmg('Fôlego de Guerra: Pulso',R.pd[1],{note:'PV máximos e atuais sobem o dobro'})||0,e=Math.min(c.exa,nRnd(4));c.lig.folgv=2*x;c.exa-=e;const n=nCalc(c);setR(c,n,'pv',(c.r.pv==null?n.pvMax:n.pv)+2*x);g.push('+'+2*x+' PV');if(e)g.push('−'+e+' de Exaustão')}
+ return g.join(', ')}
+function nDesl(c,T){c.lig[T.k]=0;let t='';if(T.exa){c.exa=cl(c.exa+T.exa,0,11);t='+'+T.exa+' de Exaustão'}if(T.folg)delete c.lig.folgv;return t}
 function nCom(c,R){let h='';
  const wrow=(w,i)=>{const A=nAtq(c,R,w),at=A.at;
   return `<div class="ywp"><div class="ywh"><input data-rnk="wp.${i}.n" value="${esc(w.n)}" aria-label="Nome da arma"><button type="button" class="fsx" data-rnx="wdel" data-i="${i}" aria-label="Remover arma">✕</button></div>

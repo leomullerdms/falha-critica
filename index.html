@@ -4,7 +4,7 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='967adc93a100',U='fcx.bin?t='+TOK;
+var TOK='46f16100edc8',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
@@ -9512,7 +9512,7 @@ const RM=[
  {n:'Runarcana',ic:'cristal',st:'feito',s:'Já está no app: RPG gratuito de Runeterra com 9 classes, 10 origens, Pulsos Rúnicos, 34 Runas com usos e Maestrias, Mana e Ki que descontam sozinhos e 558 feitiços com link para a wiki.'},
  {n:'Fabula Ultima',ic:'cristal',st:'feito',s:'Já está no app: dados de atributo que caem com os status, PV, PM, PI, Defesa e Crise calculados sozinhos, 15 classes com habilidades, feitiços com custo por alvo, Arcanos, Laços e Pontos de Fabula.'},
  {n:'Império de Jade',ic:'dragao',st:'feito',s:'Já está no app: Tamu-ra com Honra, chacras e limite de PM automáticos, 10 classes, 8 raças, 203 talentos e 250 jutsus com aprimoramentos que já descontam os PM.'},
- {n:'Aniquilação',ic:'olho',st:'plan',s:'Sistema de RPG independente de terror investigativo, com universo e regras próprios, sem ligação com Ordem Paranormal. Fichas feitas para as regras e o tom do sistema.'},
+ {n:'Assimilação',ic:'olho',st:'plan',s:'RPG brasileiro de sobrevivência pós-apocalíptica: depois do Colapso, a natureza tomou as cidades e um parasita transforma quem infecta. Cada personagem ganha poderes, mas luta para não perder a si mesmo.'},
  {n:'Legend in the Mist',ic:'nevoa',st:'plan',s:'RPG narrativo de fantasia rústica: heróis comuns em um mundo encoberto pela névoa. Em vez de números, o personagem é feito de temas e etiquetas que entram nos testes.'},
  {n:'Bestiário de Arton',ic:'garra',st:'feito',s:'Já está no app como complemento de Tormenta20: 180 criaturas no bestiário do Mestre, 7 raças jogáveis novas, poderes do Baú Secreto dos Monstros, familiares, itens, materiais e magias. Ligue em Complementos da campanha.'},
  {n:'Arquivos Secretos',ic:'sigilo',st:'prox',w:'Em andamento',s:'Conteúdo adicional de Ordem Paranormal. Os pacotes 1 a 7, 9 e 11 já estão no app (ligue o complemento na ficha ou na campanha), e o restante dos Arquivos Secretos entra nas fichas de Ordem assim que ficar pronto.'},

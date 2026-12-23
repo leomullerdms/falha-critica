@@ -17698,19 +17698,30 @@ if(!/^https?:$/.test(location.protocol)||/localhost|127\.0\.0\.1/.test(location.
 const vNum=v=>String(v||'0').split('.').map(Number);
 const newer=(a,b)=>{const x=vNum(a),y=vNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 let busy=false,last=0;
+// {t: data da publicação já conferida, v: versão que está nela}. A página inteira só é baixada para conferir quando sai uma publicação nova
+const VK='fc_vchk',vLe=()=>{try{return JSON.parse(localStorage.getItem(VK)||'null')||{}}catch(e){return {}}},vPoe=(t,v,k)=>{try{localStorage.setItem(VK,JSON.stringify({t,v,k}))}catch(e){}};
 const idle=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;if(window.FC_AUTHBUSY&&Date.now()-window.FC_AUTHBUSY<180000)return false;if(document.visibilityState==='hidden')return false;return !document.querySelector('.pgw')};
 async function check(){if(busy||Date.now()-last<60000)return;busy=true;last=Date.now();
- try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});if(!r.ok)return;
-  // lê só até achar a versão (fica no começo das Novidades) e para de baixar o resto da página
-  let t='';const VR=/\/\/NOVID_TOPO\s*\{v:'([\d.]+)'/;
-  if(r.body&&r.body.getReader&&window.TextDecoder){const rd=r.body.getReader(),dc=new TextDecoder();for(;;){const {done,value}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});if(VR.test(t.slice(-60000))){try{rd.cancel()}catch(e){}break}}}else t=await r.text();
-  const m=t.match(VR)||t.match(/const APP_V='([\d.]+)'/);if(!m||!newer(m[1],fcVer().v))return;
-  let k='';try{k=sessionStorage.getItem('fc_upd')||''}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('fc_upd',m[1])}catch(e){}
+ try{
+  // o GitHub Pages dá a mesma data a todos os arquivos de uma publicação: basta o cabeçalho de um arquivo pequeno (menos de 1 KB)
+  const h=await fetch('robots.txt',{method:'HEAD',cache:'no-store'}),t=h.ok&&Date.parse(h.headers.get('last-modified')||'')||0,ag=Date.parse(h.headers.get('date')||'')||Date.now(),g=vLe();
+  // (nos 15 minutos depois de uma publicação, uma cópia antiga ainda pode aparecer: o que foi lido nesse tempo é conferido de novo)
+  let nv=t&&g.t===t&&(g.k-t>9e5||newer(g.v,fcVer().v))?g.v:t&&Math.abs(Date.parse(document.lastModified)-t)<2000?fcVer().v:'';
+  if(!nv){if(!t&&ag-(g.k||0)<36e5)return;nv=await vSite();if(!nv)return}
+  if(g.t!==t||g.v!==nv||!t||g.k-t<=9e5)vPoe(t,nv,ag);
+  if(!newer(nv,fcVer().v))return;
+  let k='';try{k=sessionStorage.getItem('fc_upd')||''}catch(e){}if(k===nv)return;try{sessionStorage.setItem('fc_upd',nv)}catch(e){}
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
   // a página guardada pelo service worker tem prioridade no reload: remova o cache para a versão nova entrar
   try{const c=await caches.open('fc-orig-v1'),base=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');await Promise.all([c.delete(base+'fc-orig.html'),c.delete(base+'fc-orig.tok')])}catch(e){}
-  const go=()=>{if(!idle()){setTimeout(go,4000);return}try{toast('Atualizando para a versão '+m[1]+'…')}catch(e){}setTimeout(()=>location.reload(),900)};go()}
+  const go=()=>{if(!idle()){setTimeout(go,4000);return}try{toast('Atualizando para a versão '+nv+'…')}catch(e){}setTimeout(()=>location.reload(),900)};go()}
  catch(e){}finally{busy=false}}
+// a versão que está no ar, lida da própria página
+async function vSite(){const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});if(!r.ok)return '';
+  // lê só até achar a versão (fica no começo das Novidades) e para de baixar o resto da página
+  let t='';const VR=/\/\/NOVID_TOPO\s*\{v:'([\d.]+)'/;
+  if(r.body&&r.body.getReader&&window.TextDecoder){const rd=r.body.getReader(),dc=new TextDecoder();for(;;){const {done,value}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});if(VR.test(t.slice(-60000))){try{rd.cancel()}catch(e){}break}}}else t=await r.text();
+  const m=t.match(VR)||t.match(/const APP_V='([\d.]+)'/);return m?m[1]:''}
 setTimeout(check,2500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
 })();

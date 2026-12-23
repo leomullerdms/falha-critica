@@ -533,7 +533,7 @@ function fmEff(c,R){const E={aten:0,ini:0,desl:0,def:0,pv:0,pe:0,carga:0,cde:0,c
   const td=h('Técnicas Defensivas de Escudo'),es=h('Especialista em Escudo');
   if(e[2]){E.skA.des=(E.skA.des||0)-e[2];if(!td)E.tr.refl=(E.tr.refl||0)-e[2];Y(e[0],'−'+e[2]+' em perícias de Destreza'+(td?'':' e Reflexos'))}
   if(td||es)addT('refl',e[1],es?'Especialista em Escudo':'Técnicas Defensivas de Escudo');if(es)addT('fort',e[1],'Especialista em Escudo')}
- if(window.fcHB){hw=1;const H=(t,a)=>fcHB.parts(c,'fm',t,a),ap=(L2,fn,lb)=>L2.forEach(([n,v])=>{fn(v);Y(n,sg(v)+' '+lb)});
+ if(window.fcHB){hw=1;const H=(t,a)=>fcHB.parts(c,'fm',t,a),ap=(L2,fn,lb)=>L2.forEach(([n,v])=>{fn(v);Y(n,sg(v).replace('.',',')+' '+lb)});
   ap(H('def'),v=>E.def+=v,'Defesa');ap(H('desl'),v=>E.desl+=v,'m de deslocamento');ap(H('sk','Iniciativa'),v=>E.ini+=v,'Iniciativa');ap(H('sk','Atenção'),v=>E.aten+=v,'Atenção');
   ap(H('atk',{w:'cc'}),v=>E.atk.cac+=v,'no ataque corpo a corpo');ap(H('atk',{w:'dist'}),v=>E.atk.dist+=v,'no ataque à distância');ap(H('dmg',{w:'cc'}),v=>E.dmg.cac+=v,'no dano corpo a corpo');ap(H('dmg',{w:'dist'}),v=>E.dmg.dist+=v,'no dano à distância');ap(H('atk',{w:'ama'}),v=>E.atk.ama+=v,'no ataque amaldiçoado');ap(H('dmg',{w:'ama'}),v=>E.dmg.ama+=v,'no dano amaldiçoado');
   SKL.forEach(([n])=>{H('sk',n).forEach(([hn,v])=>{E.sk[n]=(E.sk[n]||0)+v;Y(hn,sg(v)+' '+n)})})}

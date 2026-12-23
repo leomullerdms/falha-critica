@@ -17,8 +17,10 @@ service cloud.firestore {
       allow write: if dono();
     }
 
+    // quem digita um código só consegue conferir aquele código; a lista é só do dono
     match /xsys/config/codes/{h} {
-      allow read: if request.auth != null;
+      allow get: if request.auth != null;
+      allow list: if dono();
       allow write: if dono();
     }
 
@@ -43,20 +45,19 @@ service cloud.firestore {
     }
 
     // ---- Comunidade + Administração ----
+    // administrador: o dono, ou uma conta que o dono aprovou no painel (adm/{uid} com ok == true)
     function fcAdm() {
-      return request.auth != null && (
-        request.auth.token.email == 'leonardomullerdomingos16@gmail.com'
-        || exists(/databases/$(database)/documents/adm/$(request.auth.uid)));
+      return dono() || (request.auth != null
+        && exists(/databases/$(database)/documents/adm/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adm/$(request.auth.uid)).data.get('ok', false) == true);
     }
     function fcBanido() {
       return exists(/databases/$(database)/documents/ban/$(request.auth.uid));
     }
-    // quem digita o código de administrador no app vira administrador
+    // lista de administradores: só o dono põe e aprova; a pessoa pode ver o próprio registro e sair
     match /adm/{u} {
-      allow read: if request.auth != null && request.auth.uid == u;
-      allow create, update: if request.auth != null && request.auth.uid == u
-        && request.resource.data.c == 'ADM-9R6G-T6RM';
-      allow delete: if request.auth != null && request.auth.uid == u;
+      allow read, delete: if dono() || (request.auth != null && request.auth.uid == u);
+      allow create, update: if dono();
     }
     // banidos da comunidade
     match /ban/{u} {
@@ -87,7 +88,7 @@ service cloud.firestore {
     // acessos por sistema (cada aparelho soma 1 por dia em cada sistema, e 1 vez na vida; sem identificar ninguém)
     // leem: o administrador e quem ativou um código de criador daquele sistema (que ainda exista em sisc)
     function fcJogo(s) {
-      return s in ['t20', 'cl', 'rup', 'fm', 'opr', 'dnd', 'ij', 'rn', 'fu', 'op'];
+      return s in ['t20', 'cl', 'rup', 'fm', 'opr', 'dnd', 'ij', 'rn', 'vm', 'fu', 'op'];
     }
     function sisDono(s) {
       return request.auth != null
@@ -173,10 +174,6 @@ service cloud.firestore {
     // ---------- CHAT (início) ----------
     function chatIn() { return request.auth != null; }
     function chatBan() { return exists(/databases/$(database)/documents/ban/$(request.auth.uid)); }
-    function chatAdm() {
-      return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email == 'leonardomullerdomingos16@gmail.com';
-    }
 
     // Chat público: quem está logado lê; escreve só com o próprio nickname, até 500 caracteres,
     // no máximo 1 mensagem a cada 2 segundos (chat_rl). Apaga: o autor ou o administrador.
@@ -191,7 +188,7 @@ service cloud.firestore {
         && request.resource.data.n == get(/databases/$(database)/documents/perfil/$(request.auth.uid)).data.nk
         && request.resource.data.t == request.time
         && getAfter(/databases/$(database)/documents/chat_rl/$(request.auth.uid)).data.t == request.time;
-      allow delete: if chatIn() && (resource.data.u == request.auth.uid || chatAdm());
+      allow delete: if chatIn() && (resource.data.u == request.auth.uid || fcAdm());
     }
     match /chat_rl/{uid} {
       allow read: if chatIn() && request.auth.uid == uid;
@@ -206,10 +203,11 @@ service cloud.firestore {
     // Chaves PÚBLICAS de cada aparelho (a chave privada nunca sai do aparelho).
     match /chatkeys/{uid}/dev/{dev} {
       allow read: if chatIn();
-      allow write: if chatIn() && request.auth.uid == uid
+      allow create, update: if chatIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['x', 'y', 't'])
         && request.resource.data.x is string && request.resource.data.x.size() < 100
         && request.resource.data.y is string && request.resource.data.y.size() < 100;
+      allow delete: if chatIn() && request.auth.uid == uid;
     }
 
     // Chat privado: só as duas pessoas da conversa leem e escrevem. O conteúdo vai cifrado.
@@ -291,7 +289,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['dn', 'cr', 'sis', 'so', 'dias', 'hi', 'hf', 'fq', 'on', 'vg', 'ms', 'j', 'm', 'n', 'd', 'ob', 'st', 'ft', 'cf', 'c', 'u'])
         && d.keys().hasAll(['dn', 'cr', 'sis', 'so', 'dias', 'hi', 'hf', 'fq', 'on', 'vg', 'ms', 'j', 'm', 'n', 'd', 'ob', 'st', 'ft', 'cf', 'c', 'u'])
         && d.cr in ['jog', 'mes']
-        && d.sis in ['t20', 'op', 'fm', 'rup', 'cl', 'dnd', 'opr', 'out']
+        && d.sis in ['t20', 'op', 'fm', 'rup', 'cl', 'dnd', 'opr', 'ij', 'rn', 'fu', 'vm', 'out']
         && d.so is string && d.so.size() <= 40
         && d.dias is list && d.dias.size() >= 1 && d.dias.size() <= 7
         && d.hi is string && d.hi.matches('^[0-2][0-9]:[0-5][0-9]$')
@@ -389,6 +387,10 @@ service cloud.firestore {
         && request.resource.data.n is string && request.resource.data.n.size() <= 80
         && request.resource.data.t == request.time && request.resource.data.lu == msMe();
     }
+    // quem saiu da mesa para de ler e de escrever no grupo na hora
+    function grpFica(g) {
+      return !exists(/databases/$(database)/documents/mesa/$(g)) || msMe() in grpMesa(g).m;
+    }
     match /grp/{g} {
       allow read: if msIn() && (resource == null || msMe() in resource.data.u);
       allow create: if msIn() && !msBan() && grpDaMesa(g);
@@ -397,12 +399,18 @@ service cloud.firestore {
           (!msBan() && msMe() in resource.data.u
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'lu'])
             && request.resource.data.t == request.time && request.resource.data.lu == msMe())
+          // alguém saiu da mesa: sai também da lista do grupo
+          || (msMe() in resource.data.u
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['u'])
+            && request.resource.data.u.toSet() == resource.data.u.toSet().intersection(grpMesa(g).m.toSet())
+            && request.resource.data.u.size() == request.resource.data.u.toSet().size())
           // a mesa fechou de novo (com outra pessoa) ou o mestre mudou o nome
           || (!msBan() && grpDaMesa(g)));
       match /m/{mid} {
-        allow read: if msIn() && msMe() in get(/databases/$(database)/documents/grp/$(g)).data.u;
+        allow read: if msIn() && (resource.data.f == msMe()
+          || (msMe() in get(/databases/$(database)/documents/grp/$(g)).data.u && grpFica(g)));
         allow create: if msIn() && !msBan()
-          && msMe() in getAfter(/databases/$(database)/documents/grp/$(g)).data.u
+          && msMe() in getAfter(/databases/$(database)/documents/grp/$(g)).data.u && grpFica(g)
           && request.resource.data.keys().hasOnly(['f', 't', 'sd', 'sx', 'sy', 'iv', 'c', 'k'])
           && request.resource.data.f == msMe()
           && request.resource.data.t == request.time

@@ -2,14 +2,11 @@
 // Como usar: no Firebase (Firestore Database > Regras), cole o bloco abaixo DENTRO de
 //   match /databases/{database}/documents { ... }
 // junto com as regras que já existem (não apague as outras), e clique em Publicar.
+// Precisa da função fcAdm(), que está no firestore-COMPLETO.rules (o mais simples é colar o COMPLETO inteiro).
 
     // ---------- CHAT (início) ----------
     function chatIn() { return request.auth != null; }
     function chatBan() { return exists(/databases/$(database)/documents/ban/$(request.auth.uid)); }
-    function chatAdm() {
-      return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email == 'leonardomullerdomingos16@gmail.com';
-    }
 
     // Chat público: quem está logado lê; escreve só com o próprio nickname, até 500 caracteres,
     // no máximo 1 mensagem a cada 2 segundos (chat_rl). Apaga: o autor ou o administrador.
@@ -24,7 +21,7 @@
         && request.resource.data.n == get(/databases/$(database)/documents/perfil/$(request.auth.uid)).data.nk
         && request.resource.data.t == request.time
         && getAfter(/databases/$(database)/documents/chat_rl/$(request.auth.uid)).data.t == request.time;
-      allow delete: if chatIn() && (resource.data.u == request.auth.uid || chatAdm());
+      allow delete: if chatIn() && (resource.data.u == request.auth.uid || fcAdm());
     }
     match /chat_rl/{uid} {
       allow read: if chatIn() && request.auth.uid == uid;
@@ -38,10 +35,11 @@
     // Chaves PÚBLICAS de cada aparelho (a chave privada nunca sai do aparelho).
     match /chatkeys/{uid}/dev/{dev} {
       allow read: if chatIn();
-      allow write: if chatIn() && request.auth.uid == uid
+      allow create, update: if chatIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['x', 'y', 't'])
         && request.resource.data.x is string && request.resource.data.x.size() < 100
         && request.resource.data.y is string && request.resource.data.y.size() < 100;
+      allow delete: if chatIn() && request.auth.uid == uid;
     }
 
     // Chat privado: só as duas pessoas da conversa leem e escrevem. O conteúdo vai cifrado.

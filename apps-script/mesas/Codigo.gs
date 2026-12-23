@@ -16,7 +16,7 @@ var PROJETO = 'falha-critica-2f785';
 var SITE = 'https://falhacritica.app.br/';
 var PRAZO_MS = 24 * 3600 * 1000;
 var LEMBRETE_MS = 3 * 3600 * 1000; // lembrete quando faltar isso (0 = sem lembrete)
-var SISTEMAS = {t20: 'Tormenta20', dnd: 'D&D 5e', op: 'Ordem Paranormal', fm: 'Feiticeiros & Maldições', rup: 'A Ruptura', cl: 'Clarissima Luceat', opr: 'OP RPG', out: 'RPG'};
+var SISTEMAS = {t20: 'Tormenta20', dnd: 'D&D 5e', ij: 'Império de Jade', fu: 'Fabula Ultima', rn: 'Runarcana', vm: 'Vampiro: A Máscara', op: 'Ordem Paranormal', fm: 'Feiticeiros & Maldições', rup: 'A Ruptura', cl: 'Clarissima Luceat', opr: 'OP RPG', out: 'RPG'};
 var BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJETO + '/databases/(default)/documents';
 
 /** Rode esta UMA vez: cria o gatilho que chama verificarMesas a cada 10 minutos. */

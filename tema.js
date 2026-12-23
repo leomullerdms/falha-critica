@@ -48,10 +48,13 @@ setInterval(()=>{const c=G('cur');const id=c&&c.id;if(id&&id!==lastCur){lastCur=
 
 const SYS=()=>G('SYSTEMS')||[];
 const sysOf=c=>c&&c.sis?c.sis:'t20';
+// nome do sistema da comunidade de uma ficha (cada sistema criado tem o seu)
+const csNome=c=>{try{const o=JSON.parse(localStorage.getItem('fc_cs')||'{}'),s=(o.l||[]).find(x=>x.id===c.csid);return s&&s.n||''}catch(e){return ''}};
 const sysName=id=>{const s=SYS().find(x=>x.id===id);return s?s.nome:({t20:'Tormenta20',dnd:'D&D 5e',op:'Ordem Paranormal',fm:'Feiticeiros & Maldições',cl:'Clarissima Luceat',rup:'A Ruptura',opr:'OP RPG'}[id]||id)};
 const str=v=>typeof v==='string'?v.trim():'';
 const level=c=>{const n=c.nivel!=null?c.nivel:c.nv;return (typeof n==='number'||(typeof n==='string'&&/^\d+$/.test(n)))&&+n>0?'Nível '+n:''};
-const subOf=c=>[sysName(sysOf(c)),[str(c.classe),level(c)].filter(Boolean).join(' ')].filter(Boolean).join(' • ');
+const sysDe=c=>sysOf(c)==='cs'&&csNome(c)||sysName(sysOf(c));
+const subOf=c=>[sysDe(c),[str(c.classe),level(c)].filter(Boolean).join(' ')].filter(Boolean).join(' • ');
 const visible=c=>{const id=sysOf(c);return SYS().some(s=>s.id===id&&!s.menu&&!s.lock)};
 function recentes(all){const db=(G('db')||[]).filter(c=>c&&c.id&&visible(c));const r=rec();
  const idx=new Map(db.map((c,i)=>[c.id,i]));
@@ -59,8 +62,9 @@ function recentes(all){const db=(G('db')||[]).filter(c=>c&&c.id&&visible(c));con
  return {L:all?L:L.slice(0,3),n:db.length}}
 
 // abre uma ficha a partir da tela inicial: entra no sistema e toca no card dela
-function abrirFicha(c){const os=G('openSys');if(!os)return;os(sysOf(c));let t=0;
- const tk=()=>{const el=[...D.querySelectorAll('#app .card[data-open],#app .card[data-id]')].find(e=>(e.dataset.open||e.dataset.id)===c.id);
+function abrirFicha(c){const os=G('openSys');if(!os)return;os(sysOf(c));let t=0;const cs=sysOf(c)==='cs';
+ const tk=()=>{if(cs){if(window.csAbrir&&G('SYS')==='cs'&&D.querySelector('#app .hbw'))window.csAbrir(c.id);else if(++t<60)setTimeout(tk,80);return}
+  const el=[...D.querySelectorAll('#app .card[data-open],#app .card[data-id]')].find(e=>(e.dataset.open||e.dataset.id)===c.id);
   if(el){el.click();return}if(++t<30)setTimeout(tk,80)};setTimeout(tk,120)}
 
 function heroSlides(){const S=SYS(),out=[];const img=id=>{const s=S.find(x=>x.id===id);return s&&s.img?s.img:''};const has=id=>S.some(x=>x.id===id);const os=id=>{const o=G('openSys');if(o)o(id)};
@@ -116,7 +120,7 @@ function quickH(){const hasS=id=>SYS().some(x=>x.id===id);
  const q=[['nova','Nova ficha',IC.fplus],['camp','Criar campanha',IC.crown],hasS('mesa')&&['mesa','Criar mesa',IC.users],hasS('hb')&&['hb','Explorar biblioteca',IC.book],!hasS('hb')&&hasS('com')&&['com','Explorar a Comunidade',IC.book]].filter(Boolean);
  return `<div class="fx-ch fx-chs">${IC.bolt}<b>Acesso rápido</b></div>${q.map(([k,l,i])=>`<button type="button" class="fx-qi" data-fxq="${k}"><i aria-hidden="true">${i}</i><span>${l}</span><em aria-hidden="true">${IC.r}</em></button>`).join('')}`}
 function quickGo(e){const k=e.target.closest('[data-fxq]');if(!k)return;const v=k.dataset.fxq;
- if(v==='nova')novaFicha();else if(v==='camp')novaCamp();else G('openSys')&&G('openSys')(v)}
+ if(v==='nova')novaFicha();else if(v==='camp')novaCamp();else if(v==='mesa'&&window.mesaNova)window.mesaNova();else G('openSys')&&G('openSys')(v)}
 function quickCel(){const w=D.createElement('section');w.className='fx-quick fx-quickm';w.innerHTML=quickH();w.addEventListener('click',quickGo);return w}
 // "Nova ficha" pergunta: ficha do zero ou com assistência (a janela do criador de fichas)
 function novaFicha(){if(window.fcCriador)window.fcCriador();else scrollSys()}
@@ -128,7 +132,7 @@ function novaCamp(){const os=G('openSys');if(!os)return;if(window.gmReset)gmRese
 function dash(){const {L}=recentes(false),c=L[0];const w=D.createElement('section');w.className='fx-dash';const hasS=id=>SYS().some(x=>x.id===id);
  let cont;
  if(c){const s=sysOf(c),nm=str(c.nome)||'Sem nome',im=sysImg(s),lv=level(c),r=rec()[c.id];
-  cont=`<div class="fx-cbody">${im?`<img class="fx-cth" src="${E(im)}" alt="" loading="lazy">`:`<span class="fx-cth fx-ctx">${E(sysSig(s))}</span>`}<div class="fx-cinf"><b>${E(nm)}</b><small>${E([sysName(s),lv].filter(Boolean).join(' • '))}</small>`+
+  cont=`<div class="fx-cbody">${im?`<img class="fx-cth" src="${E(im)}" alt="" loading="lazy">`:`<span class="fx-cth fx-ctx">${E(sysSig(s))}</span>`}<div class="fx-cinf"><b>${E(nm)}</b><small>${E([sysDe(c),lv].filter(Boolean).join(' • '))}</small>`+
    `<div class="fx-cmeta">${I1(IC.user,str(c.raca)||str(c.origem))}${I1(IC.crown.replace('<svg','<svg data-x'),str(c.classe))}${r?I1(IC.hist,'Aberta '+ago(r)):''}</div>`+
    `<button type="button" class="fx-ob" data-fxf="${E(c.id)}">Abrir ficha ${IC.r}</button></div></div>`}
  else cont=`<div class="fx-cbody"><span class="fx-cth fx-ctx" aria-hidden="true">${IC.d20}</span><div class="fx-cinf"><b>Nenhuma ficha ainda</b><small>Escolha um sistema e crie a sua primeira ficha.</small><button type="button" class="fx-ob" data-fxq="nova">Criar ficha ${IC.r}</button></div></div>`;
@@ -174,18 +178,16 @@ function setView(v,cb){const go=()=>{fxView=v;H.dataset.fxv=v;try{sessionStorage
  const gh=G('goHub');if(!gh)return;fxView=v;H.dataset.fxv=v;gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))go();else if(++t<30)setTimeout(w,80)};w()}
 window.fxView=()=>fxView;
 // botão voltar do celular: numa das telas (Minhas fichas, Biblioteca, Ferramentas) volta para o Início antes de sair
-(()=>{let tries=0;const wrap=()=>{const o=window.FC_VOLTAR;if(typeof o!=='function'){if(++tries<50)setTimeout(wrap,200);return}if(o.fx)return;
- const f=function(){if(D.getElementById('fxdr')){closeDrawer();return true}if(D.getElementById('fxsch')){closeSearch();return true}
-  const r=o.apply(this,arguments);if(r)return r;if(G('SYS')==null&&fxView!=='inicio'){setView('inicio');return true}return r};f.fx=1;window.FC_VOLTAR=f};wrap()})();
+window.fxVista=v=>setView(v);
 const fotoOf=c=>c&&typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'';
 function fichasView(){const w=D.createElement('section');w.className='fx-fv';w.dataset.v='fichas';let fs='',q='';
  const draw=()=>{const db=(G('db')||[]).filter(c=>c&&c.id&&visible(c)),r=rec();
-  const L=db.slice().sort((a,b)=>(r[b.id]||0)-(r[a.id]||0)).filter(c=>(!fs||sysOf(c)===fs)&&(!q||norm([c.nome,c.classe,c.raca,sysName(sysOf(c))].join(' ')).includes(norm(q))));
+  const L=db.slice().sort((a,b)=>(r[b.id]||0)-(r[a.id]||0)).filter(c=>(!fs||sysOf(c)===fs)&&(!q||norm([c.nome,c.classe,c.raca,sysDe(c)].join(' ')).includes(norm(q))));
   const ss=[...new Set(db.map(sysOf))];
   w.querySelector('.fx-vc').textContent=db.length?db.length+(db.length>1?' fichas':' ficha'):'';
   w.querySelector('.fx-chips').innerHTML=ss.length>1?[['','Todos'],...ss.map(s=>[s,sysName(s)])].map(([k,l])=>`<button type="button" data-fxfs="${E(k)}" class="${k===fs?'on':''}">${E(l)}</button>`).join(''):'';
   w.querySelector('.fx-fg').innerHTML=L.length?L.map(c=>{const s=sysOf(c),nm=str(c.nome)||'Sem nome',ft=fotoOf(c),im=sysImg(s),lv=level(c);
-   return `<button type="button" class="fx-fk" data-fxf="${E(c.id)}">${ft?`<img class="fx-fkp" src="${E(ft)}" alt="">`:`<span class="fx-fkp fx-fki">${E(nm.charAt(0).toUpperCase())}</span>`}<span class="fx-fkt"><b>${E(nm)}</b><small>${E([sysName(s),lv].filter(Boolean).join(' • '))}</small><span class="fx-cmeta">${I1(IC.user,str(c.raca)||str(c.origem))}${I1(IC.crown,str(c.classe))}${r[c.id]?I1(IC.hist,ago(r[c.id])):''}</span></span>${im?`<img class="fx-fks" src="${E(im)}" alt="" loading="lazy">`:''}</button>`}).join('')
+   return `<button type="button" class="fx-fk" data-fxf="${E(c.id)}">${ft?`<img class="fx-fkp" src="${E(ft)}" alt="">`:`<span class="fx-fkp fx-fki">${E(nm.charAt(0).toUpperCase())}</span>`}<span class="fx-fkt"><b>${E(nm)}</b><small>${E([sysDe(c),lv].filter(Boolean).join(' • '))}</small><span class="fx-cmeta">${I1(IC.user,str(c.raca)||str(c.origem))}${I1(IC.crown,str(c.classe))}${r[c.id]?I1(IC.hist,ago(r[c.id])):''}</span></span>${im?`<img class="fx-fks" src="${E(im)}" alt="" loading="lazy">`:''}</button>`}).join('')
    :`<div class="fx-empty"><b>${db.length?'Nenhuma ficha encontrada':'Nenhuma ficha ainda'}</b>${db.length?'Tente outra busca ou outro sistema.':'Escolha um sistema na Biblioteca e crie a sua primeira ficha.'}</div>`};
  w.innerHTML=`<div class="fx-vh"><div><h2>Minhas fichas</h2><p class="fx-vc"></p></div><button type="button" class="fx-pb" data-fxq="nova">${IC.fplus}Nova ficha</button></div>
   <div class="fx-tools"><label class="fx-sb2">${IC.search}<input type="text" placeholder="Buscar ficha por nome, classe ou raça" aria-label="Buscar ficha"></label><div class="fx-chips" role="group" aria-label="Filtrar por sistema"></div></div><div class="fx-fg"></div>`;
@@ -276,7 +278,8 @@ function enhanceHub(g){if(g.dataset.fx)return;g.dataset.fx='1';
   ml.insertAdjacentHTML('beforeend',`<button type="button" class="fx-pen" data-fxsv aria-label="Organizar sistemas" title="Organizar sistemas">${IC_PEN}</button>`);
   const sg=sysSeg(0);if(sg)ml.before(sg)}
  svApply(g);
- g.querySelectorAll(':scope>.card.nov.on,:scope>.bkn').forEach(x=>x.dataset.v='inicio');g.querySelectorAll(':scope>.card.sys.gm').forEach(x=>x.dataset.v='ferr');
+ g.querySelectorAll(':scope>.card.nov.on,:scope>.bkn').forEach(x=>x.dataset.v='inicio');
+ {const cl=g.querySelector(':scope>.cld');if(cl){cl.dataset.v=cl.dataset.st==='in'?'conta':'inicio bib';const wl=g.querySelector(':scope>.fx-wel');if(wl&&cl.dataset.st!=='in')wl.after(cl)}}g.querySelectorAll(':scope>.card.sys.gm').forEach(x=>x.dataset.v='ferr');
  const rd=S.find(x=>x.id==='road');if(rd&&!g.querySelector('.fx-li.road')){const a=D.createElement('button');a.type='button';a.className='fx-li road';a.dataset.fxo='road';
   a.innerHTML=`<i aria-hidden="true">${IC.map}</i><span><b>${E(rd.nome)}</b><small>${E(rd.sub)}</small></span><em aria-hidden="true">›</em>`;a.addEventListener('click',()=>G('openSys')&&G('openSys')('road'));
   const lic=g.querySelector(':scope>.lic-h');if(lic)lic.before(a);else g.appendChild(a)}}
@@ -303,7 +306,8 @@ function mkBar(){if(bar)return bar;bar=D.createElement('div');bar.id='fxbar';bar
   const b=e.target.closest('[data-fxb]');if(!b)return;barTap=performance.now();const k=b.dataset.fxb;fxNav(k)});
  return bar}
 // leva para uma parte do site (usado pela barra, pelo menu das três barrinhas e pela tela inicial)
-function fxNav(k){const onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
+function fxNav(k){const sj=window.fcSujo&&fcSujo();if(sj){fcSair('Há algo nesta tela que ainda não foi salvo.',()=>{sj.off();fxNav(k)});return}
+ const onHub=G('SYS')==null&&!!D.querySelector('#app .hubg');
  const toHub=cb=>{if(onHub){cb();return}const gh=G('goHub');if(gh){gh();let t=0;const w=()=>{if(D.querySelector('#app .hubg'))setTimeout(cb,60);else if(++t<30)setTimeout(w,80)};w()}};
  const os=id=>{if(G('SYS')!==id&&G('openSys'))G('openSys')(id)};
  const V={i:'inicio',f:'fichas',b:'bib',s:'bib',t:'ferr'};
@@ -378,7 +382,7 @@ function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.include
   const t=D.getElementById('ttl');if(t&&sys!=='com'&&!t.textContent.trim().startsWith('Comunidade')){const bt=t.querySelector('.fcbeta');t.textContent='Comunidade';if(bt)t.appendChild(bt)}}
  if(sys==='hb'&&!ap.querySelector(':scope>.fx-seg')){const sg=sysSeg(1);if(sg)ap.prepend(sg)}
  if(sys==='perfil'&&!ap.querySelector(':scope>.fx-xl')){const S=SYS(),x=D.createElement('section');x.className='fx-xl';const adm=S.find(s=>s.id==='adm'&&!(s.hid&&s.hid()));
-  x.innerHTML=`<b>Mais</b>${D.getElementById('fxap')?`<button type="button" class="fx-li app" data-fxx="app"><i aria-hidden="true">${IC.dl}</i><span><b>Baixar o app</b><small>Android e computador</small></span><em aria-hidden="true">›</em></button>`:''}${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace('class="fcdcode"','class="fx-code"'):''}`;
+  x.innerHTML=`<b>Mais</b>${D.getElementById('fxap')?`<button type="button" class="fx-li app" data-fxx="app"><i aria-hidden="true">${IC.dl}</i><span><b>Baixar o app</b><small>Android e computador</small></span><em aria-hidden="true">›</em></button>`:''}${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace(/class="fcdcode"/g,'class="fx-code"'):''}`;
   x.addEventListener('click',e=>{const xx=e.target.closest('[data-fxx]');if(xx){if(xx.dataset.fxx==='doa')window.doaOpen&&window.doaOpen();else{const a=D.getElementById('fxap');if(a)a.click()}return}const o=e.target.closest('[data-fxo]');if(o&&G('openSys'))G('openSys')(o.dataset.fxo)});ap.appendChild(x)}
  if(sys==='adm')ownTools(ap)}
 
@@ -403,7 +407,7 @@ async function ownTools(ap){const hd=ap.querySelector('.hbw.adm>.admhd');if(!hd|
 
 // Perfil no topo da tela, no canto direito (saiu da barra de baixo para ela ter mais espaço).
 // Mostra a foto da conta (sem foto, fica o ícone) e aparece nas mesmas telas em que a barra aparece.
-// A Administração fica dentro do Perfil, na lista "Mais" (só neste aparelho com o código).
+// A Administração fica dentro do Perfil, na lista "Mais" (só para o dono e para quem ele aprovou).
 let lastPh=null;
 const PFS=['perfil','tut','doa'];
 const mkIc=()=>{const t=D.createElement('span');t.innerHTML=IC.user;return t.firstChild};
@@ -436,7 +440,7 @@ window.addEventListener('fc-chat-unread',e=>bellSet(e.detail));
 function openDrawer(){let m=D.getElementById('fxdr');if(m)m.remove();const S=SYS(),has=id=>S.some(x=>x.id===id);
  const it=[['i','Início',IC.home],['f','Minhas fichas',IC.sheet],['b','Biblioteca',IC.book],has('hb')&&['hb','Homebrews',IC.stack],has('com')&&['c','Comunidade',IC.users],has('mesa')&&['me','Mesas',IC.mesa],has('chat')&&['ch','Chat',IC.chat],['t','Ferramentas',IC.tool],['m','Mestre',IC.crown],has('mapa')&&['ma','Criador de mapas',IC.map],
   has('perfil')&&['pf','Configurações',IC.gear],has('tut')&&['o:tut','Tutorial',IC.play],window.doaOpen&&['doa','Apoie o site',IC.heart],D.getElementById('fxap')&&['app','Baixar o app',IC.dl||IC.fplus],has('road')&&['o:road','Sobre o Falha Crítica',IC.info]].filter(Boolean);
- m=D.createElement('div');m.id='fxdr';
+ m=D.createElement('div');m.id='fxdr';m.fcVolta=closeDrawer;
  m.innerHTML=`<nav class="fxdr-p" aria-label="Menu"><div class="fxdr-h"><b>Falha<br>Crítica</b><img src="img/logo.webp?v=099d23e198" alt="" width="74" height="84"></div>${it.map(([k,l,i])=>`<button type="button" class="fxdr-i" data-fxdk="${k}">${i}<span>${l}</span></button>`).join('')}</nav>`;
  D.body.appendChild(m);D.body.style.overflow='hidden';requestAnimationFrame(()=>m.classList.add('on'));const f=m.querySelector('.fxdr-i');if(f)f.focus();
  m.addEventListener('click',e=>{if(e.target===m){closeDrawer();return}const b=e.target.closest('[data-fxdk]');if(!b)return;const k=b.dataset.fxdk;closeDrawer();
@@ -448,13 +452,13 @@ function closeDrawer(){const m=D.getElementById('fxdr');if(!m)return;m.classList
 D.addEventListener('keydown',e=>{if(e.key==='Escape'){if(D.getElementById('fxdr'))closeDrawer();if(D.getElementById('fxsch'))closeSearch()}});
 // busca: fichas, sistemas e partes do site
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function openSearch(){if(D.getElementById('fxsch'))return;const m=D.createElement('div');m.id='fxsch';
+function openSearch(){if(D.getElementById('fxsch'))return;const m=D.createElement('div');m.id='fxsch';m.fcVolta=closeSearch;
  m.innerHTML=`<div class="fxs-p" role="dialog" aria-modal="true" aria-label="Buscar"><div class="fxs-b">${IC.search}<input type="text" placeholder="Buscar fichas, sistemas e telas" aria-label="Buscar" autocomplete="off" enterkeyhint="search"><button type="button" data-fxsx aria-label="Fechar busca">✕</button></div><div class="fxs-r" role="list"></div></div>`;
  D.body.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));const inp=m.querySelector('input'),res=m.querySelector('.fxs-r');let R=[];
  const S=SYS(),has=id=>S.some(x=>x.id===id);
  const telas=[['Início','i',IC.home],['Minhas fichas','f',IC.sheet],['Biblioteca e sistemas','b',IC.book],['Ferramentas','t',IC.tool],has('hb')&&['Homebrews','hb',IC.stack],has('com')&&['Comunidade','c',IC.users],has('mesa')&&['Mesas','me',IC.mesa],has('chat')&&['Chat','ch',IC.chat],has('mapa')&&['Mapas','ma',IC.map],['Mestre','m',IC.crown],has('perfil')&&['Configurações e perfil','pf',IC.gear]].filter(Boolean);
  const draw=()=>{const q=norm(inp.value.trim());const fic=(G('db')||[]).filter(c=>c&&c.id&&visible(c));
-  const F=fic.filter(c=>!q||norm([c.nome,c.classe,c.raca,sysName(sysOf(c))].join(' ')).includes(q)).slice(0,q?30:5).map(c=>({g:'Fichas',ic:IC.sheet,t:str(c.nome)||'Sem nome',s:subOf(c),go:()=>abrirFicha(c)}));
+  const F=fic.filter(c=>!q||norm([c.nome,c.classe,c.raca,sysDe(c)].join(' ')).includes(q)).slice(0,q?30:5).map(c=>({g:'Fichas',ic:IC.sheet,t:str(c.nome)||'Sem nome',s:subOf(c),go:()=>abrirFicha(c)}));
   const Y=S.filter(x=>!x.menu&&!x.lock&&!(x.hid&&x.hid())&&x.img&&(!q||norm(x.nome+' '+(x.sub||'')).includes(q))).slice(0,q?20:0).map(x=>({g:'Sistemas',ic:IC.book,t:x.nome,s:x.sub||'',go:()=>G('openSys')&&G('openSys')(x.id)}));
   const T=telas.filter(([l])=>!q||norm(l).includes(q)).slice(0,q?20:0).map(([l,k,i])=>({g:'Telas',ic:i,t:l,s:'',go:()=>fxNav(k)}));
   R=[...F,...Y,...T];let g='';
@@ -491,6 +495,7 @@ const GI={
  ba:S('<path d="M4 21V9l2-1.5V5h3v2h2V4h2v3h2V5h3v2.5L20 9v12z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>'),
  qd:S('<rect x="3" y="3.5" width="18" height="12.5" rx="2"/><path d="M12 16v3.5M8 21l4-1.5 4 1.5"/><path d="m7.5 11.5 3-3 2.5 2 3.5-3.5"/>'),
  rl:S('<path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1M7.6 14.4 12 21.5l4.4-7.1"/>',1.8),
+ mu:S('<path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
  dr:S('<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v13.5H7.5A2.5 2.5 0 0 0 5 20z"/><path d="M5 20a1.5 1.5 0 0 0 1.5 1H19v-3.5"/><path d="M9 7.5h6M9 11h4"/>'),
  nt:S('<path d="M14.5 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7.5z"/><path d="M14.5 3v4.5H19M8.5 12.5h7M8.5 16h5"/>'),
  org:S('<rect x="3" y="3.5" width="7.5" height="17" rx="1.6"/><rect x="13.5" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="14" width="7.5" height="6.5" rx="1.6"/>')};
@@ -644,62 +649,34 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else st
 
 // ===== Botão voltar do celular (app de Android) =====
 // O app chama window.FC_VOLTAR() quando o botão voltar do sistema é tocado.
-// Ordem: fecha o que estiver aberto por cima (janela, menu, pop-up); depois a ficha ou a tela de dentro;
-// depois volta para a aba anterior; na tela inicial devolve false e o app vai para segundo plano.
+// Ordem: fecha o que estiver aberto por cima (janela, menu, pop-up); depois a ficha ou a tela de dentro (quem faz isso é o
+// FC_NAV, do index.html, o mesmo do Voltar do navegador); depois volta para a aba anterior; na tela inicial devolve false
+// e o app vai para segundo plano.
 (()=>{
 const D=document;
 const G=n=>{try{return Function('return typeof '+n+'!=="undefined"?'+n+':undefined')()}catch(e){return undefined}};
-const SKIP=new Set(['fxbar','toast','fcsp','fcdiag','fxpf','fxap']);
-const vis=e=>{if(!e||!e.isConnected||e.hidden)return false;const c=getComputedStyle(e);
- if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.05||c.pointerEvents==='none')return false;
- const r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*.35};
-// janelas por cima: filhos diretos do body, fixos, cobrindo boa parte da tela
-function overlays(){return [...D.body.children].filter(e=>{if(SKIP.has(e.id)||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName))return false;
- const c=getComputedStyle(e);return (c.position==='fixed'||c.position==='absolute')&&vis(e)}).sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0))}
-const sig=e=>[e.isConnected,e.className,e.hidden,e.style.display,e.style.opacity,e.style.visibility,e.childElementCount].join('|');
-const esc=t=>{const o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true,cancelable:true};try{(t||D).dispatchEvent(new KeyboardEvent('keydown',o))}catch(e){}};
-const XB='[data-fxap="x"],[data-e="close"],[aria-label^="Fechar"],[title^="Fechar"],[aria-label^="Sair"],[title^="Sair"],[aria-label^="Voltar"],[data-x],[data-close],.pgh button';
-const XT=/^\s*(✕|✖|×|x|fechar|voltar|cancelar|sair|‹|←)\s*$/i;
-function closeTop(o){const s0=sig(o),done=()=>sig(o)!==s0||!vis(o);
- // 1) botão de fechar da própria janela
- let b=[...o.querySelectorAll(XB)].find(vis2);
- if(!b)b=[...o.querySelectorAll('button,[role="button"]')].find(x=>XT.test(x.textContent||'')&&vis2(x));
- if(b&&vis2(b)){b.click();if(done())return true}
- // 2) tecla Esc (muitas janelas fecham com ela)
- esc(D.activeElement&&o.contains(D.activeElement)?D.activeElement:o);if(done())return true;
- // 3) toque no fundo escuro
- try{o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}catch(e){}if(done())return true;
- return false}
-const vis2=e=>{if(!e||e.disabled)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
 // histórico das abas de cima (Fichas, Chat, Mesas...): voltar leva para a aba anterior
 let TABS=[null],BUSY=0;
 const depth=()=>history.state&&history.state.fx?+history.state.d||0:0;
-// título da tela principal de cada sistema (o primeiro que aparece quando ele abre)
-let LAST,TOPT={};
-const ttl=()=>{const t=D.getElementById('ttl');return t?t.textContent.trim():''};
-const isTop=()=>{const s=G('SYS');if(s==null)return true;const A=window.FC_APPS||[];if(A.includes(s))return window.FC_TOPAPP?!!FC_TOPAPP():true;return depth()<=1&&(TOPT[s]==null||ttl()===TOPT[s])};
+const dentro=()=>!!(window.FC_NAV&&FC_NAV.dentro());
 function track(){const s=G('SYS');const k=s==null?null:s;
- if(k!==LAST){LAST=k;if(k!=null&&!(window.FC_APPS||[]).includes(k))TOPT[k]=ttl()}
  if(BUSY)return;
  if(k===null){TABS=[null];return}
- if(!isTop())return;
+ if(dentro())return;
  if(TABS[TABS.length-1]!==k){const i=TABS.indexOf(k);if(i>0)TABS=TABS.slice(0,i+1);else TABS.push(k);if(TABS.length>30)TABS.splice(1,1)}}
 function goTab(k){BUSY=1;setTimeout(()=>{BUSY=0;track()},900);
  if(k==null){if(depth()>=1)history.back();else{const g=G('goHub');if(g)g()}return}
  const o=G('openSys');if(o)o(k)}
 window.FC_VOLTAR=function(){
  try{
-  // 1) janela, menu ou pop-up aberto por cima
-  const ov=overlays();if(ov.length){if(closeTop(ov[ov.length-1]))return true}
   const s=G('SYS');
-  // 2) ficha aberta, pop-up contado no histórico ou tela de dentro do Mestre
-  if(s!=null&&depth()>=2){history.back();return true}
-  // 3) tela de dentro de Chat, Mesas, Comunidade...: o botão ‹ do topo
-  const bk=D.getElementById('bk');
-  if(s!=null&&!isTop()&&bk&&!bk.hidden&&vis2(bk)){bk.click();return true}
-  // 4) aba anterior
+  // 1) janela por cima, ficha aberta ou tela de dentro: fecha só a última coisa aberta
+  if(dentro()){FC_NAV.passo();return true}
+  // 2) aba anterior
   if(s!=null){if(TABS[TABS.length-1]===s)TABS.pop();const p=TABS.length?TABS[TABS.length-1]:null;goTab(p);return true}
-  // 5) tela inicial: rolou para baixo? volta ao topo primeiro
+  // 3) numa das telas da tela inicial (Minhas fichas, Biblioteca, Ferramentas): volta para o Início
+  if(window.fxView&&fxView()!=='inicio'){fxVista('inicio');return true}
+  // 4) tela inicial: rolou para baixo? volta ao topo primeiro
   if(window.scrollY>200){window.scrollTo({top:0,behavior:'smooth'});return true}
   return false
  }catch(e){return false}
@@ -835,7 +812,7 @@ if(D.readyState==='complete')ini();else addEventListener('load',ini);
 // Fica no canto de baixo, por cima do site. No primeiro toque baixa o criador.js (Ficha do zero ou Assistência, passo a passo).
 // O criador.js define window.fcCriadorAbrir; se ele não carregar, o botão mostra um aviso.
 (()=>{
-const CFV='3';// versão do criador.js: troque quando mudar o criador.js
+const CFV='4';// versão do criador.js: troque quando mudar o criador.js
 const D=document;
 const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>';
 let fab=null;
@@ -882,13 +859,17 @@ const pick=(c,...k)=>{for(const x of k){const v=str(c[x]);if(v&&v!=='—')return
 const LC=new Map();// guarda o nome já visto de cada código, para as abas que não têm a lista na tela
 const lab=v=>{if(!v)return '';try{for(const o of D.querySelectorAll('#fxfhd select option,#app select option'))if(o.value===v&&o.textContent.trim()&&!/^—/.test(o.textContent.trim())){const t=o.textContent.trim();LC.set(v,t);return t}}catch(e){}return LC.get(v)||v};
 const arr=a=>Array.isArray(a)?a.map(x=>typeof x==='string'?x:x&&str(x.n||x.c||x.id||x.k||'')).filter(Boolean):[];
+// nome escrito no resumo da ficha (o campo guarda só o código, e a lista com os nomes nem sempre está na tela)
+const sm=(c,s)=>{try{const f=window[s+'Sum'];return f?f(JSON.parse(JSON.stringify(c))):null}catch(e){return null}};
 function info(c,s){
- if(s==='vm'){const g=str(c.ger);return {nome:pick(c,'nome')||'Sem nome',raca:lab(pick(c,'cla')),cl:lab(pick(c,'pred')),nv:g?(/^\d+$/.test(g)?g+'ª geração':g):'',org:'',foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador'),L:{rc:'Clã',cl:'Predador',nv:'Geração'}}}
+ if(s==='vm'){const g=str(c.ger),m=sm(c,s)||{};return {nome:pick(c,'nome')||'Sem nome',raca:str(m.r)||lab(pick(c,'cla')),cl:lab(pick(c,'pred')),nv:g?(/^\d+$/.test(g)?g+'ª geração':g):'',org:'',foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador'),L:{rc:'Clã',cl:'Predador',nv:'Geração'}}}
  let cl=pick(c,'classe','cls','esp');if(!cl)for(const k of ['cls','cl','classes']){const L=arr(c[k]);if(L.length){cl=L.map(lab).join(' / ');break}}
  let nv=c.nivel!=null?c.nivel:c.nv;nv=str(nv);if(Array.isArray(c.cls)&&c.cls.length>1){const t=c.cls.reduce((a,x)=>a+(+x.l||0),0);if(t)nv=String(t)}
  if(!nv)for(const k of ['cls','cl','classes'])if(Array.isArray(c[k])&&c[k].length){const t=c[k].reduce((a,x)=>a+(+(x&&(x.l||x.nv))||0),0);if(t){nv=String(t);break}}
- if(s==='op'&&c.nex!=null)nv='NEX '+c.nex+'%';
- return {nome:pick(c,'nome')||'Sem nome',raca:lab(pick(c,'raca','especie','org','ancestralidade','povo')),cl:lab(cl),nv,org:lab(pick(c,'origem','bg','orig','antecedente','fam','passado')),foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador')}}
+ // na Ordem a classe é um código e c.nex é a posição na tabela (9 = NEX 45%): os textos vêm do resumo da própria ficha
+ if(s==='op')try{const m=window.opSum(c);cl=m.k;nv=m.lvt}catch(e){}
+ const rs=['cl','fu','ij'].includes(s)?sm(c,s)||{}:{};if(str(rs.k))cl=str(rs.k);if(['fu','ij'].includes(s)&&rs.nv)nv=str(rs.nv);
+ return {nome:pick(c,'nome')||'Sem nome',raca:(s==='ij'&&str(rs.r))||lab(pick(c,'raca','especie','org','ancestralidade','povo')),cl:lab(cl),nv,org:lab(pick(c,'origem','bg','orig','antecedente','fam','passado')),foto:typeof c.foto==='string'&&/^(data:image\/|https:\/\/)/.test(c.foto)?c.foto:'',jog:pick(c,'jogador')}}
 const IC={
  org:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 15.5c2.5-1 5.5-4 8-7.5-3.5 2.5-6.5 5.5-7.5 8z"/></svg>',
  cl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 2.5 7.6 14.4h8.8zM3.5 7.3l4.1 7.1M20.5 7.3l-4.1 7.1"/></svg>',

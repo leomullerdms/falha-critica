@@ -1423,7 +1423,7 @@ html:not(.pc) #nav:has(button[data-gmt]:nth-of-type(7)) button{min-width:0;paddi
 .bsg>div{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:6px 4px;text-align:center}
 .bsg span{display:block;font-size:12px;color:var(--mut)}
 .bsg b{font-size:17px}
-.bsl{margin:6px 0;line-height:1.45;font-size:15px}
+.bsl{margin:6px 0;line-height:1.45;font-size:15px}.bsl.pl{white-space:pre-line}
 .bsatr{font-weight:700}
 .bsat{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px}
 .bsab{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:44px;padding:8px 12px;border:1.5px solid var(--red);border-radius:10px;background:var(--card);color:var(--ink);font:500 14px var(--text);cursor:pointer}
@@ -13394,7 +13394,7 @@ const OPR_Z='';window.OPR_V='09583886c3';
 // D&D 5e (regras de 2024): conteúdo aberto do SRD 5.2 (e monstros do SRD 5.1), da Wizards of the Coast, licença CC-BY-4.0, recriado em português. Compactado (gzip/base64), lido sob demanda por dnd.js.
 const DND_Z='';window.DND_V='8062cb66ba';
 // D&D 5e (regras de 2014): SRD 5.1, da Wizards of the Coast, licença CC-BY-4.0, recriado em português. Lido sob demanda por dnd.js.
-const DND14_Z='';window.DND14_V='1580a1940c';
+const DND14_Z='';window.DND14_V='c333a491d0';
 // (parte "D&D 5e" em m/dnd.js, baixada só quando usada)
 const IJ_Z='';window.IJ_V='baa3d7393a';
 // (parte "Império de Jade" em m/ij.js, baixada só quando usada)
@@ -15405,7 +15405,7 @@ const ND_F=[['','Todos'],['0-1','ND até 1'],['2-4','2 a 4'],['5-10','5 a 10'],[
 const TIPOS14=['Aberração','Besta','Celestial','Constructo','Dragão','Elemental','Fada','Corruptor','Gigante','Humanoide','Monstruosidade','Limo','Planta','Morto-vivo'];
 const TIPOS24=['Aberração','Fera','Celestial','Constructo','Dragão','Elemental','Feérico','Ínfero','Gigante','Humanoide','Monstruosidade','Limo','Planta','Morto-Vivo'];
 const TIPS=()=>CE==='14'?TIPOS14:TIPOS24;
-const tipo=r=>{const t=N(r.tp);const f=(edI(r.id)==='14'?TIPOS14:TIPOS24).find(x=>t.startsWith(N(x)));return f||'Outros'};
+const tipo=r=>{const t=N(r.tp).replace(/^enxame \S+ de /,'').replace(/s\b/g,'');const f=(edI(r.id)==='14'?TIPOS14:TIPOS24).find(x=>t.startsWith(N(x)));return f||'Outros'};
 const ST={q:'',nd:'',tp:'',more:0};
 const md=v=>Math.floor((v-10)/2),sg=n=>(n>=0?'+':'−')+Math.abs(n);
 const d20=()=>1+Math.floor(Math.random()*20);
@@ -15453,30 +15453,32 @@ const sigA=a=>String(a||'').split(' ou ').map(x=>N(x).slice(0,3).toUpperCase()).
 const dnV=(p,cr)=>({t:p.t,v:/d/.test(p.x)?Math.max(0,rollExpr(p.x,cr?2:1)):+p.x});
 const dnS=L=>L.reduce((a,p)=>a+p.v,0),dnT=L=>`<b>${dnS(L)}</b>${L.length>1?` (${L.map(p=>E(p.v+(p.t?' '+p.t:''))).join(' + ')})`:L[0].t?' '+E(L[0].t):''}`;
 const rotulo=o=>{const q=(o.b!=null&&o.p.some(p=>p.k==='a')?o.p.filter(p=>p.k==='a'):o.p).map(p=>p.x).join(' + ');return (o.b!=null?sg(o.b):o.sv?`CD ${o.sv.cd}${o.sv.a?' '+sigA(o.sv.a):''}`:o.c||'dano')+(q?' · '+q:'')};
-const rollAtk=(r,i)=>{const o=rolos(r)[i];if(!o)return '';const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),sv=x=>`${edI(r.id)==='14'?'resistência':'salvaguarda'}${x.a?' de '+sigA(x.a):''} CD ${x.cd}`;
+const rollAtk=(r,i)=>{const o=rolos(r)[i];if(!o)return '';const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),sv=x=>`salvaguarda${x.a?' de '+sigA(x.a):''} CD ${x.cd}`;
  if(o.b==null){const L=o.p.map(p=>dnV(p));return `<div class="bsr"><b>${E(o.n)}</b>${o.sv?`, ${sv(o.sv)}. Se falhar, dano ${dnT(L)}${o.sv.m?`. Se passar, <b>${Math.floor(dnS(L)/2)}</b>`:''}`:`${o.c?' ('+E(o.c)+')':''}: dano ${dnT(L)}`}</div>`}
  const k=d20(),cr=k===20,A=[],U=[],X=[],S=[];
  o.p.forEach(p=>{const v=dnV(p,cr&&p.k!=='s');if(p.k==='a')A.push(v);else if(p.k==='u')U.push({v,j:A.length-1,c:p.c});else if(p.k==='s')S.push(Object.assign(v,{sv:p.sv}));else X.push({v,c:p.c})});
  const l=[...U.map(u=>`${E(cap(u.c)||'Ou')}: dano ${dnT(A.map((q,j)=>j===u.j?u.v:q))}`),...X.map(x=>`${E(cap(x.c)||'Extra')}: mais ${dnT([x.v])}`)];
  if(S.length)l.push(`Se falhar na ${sv(S[0].sv)}: mais ${dnT(S)}${S[0].sv.m?`. Se passar, mais <b>${Math.floor(dnS(S)/2)}</b>`:''}`);
  return `<div class="bsr${cr?' nat':''}${k===1?' um':''}"><b>${E(o.n)}</b>: ${k} ${o.b>=0?'+':'−'} ${Math.abs(o.b)} = <b>${k+o.b}</b>${cr?' <span class="bsc">crítico</span>':''}${A.length?` · dano ${dnT(A)}${cr&&o.p.some(p=>p.k==='a'&&/d/.test(p.x))?' (dados dobrados)':''}`:''}${l.map(x=>'<br>'+x).join('')}</div>`};
-const rollSv=(r,i)=>{const AB=['FOR','DES','CON','INT','SAB','CAR'];let b=md(r.atr[i]);const f=(r.f||[]).find(x=>/^(Testes? de Resist|Salvaguarda)/.test(x[0]));if(f){const m=new RegExp(AB[i].charAt(0)+AB[i].slice(1).toLowerCase()+'\\s*([+\\-–−]\\s*\\d+)').exec(f[1]);if(m)b=+m[1].replace(/[–−]/,'-').replace(/\s/g,'')}const k=d20();return `<div class="bsr${k===20?' nat':''}${k===1?' um':''}"><b>${edI(r.id)==='14'?'Resistência':'Salvaguarda'} de ${AB[i]}</b>: ${k} ${b>=0?'+':'−'} ${Math.abs(b)} = <b>${k+b}</b></div>`};
+const rollSv=(r,i)=>{const AB=['FOR','DES','CON','INT','SAB','CAR'];let b=md(r.atr[i]);const f=(r.f||[]).find(x=>/^(Testes? de Resist|Salvaguarda)/.test(x[0]));if(f){const m=new RegExp(AB[i].charAt(0)+AB[i].slice(1).toLowerCase()+'\\s*([+\\-–−]\\s*\\d+)').exec(f[1]);if(m)b=+m[1].replace(/[–−]/,'-').replace(/\s/g,'')}const k=d20();return `<div class="bsr${k===20?' nat':''}${k===1?' um':''}"><b>Salvaguarda de ${AB[i]}</b>: ${k} ${b>=0?'+':'−'} ${Math.abs(b)} = <b>${k+b}</b></div>`};
 const rollIni=r=>d20()+iniB(r);
 const line=(l,v)=>v?`<div class="bsl"><b>${E(l)}</b> ${E(v)}</div>`:'';
+// Uma habilidade; o texto pode ter quebras de linha (cada sopro, cada círculo de magia).
+const hb=(n,t)=>`<div class="bsl pl"><b>${E(n)}.</b> ${E(t)}</div>`;
 const ficha=(r,opt)=>{opt=opt||{};const A=r.ak||[],pf=opt.pfx||'ba';
  let h=`<div class="bsh"><div><div class="bstp">${E(r.tp)}</div><div class="mut">${edI(r.id)==='14'?'D&D 2014 · SRD 5.1':'D&D 2024 · SRD 5.2'}</div></div><div class="bsnd">ND ${E(r.nd)}</div></div>`;
  h+=`<div class="bsg"><div><span>CA</span><b>${r.ca}</b></div><div><span>PV</span><b>${r.pv}</b></div><div><span>Inic.</span><b>${sg(iniB(r))}</b></div><div><span>XP</span><b>${r.xp}</b></div></div>`;
  h+=line('PV',r.pv+' ('+r.pvd+')')+line('Deslocamento',r.dl);
  h+=`<div class="obssv">${['FOR','DES','CON','INT','SAB','CAR'].map((l,i)=>`<button type="button" class="bsab" data-gmp="${pf}s:${i}"><b>${l} ${r.atr[i]}</b><span>${sg(md(r.atr[i]))}</span></button>`).join('')}</div>`;
  (r.f||[]).forEach(([a,b])=>{h+=line(a,b)});
- (r.hab||[]).forEach(([n,t])=>{h+=`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`});
+ (r.hab||[]).forEach(([n,t])=>{h+=hb(n,t)});
  const at=rolos(r);
  if(at.length)h+=`<div class="bsat">${at.map((o,i)=>`<button type="button" class="bsab" data-gmp="${pf}:${i}"><b>${E(o.n)}</b><span>${E(rotulo(o))}</span></button>`).join('')}</div>`;
  h+=`<div id="${opt.out||'bsout'}" class="bsout" aria-live="polite"></div>`;
- if(A.length)h+=`<div class="mgh">Ações</div>`+A.map(a=>`<div class="bsl"><b>${E(a.n)}.</b> ${E(a.t)}</div>`).join('');
- if(r.bon&&r.bon.length)h+=`<div class="mgh">Ações bônus</div>`+r.bon.map(([n,t])=>`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`).join('');
- if(r.rea&&r.rea.length)h+=`<div class="mgh">Reações</div>`+r.rea.map(([n,t])=>`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`).join('');
- if(r.len&&r.len.length)h+=`<div class="mgh">Ações lendárias</div>${r.leni?`<div class="bsl">${E(r.leni)}</div>`:''}`+r.len.map(([n,t])=>`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`).join('');
+ if(A.length)h+=`<div class="mgh">Ações</div>`+A.map(a=>hb(a.n,a.t)).join('');
+ if(r.bon&&r.bon.length)h+=`<div class="mgh">Ações bônus</div>`+r.bon.map(x=>hb(...x)).join('');
+ if(r.rea&&r.rea.length)h+=`<div class="mgh">Reações</div>`+r.rea.map(x=>hb(...x)).join('');
+ if(r.len&&r.len.length)h+=`<div class="mgh">Ações lendárias</div>${r.leni?`<div class="bsl">${E(r.leni)}</div>`:''}`+r.len.map(x=>hb(...x)).join('');
  return h};
 const filt=()=>{const L0=data(CE)||[];const q=N(ST.q).trim(),qs=q?q.split(/\s+/):[];let L=L0;
  if(qs.length)L=L.filter(r=>qs.every(w=>r._k.includes(w)));
@@ -15486,7 +15488,7 @@ const filt=()=>{const L0=data(CE)||[];const q=N(ST.q).trim(),qs=q?q.split(/\s+/)
 const listH=()=>{const L=filt(),M=60+ST.more;if(!L.length)return `<div class="empty"><p>Nenhum monstro encontrado. Tente outro nome ou tire os filtros.</p></div>`;
  return `<div class="mut bscnt">${L.length} monstro${L.length>1?'s':''}</div>`+L.slice(0,M).map(r=>`<div class="gmr bsrow" data-gm="bsv" data-k="${E(r.id)}" role="button" tabindex="0"><span class="bsnd2">${E(r.nd)}</span><div class="gmr-m"><div class="ct">${E(r.n)}</div><div class="mut">${E(tipo(r))} · CA ${r.ca} · PV ${r.pv}</div></div></div>`).join('')+(L.length>M?`<div class="row" style="margin:10px 2px"><button type="button" class="btn" data-gm="bsmore">Mostrar mais (${L.length-M})</button></div>`:'')};
 const tabH=c=>{const e=edC(c);if(CE!==e){CE=e;ST.tp='';ST.more=0}if(!need(e))return `<div class="yload"><div class="yspin" aria-hidden="true"></div><p>Abrindo o bestiário…</p></div>`;
- return `<div class="bsbar"><input id="bsq" class="gmi" type="search" placeholder="Buscar por nome ou tipo" value="${E(ST.q)}" autocomplete="off" enterkeyhint="search">${c&&c._pub?`<div class="gmchs bsf"><button type="button" class="gmch${e==='24'?' on':''}" data-gm="bsed" data-k="2024">D&D 2024</button><button type="button" class="gmch${e==='14'?' on':''}" data-gm="bsed" data-k="2014">D&D 2014</button></div>`:''}<div class="gmchs bsf">${ND_F.map(([k,l])=>`<button type="button" class="gmch${ST.nd===k?' on':''}" data-gm="bsnd" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${!ST.tp?' on':''}" data-gm="bstp" data-k="">Todos</button>${TIPS().map(t=>`<button type="button" class="gmch${ST.tp===t?' on':''}" data-gm="bstp" data-k="${t}">${t}</button>`).join('')}</div><div class="mut bsbk">ND é o nível de desafio. Toque num monstro para ver a ficha, rolar ataques e ${e==='14'?'resistências':'salvaguardas'} e colocá-lo no combate. ${e==='14'?'Monstros das regras de 2014 (SRD 5.1).':'Monstros das regras de 2024 (SRD 5.2).'}</div></div><div id="bsl">${listH()}</div>`};
+ return `<div class="bsbar"><input id="bsq" class="gmi" type="search" placeholder="Buscar por nome ou tipo" value="${E(ST.q)}" autocomplete="off" enterkeyhint="search">${c&&c._pub?`<div class="gmchs bsf"><button type="button" class="gmch${e==='24'?' on':''}" data-gm="bsed" data-k="2024">D&D 2024</button><button type="button" class="gmch${e==='14'?' on':''}" data-gm="bsed" data-k="2014">D&D 2014</button></div>`:''}<div class="gmchs bsf">${ND_F.map(([k,l])=>`<button type="button" class="gmch${ST.nd===k?' on':''}" data-gm="bsnd" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${!ST.tp?' on':''}" data-gm="bstp" data-k="">Todos</button>${TIPS().map(t=>`<button type="button" class="gmch${ST.tp===t?' on':''}" data-gm="bstp" data-k="${t}">${t}</button>`).join('')}</div><div class="mut bsbk">ND é o nível de desafio. Toque num monstro para ver a ficha, rolar ataques e salvaguardas e colocá-lo no combate. ${e==='14'?'Monstros das regras de 2014 (SRD 5.1).':'Monstros das regras de 2024 (SRD 5.2).'}</div></div><div id="bsl">${listH()}</div>`};
 const addCb=(c,r,q,ri)=>{const G=window.GMX;const P=window.cbPrepFor&&cbPrepFor(c),b=P||G.cbFix(c.cb);const base=r.n,ex=b.ord.filter(x=>!x.pid&&String(x.n).replace(/\s+\d+$/,'')===base).length;const pv=r.pv||0;
  for(let i=0;i<q;i++)b.ord.push({id:G.uid(),ini:ri?rollIni(r):null,nt:'',hid:false,cd:[],n:q>1||ex?base+' '+(ex+i+1):base,pv,max:pv,bs:r.id,de:r.ca,ib:P?iniB(r):undefined});
  c.ha=0;G.gmSave();G.gmPubSoon(c)};

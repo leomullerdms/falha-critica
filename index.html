@@ -14432,7 +14432,7 @@ ${P('Sem login.','Tudo fica só no seu aparelho (no armazenamento do navegador) 
 ${P('Mesa online e envio de fichas.','Na mesa online, no “Enviar para alguém” e no “Passar fichas para outro aparelho”, os dados vão cifrados com o código da campanha ou do envio por servidores públicos de mensagens (MQTT: EMQX, HiveMQ e Eclipse Mosquitto), fora do Brasil. Sem o código, ninguém lê. Os envios são apagados quando o outro aparelho recebe ou quando o código vence; as mensagens da campanha podem ficar guardadas nesses servidores, sempre cifradas, até serem substituídas ou apagadas.')}
 ${P('Avisos das Mesas por e-mail.','Quando uma mesa em que você está completa, o app manda um e-mail para o endereço da sua conta Google avisando que você tem 24 horas para confirmar a presença, e um lembrete perto do fim do prazo. O envio é feito pelo Gmail do responsável, por um script do Google Apps Script que lê o endereço direto do login do Firebase. O e-mail é usado só para esses avisos e não aparece para ninguém da mesa.')}
 ${P('Doações.','A doação por Pix acontece no app do seu banco: o Falha Crítica não recebe dados de pagamento. Como em qualquer Pix, o responsável vê no extrato o nome de quem doou. A TAG de apoiador é dada à mão e fica visível no seu perfil e no chat.')}
-${P('Com quem compartilhamos.','Não vendemos nem cedemos seus dados. Eles passam por serviços que fazem o app funcionar: o Google (login, banco de dados Firebase, fontes de texto e o código do Firebase), o GitHub (hospedagem do site), os servidores MQTT da mesa online e as redes Cloudflare (cdnjs) e jsDelivr, de onde vem o modelo 3D. Esses serviços recebem pelo menos o seu endereço IP. As pessoas da sua campanha veem a ficha que você ligar a ela.')}
+${P('Com quem compartilhamos.','Não vendemos nem cedemos seus dados. Eles passam por serviços que fazem o app funcionar: o Google (login, banco de dados Firebase, fontes de texto e o código do Firebase), o GitHub (hospedagem do site), os servidores MQTT da mesa online e as redes Cloudflare (cdnjs) e jsDelivr, de onde vem o modelo 3D. Se você tocar em ouvir a Música da mesa, o player do YouTube (Google) abre no seu aparelho e segue a política de privacidade do Google. Esses serviços recebem pelo menos o seu endereço IP. As pessoas da sua campanha veem a ficha que você ligar a ela.')}
 ${P('Transferência internacional.','Esses serviços têm servidores nos Estados Unidos e em outros países. A transferência é necessária para prestar o serviço que você pediu (LGPD, art. 33, IX).')}
 ${P('Base legal.','Conta, fichas, perfil, Comunidade, chat, Mesas e os avisos das Mesas por e-mail: execução do serviço que você pediu ao criar a conta (art. 7º, V). Moderação, segurança, estatísticas e sugestões: legítimo interesse em manter o app seguro e funcionando (art. 7º, IX). Mostrar a foto do Google no perfil: o seu consentimento, que você retira desmarcando a opção (art. 7º, I).')}
 ${P('Quanto tempo guardamos.','Enquanto a conta existir. As mensagens do chat público ficam até você, o responsável ou um administrador apagar. Registros de banimento ficam enquanto forem necessários para a segurança da comunidade.')}
@@ -14882,7 +14882,7 @@ function onRM(k,pid){campsBy(k).forEach(c=>{const pl=c.pl[pid];if(!pl)return;con
 function onUp(k,cl){
  setTimeout(()=>avManda(k,cl),300);
  linksBy(k).forEach(id=>{pushOne(id,true,cl);if((LK[id].bd||[]).length)bzPub(id)});
- campsBy(k).forEach(c=>{if(!c.pend&&isHost(c)){gmPub(c,cl);drPub(c,cl);const e=RM.get(k);if(e)e.room.pubHB('gm')}Object.keys(c.pl||{}).forEach(pid=>{if(c.pl[pid].ge)geMand(c,pid,cl)})})}
+ campsBy(k).forEach(c=>{if(!c.pend&&isHost(c)){gmPub(c,cl);drPub(c,cl);if(window.musUp)musUp(k,cl);const e=RM.get(k);if(e)e.room.pubHB('gm')}Object.keys(c.pl||{}).forEach(pid=>{if(c.pl[pid].ge)geMand(c,pid,cl)})})}
 function onSt(k){mesaRefresh();mesaPopRender();const c=camp();if(c&&FC.norm(c.code)===k)stRefresh()}
 // ---------- mestre: publicar a campanha ----------
 const ESTN=['Ileso','Ferido','Muito ferido','Quase morto','Caído'];
@@ -15039,7 +15039,7 @@ function agCheck(){if(RO)return;const now=Date.now(),L=[],V=rdJ(K_AGV,{});
  if(Object.keys(LK).length)try{mesaRefresh()}catch(e){}}
 setInterval(agCheck,30000);setTimeout(agCheck,4000);
 const mesaRow=c=>{if(RO||!c||!c.id)return '';const m=mesaTxt(c);
- return `<button type="button" class="mesar${LK[c.id]?' lk':''}${m.on?' on':''}${m.cb?' cb':''}${m.me?' me':''}" data-mesa="${esc(c.id)}"><span class="msd" aria-hidden="true"></span><span class="mst"><b>${m.cb?'Combate em andamento':'Mesa online'}</b><small>${esc(m.t)}</small>${!m.cb&&LK[c.id]&&agVivo(LK[c.id].ag)?`<small class="agrow">${AGI}<span>Próxima sessão: ${esc(agCurto(LK[c.id].ag.t))}</span></small>`:''}</span><i aria-hidden="true">›</i></button>`+mesaBase(c)+mesaDia(c)};
+ return `<button type="button" class="mesar${LK[c.id]?' lk':''}${m.on?' on':''}${m.cb?' cb':''}${m.me?' me':''}" data-mesa="${esc(c.id)}"><span class="msd" aria-hidden="true"></span><span class="mst"><b>${m.cb?'Combate em andamento':'Mesa online'}</b><small>${esc(m.t)}</small>${!m.cb&&LK[c.id]&&agVivo(LK[c.id].ag)?`<small class="agrow">${AGI}<span>Próxima sessão: ${esc(agCurto(LK[c.id].ag.t))}</span></small>`:''}</span><i aria-hidden="true">›</i></button>`+mesaBase(c)+(window.mesaMus?mesaMus(c):'')+mesaDia(c)};
 function mesaRefresh(){const b=document.querySelector('.mesar');if(!b||RO)return;const c=sheetBy(b.dataset.mesa);if(!c)return;const t=document.createElement('div');t.innerHTML=mesaRow(c);const ns=[...t.children];if(!ns.length)return;let o=b.nextElementSibling;while(o&&o.classList.contains('mesab')){const nx=o.nextElementSibling;o.remove();o=nx}b.replaceWith(...ns)}
 const bar=(a,m,l)=>`<div class="vb pv"><i style="width:${pct(a,m)}%"></i><span>${l} ${a}/${m}</span></div>`;
 // jogador: o combate que o mestre liberou
@@ -15182,7 +15182,7 @@ function onFim(k,o){
  lkSave();roomSync();agSync();playerWake();mesaRefresh();mesaPopRender();pillSync();if(window.ttFimJog)ttFimJog(k);rgF.forEach(id=>rgSai(id,{rg:1}));
  toast('A campanha “'+(o.n||'')+'” foi apagada pelo mestre. '+(L.length>1?'Suas fichas continuam':'Sua ficha continua')+' com você.')}
 // ---------- mestre: dentro da campanha ----------
-const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Bestiário'],['ba','Base'],['qd','Quadro'],['rl','Rolagens'],['dr','Diário'],['nt','Notas']];
+const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Bestiário'],['ba','Base'],['qd','Quadro'],['rl','Rolagens'],['mu','Música'],['dr','Diário'],['nt','Notas']];
 const baseOn=c=>!!(c&&(c.sy||'t20')==='t20'&&c.base&&c.base.on&&Array.isArray(c.base.cm)&&window.baseTab&&(c.compl||[]).includes('ha')&&((c.regras||{}).ha||[]).includes('base'));
 const ctabs=c=>CTABS.filter(([k])=>(k!=='bs'||(c&&(c.sy==='t20'||c.sy==='op'||c.sy==='dnd')&&!!window.besTab))&&(k!=='ba'||baseOn(c)));
 // o servidor passa sozinho para o aparelho em que o mestre abre ou mexe na campanha por último
@@ -15326,7 +15326,7 @@ function campRender(){const c=camp();if(!c){gmHome();return}
  if((GMS.tab==='bs'||GMS.tab==='ba')&&!ctabs(c).some(x=>x[0]===GMS.tab))GMS.tab='jg';
  const n=$('#nav');n.hidden=false;n.innerHTML=ctabs(c).map(([k,l])=>`<button type="button" data-gmt="${k}" class="${GMS.tab===k?'on':''}">${l}</button>`).join('');
  const y=window.scrollY;
- $('#app').innerHTML=GMS.tab==='jg'?cpBox(c)+tabJg(c):GMS.tab==='cb'?tabCb(c):GMS.tab==='bs'?besTab(c):GMS.tab==='tt'?(window.ttTab?ttTab(c):''):GMS.tab==='qd'?(window.qdTab?qdTab(c):''):GMS.tab==='rl'?(window.fcRollTab?fcRollTab(FC.norm(c.code)):''):GMS.tab==='ba'?baseTab(c):GMS.tab==='dr'?tabDr(c):tabNt(c);
+ $('#app').innerHTML=GMS.tab==='jg'?cpBox(c)+tabJg(c):GMS.tab==='cb'?tabCb(c):GMS.tab==='bs'?besTab(c):GMS.tab==='tt'?(window.ttTab?ttTab(c):''):GMS.tab==='qd'?(window.qdTab?qdTab(c):''):GMS.tab==='rl'?(window.fcRollTab?fcRollTab(FC.norm(c.code)):''):GMS.tab==='ba'?baseTab(c):GMS.tab==='mu'?(window.musTab?musTab(c):''):GMS.tab==='dr'?tabDr(c):tabNt(c);
  if(GMS.tab==='bs'&&window.besBind)besBind(c);
  window.scrollTo(0,y)}
 const NETHINT=' Se você abriu o app dentro do Claude, a rede pode estar bloqueada nesse modo: use o endereço próprio do app (veja o guia).';
@@ -15997,6 +15997,7 @@ function onX(k,s,o){const q=s.split('/');
  if(q[0]==='iu'&&q[1]){const c=GM.camps.find(x=>FC.norm(x.code)===k),p=c&&c.pl[q[1]];if(!p||!o)return;if(p.s)p.s.insp=Math.max(0,+o.r||0);toast('✴ '+(o.n||smOf(p).n||'Um jogador')+' usou 1 Ponto de Inspiração (dados físicos)');if(GMS.camp===c.id)listSoon(true);return}
  if(q[0]==='bd'&&q[1]){bzRx(k,q[1],o);return}
  if(q[0]==='rl'&&q[1]){if(window.fcRollRx)fcRollRx(k,q[1],o);return}
+ if(q[0]==='mu'){if(window.musRx)musRx(k,q.slice(1),o);return}
  if(q[0]==='tt'){if(window.ttRx)ttRx(k,q.slice(1),o);return}
  if(q[0]==='ma'&&q[1]&&q[2]){(MDACK[q[1]]||(MDACK[q[1]]=new Set())).add(q[2]);if(popOn('gfw'))mdRecent();return}
  if(q[0]==='mr'&&q[1]){if(o&&(MDOUT.has(q[1])||GM.camps.some(c=>FC.norm(c.code)===k&&isHost(c))))mdRepair(q[1],o.need);return}
@@ -16139,8 +16140,8 @@ const prvOpen=id=>{const c=sheetBy(id);if(!c)return;const h=()=>{const on=!!c.pr
  const go=()=>{setTimeout(upd,0);const app=document.getElementById('app');if(app)new MutationObserver(()=>setTimeout(upd,0)).observe(app,{childList:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 window.gmPC={id:'gm',key:'fc_pcdock_gm',on:()=>typeof SYS!=='undefined'&&SYS==='gm'&&!!GMS.camp&&!GMS.view&&!!camp(),tabs:()=>ctabs(camp()),
- names:{jg:'Jogadores',tt:'Tabletop',cb:'Combate',bs:'Bestiário',ba:'Base',qd:'Quadro',rl:'Rolagens',dr:'Diário',nt:'Notas'},def:()=>({cols:[{w:1,it:[{k:'jg',h:1}]},{w:1.3,it:[{k:'cb',h:1}]}]}),
- body:k=>{const c=camp();return k==='jg'?cpBox(c)+tabJg(c):k==='cb'?tabCb(c):k==='bs'?besTab(c):k==='tt'?(window.ttTab?ttTab(c):''):k==='qd'?(window.qdTab?qdTab(c):''):k==='ba'?baseTab(c):k==='rl'?(window.fcRollTab?fcRollTab(FC.norm(c.code)):''):k==='dr'?tabDr(c):tabNt(c)},
+ names:{jg:'Jogadores',tt:'Tabletop',cb:'Combate',bs:'Bestiário',ba:'Base',qd:'Quadro',rl:'Rolagens',mu:'Música',dr:'Diário',nt:'Notas'},def:()=>({cols:[{w:1,it:[{k:'jg',h:1}]},{w:1.3,it:[{k:'cb',h:1}]}]}),
+ body:k=>{const c=camp();return k==='jg'?cpBox(c)+tabJg(c):k==='cb'?tabCb(c):k==='bs'?besTab(c):k==='tt'?(window.ttTab?ttTab(c):''):k==='qd'?(window.qdTab?qdTab(c):''):k==='ba'?baseTab(c):k==='rl'?(window.fcRollTab?fcRollTab(FC.norm(c.code)):''):k==='mu'?(window.musTab?musTab(c):''):k==='dr'?tabDr(c):tabNt(c)},
  after:()=>{if(window.pcHas&&pcHas('bs')&&window.besBind)besBind(camp())}};
 // ---------- base: dinheiro dos jogadores (depósitos e devoluções) ----------
 // O jogador desconta o valor da ficha na hora e manda o depósito (fica guardado no servidor até o mestre receber).
@@ -16163,6 +16164,194 @@ Object.assign(window.GMX||(window.GMX={}),{bzDeposit,bzSyncP,bzTot:id=>{const s=
 roomSync();
 })();
 // ===== MESTRE E CAMPANHAS (fim) =====
+// ===== MÚSICA DA MESA: YOUTUBE (início) =====
+// O mestre guarda links do YouTube na aba "Música" e dá play; cada aparelho toca com o player oficial do YouTube, sempre visível
+// (regra do YouTube: nada de player escondido, coberto ou menor que 200x200, e um só player por vez).
+// Vai pela sala criptografada da campanha: mu (estado, retido), mu/b (batida a cada 10 s, com o relógio do mestre),
+// mu/i (jogador avisa duração ou erro do vídeo) e mu/l/<pid> (jogador está ouvindo).
+// campanha.mus = {L:[{id,v,n,s,d,e}], now:{i,v,n,st:'p'|'s'|'0',p,at,lp,d,ch}, lp}. O player da página do YouTube só é baixado depois do toque.
+(()=>{
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const X=()=>window.GMX,N=c=>gmTT.norm(c),D=document,say=m=>toast(m);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const VID=/^[\w-]{11}$/,MAXL=100;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+const I=(p,f)=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" ${f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${p}</svg>`;
+const IC={play:I('<path d="M8 5.2v13.6a.6.6 0 0 0 .9.5l10.8-6.8a.6.6 0 0 0 0-1L8.9 4.7a.6.6 0 0 0-.9.5z"/>',1),pause:I('<rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/>',1),next:I('<path d="M6 5.5v13l9-6.5zM17 5v14" />'),
+ mus:I('<path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),vol:I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>'),mute:I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.5 5 5m0-5-5 5"/>'),ed:I('<circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/>',1)};
+const MU={},LIS={},EAR={k:'',vol:Math.max(0,Math.min(100,ls('fc_musvol')===null?60:+ls('fc_musvol')||0)),mute:false},DIS=new Set();
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+// ---------- estado ----------
+const mus=c=>{if(!c.mus||typeof c.mus!=='object')c.mus={};const m=c.mus;if(!Array.isArray(m.L))m.L=[];if(m.lp===undefined)m.lp=1;return m};
+const hostCamp=k=>X().GM.camps.find(c=>!c.pend&&X().isHost(c)&&N(c.code)===k);
+// trocou o aparelho que é o servidor: continua do que estava tocando
+const adopt=c=>{const k=N(c.code),m=mus(c),o=MU[k];if(o&&(!m.now||o.ch>(m.now.ch||0))){const n=Object.assign({},o);n.at=o.at+(o.off||0);delete n.off;delete n.seen;m.now=n}delete MU[k];return m};
+const stOf=k=>{const c=hostCamp(k);return c?adopt(c).now||null:MU[k]||null};
+const linked=k=>Object.keys(X().LK).filter(id=>N(X().LK[id].code)===k);
+const fresh=k=>!!MU[k]&&Date.now()-(MU[k].seen||0)<90e3;
+const posOf=S=>{let p=S.st==='p'?S.p+(Date.now()-(S.off||0)-S.at)/1000:S.p;p=Math.max(0,p);if(S.lp&&S.d>0)p%=S.d;return p};
+const clean=o=>{if(!o||!VID.test(o.v)||!['p','s','0'].includes(o.st))return null;const f=x=>Number.isFinite(+x)?+x:0;return {i:String(o.i||'').slice(0,40),v:o.v,n:String(o.n||'Música').slice(0,120),st:o.st,p:Math.max(0,f(o.p)),at:f(o.at),lp:o.lp?1:0,d:Math.max(0,f(o.d)),ch:f(o.ch)}};
+// ---------- mestre: tocar para todos ----------
+const send=(c,beat,only)=>{const S=adopt(c).now;if(!S)return;const r=X().roomFor(c.code);if(!beat)r.pubX('mu',{s:S},true,only);r.pubX('mu/b',{s:S,w:Date.now()},false,only)};
+const put=(c,S)=>{S.ch=Math.max(Date.now(),((mus(c).now||{}).ch||0)+1);mus(c).now=S;X().gmSave();send(c);const k=N(c.code);if(S.st!=='0'&&here()&&EAR.k!==k)EAR.k=k;sync();paint()};
+const here=()=>ls('fc_mushere')!=='0';
+const playIt=(c,x)=>{delete x.e;put(c,{i:x.id,v:x.v,n:x.n,st:'p',p:+x.s||0,at:Date.now(),lp:mus(c).lp?1:0,d:+x.d||0})};
+const toggle=c=>{const S=adopt(c).now;if(!S||S.st==='0')return;const p=posOf(S);put(c,Object.assign({},S,{st:S.st==='p'?'s':'p',p,at:Date.now()}))};
+const next=c=>{const m=adopt(c),L=m.L;if(!L.length)return;const j=L.findIndex(x=>m.now&&x.id===m.now.i);for(let q=1;q<=L.length;q++){const x=L[(j+q+L.length)%L.length];if(!x.e){playIt(c,x);return}}};
+const stop=c=>{const S=adopt(c).now;if(S)put(c,Object.assign({},S,{st:'0',p:0}))};
+const learn=(c,v,d,e)=>{const m=mus(c);let ch=false;m.L.forEach(x=>{if(x.v!==v)return;if(e&&x.e!==e){x.e=e;ch=true}if(d>0&&Math.abs((x.d||0)-d)>1){x.d=Math.round(d);ch=true}});
+ const S=m.now;if(S&&S.v===v&&d>0&&Math.abs((S.d||0)-d)>1){S.d=Math.round(d);send(c);ch=true}if(ch){X().gmSave();paint()}};
+// ---------- mensagens ----------
+window.musRx=(k,q,o)=>{const c=hostCamp(k);
+ if(q[0]==='i'){if(c&&o&&VID.test(o.v))learn(c,o.v,o.d>0&&o.d<864e3?+o.d:0,[2,100,101,150].includes(o.e)?o.e:0);return}
+ if(q[0]==='l'){if(c&&q[1]&&o){const L=LIS[k]||(LIS[k]={});if(o.l)L[q[1]]=Date.now();else delete L[q[1]];paint()}return}
+ if(c||!o)return;const S=clean(o.s);if(!S)return;const old=MU[k];
+ if(old&&S.ch<old.ch)return;
+ S.off=q[0]==='b'&&o.w?Date.now()-(+o.w||0):old?old.off:0;S.seen=q[0]==='b'?Date.now():old?old.seen:0;MU[k]=S;
+ if(!old||old.ch!==S.ch||old.d!==S.d||!old.seen!==!S.seen){sync();paint();if(window.mesaRefresh)mesaRefresh()}else invite()};
+window.musUp=(k,cl)=>{const c=hostCamp(k);if(c&&c.mus&&c.mus.now)send(c,false,cl)};
+const tell=(k,sub,o)=>{const e=X().RM.get(k);if(e)e.room.pubX(sub,o,false)};
+const iHear=on=>{const k=EAR.k;if(!k||hostCamp(k))return;linked(k).forEach(id=>tell(k,'mu/l/'+X().LK[id].pid,{l:on?1:0}))};
+// ---------- player do YouTube ----------
+let API=null;
+const api=()=>API||(API=new Promise((ok,no)=>{if(window.YT&&YT.Player){ok(window.YT);return}const old=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{old&&old()}catch(e){}ok(window.YT)};
+ const s=D.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{s.remove();no(new Error('rede'))};D.head.append(s);setTimeout(()=>no(new Error('tempo')),20000)}).catch(e=>{API=null;throw e}));
+let P=null,making=false;// P={yt,v,seek,held,want,t0,msg}
+const box=()=>{let b=D.getElementById('mup');if(b)return b;b=D.createElement('section');b.id='mup';b.hidden=true;b.setAttribute('aria-label','Música da mesa');
+ b.innerHTML=`<header class="muh"><span class="mug" aria-hidden="true">${IC.mus}</span><b></b><button type="button" data-mu="off" aria-label="Parar de ouvir" title="Parar de ouvir">✕</button></header><div class="muv"><div id="muyt"></div></div><p class="mum" role="status" hidden></p><footer class="muf"><button type="button" data-mu="ptog" hidden></button><button type="button" data-mu="pnext" aria-label="Próxima música" hidden>${IC.next}</button><button type="button" data-mu="mute"></button>${IOS?'<small>Volume: use os botões do aparelho</small>':`<input type="range" min="0" max="100" value="${EAR.vol}" aria-label="Volume da música neste aparelho">`}</footer>`;
+ D.body.append(b);const r=b.querySelector('input');if(r)r.addEventListener('input',()=>{EAR.vol=+r.value;EAR.mute=false;ls('fc_musvol',String(EAR.vol));vol();paintBox()});
+ // arrastar pelo título
+ const h=b.querySelector('.muh');h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const R=b.getBoundingClientRect(),dx=e.clientX-R.left,dy=e.clientY-R.top;h.setPointerCapture(e.pointerId);b.classList.add('drag');
+  const mv=v=>place(v.clientX-dx,v.clientY-dy),up=()=>{b.classList.remove('drag');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+ return b};
+function place(x,y){const b=D.getElementById('mup');if(!b)return;const w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(4,Math.min(innerWidth-w-4,x))+'px';b.style.top=Math.max(4,Math.min(innerHeight-h-4,y))+'px';b.style.right=b.style.bottom='auto'}
+addEventListener('resize',()=>{const b=D.getElementById('mup');if(b&&!b.hidden&&b.style.left)place(parseFloat(b.style.left),parseFloat(b.style.top))});
+const vol=()=>{if(!P||!P.yt)return;try{P.yt.setVolume(EAR.vol);EAR.mute?P.yt.mute():P.yt.unMute()}catch(e){}};
+const state=()=>{try{return P&&P.yt?P.yt.getPlayerState():-9}catch(e){return -9}};
+const live=()=>{try{return !!P.yt.getVideoData().isLive}catch(e){return false}};
+const mesg=t=>{if(P&&P.msg!==t){P.msg=t;paintBox()}};
+const ERR={2:'Este link não funciona.',100:'Este vídeo foi apagado ou é privado.',101:'O dono deste vídeo não deixa tocar fora do YouTube.',150:'O dono deste vídeo não deixa tocar fora do YouTube.'};
+async function make(){if(making||P)return;making=true;const b=box();b.hidden=false;paintBox('Abrindo o YouTube…');
+ let Y;try{Y=await api()}catch(e){making=false;EAR.k='';b.hidden=true;say('Não deu para abrir o YouTube. Confira a internet e tente de novo.');invite();paint();return}
+ const S=EAR.k&&stOf(EAR.k);if(!S||S.st==='0'){making=false;b.hidden=true;return}
+ const pv={autoplay:S.st==='p'?1:0,playsinline:1,controls:0,rel:0,fs:0,start:Math.floor(posOf(S))};
+ if(window.FC_APP)pv.widget_referrer='https://falhacritica.app.br/';
+ const me=P={v:S.v,seek:Date.now(),held:false,t0:Date.now(),msg:'',yt:null};
+ const y=new Y.Player('muyt',{width:'100%',height:'100%',videoId:S.v,playerVars:pv,events:{
+  onReady:()=>{if(P!==me)return;me.yt=y;vol();sync()},onStateChange:e=>onSt(e.data),onError:e=>onErr(+e.data),
+  onAutoplayBlocked:()=>mesg('Toque no vídeo para começar.')}});
+ making=false;paintBox()}
+function onErr(code){if(!P)return;const k=EAR.k,c=hostCamp(k),S=stOf(k);if(!S||S.v!==P.v)return;P.bad=P.v;
+ if(ERR[code]){mesg(ERR[code]);if(c){learn(c,P.v,0,code);say(ERR[code])}else tell(k,'mu/i',{v:P.v,e:code})}
+ else mesg(code===153?'O YouTube não abriu neste app. Use o site no navegador para ouvir.':'O YouTube não conseguiu tocar aqui. Tente de novo.')}
+function onSt(s){if(!P||!P.yt)return;const S=EAR.k&&stOf(EAR.k);if(!S)return;
+ if(s===1){if(P.held)P.seek=0;P.held=false;P.bad='';mesg('');if(S.st!=='p'){try{P.yt.pauseVideo()}catch(e){}return}
+  let d=0;try{d=P.yt.getDuration()}catch(e){}if(d>0&&!live()&&Math.abs(d-(S.d||0))>1){const c=hostCamp(EAR.k);if(c)learn(c,S.v,d,0);else if(!S.d)tell(EAR.k,'mu/i',{v:S.v,d})}
+  drift()}
+ else if(s===0&&S.st==='p'&&S.lp){P.seek=Date.now();try{P.yt.seekTo(0,true);P.yt.playVideo()}catch(e){}}
+ // pausou no próprio vídeo: fica pausado só neste aparelho (aba escondida ou fim do vídeo não contam)
+ else if(s===2&&S.st==='p'&&!D.hidden){const me=P;setTimeout(()=>{if(P!==me||D.hidden||state()!==2)return;const T=EAR.k&&stOf(EAR.k);if(!T||T.st!=='p')return;let left=9;try{left=P.yt.getDuration()-P.yt.getCurrentTime()}catch(e){}if(left<1.5)return;P.held=true;mesg('Pausado só neste aparelho. Toque no vídeo para voltar.')},500)}}
+function drift(){if(!P||!P.yt||state()!==1)return;const S=stOf(EAR.k);if(!S||S.st!=='p'||live())return;const t=posOf(S);if(S.d&&t>S.d)return;let c=0;try{c=P.yt.getCurrentTime()}catch(e){return}
+ let g=Math.abs(c-t);if(S.lp&&S.d)g=Math.min(g,Math.abs(S.d-g));if(g>2&&Date.now()-P.seek>12000){P.seek=Date.now();try{P.yt.seekTo(t+.3,true)}catch(e){}}}
+// deixa o player deste aparelho igual ao que o mestre mandou
+function sync(){const k=EAR.k,S=k?stOf(k):null,b=D.getElementById('mup');
+ if(!S||S.st==='0'){if(P&&P.yt)try{P.yt.stopVideo()}catch(e){}if(P)P.v='';if(b)b.hidden=true;invite();return}
+ if(!P){make();invite();return}
+ box().hidden=false;if(P.yt){const s=state();
+  if(P.v!==S.v){P.v=S.v;P.held=false;P.bad='';P.msg='';P.t0=P.seek=Date.now();const a={videoId:S.v,startSeconds:posOf(S)};try{S.st==='p'?P.yt.loadVideoById(a):P.yt.cueVideoById(a)}catch(e){}}
+  else if(P.bad===S.v){}
+  else if(S.st==='s'){if(s===1||s===3)try{P.yt.pauseVideo()}catch(e){}if(P.held){P.held=false;P.msg=''}P.ch=S.ch}
+  else if(P.ch!==S.ch){P.held=false;P.msg='';P.t0=P.seek=Date.now();try{P.yt.seekTo(posOf(S),true);P.yt.playVideo()}catch(e){}}
+  else if(!P.held&&s===2)try{P.yt.playVideo()}catch(e){}
+  P.ch=S.ch}
+ paintBox();invite()}
+D.addEventListener('visibilitychange',()=>{if(!D.hidden)setTimeout(()=>{if(EAR.k)sync()},300)});
+const hear=k=>{DIS.delete(k);if(EAR.k&&EAR.k!==k)iHear(false);EAR.k=k;sync();iHear(true);paint();if(window.mesaRefresh)mesaRefresh()};
+const hush=()=>{const k=EAR.k;iHear(false);DIS.add(k);EAR.k='';if(P&&P.yt)try{P.yt.destroy()}catch(e){}P=null;const b=D.getElementById('mup');if(b)b.remove();if(hostCamp(k))ls('fc_mushere','0');invite();paint();if(window.mesaRefresh)mesaRefresh()};
+function paintBox(t){const b=D.getElementById('mup');if(!b||b.hidden)return;const S=EAR.k&&stOf(EAR.k);if(!S)return;const c=hostCamp(EAR.k);b.classList.toggle('host',!!c);
+ b.querySelector('.muh b').textContent=S.n;const m=b.querySelector('.mum'),x=t||(P&&P.msg)||(S.st==='s'?'O mestre pausou a música.':'');if(m.textContent!==x)m.textContent=x;m.hidden=!x;
+ const a=b.querySelector('[data-mu=ptog]'),n=b.querySelector('[data-mu=pnext]');a.hidden=!c;n.hidden=!c||mus(c).L.length<2;if(c){const pl=S.st==='p',h=pl?IC.pause:IC.play;if(a.dataset.s!==S.st){a.dataset.s=S.st;a.innerHTML=h;a.setAttribute('aria-label',pl?'Pausar para a mesa':'Tocar para a mesa')}}
+ const u=b.querySelector('[data-mu=mute]'),z=EAR.mute||!EAR.vol?'1':'0';if(u.dataset.s!==z){u.dataset.s=z;u.innerHTML=z==='1'?IC.mute:IC.vol;u.setAttribute('aria-label',z==='1'?'Ligar o som':'Tirar o som')}}
+// ---------- jogador: convite para ouvir (o navegador só solta o som depois de um toque) ----------
+const canHear=()=>{const ks=[...new Set(Object.keys(X().LK).map(id=>N(X().LK[id].code)))];return ks.find(k=>!hostCamp(k)&&MU[k]&&MU[k].st==='p'&&fresh(k)&&EAR.k!==k&&!DIS.has(k))};
+function invite(){let el=D.getElementById('muinv');const k=!X().RO&&!EAR.k?canHear():'';if(!k){if(el)el.remove();return}
+ const lk=X().LK[linked(k)[0]]||{},key=k+'|'+MU[k].v;if(el&&el.dataset.k===key)return;if(!el){el=D.createElement('section');el.id='muinv';el.setAttribute('role','status');D.body.append(el)}
+ el.dataset.k=key;el.innerHTML=`<div class="muit"><span class="mug" aria-hidden="true">${IC.mus}</span><div><small>Música da mesa${lk.cn?' · '+E(lk.cn):''}</small><b>${E(MU[k].n)}</b></div></div><div class="muib"><button type="button" class="go" data-mu="hear" data-k="${E(k)}">Ouvir a música da mesa</button><button type="button" data-mu="nah" data-k="${E(k)}">Agora não</button></div>`}
+window.mesaMus=c=>{const lk=X().LK[c.id];if(!lk)return '';const k=N(lk.code),S=MU[k];if(hostCamp(k)||!S||S.st==='0'||!fresh(k))return '';const on=EAR.k===k;
+ return `<button type="button" class="mesab mumr" data-mu="${on?'off':'hear'}" data-k="${E(k)}"><span class="mesab-i" aria-hidden="true">${IC.mus}</span><span class="mst"><b>Música da mesa</b><small>${E(S.n)} · ${on?'toque para parar de ouvir':'toque para ouvir'}</small></span><i aria-hidden="true">›</i></button>`};
+// ---------- mestre: aba Música ----------
+const ytId=u=>{const s=String(u||'').trim();if(!/(^|\/\/|\.)(youtube(-nocookie)?\.com|youtu\.be)\//i.test(s))return null;const m=s.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed|v)\/)([\w-]{11})(?![\w-])/);if(!m)return null;
+ const t=s.match(/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?/);return {v:m[1],s:t?(+t[1]||0)*3600+(+t[2]||0)*60+(+t[3]||0):0}};
+const mmss=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const ears=c=>{const L=LIS[N(c.code)]||{},t=Date.now();return Object.keys(L).filter(p=>t-L[p]<75e3&&c.pl&&c.pl[p]).map(p=>((c.pl[p].sm||{}).n||'Jogador'))};
+const nowH=c=>{const S=stOf(N(c.code));if(!S||S.st==='0')return `<div class="gmsv"><b>Nada tocando</b><div class="mut">Toque em ▶ numa música da lista. Ela começa em todos os aparelhos da mesa.</div></div>`;
+ const pl=S.st==='p',n=ears(c),k=N(c.code);return `<div class="gmsv munow${pl?' on':''}"><div class="mut">${pl?'Tocando para a mesa':'Pausada'}</div><b>${E(S.n)}</b>
+ <div class="mubt"><button type="button" class="go" data-mu="tog">${pl?IC.pause+'Pausar':IC.play+'Continuar'}</button><button type="button" data-mu="next"${mus(c).L.length<2?' disabled':''}>${IC.next}Próxima</button><button type="button" data-mu="stop">Parar</button></div>
+ <div class="mut">${n.length?'Ouvindo agora: '+E(n.join(', ')):'Nenhum jogador ouvindo ainda. Cada um precisa tocar em “Ouvir a música da mesa”.'}</div>
+ ${EAR.k===k?'':'<div class="mubt"><button type="button" data-mu="hear" data-k="'+E(k)+'">Ouvir neste aparelho também</button></div>'}</div>`};
+const listH=c=>{const m=mus(c),S=stOf(N(c.code)),on=S&&S.st!=='0'?S.i:'';if(!m.L.length)return '<div class="empty"><div class="big">Nenhuma música ainda</div><p>Cole um link do YouTube aqui em cima para começar.</p></div>';
+ return m.L.map(x=>`<div class="muit2${x.id===on?' on':''}"><button type="button" class="muth" data-mu="play" data-id="${E(x.id)}" aria-label="Tocar ${E(x.n)}" style="background-image:url(https://i.ytimg.com/vi/${E(x.v)}/mqdefault.jpg)"><span>${x.id===on&&S.st==='p'?IC.pause:IC.play}</span></button><div class="mutx"><b>${E(x.n)}</b><small>${x.e?`<span class="muer">${E(ERR[x.e]||'Não toca aqui.')}</span>`:x.id===on?(S.st==='p'?'Tocando':'Pausada'):x.d?mmss(x.d):'YouTube'}</small></div><button type="button" class="mued" data-mu="ed" data-id="${E(x.id)}" aria-label="Opções de ${E(x.n)}">${IC.ed}</button></div>`).join('')};
+window.musTab=c=>{const m=mus(c);return `<div class="mutab"><div class="gmsv"><b>Adicionar música</b><label for="muln">Link do YouTube</label><input id="muln" class="gmi" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false"><label for="munm">Nome (opcional)</label><input id="munm" class="gmi" placeholder="Ex.: Taverna, Combate, Floresta" maxlength="80" autocomplete="off"><div class="bkbt"><button type="button" class="go" data-mu="add">Adicionar à lista</button></div></div>
+ <div id="munow">${nowH(c)}</div>
+ <label class="murp"><input type="checkbox" data-mulp${m.lp?' checked':''}><span><b>Repetir a mesma música</b><small>Desligado, a lista segue para a próxima quando a música acaba.</small></span></label>
+ <div id="mulist">${listH(c)}</div>
+ <p class="mut muav">O vídeo aparece pequeno na tela de quem ouve, porque o YouTube não permite tocar só o som. Podem aparecer anúncios. Ao tocar, valem os <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos do YouTube</a> e a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacidade do Google</a>.</p></div>`};
+let pT=0;function paint(){clearTimeout(pT);pT=setTimeout(()=>{paintBox();const c=X().camp();if(!c)return;const a=D.getElementById('munow'),b=D.getElementById('mulist');const s=(el,h)=>{if(el&&el._h!==h){el._h=h;el.innerHTML=h}};s(a,a&&nowH(c));s(b,b&&listH(c))},30)}
+async function add(c){const a=D.getElementById('muln'),b=D.getElementById('munm');if(!a)return;const L=mus(c).L,links=a.value.split(/\s+/).filter(Boolean),ok=links.map(ytId).filter(Boolean);
+ if(!ok.length){say(/[?&]list=/.test(a.value)?'Esse link é de uma playlist. Cole o link de cada vídeo.':'Cole o link de um vídeo do YouTube');return}
+ if(L.length+ok.length>MAXL){say('A lista vai até '+MAXL+' músicas');return}
+ const nm=b.value.trim(),nw=ok.map((o,i)=>({id:uid(),v:o.v,s:o.s,n:nm?(ok.length>1?nm+' '+(i+1):nm):'Música '+(L.length+i+1)}));L.push(...nw);a.value=b.value='';X().gmSave();paint();say(nw.length>1?nw.length+' músicas adicionadas':'Música adicionada');
+ // sem nome: usa o título do vídeo, se o YouTube responder
+ if(!nm)for(const x of nw)try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+x.v));if(r.ok){const t=(await r.json()).title;if(t){x.n=String(t).slice(0,120);const S=mus(c).now;if(S&&S.i===x.id){S.n=x.n;send(c)}X().gmSave();paint()}}}catch(e){}}
+function edit(c,x){const L=mus(c).L;X().popOpen('muew','Opções da música',`<label for="muen">Nome</label><input id="muen" class="gmi" maxlength="120" value="${E(x.n)}" autocomplete="off"><div class="bkbt"><button type="button" class="go" data-gmp="ok">Salvar</button><button type="button" data-gmp="up"${L[0]===x?' disabled':''}>Subir na lista</button><button type="button" data-gmp="dn"${L[L.length-1]===x?' disabled':''}>Descer na lista</button><button type="button" data-gmp="rm">Tirar da lista</button></div>`,a=>{
+  const i=L.indexOf(x);if(i<0)return;const S=mus(c).now;
+  if(a==='ok'){const n=D.getElementById('muen').value.trim();if(n)x.n=n;if(S&&S.i===x.id&&S.n!==x.n){S.n=x.n;send(c)}}
+  else if(a==='up'&&i)L.splice(i-1,2,x,L[i-1]);else if(a==='dn'&&i<L.length-1)L.splice(i,2,L[i+1],x);
+  else if(a==='rm'){if(S&&S.i===x.id)stop(c);L.splice(i,1)}
+  X().gmSave();X().popClose('muew');paint()})}
+D.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-mu]'):null;if(!b)return;const a=b.dataset.mu,k=b.dataset.k;
+ if(a==='hear'){if(hostCamp(k))ls('fc_mushere','1');hear(k);return}
+ if(a==='nah'){DIS.add(k);invite();return}
+ if(a==='off'){hush();return}
+ if(a==='mute'){EAR.mute=!(EAR.mute||!EAR.vol);if(!EAR.mute&&!EAR.vol){EAR.vol=50;const r=D.querySelector('#mup input');if(r)r.value=50}vol();paintBox();return}
+ if(a==='ptog'||a==='pnext'){const c=hostCamp(EAR.k);if(c)a==='ptog'?toggle(c):next(c);return}
+ const c=X().camp();if(!c)return;if(!X().isHost(c)){say('Só o servidor da campanha controla a música');return}
+ const x=b.dataset.id?mus(c).L.find(y=>y.id===b.dataset.id):null;
+ if(a==='add')add(c);else if(a==='tog')toggle(c);else if(a==='next')next(c);else if(a==='stop')stop(c);
+ else if(a==='play'&&x){const S=adopt(c).now;if(S&&S.i===x.id&&S.st!=='0'&&!x.e)toggle(c);else playIt(c,x)}
+ else if(a==='ed'&&x)edit(c,x)});
+D.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&/^(muln|munm)$/.test(e.target.id||'')){e.preventDefault();const c=X().camp();if(c&&X().isHost(c))add(c)}});
+D.addEventListener('change',e=>{if(!e.target.matches||!e.target.matches('[data-mulp]'))return;const c=X().camp();if(!c||!X().isHost(c))return;const m=adopt(c);m.lp=e.target.checked?1:0;if(m.now&&m.now.st!=='0'){const p=posOf(m.now);put(c,Object.assign({},m.now,{lp:m.lp,p,at:Date.now()}))}else X().gmSave()});
+// ---------- relógio ----------
+let n=0;setInterval(()=>{n++;if(!window.GMX||!X().GM)return;
+ X().GM.camps.forEach(c=>{if(c.pend||!X().isHost(c)||!c.mus||!c.mus.now)return;const S=c.mus.now;if(S.st!=='p')return;
+  if(!S.lp&&S.d>0&&posOf(S)>S.d+.5){next(c);return}if(n%10===0)send(c,true)});
+ if(EAR.k&&n%3===0){drift();const S=stOf(EAR.k);if(P&&P.yt&&S&&S.st==='p'&&!P.held&&!P.msg&&!D.hidden&&Date.now()-P.t0>2500&&[-1,5].includes(state())){if(Date.now()-P.t0>8000)mesg('Se não começar sozinho, toque no vídeo.');else try{P.yt.playVideo()}catch(e){}}}
+ if(n%25===0)iHear(true);if(n%5===0){invite();if(D.getElementById('munow'))paint()}},1000);
+const st=D.createElement('style');st.textContent=`
+#mup,#muinv{position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:230;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;font-family:var(--text)}
+#mup{width:224px}#mup[hidden]{display:none}#mup.drag{opacity:.92}
+html.pc #mup,html.pc #muinv{right:18px;bottom:18px}html.pc #mup{width:320px}html.pc #mup.host{right:auto;left:116px}
+.muh{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}.muh b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mug{display:grid;place-items:center;flex:none;color:var(--red)}
+#mup button{display:grid;place-items:center;width:40px;height:40px;flex:none;border:0;border-radius:10px;background:none;color:inherit;font-size:17px;cursor:pointer;padding:0}#mup button[hidden]{display:none}
+.muv{height:200px;background:#000}.muv>*,.muv iframe{display:block;width:100%;height:200px;border:0}
+.mum{margin:0;padding:8px 10px 2px;font-size:13px;line-height:1.35;color:var(--ink)}
+.muf{display:flex;align-items:center;gap:2px;padding:2px 10px 2px 4px}.muf input{flex:1;min-width:0;width:0;margin:0;accent-color:var(--red)}.muf small{font-size:12px;color:var(--mut)}
+#muinv{width:min(300px,calc(100vw - 20px));padding:12px}.muit{display:flex;gap:10px;align-items:center;min-width:0}.muit>div{min-width:0}.muit small{display:block;font-size:12.5px;color:var(--mut)}.muit b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muib{display:grid;gap:8px;margin-top:10px}.muib button,.mubt button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);font:700 14.5px var(--text);cursor:pointer}
+.muib .go,.mubt .go{background:var(--red);border-color:var(--red);color:var(--gtx,#fff6ee)}.mubt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}.mubt button{flex:1 1 auto}.mubt button:disabled{opacity:.45}
+.munow.on{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}.munow>b{display:block;font-size:17px!important;overflow-wrap:anywhere}
+.murp{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;margin:14px 4px!important;cursor:pointer}.murp input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--red)}.murp b{display:block;font-size:14.5px;color:var(--ink)}.murp small{display:block;font-size:13px;color:var(--mut)}
+html:has(#mup:not([hidden])) .mutab{padding-bottom:300px}
+#mulist{display:grid;gap:8px}html.pc #mulist{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}#mulist>.empty{grid-column:1/-1}
+.muit2{display:flex;align-items:center;gap:10px;min-width:0;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:7px}.muit2.on{border-color:var(--red)}
+.muth{position:relative;flex:none;width:124px;height:70px;border:0;border-radius:8px;background:#20252d center/cover;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}.muth span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.62)}
+.mutx{flex:1;min-width:0}.mutx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.3;color:var(--ink);overflow-wrap:anywhere}.mutx small{font-size:12.5px;color:var(--mut)}.muer{color:#ff8a80}
+.mued{flex:none;width:40px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0}.muav{font-size:12.5px;line-height:1.45;margin:14px 4px}.muav a{color:inherit;text-decoration:underline}`;D.head.append(st);
+})();
+// ===== MÚSICA DA MESA: YOUTUBE (fim) =====
 // ===== ROLAGENS DA MESA (início) =====
 // Quando a ficha aberta está ligada a uma campanha, cada rolagem vai cifrada para a sala da campanha
 // (tópico rl/<id>). Todo mundo na campanha recebe: o Mestre vê na aba Rolagens; o jogador vê o aviso e o histórico.

@@ -5531,6 +5531,26 @@ const mgvOpen=i=>{const m0=cur&&cur.mg[i];if(!m0)return;const s=mgSp(m0)||spFind
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-mgv]'):null;if(!t||!cur)return;mgvOpen(+t.dataset.mgv)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mgvClose();if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.mgv!==undefined){e.preventDefault();mgvOpen(+e.target.dataset.mgv)}});
 // ===== MAGIAS (fim) =====
+// ===== SALVAR ARQUIVO (início) =====
+// Tudo o que o site salva no aparelho passa por fcSalva. No app de Android a página não consegue baixar arquivos sozinha: quem grava é o app
+// (plugin Arquivo). Nos apps que ainda não têm essa parte, fcPodeSalvar() é falso e a tela mostra outro caminho em vez de fingir que salvou.
+const fcNat=()=>{try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}};
+const fcArq=()=>{try{const C=window.Capacitor;return fcNat()&&C.isPluginAvailable&&C.isPluginAvailable('Arquivo')&&C.Plugins&&C.Plugins.Arquivo||null}catch(e){return null}};
+const fcPodeSalvar=()=>!fcNat()||!!fcArq();
+const FC_NSAL='Este app ainda não salva arquivos. Entre no falhacritica.app.br pelo navegador do celular para baixar.';
+// dados: texto, Blob ou lista de pedaços. Devolve 'ok', 'no' (a pessoa desistiu), 'app' (este app não salva arquivos) ou 'fail'
+async function fcSalva(nome,dados,tipo){
+ if(!fcPodeSalvar())return 'app';
+ let b;try{b=dados instanceof Blob?dados:new Blob([].concat(dados),{type:tipo||'application/octet-stream'})}catch(e){return 'fail'}
+ const P=fcArq();
+ if(P)try{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),PD=1572864;
+  const b64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).replace(/^[^,]*,/,''));r.onerror=()=>no(r.error);r.readAsDataURL(x)});
+  for(let i=0;i<b.size||!i;i+=PD)await P.parte({id,dados:await b64(b.slice(i,i+PD))});
+  await P.salvar({id,nome,tipo:tipo||b.type||'application/octet-stream'});return 'ok'}catch(e){return 'fail'}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return 'ok'}catch(e){return 'fail'}}
+// diz o que aconteceu (ok: a frase de quando deu certo; no navegador, sem frase, basta o aviso do próprio navegador)
+const fcSalvou=(r,ok)=>{if(r==='app')toast(FC_NSAL);else if(r==='fail')toast('Não consegui salvar o arquivo');else if(r==='ok'&&(ok||fcNat()))toast(ok||'Salvo na pasta Downloads')};
+// ===== SALVAR ARQUIVO (fim) =====
 // ===== BACKUP (início) =====
 // versão do app: a fonte é o topo das NOVIDADES (NOVID[0]); APP_V/APP_D são só reserva e o aviso de atualização das páginas antigas
 const APP_V='7.0',APP_D='14/12/2026';
@@ -5543,14 +5563,15 @@ const bkDt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',
 // abre espaço no aparelho: deixa só as n cópias automáticas mais recentes
 const bkPoda=n=>{const L=bkSnaps().slice(0,n);if(L.length)localStorage.setItem(BK_S,JSON.stringify(L));else localStorage.removeItem(BK_S)};
 let bkLast=0;
-// cópia automática: no máximo 1 a cada 30 min (ou na hora, antes de apagar, importar e restaurar); guarda as 6 últimas
-const bkSnap=(force,why)=>{try{
- if(!db.length)return;const s=JSON.stringify(db),L=bkSnaps();
- if(L[0]&&L[0].d===s)return;
+// cópia automática: no máximo 1 a cada 30 min (ou na hora, antes de apagar, importar e restaurar); guarda as 6 últimas.
+// g: as campanhas do mestre, guardadas junto quando elas vão ser trocadas pelas de um arquivo
+const bkSnap=(force,why,g)=>{try{
+ if(!db.length&&!g)return;const s=JSON.stringify(db),L=bkSnaps();
+ if(!g&&L[0]&&L[0].d===s)return;
  if(!force&&L[0]&&Date.now()-L[0].t<30*60e3)return;
- L.unshift({t:Date.now(),n:db.length,d:s,w:why||'uso'});
+ L.unshift(Object.assign({t:Date.now(),n:db.length,d:s,w:why||'uso'},g?{g}:{}));
  while(L.length>6)L.pop();
- let tot=0;const K=[];for(const x of L){tot+=x.d.length;if(K.length&&tot>2e6)break;K.push(x)}
+ let tot=0;const K=[];for(const x of L){tot+=x.d.length+(x.g||'').length;if(K.length&&tot>2e6)break;K.push(x)}
  try{localStorage.setItem(BK_S,JSON.stringify(K))}catch(e){try{localStorage.setItem(BK_S,JSON.stringify(K.slice(0,1)))}catch(e2){}}
 }catch(e){}};
 const bkTick=()=>{if(Date.now()-bkLast>60e3){bkLast=Date.now();bkSnap(false,'uso')}};
@@ -5606,75 +5627,117 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('lxw'))lxClose()});
 // ===== LIXEIRA (fim) =====
 const bkPersist=()=>{try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(p=>{bkPut({pers:p?1:0});if(!p)navigator.storage.persist().then(r=>bkPut({pers:r?1:0})).catch(()=>{})}).catch(()=>{})}}catch(e){}};
-// arquivo
+// arquivo: fichas, campanhas, homebrews, sistemas da comunidade, mapas do Criador de mapas e as imagens dos mapas
 const bkGmN=()=>window.gmData?gmData.count():0;
-const bkFile=()=>{const o={app:'fichas-rpg',versao:fcVer().v,exportado:new Date().toISOString(),fichas:db};if(bkGmN()){o.campanhas=gmData.camps();o.vinculos=gmData.links()}else if(window.gmData&&Object.keys(gmData.links()).length)o.vinculos=gmData.links();return JSON.stringify(o)};
+const bkLe=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const bkLst=k=>{const o=bkLe(k),L=Array.isArray(o)?o:o&&o.l;return Array.isArray(L)?L.filter(x=>x&&x.id):[]};
+const bkTem=()=>!!(db.length||bkGmN()||bkLst('fc_hb').length||bkLst('fc_cs').length||bkLst('fc_maplib').length);
+const bkImgs=async()=>{try{return window.ttArq?await ttArq.sai():[]}catch(e){return []}};
+// o texto sai em pedaços, porque as imagens dos mapas são grandes (im: [[chave, imagem], ...])
+const bkFile=im=>{const o={app:'fichas-rpg',versao:fcVer().v,exportado:new Date().toISOString(),fichas:db},hb=bkLst('fc_hb'),cs=bkLst('fc_cs'),mp=bkLst('fc_maplib');
+ if(bkGmN())o.campanhas=gmData.camps();if(window.gmData&&Object.keys(gmData.links()).length)o.vinculos=gmData.links();
+ if(hb.length)o.homebrew={l:hb};if(cs.length)o.sistemas={l:cs};if(mp.length&&im)o.mapas=mp;
+ const s=JSON.stringify(o);return im&&im.length?[s.slice(0,-1)+',"imagens":{'].concat(im.map(([k,v],i)=>(i?',':'')+JSON.stringify(k)+':'+JSON.stringify(v)),'}}'):[s]};
 const bkName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return 'falha-critica-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json'};
 const bkCanShare=()=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'a.json',{type:'application/json'})]}))}catch(e){return false}};
-// modo: 'file' (baixar / salvar) ou 'share' (folha de compartilhamento do aparelho)
+// modo: 'file' (baixar / salvar) ou 'share' (folha de compartilhamento do aparelho). BK_.im: imagens já lidas ao abrir a janela
 const bkSave=async mode=>{
- if(!db.length&&!bkGmN())return 'vazio';
- const fn=bkName(),txt=bkFile();
- if(mode==='share'){try{const f=new File([txt],fn,{type:'application/json'});await navigator.share({files:[f],title:fn});return 'ok'}catch(e){return e&&e.name==='AbortError'?'no':'fail'}}
- try{if(window.claude&&claude.use){const D=await claude.use('downloads');if(D){await D.save({filename:fn,data:txt});return 'ok'}}}catch(e){if(e&&e.code==='declined')return 'no'}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return 'ok'}catch(e){return 'fail'}};
-const bkDone=r=>{if(r==='ok'){bkPut({last:Date.now(),snooze:0});toast('Backup salvo')}else if(r==='fail')toast('Não consegui salvar o arquivo. Use “Copiar como texto”.');else if(r==='vazio')toast('Não há fichas para salvar')};
+ if(!bkTem())return 'vazio';
+ const fn=bkName(),txt=bkFile(BK_.im||await bkImgs()),tp='application/json';
+ if(mode==='share'){try{await navigator.share({files:[new File(txt,fn,{type:tp})],title:fn});return 'ok'}catch(e){if(e&&e.name==='AbortError')return 'no'}}
+ try{if(window.claude&&claude.use){const D=await claude.use('downloads');if(D){await D.save({filename:fn,data:txt.join('')});return 'ok'}}}catch(e){if(e&&e.code==='declined')return 'no'}
+ return fcSalva(fn,txt,tp)};
+const bkDone=r=>{if(r==='ok'){bkPut({last:Date.now(),snooze:0});toast('Backup salvo')}else if(r==='fail')toast('Não consegui salvar o arquivo. Use “Copiar ou colar como texto”.');else if(r==='vazio')toast('Ainda não há nada para salvar');else if(r==='app'&&!BK_.open)bkOpen()};
+const bkCopia=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}
+ try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}};
 // importar
-const bkParse=txt=>{let a=JSON.parse(txt),meta={},camps=[],links={};
- if(a&&!Array.isArray(a)&&(Array.isArray(a.fichas)||Array.isArray(a.campanhas))){meta={v:a.versao,e:a.exportado};camps=Array.isArray(a.campanhas)?a.campanhas.filter(c=>c&&c.id&&c.code):[];links=a.vinculos&&typeof a.vinculos==='object'?a.vinculos:{};a=Array.isArray(a.fichas)?a.fichas:[]}
- if(!Array.isArray(a))throw 0;a=a.filter(x=>x&&typeof x==='object'&&(x.atr||x.nome!==undefined));if(!a.length&&!camps.length)throw 0;return {a,meta,camps,links}};
+const bkPl=(n,s,p)=>n+' '+(n===1?s:p||s+'s');
+const bkE=L=>L.length>1?L.slice(0,-1).join(', ')+' e '+L[L.length-1]:L[0]||'';
+const bkTudo=o=>[[o.f,'ficha'],[o.c,'campanha'],[o.h,'homebrew'],[o.s,'sistema da comunidade','sistemas da comunidade'],[o.m,'mapa']].filter(x=>x[0]).map(x=>bkPl(...x));
+// itens com um id que dá para usar (o arquivo pode vir de qualquer lugar)
+const bkIds=L=>Array.isArray(L)?L.filter(x=>x&&typeof x==='object'&&/^[\w.:-]{1,90}$/.test(String(x.id||''))):[];
+const bkParse=txt=>{let a=JSON.parse(txt);const R={a:[],meta:{},camps:[],links:{},hb:[],cs:[],mp:[],im:{}},ob=x=>!!x&&typeof x==='object'&&!Array.isArray(x),id=x=>bkIds([x]).length>0;
+ if(ob(a)){
+  // o arquivo de "Baixar meus dados" (Sua conta) também serve
+  if(ob(a.neste_aparelho)){const n=a.neste_aparelho,o=ob(n.outros)?n.outros:{};a={exportado:a.gerado_em,fichas:n.fichas,campanhas:o.fc_gm&&o.fc_gm.camps,vinculos:o.fc_links,homebrew:o.fc_hb,sistemas:o.fc_cs}}
+  const ls=x=>Array.isArray(x)?x:x&&Array.isArray(x.l)?x.l:[];
+  R.meta={v:a.versao,e:a.exportado};R.camps=ls(a.campanhas).filter(c=>c&&c.id&&c.code);R.links=ob(a.vinculos)?a.vinculos:{};
+  R.hb=ls(a.homebrew).filter(x=>id(x)&&x.sis&&x.k);R.cs=ls(a.sistemas).filter(id);
+  R.mp=ls(a.mapas).filter(id).map(x=>({id:x.id,n:String(x.n||'Mapa').slice(0,40),c:+x.c||0,r:+x.r||0,era:x.era==='dis'?'dis':'fan',img:String(x.img||''),iw:+x.iw||0,ih:+x.ih||0,gs:+x.gs||0,t:+x.t||0}));
+  if(ob(a.imagens))Object.keys(a.imagens).forEach(k=>{if(typeof a.imagens[k]==='string')R.im[k]=a.imagens[k]});
+  a=a.fichas}
+ R.a=(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object'&&(x.atr||x.nome!==undefined));
+ if(!['a','camps','hb','cs','mp'].some(k=>R[k].length))throw 0;return R};
+// homebrews e sistemas da comunidade que vieram de um arquivo ou de outro aparelho: entram os que faltam e os mais novos que os daqui.
+// O que foi apagado depois de o arquivo ser salvo volta. Devolve quantos entraram
+const bkJunta=(k,L)=>{const o=bkLe(k)||{},l=bkLst(k),del=o.del||{},R=[];(L||[]).forEach(x=>{const a=l.find(y=>y.id===x.id);if(a&&(+a.u||0)>=(+x.u||0))return;R.push(del[x.id]>=(+x.u||0)?Object.assign({},x,{u:Date.now()}):x)});
+ if(!R.length)return 0;
+ if(k==='fc_hb'){if(!window.hbMergeRemote)return 0;hbMergeRemote(JSON.stringify({l:R}))}
+ else{const n=new Set(R.map(x=>x.id));o.l=R.concat(l.filter(x=>!n.has(x.id)));try{localStorage.setItem(k,JSON.stringify(o))}catch(e){toast('Sem espaço no aparelho para salvar os sistemas do arquivo');return 0}if(window.csReload)csReload();try{if(window.FCCLOUD)FCCLOUD.flush()}catch(e){}}
+ return R.length};
 // volta à tela em que o usuário está (sistemas ou lista do sistema aberto)
 const bkRefresh=()=>{const s=typeof SYS!=='undefined'&&SYS?SYSTEMS.find(x=>x.id===SYS):null;if(s)s.abrir();else hub()};
 const bkId=()=>Date.now()+''+Math.random().toString(36).slice(2,6);
 const bkMerge=a=>{let add=0,dup=0;a.forEach(c=>{c=fix(c);if(!c.id)c.id=bkId();const ex=db.find(x=>x.id===c.id);if(ex){if(JSON.stringify(ex)===JSON.stringify(c)){dup++;return}c.id=bkId();c.nome=(c.nome||'Sem nome')+' (importada)'}db.push(c);add++});return {add,dup}};
 // aviso na tela inicial
-const bkInit=()=>{const b=bkGet();if(db.length&&!b.first)bkPut({first:Date.now()})};
+const bkInit=()=>{const b=bkGet();if(!b.first&&bkTem())bkPut({first:Date.now()})};
+const bkConta=()=>{try{return !!(window.FCCLOUD&&FCCLOUD.state().U)}catch(e){return false}};
 const bkDays=()=>{const b=bkGet(),base=b.last||b.first;return base?Math.floor((Date.now()-base)/864e5):0};
-const bkBanner=()=>{if(!db.length)return '';const b=bkGet();if(!b.first){bkPut({first:Date.now()});return ''}
+// com a conta ligada não precisa: as fichas já estão guardadas nela
+const bkBanner=()=>{if(bkConta()||!bkTem())return '';const b=bkGet();if(!b.first){bkPut({first:Date.now()});return ''}
  if(b.snooze&&Date.now()<b.snooze)return '';const d=bkDays();if(d<7)return '';
- return `<div class='bkn'><div><b>${b.last?'Faz '+d+' dias que você não salva um backup.':'Você ainda não salvou nenhum backup.'}</b><div class='mut'>As fichas ficam só neste navegador. Salve um arquivo para não perdê-las.</div></div><div class='bkr'><button type='button' class='btn r' data-bk='quick'>Salvar agora</button><button type='button' class='btn' data-bk='snooze'>Depois</button></div></div>`};
+ return `<div class='bkn'><div><b>${b.last?'Faz '+d+' dias que você não salva um backup.':'Você ainda não salvou nenhum backup.'}</b><div class='mut'>${db.length?'As suas fichas ficam':'O que você criou fica'} só neste navegador. Salve um arquivo para não perder nada.</div></div><div class='bkr'><button type='button' class='btn r' data-bk='quick'>Salvar agora</button><button type='button' class='btn' data-bk='snooze'>Depois</button></div></div>`};
 const bkFoot=()=>{const V=fcVer();return lxFoot()+`<div class='bkv'>Versão ${V.v} · ${V.d}</div>`};
 // pop-up
-const BK_={open:false,imp:null,rst:-1,txt:false};
-const bkClose=()=>{const m=document.getElementById('bkw');if(m)m.remove();BK_.open=false;BK_.imp=null;BK_.rst=-1;BK_.txt=false;document.body.style.overflow=''};
+const BK_={open:false,imp:null,rst:-1,txt:false,im:null,vai:''};
+const bkClose=()=>{const m=document.getElementById('bkw');if(m)m.remove();BK_.open=false;BK_.imp=null;BK_.rst=-1;BK_.txt=false;BK_.im=null;BK_.vai='';document.body.style.overflow=''};
 const bkRender=()=>{const m=document.getElementById('bkw');if(!m)return;const b=bkGet(),sc=(document.getElementById('bkb')||{}).scrollTop||0,L=bkSnaps();
- const pers=b.pers===1?'sim':b.pers===0?'não garantido':'indisponível neste navegador';
- let h=`<div class='pgw' role='dialog' aria-modal='true'><div class='pgh'><b>Backup das fichas</b><button type='button' data-bk='x' aria-label='Fechar'>✕</button></div><div class='pgp'>Versão ${fcVer().v} · ${fcVer().d}</div><div id='bkb'>`;
- if(BK_.imp){const I=BK_.imp;const bkNm=I.a.map(c=>c.nome||'Sem nome').concat(I.camps.map(c=>'campanha '+(c.nome||'')));h+=`<div class='bkc'><b>Arquivo com ${[I.a.length?I.a.length+' ficha'+(I.a.length>1?'s':''):'',I.camps.length?I.camps.length+' campanha'+(I.camps.length>1?'s':''):''].filter(Boolean).join(' e ')}</b><div class='mut'>${esc(bkNm.slice(0,6).join(', '))}${bkNm.length>6?'…':''}${I.meta.e?'<br>Salvo em '+esc(bkDt(I.meta.e)):''}</div><div class='mut'>Mesclar adiciona as fichas ao que você já tem (nada é apagado). Substituir troca tudo. Em qualquer caso o app guarda uma cópia antes.</div><div class='bkbt'><button type='button' class='go' data-bk='merge'>Mesclar com as minhas fichas</button><button type='button' data-bk='replace'>Substituir tudo</button><button type='button' data-bk='icancel'>Cancelar</button></div></div>`}
- else if(BK_.rst>=0&&L[BK_.rst]){const S=L[BK_.rst];h+=`<div class='bkc'><b>Restaurar a cópia de ${esc(bkDt(S.t))}?</b><div class='mut'>${S.n} ficha${S.n>1?'s':''}. As fichas de agora ficam guardadas em uma cópia antes.</div><div class='bkbt'><button type='button' class='go' data-bk='dorst'>Restaurar</button><button type='button' data-bk='icancel'>Cancelar</button></div></div>`}
- h+=`<div class='hb'><div>Fichas neste aparelho: <b>${db.length}</b>${bkGmN()?` · campanhas: <b>${bkGmN()}</b>`:''}</div><div>Último backup em arquivo: ${b.last?`<b>${esc(bkDt(b.last))}</b>`:'<b style="color:var(--redd)">nenhum ainda</b>'}</div><div>Armazenamento protegido: <b>${pers}</b></div><div class='mut' style='margin-top:6px'>As fichas ficam guardadas só neste navegador. Se você limpar os dados do site, trocar de navegador ou de aparelho, elas somem. Salve um arquivo de vez em quando e guarde fora do celular (Drive, WhatsApp, e-mail).</div></div>`;
+ const pers=b.pers===1?'sim':b.pers===0?'não garantido':'indisponível neste navegador',conta=bkConta(),pode=fcPodeSalvar(),mp=bkLst('fc_maplib').length;
+ const tem=bkTudo({f:db.length,c:bkGmN(),h:bkLst('fc_hb').length,s:bkLst('fc_cs').length,m:mp});
+ let h=`<div class='pgw' role='dialog' aria-modal='true' aria-label='Backup'><div class='pgh'><b>Backup</b><button type='button' data-bk='x' aria-label='Fechar'>✕</button></div><div class='pgp'>Versão ${fcVer().v} · ${fcVer().d}</div><div id='bkb'>`;
+ if(BK_.vai)h+=`<div class='bkc' role='status'><b>${esc(BK_.vai)}</b><div class='mut'>Não feche esta janela.</div></div>`;
+ else if(BK_.imp){const I=BK_.imp,bkNm=I.a.map(c=>c.nome||'Sem nome').concat(I.camps.map(c=>'campanha '+(c.nome||'')),I.hb.concat(I.cs,I.mp).map(x=>x.n||'')).filter(Boolean),tr=I.a.length||I.camps.length,tq=[I.a.length?'fichas':'',I.camps.length?'campanhas':''].filter(Boolean).join(' e ');
+  h+=`<div class='bkc'><b>Arquivo com ${esc(bkE(bkTudo({f:I.a.length,c:I.camps.length,h:I.hb.length,s:I.cs.length,m:I.mp.length})))}</b><div class='mut'>${esc(bkNm.slice(0,6).join(', '))}${bkNm.length>6?'…':''}${I.meta.e&&Date.parse(I.meta.e)?'<br>Salvo em '+esc(bkDt(I.meta.e)):''}</div><div class='mut'>Mesclar soma o arquivo ao que você já tem: nada é apagado.${tr?` Substituir põe as ${tq} do arquivo no lugar das suas${I.hb.length||I.cs.length||I.mp.length?' (o resto é sempre somado)':''}. Antes, o app guarda uma cópia.`:''}</div><div class='bkbt'><button type='button' class='go' data-bk='merge'>Mesclar com o que eu já tenho</button>${tr?`<button type='button' data-bk='replace'>Substituir as minhas ${tq}</button>`:''}<button type='button' data-bk='icancel'>Cancelar</button></div></div>`}
+ else if(BK_.rst>=0&&L[BK_.rst]){const S=L[BK_.rst];h+=`<div class='bkc'><b>Restaurar a cópia de ${esc(bkDt(S.t))}?</b><div class='mut'>${bkPl(S.n,'ficha')}${S.g?' e as campanhas daquele dia':''}. As fichas de agora ficam guardadas em uma cópia antes.</div><div class='bkbt'><button type='button' class='go' data-bk='dorst'>Restaurar</button><button type='button' data-bk='icancel'>Cancelar</button></div></div>`}
+ h+=`<div class='hb'><div>Neste aparelho: <b>${esc(bkE(tem)||'nada salvo ainda')}</b></div><div>Último backup em arquivo: ${b.last?`<b>${esc(bkDt(b.last))}</b>`:`<b${conta?'':' style="color:var(--redd)"'}>nenhum ainda</b>`}</div>${conta?'':`<div>Armazenamento protegido: <b>${pers}</b></div>`}<div class='mut' style='margin-top:6px'>${conta?`As suas fichas, campanhas, homebrews e sistemas também ficam na sua conta. O arquivo é uma cópia extra${mp?', e é o único jeito de guardar os mapas do Criador de mapas, que ficam só neste aparelho':''}.`:'Tudo fica guardado só neste navegador. Se você limpar os dados do site, trocar de navegador ou de aparelho, some. Salve um arquivo de vez em quando e guarde fora do celular (Drive, WhatsApp, e-mail), ou entre na sua conta.'}</div></div>`;
  h+=`<div class='hb'><b>Veio do endereço antigo?</b><div class='mut'>Se você usava leomullerdms.github.io, ainda dá para trazer as fichas que ficaram salvas lá.</div><div class='bkbt'><button type='button' data-bk='migrar'>Trazer fichas do endereço antigo</button></div></div>`;
- h+=`<div class='bkbt'><button type='button' class='go' data-bk='file'>Salvar arquivo de backup</button>${bkCanShare()?`<button type='button' data-bk='share'>Enviar backup (WhatsApp, Drive…)</button>`:''}<button type='button' data-bk='pick'>Importar arquivo de backup</button>${window.scanOpen?`<button type='button' data-bk='scan'>Procurar fichas no aparelho</button>`:''}${window.xferOpen?`<button type='button' data-bk='xfer'>Passar fichas para outro aparelho</button>`:''}<input type='file' id='bkf' accept='.json,.txt,application/json,text/plain' hidden></div>`;
- h+=`<div class='mgh'>Cópias automáticas</div><div class='mut' style='margin:4px 0'>O app guarda uma cópia a cada 30 minutos de uso e antes de apagar, importar ou restaurar. Ficam só neste aparelho; as 6 mais recentes.</div>`;
- h+=L.length?L.map((s,i)=>`<div class='bks'><div><b>${esc(bkDt(s.t))}</b><div class='mut'>${s.n} ficha${s.n>1?'s':''} · ${esc(s.w==='uso'?'uso':s.w)}</div></div><button type='button' data-bk='rst:${i}'>Restaurar</button></div>`).join(''):`<div class='pgi'>Nenhuma cópia ainda.</div>`;
+ if(!pode)h+=`<div class='bkc'><b>Este app ainda não salva arquivos.</b><div class='mut'>Copie o texto do backup e cole num lugar seu (uma conversa com você mesmo, uma nota, um e-mail).${mp?' Os mapas não cabem no texto.':''}${conta?'':' Entrar na sua conta também deixa tudo guardado.'}</div></div>`;
+ h+=`<div class='bkbt'>${pode?`<button type='button' class='go' data-bk='file'>Salvar arquivo de backup</button>`:`<button type='button' class='go' data-bk='copy'>Copiar o texto do backup</button>`}${bkCanShare()?`<button type='button' data-bk='share'>Enviar backup (WhatsApp, Drive…)</button>`:''}<button type='button' data-bk='pick'>Importar arquivo de backup</button>${window.scanOpen?`<button type='button' data-bk='scan'>Procurar fichas no aparelho</button>`:''}${window.xferOpen?`<button type='button' data-bk='xfer'>Passar fichas para outro aparelho</button>`:''}<input type='file' id='bkf' accept='.json,.txt,application/json,text/plain' hidden></div>`;
+ h+=`<div class='mgh'>Cópias automáticas</div><div class='mut' style='margin:4px 0'>O app guarda uma cópia das fichas a cada 30 minutos de uso e antes de apagar, importar ou restaurar. Ficam só neste aparelho; as 6 mais recentes.</div>`;
+ h+=L.length?L.map((s,i)=>`<div class='bks'><div><b>${esc(bkDt(s.t))}</b><div class='mut'>${bkPl(s.n,'ficha')}${s.g?' e campanhas':''} · ${esc(s.w==='uso'?'uso':s.w)}</div></div><button type='button' data-bk='rst:${i}'>Restaurar</button></div>`).join(''):`<div class='pgi'>Nenhuma cópia ainda.</div>`;
  h+=`<div class='mgh'>Avançado</div><div class='bkbt'><button type='button' data-bk='txt'>${BK_.txt?'Esconder o texto':'Copiar ou colar como texto'}</button></div>`;
- if(BK_.txt)h+=`<textarea id='bkt' rows='6' spellcheck='false' placeholder='O texto do backup aparece aqui. Para importar, cole um backup e toque em Importar texto.'></textarea><div class='bkbt'><button type='button' data-bk='copy'>Copiar texto</button><button type='button' data-bk='itxt'>Importar texto colado</button></div>`;
+ if(BK_.txt)h+=`<textarea id='bkt' rows='6' spellcheck='false' aria-label='Texto do backup' placeholder='O texto do backup aparece aqui. Para importar, cole um backup e toque em Importar texto.'></textarea>${mp?`<div class='mut'>Os mapas não cabem no texto: eles vão só no arquivo.</div>`:''}<div class='bkbt'><button type='button' data-bk='copy'>Copiar texto</button><button type='button' data-bk='itxt'>Importar texto colado</button></div>`;
  h+=`</div></div>`;m.innerHTML=h;const bb=document.getElementById('bkb');if(bb)bb.scrollTop=sc;
- if(BK_.txt){const t=document.getElementById('bkt');if(t&&!t.dataset.f){t.dataset.f=1;t.value=JSON.stringify(db)}}};
+ if(BK_.txt){const t=document.getElementById('bkt');if(t&&!t.dataset.f){t.dataset.f=1;t.value=bkFile()[0]}}};
 const bkOpen=()=>{bkClose();BK_.open=true;const m=document.createElement('div');m.id='bkw';document.body.append(m);document.body.style.overflow='hidden';try{document.activeElement&&document.activeElement.blur()}catch(e){}
  m.addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='bkw'){bkClose();return}const b=e.target.closest('[data-bk]');if(b)bkAct(b.dataset.bk)});
- m.addEventListener('change',e=>{if(e.target.id!=='bkf')return;const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{BK_.imp=bkParse(String(rd.result));BK_.rst=-1;bkRender()}catch(x){toast('Esse arquivo não parece um backup de fichas')}};rd.onerror=()=>toast('Não consegui ler o arquivo');rd.readAsText(f)});
- bkRender()};
-const bkApply=mode=>{const I=BK_.imp;if(!I)return;bkSnap(true,'antes de importar');
- if(mode==='replace'){if(I.a.length){fcTrocou();db=I.a.map(c=>{c=fix(c);if(!c.id)c.id=bkId();return c});save()}if(I.camps.length&&window.gmData)gmData.replace(I.camps,I.links);else if(I.a.length&&window.gmData&&Object.keys(I.links).length)gmData.replace(null,I.links);toast((I.a.length?db.length+' ficha'+(db.length>1?'s':'')+' no lugar das antigas':'')+(I.a.length&&I.camps.length?' e ':'')+(I.camps.length?I.camps.length+' campanha'+(I.camps.length>1?'s':''):''))}
- else{const r=I.a.length?bkMerge(I.a):{add:0,dup:0};if(I.a.length)save();const ca=window.gmData?gmData.merge(I.camps,I.links):0;toast([I.a.length?r.add+' ficha'+(r.add===1?'':'s')+' adicionada'+(r.add===1?'':'s')+(r.dup?' · '+r.dup+' já existia'+(r.dup>1?'m':''):''):'',ca?ca+' campanha'+(ca>1?'s':'')+' adicionada'+(ca>1?'s':''):''].filter(Boolean).join(' · ')||'Nada novo para adicionar')}
- BK_.imp=null;bkClose();cur=null;bkRefresh()};
+ m.addEventListener('change',e=>{if(e.target.id!=='bkf')return;const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{BK_.imp=bkParse(String(rd.result));BK_.rst=-1;bkRender();const bb=document.getElementById('bkb');if(bb)bb.scrollTop=0}catch(x){toast('Esse arquivo não parece um backup do Falha Crítica')}};rd.onerror=()=>toast('Não consegui ler o arquivo');rd.readAsText(f)});
+ bkRender();bkImgs().then(L=>{if(BK_.open)BK_.im=L})};
+const bkApply=async mode=>{const I=BK_.imp;if(!I||BK_.vai)return;const rep=mode==='replace',R=[],n=I.camps.length,lk=Object.keys(I.links).length;
+ bkSnap(true,'antes de importar',rep&&n&&bkGmN()?JSON.stringify({c:gmData.camps(),l:gmData.links()}):'');BK_.vai='Importando…';bkRender();
+ // primeiro o que as fichas usam
+ const hb=bkJunta('fc_hb',I.hb),cs=bkJunta('fc_cs',I.cs);
+ if(I.a.length){if(rep){fcTrocou();db=I.a.map(c=>{c=fix(c);if(!c.id)c.id=bkId();return c});save();R.push(bkPl(db.length,'ficha')+' no lugar das antigas')}
+  else{const r=bkMerge(I.a);save();if(r.add)R.push(bkPl(r.add,'ficha adicionada','fichas adicionadas'));if(r.dup)R.push(bkPl(r.dup,'ficha já existia','fichas já existiam'))}}
+ if(window.gmData&&(n||lk)){if(rep){gmData.replace(n?I.camps:null,I.links);if(n)R.push(bkPl(n,'campanha'))}
+  else{const c=gmData.merge(I.camps,I.links);if(c)R.push(bkPl(c,'campanha adicionada','campanhas adicionadas'));if(n>c)R.push(bkPl(n-c,'campanha já estava aqui','campanhas já estavam aqui'))}}
+ let mp={n:0,falta:0};if(window.ttArq)try{mp=await ttArq.entra(I.mp,I.im)}catch(e){}
+ if(hb)R.push(bkPl(hb,'homebrew'));if(cs)R.push(bkPl(cs,'sistema da comunidade','sistemas da comunidade'));if(mp.n)R.push(bkPl(mp.n,'mapa'));
+ toast((R.join(' · ')||(mp.falta?'':'Nada novo para adicionar'))+(mp.falta?(R.length?' · ':'')+bkPl(mp.falta,'mapa não entrou','mapas não entraram')+' (falta espaço no aparelho ou o desenho no arquivo)':''));
+ bkClose();cur=null;bkRefresh()};
 const bkAct=async a=>{
  if(a==='x'){bkClose();return}
- if(a==='file'){bkDone(await bkSave('file'));bkRender();return}
+ if(a==='file'||a==='share'){const b=document.querySelector(`#bkw [data-bk="${a}"]`);if(b&&!BK_.im){b.disabled=true;b.textContent='Juntando tudo…'}bkDone(await bkSave(a));bkRender();return}
  if(a==='migrar'){let u='https://leomullerdms.github.io/fc-migrar/';try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))u=localStorage.getItem('fc_mig_bridge')||u}catch(e){}const w=window.open(u,'fc_migrar_'+Date.now());if(!w)toast('O navegador bloqueou a janela. Abra https://leomullerdms.github.io/fc-migrar/ manualmente.');return}
- if(a==='share'){bkDone(await bkSave('share'));bkRender();return}
  if(a==='xfer'){bkClose();if(window.xferOpen)xferOpen();return}
  if(a==='scan'){bkClose();if(window.scanOpen)scanOpen();return}
  if(a==='pick'){const f=document.getElementById('bkf');if(f)f.click();return}
  if(a==='merge'||a==='replace'){bkApply(a);return}
  if(a==='icancel'){BK_.imp=null;BK_.rst=-1;bkRender();return}
  if(a.startsWith('rst:')){BK_.rst=+a.slice(4);BK_.imp=null;bkRender();return}
- if(a==='dorst'){const S=bkSnaps()[BK_.rst];if(!S)return;try{const arr=JSON.parse(S.d);bkSnap(true,'antes de restaurar');fcTrocou();db=arr.map(fix);save();toast('Cópia de '+bkDt(S.t)+' restaurada');bkClose();cur=null;bkRefresh()}catch(e){toast('Não consegui restaurar essa cópia')}return}
+ if(a==='dorst'){const S=bkSnaps()[BK_.rst];if(!S)return;try{const arr=JSON.parse(S.d),g=S.g?JSON.parse(S.g):null;bkSnap(true,'antes de restaurar');fcTrocou();db=arr.map(fix);save();if(g&&window.gmData)gmData.merge((g.c||[]).map(c=>Object.assign(c,{mt:Date.now()})),g.l);toast('Cópia de '+bkDt(S.t)+' restaurada');bkClose();cur=null;bkRefresh()}catch(e){toast('Não consegui restaurar essa cópia')}return}
  if(a==='txt'){BK_.txt=!BK_.txt;bkRender();return}
- if(a==='copy'){const t=document.getElementById('bkt');if(!t)return;const txt=t.value;
-  try{await navigator.clipboard.writeText(txt);toast('Texto copiado');return}catch(e){}
-  try{t.select();document.execCommand('copy');toast('Texto copiado')}catch(e){toast('Selecione o texto e copie manualmente')}return}
+ if(a==='copy'){const t=document.getElementById('bkt'),ok=await bkCopia(t?t.value:bkFile()[0]);if(ok&&!t)bkPut({snooze:Date.now()+7*864e5});toast(ok?'Texto copiado. Cole em um lugar seguro':'Não consegui copiar. Toque em “Copiar ou colar como texto”, selecione tudo e copie');return}
  if(a==='itxt'){const t=document.getElementById('bkt');if(!t)return;try{BK_.imp=bkParse(t.value);BK_.rst=-1;bkRender()}catch(e){toast('Texto inválido: cole um backup completo')}return}
 };
 // banner da tela inicial
@@ -9738,7 +9801,7 @@ function bind(ov){const st=document.getElementById('qdst');
 // baixar como imagem
 function png(){const bb=bbox(Q.b.it),pad=40,W=Math.round(bb[2]+pad*2),H=Math.round(bb[3]+pad*2);
  const sv=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${bb[0]-pad} ${bb[1]-pad} ${W} ${H}"><defs>${markers()}</defs><rect x="${bb[0]-pad}" y="${bb[1]-pad}" width="${W}" height="${H}" fill="#fbfaf7"/>${Q.b.it.map(o=>{let s=itemSvg(o,true);return s.replace(/<foreignObject[\s\S]*?<\/foreignObject>/g,'')+(o.tx?`<text x="${o.x+10}" y="${o.y+(o.fs||18)+8}" font-family="Inter,Arial,sans-serif" font-size="${o.fs||18}" fill="${o.t==='text'?o.c:'#1f2430'}">${String(o.tx).split('\n').map((l,i)=>`<tspan x="${o.x+10}" dy="${i?(o.fs||18)*1.25:0}">${E(l)}</tspan>`).join('')}</text>`:'')}).join('')}</svg>`;
- const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');const k=Math.min(2,4000/Math.max(W,H));cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.scale(k,k);g.drawImage(im,0,0);const a=document.createElement('a');a.download=(Q.b.n||'quadro').replace(/[^\wÀ-ú -]/g,'')+'.png';a.href=cv.toDataURL('image/png');a.click()};
+ const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');const k=Math.min(2,4000/Math.max(W,H));cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.scale(k,k);g.drawImage(im,0,0);cv.toBlob(async b=>fcSalvou(b?await fcSalva((Q.b.n||'quadro').replace(/[^\wÀ-ú -]/g,'')+'.png',b,'image/png'):'fail'),'image/png')};
  im.onerror=()=>toast('Não deu para gerar a imagem');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)}
 const st=document.createElement('style');st.textContent=`
 .qdtab .gmsv{margin-bottom:12px}.qdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
@@ -9800,6 +9863,8 @@ const imPut=async(k,v)=>{let f=false;try{const d=await idb();f=await new Promise
  if(f)MEM.delete(k);else{MEM.set(k,v);if(MEM.size>12)MEM.delete(MEM.keys().next().value)}TEM.add(k);return f};
 const imGet=async k=>{if(MEM.has(k))return MEM.get(k);try{const d=await idb();return await new Promise(ok=>{const r=d.transaction('im').objectStore('im').get(k);r.onsuccess=()=>{if(r.result)TEM.add(k);ok(r.result||null)};r.onerror=()=>ok(null)})}catch(e){return null}};
 const imDel=async L=>{L=L.filter(Boolean);if(!L.length)return;L.forEach(k=>{MEM.delete(k);TEM.delete(k)});try{const d=await idb();await new Promise(ok=>{const t=d.transaction('im','readwrite'),s=t.objectStore('im');L.forEach(k=>s.delete(k));t.oncomplete=t.onerror=t.onabort=()=>ok()})}catch(e){}};
+// grava várias de uma vez: ou entram todas, ou nenhuma
+const imPutL=async L=>{if(!L.length)return true;try{const d=await idb(),f=await new Promise(ok=>{const t=d.transaction('im','readwrite'),s=t.objectStore('im');t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false);L.forEach(([k,v])=>s.put(v,k))});if(f)L.forEach(([k])=>{MEM.delete(k);TEM.add(k)});return f}catch(e){return false}};
 const imKeys=async()=>{try{const d=await idb();return await new Promise(ok=>{const r=d.transaction('im').objectStore('im').getAllKeys();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return []}};
 // o que os mapas deste aparelho ainda usam (campanhas, Criador de mapas e a mesa aberta como jogador)
 const imUsadas=()=>{const U=new Set(['_uso']);((X()&&X().camps())||[]).forEach(c=>((c.tt&&c.tt.maps)||[]).forEach(m=>{U.add(m.img);U.add(m.ed);U.add('rx_'+m.img)}));lbAll().forEach(x=>{U.add(x.img);U.add('lbd_'+x.id);U.add('lbv_'+x.id);U.add('lbt_'+x.id)});const jg=new Set(Object.values((X()&&X().lk())||{}).map(l=>X().norm(l.code)));Object.keys(LAST).forEach(k=>{const o=LAST[k];if(jg.has(k)&&o&&o.m)U.add(o.m.img)});return U};
@@ -10689,7 +10754,7 @@ function lbRender(){if(typeof SYS==='undefined'||SYS!=='mapa')return;document.do
  <section class="lbsec"><h3>Seus mapas${A.length?` <small>${A.length}</small>`:''}</h3>${A.length?`<div class="lbgr">${A.map(x=>`<article class="lbc"><button type="button" class="lbth" data-lb="ed" data-v="${E(x.id)}" aria-label="Abrir ${E(x.n)}"><span data-lbt="${E(x.id)}"></span></button><div class="lbin"><button type="button" class="lbnm" data-lb="ren" data-v="${E(x.id)}" aria-label="Renomear ${E(x.n)}"><b>${E(x.n)}</b>${LB_IC.ren}</button><small>${x.c}×${x.r} · ${x.era==='dis'?'Distopia':'Fantasia'} · ${lbDate(x.t)}</small></div>
   <div class="lbac">${LB.del===x.id?`<button type="button" class="lbb lbdel" data-lb="del" data-v="${E(x.id)}">${LB_IC.del}Apagar mesmo</button><button type="button" class="lbb" data-lb="nd">Cancelar</button>`:`<button type="button" class="lbb" data-lb="ed" data-v="${E(x.id)}">${LB_IC.ed}Editar</button><button type="button" class="lbb lbgo" data-lb="send" data-v="${E(x.id)}">${LB_IC.go}Levar ao Tabletop</button><button type="button" class="lbb lbic lbdup" data-lb="dup" data-v="${E(x.id)}" aria-label="Duplicar ${E(x.n)}" title="Duplicar">${LB_IC.dup}</button><button type="button" class="lbb lbic" data-lb="ask" data-v="${E(x.id)}" aria-label="Apagar ${E(x.n)}" title="Apagar">${LB_IC.del}</button>`}</div></article>`).join('')}</div>`
   :`<div class="lbem">${LB_IC.map}<b>Nenhum mapa ainda</b><span>Escolha um tamanho acima para começar.</span></div>`}
- <p class="mut lbnote">Os mapas ficam salvos neste aparelho. Mapas que você envia como imagem continuam indo direto pelo Tabletop da campanha.</p></section></div>${snd}`;
+ <p class="mut lbnote">Os mapas ficam salvos só neste aparelho e vão junto no arquivo de backup. Mapas que você envia como imagem continuam indo direto pelo Tabletop da campanha.</p>${A.length?`<div class="lbrow"><button type="button" class="btn" data-lb="bk">Salvar backup</button></div>`:''}</section></div>${snd}`;
  A.forEach(x=>imGet('lbt_'+x.id).then(s=>{const el=document.querySelector(`[data-lbt="${x.id}"]`);if(el&&s)el.style.backgroundImage=`url(${s})`}))}
 // prévia e aviso do tamanho personalizado (atualiza sem redesenhar a tela, para não perder o foco do campo)
 function lbCzUpd(){const v=[...document.querySelectorAll('[data-lbz]')].map(i=>Math.round(+i.value||0));if(v.length<2)return;LB.cz=v;const [c,r]=v,ok=edZOk(c,r),m=document.getElementById('lbczm'),i=document.getElementById('lbczi'),b=document.getElementById('lbczok');
@@ -10700,6 +10765,17 @@ document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.da
 async function lbDup(id){const A=lbAll(),L=A.find(x=>x.id===id);if(!L)return false;const [d,v,t,im]=await Promise.all(['lbd_'+id,'lbv_'+id,'lbt_'+id,L.img].map(k=>k?imGet(k):null));if(!d||!v)return false;
  const n=uid(),img=im?uid():L.img,ok=(await Promise.all([imPut('lbd_'+n,d),imPut('lbv_'+n,v),t?imPut('lbt_'+n,t):true,im?imPut(img,im):true])).every(Boolean);if(!ok)return false;
  const B=lbAll(),i=B.findIndex(x=>x.id===id);B.splice(i<0?0:i,0,{...L,id:n,n:(L.n+' (cópia)').slice(0,40),img,t:Date.now()});return lbSet(B)}
+// backup: as imagens dos mapas (os das campanhas e os do Criador de mapas) saem no arquivo e voltam na importação
+window.ttArq={
+ sai:async()=>{const K=new Set(),L=[];((X()&&X().camps())||[]).forEach(c=>((c.tt&&c.tt.maps)||[]).forEach(m=>{K.add(m.img);K.add(m.ed)}));lbAll().forEach(x=>['lbd_'+x.id,'lbv_'+x.id,'lbt_'+x.id,x.img].forEach(k=>K.add(k)));
+  for(const k of K){const v=k?await imGet(k):null;if(typeof v==='string')L.push([k,v])}return L},
+ // de cada mapa fica a versão mais nova, e ele só entra se couber inteiro. falta: os que não entraram
+ entra:async(mp,im)=>{const r={n:0,falta:0};
+  for(const x of mp||[]){const A=lbAll(),i=A.findIndex(y=>y.id===x.id),v=i<0?'':A[i].img;if(i>=0&&(+A[i].t||0)>=x.t)continue;
+   const ks=['lbd_'+x.id,'lbv_'+x.id,'lbt_'+x.id,x.img];if(!im[ks[0]]||!im[ks[1]]||!await imPutL(ks.filter(k=>k&&im[k]).map(k=>[k,im[k]]))){r.falta++;continue}
+   if(i<0)A.push(x);else A[i]=x;if(!lbSet(A.sort((a,b)=>(+b.t||0)-(+a.t||0)))){r.falta++;imSolta(ks);continue}r.n++;if(v&&v!==x.img)imSolta([v])}
+  // imagens que as campanhas usam e este aparelho ainda não tem
+  const tem=new Set(await imKeys()),U=imUsadas();for(const k of Object.keys(im||{}))if(U.has(k)&&!tem.has(k))await imPutL([[k,im[k]]]);return r}};
 window.mapaHome=()=>{LB.send='';LB.del='';LB.cz=null;lbRender();window.scrollTo(0,0)};
 (window.FC_NIV=window.FC_NIV||{}).mapa=()=>LB.cz||LB.send?1:0;
 window.mapaBack=()=>{if(LB.cz){LB.cz=null;lbRender();return}if(LB.send){LB.send='';lbRender();return}if(typeof goHub==='function')goHub()};
@@ -10718,6 +10794,7 @@ document.addEventListener('click',async e=>{const b=e.target&&e.target.closest?e
  if(a==='nd'){LB.del='';lbRender();return}
  if(a==='del'){const L=lbAll().find(x=>x.id===v);lbSet(lbAll().filter(x=>x.id!==v));LB.del='';lbRender();toast('Mapa apagado deste aparelho');imSolta(['lbd_'+v,'lbv_'+v,'lbt_'+v,L&&L.img]);return}
  if(a==='gm'){LB.send='';if(window.openSys)openSys('gm');return}
+ if(a==='bk'){bkOpen();return}
  if(a==='to'){const c=(X().camps()||[]).find(x=>x.id===v);if(!c)return;b.disabled=true;const m=await lbToCamp(LB.send,c);if(!m){b.disabled=false;toast('Não deu para levar o mapa. Abra e salve de novo.');return}
   LB.send='';X().save();if(X().goTT)X().goTT(c.id);openGM(c);if(m.img)pubImg(c.code,m.img);toast('Mapa na mesa. Os jogadores já veem.')}});
 // ---------- tela do editor ----------
@@ -11012,13 +11089,12 @@ function edBucket(d){const E=ED,m=E.G/EQ,SW=E.SW,SH=E.SH,x=Math.floor(d.p[0]/m),
 function edArea(r){const E=ED,W=E.c*E.G,H=E.r*E.G,a=(Math.min(W,r[2])-Math.max(0,r[0]))*(Math.min(H,r[3])-Math.max(0,r[1]));if(a>W*H*.35)edRenderAll();else edQueue(r[0],r[1],r[2],r[3])}
 // menu "…" do editor: grade, nome, tamanho e baixar a imagem
 function edMenu(on){const mn=document.getElementById('edmn'),b=document.querySelector('#edov [data-e=more]');if(!mn)return;mn.hidden=!on;if(b)b.setAttribute('aria-expanded',!!on)}
-// no app de Android o WebView não baixa arquivos; lá o botão some
-const edCanDl=()=>!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const edCanDl=()=>fcPodeSalvar();
 function edImage(grid){const E=ED;edFlush();E.sel=null;E.selW=null;E.bake=true;edObjsDraw();E.bake=false;const G=E.G,W=E.c*G,H=E.r*G,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(E.cv,0,0);g.drawImage(E.oc,0,0);edObjsDraw();
  if(grid){g.fillStyle='rgba(0,0,0,.28)';for(let x=0;x<=W;x+=G)g.fillRect(Math.min(W-1,x),0,1,H);for(let y=0;y<=H;y+=G)g.fillRect(0,Math.min(H-1,y),W,1)}return cv}
 function edExport(){const E=ED;let cv;try{cv=edImage(E.grid)}catch(e){toast('Não deu para gerar a imagem');return}
  const nm=(E.nm||'mapa').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'mapa';
- cv.toBlob(b=>{if(!b){toast('Não deu para gerar a imagem');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm+'.jpg';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(E.grid?'Imagem baixada, com a grade':'Imagem baixada, sem a grade')},'image/jpeg',.92)}
+ cv.toBlob(b=>{if(!b){toast('Não deu para gerar a imagem');return}fcSalva(nm+'.jpg',b,'image/jpeg').then(r=>fcSalvou(r,E.grid?'Imagem baixada, com a grade':'Imagem baixada, sem a grade'))},'image/jpeg',.92)}
 // mudar o tamanho de um mapa pronto (só no Criador de mapas): cresce ou corta à direita e embaixo, ou igual em todos os lados
 const edRszVal=()=>[...document.querySelectorAll('#edrsz input[data-e=rszv]')].map(i=>Math.round(+i.value||0));
 function edRszOpen(){const E=ED;E.rszm=E.rszm||'br';edRszClose();const w=document.createElement('div');w.id='edrsz';w.className='edsheet';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Mudar o tamanho do mapa');
@@ -11958,12 +12034,12 @@ function modal(title,body,on){const m=document.createElement('div');m.className=
 const foraDaNuvem=()=>{const L=db.filter(c=>c&&S.big[c.id]).map(c=>`A ficha “${esc(c.nome||'sem nome')}” é grande demais para a nuvem e está salva só aqui. Diminua as imagens dela para voltar a subir.`).concat(metaGr().map(esc));return L.map(x=>`<div class="cld-e" style="margin:0 0 10px">${x}</div>`).join('')};
 const subirTudo=()=>{S.q=Array.from(new Set(S.q.concat(db.map(c=>c.id))));db.forEach(c=>{S.mt[c.id]=S.mt[c.id]||now()});sv();flushSoon(0);toast('Sincronizando…')};
 const sairConta=async()=>{XOUT=true;try{(await fb()).signOut()}catch(e){}toast('Você saiu da conta. As fichas continuam neste aparelho.')};
-async function baixarDados(b){const tx=b.textContent;b.disabled=true;b.textContent='Juntando seus dados…';try{
+async function baixarDados(b){if(!fcPodeSalvar()){toast(FC_NSAL);return}const tx=b.textContent;b.disabled=true;b.textContent='Juntando seus dados…';try{
    // se a nuvem não responder, o arquivo sai mesmo assim, com tudo o que está neste aparelho
    let nuv,semNuvem=false;try{const api=await tmo(fb(),15000);nuv=api.exportAll?await tmo(api.exportAll(U.uid),30000):{};const vs=Object.values(nuv);if(vs.length&&vs.every(x=>x==='não foi possível ler agora'))throw 0}catch(e){semNuvem=true;nuv='Não deu para ler a nuvem agora (sem conexão com o servidor). Este arquivo tem só o que está neste aparelho. Tente de novo mais tarde para a cópia completa.'}
    const loc={};FC_METAS.concat('fc_chat_q').forEach(k=>{try{const v=localStorage.getItem(k);if(v)loc[k]=JSON.parse(v)}catch(e){}});
    const o={gerado_em:new Date().toISOString(),app:'Falha Crítica',conta:{uid:U.uid,nome:U.name,email:U.email,foto:U.photo},nuvem:nuv,neste_aparelho:{fichas:typeof db!=='undefined'?db:[],outros:loc}};
-   const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a2.download='falha-critica-meus-dados-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a2);a2.click();setTimeout(()=>{URL.revokeObjectURL(a2.href);a2.remove()},2000);toast(semNuvem?'Sem conexão com a nuvem: baixei o que está neste aparelho':'Seus dados foram baixados')}catch(e){toast('Não deu para juntar os dados agora. Tente de novo.')}b.disabled=false;b.textContent=tx}
+   fcSalvou(await fcSalva('falha-critica-meus-dados-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o,null,1),'application/json'),semNuvem?'Sem conexão com a nuvem: baixei o que está neste aparelho':'Seus dados foram baixados')}catch(e){toast('Não deu para juntar os dados agora. Tente de novo.')}b.disabled=false;b.textContent=tx}
 // "Sua conta" nas Configurações (a tela inicial nova não mostra mais a faixa da conta de quem já entrou)
 window.contaHtml=()=>{if(!ON())return '';if(semRede())return cloudHtml();if(!U)return '';
  const cod=xOn()||xHas()?`<button type="button" class="btn" data-cld="code">Inserir código</button>`:'';
@@ -13497,27 +13573,30 @@ window.EFX_LIST=Object.keys(EF);
 // Só lemos arquivos .json/.txt pequenos, só guardamos o que for ficha e nada sai do aparelho.
 (()=>{
 const EXT=/\.(json|txt)$/i,MAXF=8*1048576,MAXN=3000,DEPTH=4;
-const S={st:'idle',files:0,read:0,found:[],skip:0,sel:{}};
+const S={st:'idle',files:0,read:0,found:[],skip:0,sel:{},hb:[],cs:[]};
 const canDir=()=>typeof window.showDirectoryPicker==='function';
 const canWkd=()=>{try{return 'webkitdirectory' in document.createElement('input')&&!/Android|iPhone|iPad/i.test(navigator.userAgent)}catch(e){return false}};
 const dt=t=>{try{return new Date(t).toLocaleDateString('pt-BR')}catch(e){return ''}};
 const desc=c=>{const cl=(c.cls||[]).filter(x=>x&&x.n).map(x=>x.n+' '+(x.l||'')).join(' / ')||c.classe||'';return [c.raca,cl].filter(Boolean).join(' · ')};
 const same=c=>{try{const ex=db.find(x=>x.id===c.id);return !!ex&&JSON.stringify(ex)===JSON.stringify(fix(JSON.parse(JSON.stringify(c))))}catch(e){return false}};
-async function readOne(f,path){S.files++;if(!EXT.test(f.name)||f.size>MAXF||f.size<10){S.skip++;return}
+// a ficha já está no app, com diferenças: true se a do arquivo for mais nova que a última mudança feita aqui
+const difere=x=>!same(x.c)&&db.some(c=>c.id===x.c.id),nova=x=>x.when>(fcEdGet(x.c.id)||Infinity);
+// o arquivo de backup do site pode ser grande (leva os mapas)
+async function readOne(f,path){S.files++;if(!EXT.test(f.name)||f.size>(/^falha-critica-/i.test(f.name)?3e8:MAXF)||f.size<10){S.skip++;return}
  let txt;try{txt=await f.text()}catch(e){return}S.read++;let p;try{p=bkParse(txt)}catch(e){return}
- const when=Date.parse(p.meta.e||'')||f.lastModified||0;
+ const when=Date.parse(p.meta.e||'')||f.lastModified||0;S.hb=S.hb.concat(p.hb);S.cs=S.cs.concat(p.cs);
  p.a.forEach(c=>{if(!c||!c.id)c.id=(c&&c.id)||('s'+Math.random().toString(36).slice(2));const k=c.id;const old=S.found.find(x=>x.c.id===k);
   if(old){if(when>old.when){old.c=c;old.when=when;old.from=path}return}
   S.found.push({c,when,from:path})})}
 async function walk(dir,path,d){if(d>DEPTH)return;for await(const [nm,h] of dir.entries()){if(S.files>=MAXN||S.st==='stop')return;
  if(h.kind==='file'){if(EXT.test(nm))await readOne(await h.getFile(),path+nm);else S.files++}
  else if(!nm.startsWith('.')&&!/^(Android|node_modules)$/i.test(nm))await walk(h,path+nm+'/',d+1);if(S.files%25===0)paint()}}
-function finish(){S.st='done';S.found.sort((a,b)=>b.when-a.when);S.sel={};S.found.forEach((x,i)=>{if(!same(x.c))S.sel[i]=1});paint()}
+function finish(){S.st='done';S.found.sort((a,b)=>b.when-a.when);S.sel={};S.found.forEach((x,i)=>{if(!same(x.c)&&(!difere(x)||nova(x)))S.sel[i]=1});paint()}
 async function fromList(list){S.st='busy';paint();for(const f of list){if(S.files>=MAXN)break;await readOne(f,(f.webkitRelativePath||f.name));if(S.files%25===0)paint()}finish()}
 async function pickDir(){try{const d=await window.showDirectoryPicker({mode:'read'});S.st='busy';reset(false);paint();await walk(d,d.name+'/',0);finish()}catch(e){if(e&&e.name==='AbortError')return;toast('Não deu para abrir a pasta. Tente escolher os arquivos.')}}
 function pickInput(dir){const i=document.createElement('input');i.type='file';i.multiple=true;if(dir)i.webkitdirectory=true;else i.accept='.json,.txt,application/json,text/plain';i.hidden=true;document.body.append(i);
  i.addEventListener('change',()=>{const L=[...(i.files||[])];i.remove();if(!L.length)return;reset(false);fromList(L)});i.click()}
-function reset(all){S.files=0;S.read=0;S.found=[];S.skip=0;S.sel={};if(all)S.st='idle'}
+function reset(all){S.files=0;S.read=0;S.found=[];S.hb=[];S.cs=[];S.skip=0;S.sel={};if(all)S.st='idle'}
 function body(){
  if(S.st==='idle')return `<p>O Falha Crítica procura <b>arquivos de backup de fichas</b> (.json ou .txt) no lugar que você escolher.</p><div class="sc-tip"><b>Onde procurar:</b> na pasta <b>Downloads</b> (no Android pode aparecer como <b>Download</b>; no iPhone, em Arquivos › Downloads). É lá que o botão “Salvar arquivo de backup” sempre guardou os backups, com nome <b>falha-critica-ano-mês-dia.json</b>.</div>
   <ul class="sc-ok"><li>Você escolhe a pasta ou os arquivos, e a permissão vale só para esta busca.</li><li>Só são lidos arquivos .json e .txt pequenos. Fotos, vídeos e outros arquivos são ignorados.</li><li>Nada é enviado para fora do aparelho: você escolhe quais fichas entram no app.</li></ul>
@@ -13527,7 +13606,7 @@ function body(){
  if(!S.found.length)return `<p><b>Nenhuma ficha encontrada.</b></p><p class="mut">Olhei ${S.files} arquivo${S.files===1?'':'s'}. Confira se escolheu a pasta onde o backup foi salvo (no app antigo: Backup de todas as fichas › Salvar arquivo de backup).</p><div class="bkbt"><button type="button" data-sc="again">Procurar de novo</button></div>`;
  const n=Object.keys(S.sel).length;
  return `<p><b>${S.found.length} ficha${S.found.length>1?'s':''} encontrada${S.found.length>1?'s':''}</b> <span class="mut">em ${S.read} arquivo${S.read>1?'s':''} lido${S.read>1?'s':''}. Quando a mesma ficha aparece em vários backups, fica a versão mais nova.</span></p>
- <div class="sc-l">${S.found.map((x,i)=>{const dup=same(x.c);return `<label class="sc-i${dup?' dup':''}"><input type="checkbox" data-sci="${i}" ${S.sel[i]?'checked':''} ${dup?'disabled':''}><span><b>${esc(x.c.nome||'Sem nome')}</b><span class="mut">${esc(desc(x.c))}${desc(x.c)?' · ':''}${dup?'já está no app':'salva em '+esc(dt(x.when))}</span></span></label>`}).join('')}</div>
+ <div class="sc-l">${S.found.map((x,i)=>{const dup=same(x.c);return `<label class="sc-i${dup?' dup':''}"><input type="checkbox" data-sci="${i}" ${S.sel[i]?'checked':''} ${dup?'disabled':''}><span><b>${esc(x.c.nome||'Sem nome')}</b><span class="mut">${esc(desc(x.c))}${desc(x.c)?' · ':''}${dup?'já está no app':'salva em '+esc(dt(x.when))+(difere(x)?nova(x)?'. Mais nova que a do app: entra como cópia':'. Mais antiga que a do app: se marcar, entra como cópia':'')}</span></span></label>`}).join('')}</div>
  <div class="bkbt"><button type="button" class="go" data-sc="imp" ${n?'':'disabled'}>Adicionar ${n} ficha${n===1?'':'s'}</button><button type="button" data-sc="again">Procurar em outro lugar</button></div>`}
 function paint(){const m=document.getElementById('scw');if(!m)return;const b=m.querySelector('.sc-b');if(b)b.innerHTML=body()}
 window.scanOpen=()=>{const old=document.getElementById('scw');if(old)old.remove();reset(true);
@@ -13538,7 +13617,9 @@ window.scanOpen=()=>{const old=document.getElementById('scw');if(old)old.remove(
  m.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sci!==undefined){const i=+t.dataset.sci;if(t.checked)S.sel[i]=1;else delete S.sel[i];const n=Object.keys(S.sel).length,b=m.querySelector('[data-sc=imp]');if(b){b.disabled=!n;b.textContent='Adicionar '+n+' ficha'+(n===1?'':'s')}}});
  m.addEventListener('click',e=>{if(e.target===m){close();return}const b=e.target.closest('[data-sc]');if(!b)return;const a=b.dataset.sc;
   if(a==='x')close();else if(a==='dir')pickDir();else if(a==='wkd')pickInput(true);else if(a==='files')pickInput(false);else if(a==='again'){reset(true);paint()}
-  else if(a==='imp'){const L=Object.keys(S.sel).map(i=>S.found[+i].c);if(!L.length)return;try{bkSnap(true,'antes de importar')}catch(x){}const r=bkMerge(L);save();close();cur=null;bkRefresh();toast(r.add+' ficha'+(r.add===1?' adicionada':'s adicionadas')+(window.FCCLOUD&&FCCLOUD.state().U?' · subindo para a nuvem':''))}})};
+  else if(a==='imp'){const L=Object.keys(S.sel).map(i=>S.found[+i].c);if(!L.length)return;try{bkSnap(true,'antes de importar')}catch(x){}
+   // o sistema da comunidade e os homebrews que as fichas escolhidas usam vêm junto
+   bkJunta('fc_cs',S.cs.filter(s=>L.some(c=>c.csid===s.id)));bkJunta('fc_hb',S.hb.filter(h=>h.k!=='ficha'&&L.some(c=>(c.sis||'t20')===h.sis)));const r=bkMerge(L);save();close();cur=null;bkRefresh();toast(r.add+' ficha'+(r.add===1?' adicionada':'s adicionadas')+(window.FCCLOUD&&FCCLOUD.state().U?' · subindo para a nuvem':''))}})};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-scan]'):null;if(b){e.preventDefault();scanOpen()}});
 })();
 // ===== PROCURAR FICHAS (fim) =====
@@ -14225,7 +14306,7 @@ function agCal(a,cn){if(!agOk(a))return;const t0=+a.t,t1=t0+4*36e5,tit='Sessão 
   const fn='sessao-'+((cn||'campanha').normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'campanha')+'.ics';
   (async()=>{try{if(window.claude&&claude.use){const D=await claude.use('downloads');if(D){await D.save({filename:fn,data:ics});popClose('agcw');return}}}catch(e){}
    try{const f=new File([ics],fn,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[f],title:tit});popClose('agcw');return}}catch(e){if(e&&e.name==='AbortError')return}
-   try{const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));el.download=fn;document.body.append(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove()},1500);popClose('agcw');toast('Arquivo baixado. Abra para pôr na agenda')}catch(e){toast('Não consegui baixar o arquivo')}})()})}
+   const r=await fcSalva(fn,ics,'text/calendar');if(r==='ok')popClose('agcw');fcSalvou(r,'Arquivo baixado. Abra para pôr na agenda')})()})}
 // jogador: cartão na janela Mesa online
 const agNotOk=()=>'Notification' in window&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 function agPHtml(lk){if(!lk||!agVivo(lk.ag))return '';
@@ -15035,9 +15116,13 @@ function gmBack(){
 function gmReset(){gedStop();wakeOff();GMS.camp=null;GMS.view=null;GMS.sys=null;ROset(false);document.documentElement.classList.remove('gms-t20','gms-cl','gms-rup','gms-op','gms-fm','gms-opr','gms-dnd','gms-ij','gms-fu','gms-rn','gms-vm');roomSync()}
 window.gmBack=gmBack;window.gmReset=gmReset;window.gmHome=gmHome;window.gmDepth=()=>(GMS.sys?1:0)+(GMS.camp?1:0);
 window.mesaRow=mesaRow;window.mesaTick=mesaTick;window.mesaRefresh=mesaRefresh;
-window.gmData={camps:()=>GM.camps,links:()=>LK,link:id=>LK[id]?cp(LK[id]):null,setLink:(id,lk)=>{LK[id]=lk;lkSave();roomSync();try{pushOne(id,true)}catch(e){}},dropLink:id=>{if(LK[id]){delete LK[id];lkSave();roomSync()}},replace:(camps,links)=>{if(Array.isArray(camps)){GM.camps=camps.filter(c=>c&&c.id&&c.code).map(c=>{c.host=DEV;c.hts=Date.now();c.pl=c.pl||{};c.notas=c.notas||[];c.ban=c.ban||[];campFix(c);return c});gmSaveNow()}
+window.gmData={camps:()=>GM.camps,links:()=>LK,link:id=>LK[id]?cp(LK[id]):null,setLink:(id,lk)=>{LK[id]=lk;lkSave();roomSync();try{pushOne(id,true)}catch(e){}},dropLink:id=>{if(LK[id]){delete LK[id];lkSave();roomSync()}},replace:(camps,links)=>{if(Array.isArray(camps)){const G=GM.gone||(GM.gone={}),t=Date.now();GM.camps.forEach(c=>{G[c.id]=t;delete CK[c.id]});GM.camps=camps.filter(c=>c&&c.id&&c.code).map(c=>{delete G[c.id];c.mt=t;c.host=DEV;c.hts=t;c.pl=c.pl||{};c.notas=c.notas||[];c.ban=c.ban||[];campFix(c);return c});gmSaveNow()}
  if(links&&typeof links==='object'){Object.keys(LK).forEach(k=>delete LK[k]);Object.assign(LK,links);lkSave()}roomSync()},
- merge:(camps,links)=>{let add=0;(camps||[]).forEach(c=>{if(!c||!c.id||!c.code)return;if(GM.camps.some(x=>x.id===c.id||FC.norm(x.code)===FC.norm(c.code)))return;c.pl=c.pl||{};c.notas=c.notas||[];c.ban=c.ban||[];campFix(c);c.host=DEV;c.hts=Date.now();GM.camps.push(c);add++});
+ merge:(camps,links)=>{let add=0;const ja=[],t=Date.now();(camps||[]).forEach(c=>{if(!c||!c.id||!c.code)return;
+   // já está aqui: junta as anotações e fica com a versão mais nova, sem mudar o aparelho que é o servidor
+   if(GM.camps.some(x=>x.id===c.id||FC.norm(x.code)===FC.norm(c.code))){ja.push(Object.assign({},c,{hts:0}));return}
+   if(GM.gone)delete GM.gone[c.id];delete CK[c.id];c.mt=t;c.pl=c.pl||{};c.notas=c.notas||[];c.ban=c.ban||[];campFix(c);c.host=DEV;c.hts=t;GM.camps.push(c);add++});
+  if(ja.length)window.gmMergeRemote(JSON.stringify({camps:ja}));
   if(links&&typeof links==='object')Object.keys(links).forEach(k=>{if(!LK[k]&&sheetBy(k))LK[k]=links[k]});gmSaveNow();lkSave();roomSync();return add},
  count:()=>GM.camps.length};
 window.GMX={GM,LK,RM,GMS,CBS,GMSEEN,DEV,isHost,camp,pushOne,roomFor,showSheet,summary,get RO(){return RO}};
@@ -15238,8 +15323,8 @@ function mdNext(){const r=MDQ.shift();if(!r){MDON=null;return}MDON=r;const url=U
   else if(a==='snd'){if(vd){vd.muted=false;vd.play().catch(()=>{});b.hidden=true}}
   else if(a==='zi'||a==='zo'){if(pdfv)pdfv.zoom(a==='zi'?1:-1)}
   else if(a==='r3d'){if(v3)v3.reset()}
-  else if(a==='save'){const l=document.createElement('a');l.href=url;l.download=r.nm||'arquivo';document.body.append(l);l.click();l.remove()}
-  else if(a==='open'){if(!/^(application\/pdf|text\/plain|image\/|video\/|audio\/)/i.test(r.blob.type||'')){const l=document.createElement('a');l.href=url;l.download=r.nm||'arquivo';document.body.append(l);l.click();l.remove();return}const w=window.open(url,'_blank');if(!w)toast('Toque em “Salvar no aparelho” para abrir o documento')}})}
+  else if(a==='save')fcSalva(r.nm||'arquivo',r.blob,r.blob.type).then(x=>fcSalvou(x));
+  else if(a==='open'){if(!/^(application\/pdf|text\/plain|image\/|video\/|audio\/)/i.test(r.blob.type||'')){fcSalva(r.nm||'arquivo',r.blob,r.blob.type).then(x=>fcSalvou(x));return}const w=window.open(url,'_blank');if(!w)toast('Toque em “Salvar no aparelho” para abrir o documento')}})}
 // ---- documentos: PDF desenhado na própria tela (PDF.js embutido, carregado só quando precisa) ----
 const mdIsPdf=r=>r.kind==='doc'&&(/pdf/i.test(r.ty||'')||/\.pdf$/i.test(r.nm||''));
 const mdIsTxt=r=>r.kind==='doc'&&(/^text\//i.test(r.ty||'')||/\.txt$/i.test(r.nm||''));
@@ -16464,12 +16549,15 @@ async function sStart(){
  const f=ids.map(id=>xClone(db.find(c=>c.id===id)));
  const lks={},lkIds=[];
  if(T.lk&&window.gmData)ids.forEach(id=>{const l=gmData.link(id);if(l){lks[id]=l;lkIds.push(id)}});
- const exp=Date.now()+TTL,pl={k:'xfer',v:1,f,lk:lks,exp,n:f.length};
+ // o que as fichas usam vai junto: o sistema da comunidade de cada uma e os homebrews dos sistemas delas
+ const exp=Date.now()+TTL,pl={k:'xfer',v:1,f,lk:lks,exp,n:f.length,cs:bkLst('fc_cs').filter(s=>f.some(c=>c.csid===s.id)),hb:bkLst('fc_hb').filter(h=>h.k!=='ficha'&&f.some(c=>(c.sis||'t20')===h.sis))},sem=pl.hb.length&&JSON.stringify(pl).length>3e6;
+ if(sem)pl.hb=[];
  if(JSON.stringify(pl).length>3e6){toast('Muita coisa para enviar de uma vez. Escolha menos fichas ou use o backup em arquivo.');return}
  const code=xGen();
  S={code:xNorm(code),ids,lk:lkIds,mv:!!T.mv,exp,room:null,n:0,t:Date.now(),acked:null};
  xStore({code:S.code,ids,lk:lkIds,mv:S.mv,exp,t:S.t});
  sListen();S.room.pubX('x/t',pl,true);
+ if(sem)toast('Os homebrews não couberam neste envio. Para levar eles também, use o backup em arquivo.');
  T.v='wait';xUp(true)}
 function sAck(o){
  if(!S||S.acked)return;
@@ -16507,7 +16595,7 @@ function rGot(o){
  if(Date.now()>(+o.exp||0)+10*60e3){T.v='exp';xUp(true);return}
  const f=(Array.isArray(o.f)?o.f:[]).filter(x=>x&&typeof x==='object'&&(x.atr||x.nome!==undefined));
  if(!f.length){T.v='nf';xUp(true);return}
- R.got={f,lk:o.lk&&typeof o.lk==='object'?o.lk:{}};
+ R.got={f,lk:o.lk&&typeof o.lk==='object'?o.lk:{},hb:bkIds(o.hb).filter(x=>x.sis&&x.k),cs:bkIds(o.cs)};
  R.sel=f.map(c=>{const ex=c.id&&db.find(x=>x.id===c.id);return !(ex&&JSON.stringify(ex)===JSON.stringify(c))});
  R.cf=f.map(()=>'rep');R.lkOn=true;
  T.v='pre';xUp(true)}
@@ -16515,7 +16603,7 @@ const rExists=(c)=>c.id?db.find(x=>x.id===c.id):null;
 function rImport(){
  if(!R||!R.got)return;const I=R.got;
  bkSnap(true,'antes de receber');
- let add=0,rep=0,lkN=0;const ids=[],lkT=[];
+ let add=0,rep=0,lkN=0;const ids=[],lkT=[],hb=bkJunta('fc_hb',I.hb),cs=bkJunta('fc_cs',I.cs);
  I.f.forEach((c0,i)=>{
   if(!R.sel[i])return;
   const oid=c0.id;let c=fix(xClone(c0));
@@ -16530,7 +16618,7 @@ function rImport(){
   if(carry&&window.gmData){gmData.setLink(c.id,Object.assign({},I.lk[oid],{t:Date.now()}));lkT.push(oid);lkN++}});
  save();cur=null;try{if(typeof clc!=='undefined')clc=null}catch(e){}
  try{R.room.pubX('x/a',{k:'ack',ids,lk:lkT,n:ids.length},true);R.room.clearSub('x/t')}catch(e){}
- R.res={add,rep,lk:lkN};
+ R.res={add,rep,lk:lkN,hb,cs};
  const rm=R.room;clearTimeout(R.to);clearTimeout(R.t2);setTimeout(()=>{try{rm.close()}catch(e){}},6000);R.room=null;
  T.v='okr';xUp(true)}
 // ---------- tela ----------
@@ -16586,11 +16674,12 @@ function xHtml(){
    let st=!ex?`<span class='trt new'>nova</span>`:same?`<span class='trt'>igual à que você já tem</span>`:`<span class='trt dif'>já existe aqui, com diferenças</span>`;
    let ch=ex&&!same&&R.sel[i]?`<div class='trq'>${xBtn('cf:'+i+':rep','Substituir a daqui','trch'+(R.cf[i]==='rep'?' on':''))}${xBtn('cf:'+i+':both','Manter as duas','trch'+(R.cf[i]==='both'?' on':''))}</div>`:'';
    return `<div class='trr${R.sel[i]?'':' off'}'><label class='trl'><input type='checkbox' data-tr='rs:${i}'${R.sel[i]?' checked':''}><div><b>${esc(c.nome)||'Sem nome'}</b><div class='mut'>${esc(xSys(c))} · ${esc(xInfo(c))}</div><div>${st}${l?` <span class='trt'>campanha ${esc(l.cn||'(mesa)')}</span>`:''}</div></div></label>${ch}</div>`}).join('');
+  if(I.hb.length||I.cs.length)h+=`<div class='mut' style='margin:6px 0'>Junto ${I.hb.length+I.cs.length>1?'vêm':'vem'} ${esc(bkE(bkTudo({h:I.hb.length,s:I.cs.length})))}, para as fichas funcionarem igual.</div>`;
   if(anyLk)h+=`<label class='trr'><input type='checkbox' data-tr='rlk'${R.lkOn?' checked':''}><div><b>Voltar para a campanha</b><div class='mut'>A ficha entra na mesa de novo por este aparelho, com o mesmo nome de jogador.</div></div></label>`;
   h+=`<div class='bkbt'>${n?xBtn('imp','Trazer '+n+' ficha'+(n>1?'s':''),'go'):`<button type='button' class='go' disabled>Trazer fichas</button><div class='mut' style='margin-top:-2px'>Marque pelo menos uma ficha.</div>`}${xBtn('menu','Cancelar')}</div>`}
  else if(v==='okr'){
   const r=(R&&R.res)||{add:0,rep:0,lk:0};
-  h+=`<div class='bkc'><b>Pronto! Fichas trazidas para este aparelho.</b><div class='mut'>${[r.add?r.add+' adicionada'+(r.add>1?'s':''):'',r.rep?r.rep+' substituída'+(r.rep>1?'s':''):'',r.lk?r.lk+' de volta à campanha':''].filter(Boolean).join(' · ')||'Nada novo'}</div></div><div class='bkbt'>${xBtn('x','Ver minhas fichas','go')}</div>`}
+  h+=`<div class='bkc'><b>Pronto! Fichas trazidas para este aparelho.</b><div class='mut'>${[r.add?r.add+' adicionada'+(r.add>1?'s':''):'',r.rep?r.rep+' substituída'+(r.rep>1?'s':''):'',r.lk?r.lk+' de volta à campanha':'',r.hb?bkPl(r.hb,'homebrew'):'',r.cs?bkPl(r.cs,'sistema da comunidade','sistemas da comunidade'):''].filter(Boolean).join(' · ')||'Nada novo'}</div></div><div class='bkbt'>${xBtn('x','Ver minhas fichas','go')}</div>`}
  else h+=`<div class='bkbt'>${xBtn('menu','Voltar')}</div>`;
  return h+`</div></div>`}
 function xRender(){const m=document.getElementById('trw');if(!m)return;const b=document.getElementById('trb'),sc=b?b.scrollTop:0;

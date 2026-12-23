@@ -8283,23 +8283,23 @@ const tagSig=()=>{try{const d=DEMO();return d?'d':window.fcApoio?fcApoio.list().
 const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return c==='local'?'O chat funciona no site do app, com internet.':/permission/i.test(c)?'O servidor ainda não liberou o chat. Se você é o dono do app, cole as regras novas no Firebase.':/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu para carregar agora. Tente de novo.'};
 
 // ---------- censura de palavrões (chat público) ----------
-// Compara cada palavra já sem acento, em minúsculas, com números trocados por letras (p0rr4 → porra)
-// e letras repetidas juntadas (porraaaa → pora). Só palavras inteiras: "computador" e "cuidado" passam.
-const BAD_W='porra pqp caralho caralhos krl krlh crl carai caraio cacete merda merdas mrd bosta bostas foda fodas foder fodase fodasse fodeu fodido fodida fudido fudida fuder fude fds vsf vtnc tnc tmnc puta putas puto putos putaria putinha pt fdp filhadaputa filhodaputa vadia vadias vagabunda vagabundas vagabundo viado viados viadinho veado bicha traveco buceta bucetas boceta xoxota xota xereca xana piroca pirocas pica picas pau rola cu cus cuzao cuzinho arrombado arrombada arrombados babaca babacas otario otaria otarios corno cornos chifrudo punheta punheteiro siririca bronha retardado retardada mongoloide desgracado desgracada escroto escrota piranha piranhas rapariga quenga prr porr fuck fucking fucker motherfucker shit bullshit bitch bitches asshole dick dicks cock cunt pussy whore slut bastard nigger nigga faggot fag retard'.split(' ');
-const BAD_R=['caralh','fodend','fudend','arrombad','putari','punhet','buceti','vagabund','filhadaput','filhodaput','fuck','motherf'];
+// Compara cada palavra inteira já sem acento, em minúsculas, com números trocados por letras (p0rr4 → porra) e aceitando letras
+// repetidas (porraaaa). Uma letra que é dobrada no palavrão tem de vir dobrada também: "porr" é censurado, "por" não.
+const BAD_W='porra porr pqp caralho caralhos krl krlh crl carai caraio merda merdas mrd bosta bostas foda fodas foder fodase fodasse fodeu fodido fodida fudido fudida fuder fude vsf vtnc tnc tmnc puta putas puto putos putaria putinha fdp filhadaputa filhodaputa vadia vadias vagabunda vagabundas vagabundo viado viados viadinho traveco buceta bucetas boceta xoxota xota xereca xana piroca pirocas cu cuzao cuzinho babaca babacas otario otaria otarios chifrudo punheta punheteiro siririca bronha retardado retardada mongoloide desgracado desgracada escroto escrota quenga fuck fucking fucker motherfucker shit bullshit bitch bitches asshole dick dicks cock cunt pussy whore slut bastard nigger nigga faggot fag retard'.split(' ');
+const BAD_R=['caralh','fodend','fudend','putari','punhet','buceti','vagabund','filhadaput','filhodaput','fuck','motherf'];
 const LEET={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i'};
-// "pau", "rola" e "pica" têm sentido comum no RPG (rola o dado, pau de madeira): só censura em expressões claras
-const SOFT={pau:1,rola:1,pica:1,picas:1,pt:1,cus:1,veado:1,bicha:1};
 const nrm=w=>String(w).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[013457@$!]/g,c=>LEET[c]).replace(/[^a-z]/g,'');
-const squash=w=>w.replace(/(.)\1+/g,'$1');
-const BADS=new Set(BAD_W.filter(w=>!SOFT[w]).map(squash));
-const BADR=BAD_R.map(squash);
-const isBad=w=>{const n=nrm(w);if(n.length<2||/^\d+$/.test(w))return false;const s=squash(n);
- if(BADS.has(s)||BADS.has(n))return true;if(s.endsWith('s')&&BADS.has(s.slice(0,-1)))return true;return BADR.some(r=>s.startsWith(r))};
-const SOFTX=[/\b(chupa|chupar|mama|mamar|toma|tomar|enfia|enfiar|vai)\s+(no|na|o|a|meu|minha|seu|sua)?\s*(pau|rola|pica|cu)\b/gi,/\bpau\s+no\s+(seu|teu)\s+cu\b/gi,/\b(seu|sua|teu|tua)\s+(veado|bicha)\b/gi];
-function censor(t){let s=String(t||'');
- s=s.replace(/[\p{L}\p{N}@$!]+/gu,w=>isBad(w)?w.charAt(0)+'*'.repeat(Math.max(2,w.length-1)):w);
- SOFTX.forEach(r=>{s=s.replace(r,m=>m.replace(/[\p{L}]+$/u,w=>w.charAt(0)+'*'.repeat(Math.max(2,w.length-1))))});
+const badRx=w=>w.replace(/(.)\1*/g,(m,c)=>m.length>1?c+'{'+m.length+',}':c+'+');
+const BADX=new RegExp('^(?:(?:'+BAD_W.map(badRx).join('|')+')s*$|'+BAD_R.map(badRx).join('|')+')');
+// palavras com sentido comum (rola o dado, pau de madeira, porta arrombada, corno de guerra, piranha do rio): só em expressões claras de xingamento
+const SOFTX=[/\b(chupa|chupar|mama|mamar|toma|tomar|enfia|enfiar|vai)\s+(no|na|o|a|meu|minha|seu|sua)?\s*(pau|rola|pica|cu)\b/gi,/\bpau\s+no\s+(seu|teu)\s+cu\b/gi,
+ /\b(seu|sua|teu|tua|filh[oa]s?\s+d[ea])\s+(veado|bicha|corno|corna|piranha|rapariga)s?\b/gi,/\b(seu|sua|teu|tua|esse|essa|que|vai|bando\s+de|cambada\s+de)\s+arrombad[oa]s?\b/gi,/\bcorno(?=\s+manso\b)/gi,/\b(pra|vai\s+pro|que|do)\s+cacete\b/gi];
+// sentido comum que o contexto deixa claro: "efeito retardado", "Moby Dick"
+const isBad=(w,antes)=>{const n=nrm(w);if(n.length<2||/^\d+$/.test(w)||!BADX.test(n))return false;
+ return !(/^retardad/.test(n)&&/(efeito|a[cç][aã]o|explos[aãoõ]+(?:es)?|detona[cç][aã]o|dano|veneno|ativa[cç][aã]o|magia|bola de fogo)\s+$/i.test(antes||'')||w==='Dick')};
+function censor(t){let s=String(t||'');const tapa=w=>w.charAt(0)+'*'.repeat(Math.max(2,w.length-1));
+ s=s.replace(/[\p{L}\p{N}@$!]+/gu,(w,i,o)=>isBad(w,o.slice(Math.max(0,i-24),i))?tapa(w):w);
+ SOFTX.forEach(r=>{s=s.replace(r,m=>m.replace(/[\p{L}]+$/u,tapa))});
  return s}
 window.fcCensor=censor;
 
@@ -8797,6 +8797,8 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const H24=864e5,MAXN=8,MAXOWN=3;
 const SN={t20:['Tormenta20','T20','img/img_t20.webp'],dnd:['D&D 5e','D&D','img/img_dnd.webp'],ij:['Império de Jade','IJ','img/img_ij.webp'],fu:['Fabula Ultima','FU','img/img_fu.webp'],rn:['Runarcana','RN','img/img_rn.webp'],vm:['Vampiro: A Máscara','VAM','img/img_vm.webp'],op:['Ordem Paranormal','OP','img/img_op.webp'],fm:['Feiticeiros & Maldições','F&M','img/img_fm.webp'],rup:['A Ruptura','RUP','img/img_rup.webp'],cl:['Clarissima Luceat','CL','img/img_cl.webp'],opr:['OP RPG','OPR',''],out:['Outro sistema','RPG','']};
 const SORD=['t20','dnd','ij','fu','rn','vm','op','fm','rup','cl','opr','out'];
+// só os sistemas que aparecem nesta versão do site (e o do anúncio que está sendo editado)
+const sOn=(ja='')=>{let L=null;try{L=SYSTEMS.map(s=>s.id)}catch(e){}return SORD.filter(k=>k==='out'||k===ja||!L||L.includes(k))};
 const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const FQ={s:'Sessões semanais',q:'Sessões quinzenais',m:'Sessões mensais',u:'Sessão única (one-shot)'};
 const IC={cal:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -8846,14 +8848,16 @@ function drop(id){['all','mine'].forEach(t=>{if(MS.data[t])MS.data[t]=MS.data[t]
 async function upd(m,v){const a=await api();await a.mesaUpd(m.id,Object.assign(v,{u:'$ts'}));const n=Object.assign({},m,v,{u:Date.now()});if(v.ft==='$ts')n.ft=Date.now();keep(n);return n}
 async function expire(m){const C2=new Set(m.cf||[]);const j=(m.j||[]).filter(x=>C2.has(x)),ms=C2.has(m.ms)?m.ms:'',mm=membros(ms,j);
  const a=await api();if(!mm.length){await a.mesaDel(m.id);drop(m.id);return null}
- const v={j,ms,m:mm,st:'ab',ft:null};if(!C2.has(m.dn))v.dn=mm[0];if(m.ms&&!C2.has(m.ms)){v.n='';v.d=''}return upd(m,v)}
+ const v={j,ms,m:mm,st:'ab',ft:null};if(!C2.has(m.dn))v.dn=mm[0];if(m.ms&&!C2.has(m.ms)){v.n='';v.d=''}const n=await upd(m,v);await grpSai(m.id,mm);return n}
 async function join(m,asGm,nd){const u=me();if(!u)return;
  const j=asGm?(m.j||[]):(m.j||[]).concat(u.uid),ms=asGm?u.uid:m.ms,mm=membros(ms,j),cheia=!!ms&&j.length>=m.vg;
  const v=asGm?{ms,m:mm,st:cheia?'cf':'ab',ft:cheia?'$ts':null,n:nd?nd.n:m.n,d:nd?nd.d:m.d}:{j,m:mm,st:cheia?'cf':'ab',ft:cheia?'$ts':null};
  const n=await upd(m,v);if(window.fcChatKey)fcChatKey();return n}
 async function leave(m){const u=me();const j=(m.j||[]).filter(x=>x!==u.uid),ms=m.ms===u.uid?'':m.ms,mm=membros(ms,j);const a=await api();
  if(!mm.length){await a.mesaDel(m.id);drop(m.id);return null}
- const v={j,ms,m:mm,cf:(m.cf||[]).filter(x=>x!==u.uid),st:'ab',ft:null};if(m.dn===u.uid)v.dn=mm[0];if(m.ms===u.uid){v.n='';v.d=''}return upd(m,v)}
+ const v={j,ms,m:mm,cf:(m.cf||[]).filter(x=>x!==u.uid),st:'ab',ft:null};if(m.dn===u.uid)v.dn=mm[0];if(m.ms===u.uid){v.n='';v.d=''}const n=await upd(m,v);await grpSai(m.id,mm);return n}
+// quem saiu da mesa sai também do grupo dela no chat (mm: quem ficou)
+async function grpSai(id,mm){try{const a=await api();if(!a.grpTira)return;const g=await a.grpGet(id);if(!g||!Array.isArray(g.u))return;const u=g.u.filter(x=>mm.includes(x));if(u.length&&u.length<g.u.length)await a.grpTira(id,u)}catch(e){}}
 async function confirm(m){const u=me();const cf=(m.cf||[]).concat(u.uid);const all=new Set(m.m||[]);const ok=cf.length===all.size&&cf.every(x=>all.has(x));
  const n=await upd(m,{cf,st:ok?'ok':'cf'});if(window.fcChatKey)await fcChatKey();if(ok)await grp(n);return n}
 // grupo no chat: nasce (ou é atualizado) quando a mesa está com todos confirmados
@@ -8861,7 +8865,10 @@ async function grp(m){const u=me();if(!m||m.st!=='ok'||!isIn(m,u&&u.uid))return;
  const g=await a.grpGet(m.id),nm=title(m).slice(0,80),same=g&&!g.nope&&Array.isArray(g.u)&&g.u.length===m.m.length&&m.m.every(x=>g.u.includes(x));
  if(same&&g.n===nm)return;try{await a.grpPut(m.id,m.m,nm,u.uid)}catch(e){}}
 // ---------- telas ----------
-window.mesaHome=()=>{MS.v='list';MS.id=null;MS.cur=null;MS.f=null;render();load(MS.tab,true)};
+async function nova(){if(!await gate()||!onMesa())return;MS.f=blank();MS.f.a18=has18();MS.f0=JSON.stringify(MS.f);MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1)}
+window.mesaHome=()=>{MS.v='list';MS.id=null;MS.cur=null;MS.f=null;render();load(MS.tab,true);if(MS.vaiNova){MS.vaiNova=0;if(me())setTimeout(nova,320)}};
+// atalho "Criar mesa" da tela inicial
+window.mesaNova=()=>{MS.vaiNova=1;openSys('mesa')};
 window.mesaOpen=id=>{const go=()=>{MS.v='det';MS.id=id;MS.cur=null;render();watch(id)};if(typeof SYS!=='undefined'&&SYS==='mesa'){trans(go,1);return}
  if(typeof openSys!=='function')return;MS.pendOpen=id;openSys('mesa')};
 (window.FC_NIV=window.FC_NIV||{}).mesa=()=>MS.v==='list'?0:MS.v==='form'&&MS.f&&MS.f.id?2:1;
@@ -8912,7 +8919,7 @@ function listH(){const u=me();
   <p class="mut hbem">Para ver e entrar nas mesas, entre com a sua conta. As mesas são só para maiores de 18 anos.</p></div>`;
  return `<div class="hbw">${bannerH()}<div class="hbintro msintro"><b>Mesas gratuitas</b><p>Ache gente para jogar. Entre numa mesa aberta ou crie um anúncio como jogador ou mestre. Quando a mesa enche, todos têm 24 horas para confirmar.</p><button type="button" class="btn r hbnew" data-msu="new">+ Criar anúncio</button></div>
  <div class="cmtabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" data-msu="tab" data-v="${k}" aria-selected="${MS.tab===k}">${l}</button>`).join('')}</div>
- ${MS.tab==='den'?'':'<div class="msflt">'+chips('fs',[['','Todos os sistemas']].concat(SORD.map(k=>[k,SN[k][0]])),MS.fs)+chips('fk',[['','Tudo'],['gm','Precisa de mestre'],['pl','Precisa de jogador']],MS.fk)+'</div>'}
+ ${MS.tab==='den'?'':'<div class="msflt">'+chips('fs',[['','Todos os sistemas']].concat(sOn(MS.fs).map(k=>[k,SN[k][0]])),MS.fs)+chips('fk',[['','Tudo'],['gm','Precisa de mestre'],['pl','Precisa de jogador']],MS.fk)+'</div>'}
  <div id="msl">${itemsH()}</div></div>`}
 // ---------- detalhe ----------
 let UNW=null;const unwatch=()=>{if(UNW){try{UNW()}catch(e){}UNW=null}};
@@ -8954,7 +8961,7 @@ function detH(){const m=MS.cur,u=me(),uid=u&&u.uid;
 const blank=()=>({cr:'jog',sis:'t20',so:'',dias:[6],hi:'20:00',hf:'23:00',fq:'s',on:'Discord',vg:4,n:'',d:'',ob:'',a18:false});
 function formH(){const f=MS.f,ed=!!f.id,gm=ed?f.gm:f.cr==='mes';
  return `<div class="hbw msform">${ed?'':`<section class="box hbsec"><span class="lb ct">Você vai ser</span>${chips('fcr',[['jog','Jogador'],['mes','Mestre']],f.cr)}<p class="mut hbsub">${f.cr==='mes'?'Você narra a mesa e procura jogadores.':'Você procura um mestre e outros jogadores. Quando um mestre entrar, ele dá o nome à campanha.'}</p></section>`}
- <section class="box hbsec"><span class="lb ct">Sistema</span>${chips('fsis',SORD.map(k=>[k,SN[k][0]]),f.sis)}${f.sis==='out'?`<input id="mfso" class="msin" maxlength="40" placeholder="Qual sistema? Ex.: Pathfinder 2e" value="${E(f.so)}">`:''}</section>
+ <section class="box hbsec"><span class="lb ct">Sistema</span>${chips('fsis',sOn(ed?f.sis:'').map(k=>[k,SN[k][0]]),f.sis)}${f.sis==='out'?`<input id="mfso" class="msin" maxlength="40" placeholder="Qual sistema? Ex.: Pathfinder 2e" value="${E(f.so)}">`:''}</section>
  <section class="box hbsec"><span class="lb ct">Dias e horário disponíveis</span>${chips('fdia',[1,2,3,4,5,6,0].map(i=>[String(i),DIAS[i]]),f.dias.map(String),1)}
   <div class="mshr"><label>Começa<input id="mfhi" type="time" value="${E(f.hi)}"></label><label>Termina<input id="mfhf" type="time" value="${E(f.hf)}"></label></div>
   ${chips('ffq',[['s','Semanal'],['q','Quinzenal'],['m','Mensal'],['u','Sessão única']],f.fq)}</section>
@@ -9007,7 +9014,7 @@ document.addEventListener('click',async e=>{if(!onMesa())return;const b=e.target
  if(a==='fs'||a==='fk'){MS[a]=MS[a]===b.dataset.v?'':b.dataset.v;if(a==='fs'&&!b.dataset.v)MS.fs='';render();return}
  if(a==='retry'){load(MS.tab,true);return}
  if(a==='open'){mesaOpen(b.dataset.id);return}
- if(a==='new'){if(!await gate())return;MS.f=blank();MS.f.a18=has18();MS.f0=JSON.stringify(MS.f);MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1);return}
+ if(a==='new'){nova();return}
  if(a==='edit'&&m){MS.f={id:m.id,gm:m.ms===(me()||{}).uid,sis:m.sis,so:m.so||'',dias:(m.dias||[]).slice(),hi:m.hi,hf:m.hf,fq:m.fq,on:m.on||'',vg:m.vg,n:m.n||'',d:m.d||'',ob:m.ob||''};MS.f0=JSON.stringify(MS.f);unwatch();MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1);return}
  if(MS.v==='form'&&MS.f){const f=MS.f;readForm();
   if(a==='fcr'){f.cr=b.dataset.v;render();return}if(a==='fsis'){f.sis=b.dataset.v;render();return}if(a==='ffq'){f.fq=b.dataset.v;render();return}
@@ -11731,6 +11738,7 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   grpList:(uid,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'grp'),F.where('u','array-contains',uid)),s=>cb(s.docs.map(d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0})})),ecb),
   grpGet:async id=>{try{const d=await F.getDoc(F.doc(db_,'grp',id));return d.exists()?d.data():null}catch(e){return {nope:1}}},
   grpPut:(id,u,n,me)=>F.setDoc(F.doc(db_,'grp',id),{u,n,t:F.serverTimestamp(),lu:me}),
+  grpTira:(id,u)=>F.updateDoc(F.doc(db_,'grp',id),{u}),
   grpWatch:(id,n,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'grp',id,'m'),F.orderBy('t','desc'),F.limit(n)),s=>cb(s.docs.map(d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id,p:d.metadata.hasPendingWrites},v,{t:v.t&&v.t.toMillis?v.t.toMillis():Date.now(),ts:v.t})})),ecb),
   grpOlder:async(id,ts,n)=>{const s=await F.getDocs(F.query(F.collection(db_,'grp',id,'m'),F.orderBy('t','desc'),F.startAfter(ts),F.limit(n)));return s.docs.map(d=>{const v=d.data();return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0,ts:v.t})})},
   grpSend:async(id,f,env,mid)=>{const b=F.writeBatch(db_);b.set(mid?F.doc(db_,'grp',id,'m',mid):F.doc(F.collection(db_,'grp',id,'m')),Object.assign({f,t:F.serverTimestamp()},env));b.update(F.doc(db_,'grp',id),{t:F.serverTimestamp(),lu:f});await b.commit()},

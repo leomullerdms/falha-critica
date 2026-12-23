@@ -120,7 +120,7 @@ function quickH(){const hasS=id=>SYS().some(x=>x.id===id);
  const q=[['nova','Nova ficha',IC.fplus],['camp','Criar campanha',IC.crown],hasS('mesa')&&['mesa','Criar mesa',IC.users],hasS('hb')&&['hb','Explorar biblioteca',IC.book],!hasS('hb')&&hasS('com')&&['com','Explorar a Comunidade',IC.book]].filter(Boolean);
  return `<div class="fx-ch fx-chs">${IC.bolt}<b>Acesso rápido</b></div>${q.map(([k,l,i])=>`<button type="button" class="fx-qi" data-fxq="${k}"><i aria-hidden="true">${i}</i><span>${l}</span><em aria-hidden="true">${IC.r}</em></button>`).join('')}`}
 function quickGo(e){const k=e.target.closest('[data-fxq]');if(!k)return;const v=k.dataset.fxq;
- if(v==='nova')novaFicha();else if(v==='camp')novaCamp();else G('openSys')&&G('openSys')(v)}
+ if(v==='nova')novaFicha();else if(v==='camp')novaCamp();else if(v==='mesa'&&window.mesaNova)window.mesaNova();else G('openSys')&&G('openSys')(v)}
 function quickCel(){const w=D.createElement('section');w.className='fx-quick fx-quickm';w.innerHTML=quickH();w.addEventListener('click',quickGo);return w}
 // "Nova ficha" pergunta: ficha do zero ou com assistência (a janela do criador de fichas)
 function novaFicha(){if(window.fcCriador)window.fcCriador();else scrollSys()}

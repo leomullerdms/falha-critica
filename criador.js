@@ -483,7 +483,7 @@ const sinal=v=>(v>0?'+':'')+v;
 const IJA={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma',hon:'Honra'};
 const ijCls=c=>{try{return IJDBG.D.cls.find(k=>k.id===c.cls[0].id)||null}catch(e){return null}};
 const IJ=MOD({id:'ij',titulo:'Império de Jade',x:'jx',k:'jk',load:'ijLoad',dbg:'IJDBG',
- depoisTxt:'Depois de criar, escolha o equipamento e a armadura na ficha (abas Combate e Personagem).',
+ depoisTxt:'Depois de criar, escolha armas e armadura na ficha (aba Combate) e o equipamento na aba Itens.',
  passos:[
  {id:'con',n:'Conceito',t:'Quem é o seu herói?',d:'Comece pelo nome e pela família ou clã. Em Tamu-ra, o nome da família diz muito sobre a honra de alguém.',
   corpo:(c,H)=>conceito(c,H,H.ph({f:'fam'})),feito:c=>!!String(c.nome||'').trim()},
@@ -500,8 +500,8 @@ const IJ=MOD({id:'ij',titulo:'Império de Jade',x:'jx',k:'jk',load:'ijLoad',dbg:
  {id:'per',n:'Perícias',t:'Escolha as perícias',d:'Marque T (treinado) nas perícias do personagem. O número vem da classe, mais o modificador de Inteligência, mais 2 se for humano.',falta:'as perícias',
   corpo:(c,H)=>{const R=H.calc()||{};return H.hint('Perícias treinadas: <b>'+(R.trN||0)+' de '+(R.trMax||0)+'</b>.'+((R.trN||0)>(R.trMax||0)?' Você marcou mais do que pode.':''),(R.trN||0)>(R.trMax||0))+H.ph({tab:'per',box:/^Perícias/})},
   feito:(c,H)=>{const R=H.calc()||{};return R.trMax>0&&R.trN===R.trMax}},
- {id:'tal',n:'Talentos e jutsus',t:'Talentos e jutsus',d:'Escolha os talentos do 1º nível. Shinkan e Shugenja aprendem jutsus básicos de Sabedoria iguais ao modificador; Wu-jen aprende 4 de Inteligência.',opc:1,
-  corpo:(c,H)=>{const K=ijCls(c);return H.ph({tab:'tal',box:/^Seus talentos/})+(K&&/shinkan|shugenja|wujen/.test(K.id)?H.sec('Jutsus')+H.ph({tab:'jut',box:/^(Chacras|Seus jutsus)/}):'')}},
+ {id:'tal',n:'Talentos e jutsus',t:'Talentos e jutsus',d:'Os talentos que a classe e a raça dão já estão na lista. Adicione os que você escolhe no 1º nível. Shinkan e Shugenja aprendem jutsus básicos de Sabedoria iguais ao modificador; Wu-jen aprende 4 de Inteligência.',opc:1,
+  corpo:(c,H)=>{const K=ijCls(c);return H.ph({tab:'cls',box:/^Seus talentos/})+(K&&/shinkan|shugenja|wujen/.test(K.id)?H.sec('Jutsus')+H.ph({tab:'jut',box:/^(Chacras|Seus jutsus)/}):'')}},
  REVP],
  resumo:(c,H)=>{const R=H.calc()||{},K=ijCls(c),r=(H.data().rac||[]).find(x=>x.id===c.raca);
   return [['Personagem',c.nome||'Sem nome',[r&&r.n,K&&K.n+' '+(R.nv||1)].filter(Boolean).join(' · ')],['Vida e magia',(R.pvMax||'—')+' PV · '+(R.pmMax||0)+' PM','Classe de Armadura '+(R.ca!=null?R.ca:'—')],

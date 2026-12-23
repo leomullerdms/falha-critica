@@ -2224,7 +2224,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'b995ee8aca',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'28d2af0350',ij:'4832b74dbb',op:'25da094ac8',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'b995ee8aca',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'28d2af0350',ij:'76479d845c',op:'25da094ac8',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -13395,7 +13395,7 @@ const DND_Z='';window.DND_V='8062cb66ba';
 // D&D 5e (regras de 2014): SRD 5.1, da Wizards of the Coast, licença CC-BY-4.0, recriado em português. Lido sob demanda por dnd.js.
 const DND14_Z='';window.DND14_V='f4fc6d03fd';
 // (parte "D&D 5e" em m/dnd.js, baixada só quando usada)
-const IJ_Z='';window.IJ_V='baa3d7393a';
+const IJ_Z='';window.IJ_V='6fc15b8a9d';
 // (parte "Império de Jade" em m/ij.js, baixada só quando usada)
 const FU_Z='';window.FU_V='e549d112a9';
 // (parte "Fabula Ultima" em m/fu.js, baixada só quando usada)
@@ -15954,6 +15954,87 @@ function efAddOpen(){Object.assign(EFD,{n:'',m:'c',r:3,c:1});
   efAddSync()},t=>{if(t.id==='efn'){EFD.n=t.value;efAddSync()}});
  efAddSync()}
 // ===== EFEITOS POR TURNO (fim) =====
+// ===== EFEITOS NOS OUTROS SISTEMAS (início) =====
+// A lista "Efeitos em andamento" para as fichas das partes de m/. Cada sistema se registra com FCEF.reg('ij',{...}) e mostra
+// FCEF.html(c) na aba de combate; ao usar um poder, chama FCEF.add(c,{...}). A conta da ficha lê com FCEF.sum(c,chave).
+// Efeito em c.ef: {id,n,a:'pw' poder|'mg' magia|'man' da pessoa, r? rodadas, s? sustentado, c? custo por turno, q? aguardando decisão,
+// du? texto da duração, x? texto, w? id da arma, tp? PV temporários, fx?:{chave:valor}, dx?:[dados,tipo,alcance], mn?:{l,k,v} botão que
+// tira v da chave k}.
+// Registro: cur() ficha aberta, draw() redesenha, keys [[chave,nome,texto]], pm nome do custo, av(c) quanto tem, pay(c,n,motivo) gasta,
+// uni:1 = magias não acumulam na mesma chave (vale a maior), turn(c) o que mais acontece no começo da vez (devolve um texto),
+// gone(c,efeito) o que se desfaz quando um efeito acaba (ex.: PV temporários).
+window.FCEF=(()=>{
+const AD={},arr=efArr,ad=c=>AD[c&&c.sis]||null;
+const cur=()=>{try{const a=AD[SYS],c=a&&!efRO()&&a.cur();return c&&c.sis===SYS?c:null}catch(e){return null}};
+const draw=c=>{try{const a=ad(c);if(a&&a.cur()===c)a.draw()}catch(e){}};
+const sgn=v=>(v>0?'+':'−')+Math.abs(v);
+const sum=(c,k,f)=>{const u=(ad(c)||{}).uni;let s=0,mx=0,mn=0;arr(c).forEach(x=>{const v=x.fx?+x.fx[k]||0:0;if(!v||(f&&!f(x)))return;if(u&&x.a==='mg'){mx=Math.max(mx,v);mn=Math.min(mn,v)}else s+=v});return s+mx+mn};
+// tira da lista os efeitos escolhidos por f
+const rm=(c,f)=>{const L=arr(c),G=L.filter(f),a=ad(c);if(!G.length)return 0;c.ef=L.filter(x=>!G.includes(x));if(a&&a.gone)G.forEach(x=>{try{a.gone(c,x)}catch(e){}});return G.length};
+const tx=(c,x)=>{const a=ad(c),L=[];if(x.fx&&a)Object.keys(x.fx).forEach(k=>{const v=+x.fx[k],d=a.keys.concat(a.hid||[]).find(z=>z[0]===k);if(v)L.push(sgn(v)+' '+(d?d[2]||d[1]:k))});if(x.dx)L.push('+'+x.dx[0]+(x.dx[1]?' de '+x.dx[1]:'')+' no dano');if(x.tp)L.push(x.tp+' PV temporários');if(x.x)L.push(x.x);return L.join(' · ')};
+const pmN=c=>(ad(c)||{}).pm||'PM';
+const meta=(c,x)=>x.s?'Sustentado · '+(x.c>0?x.c+' '+pmN(c)+' por turno':'sem custo'):x.r!=null?x.r+(x.r===1?' rodada restante':' rodadas restantes'):x.du||'Até o fim da cena';
+function add(c,o){if(!c||!ad(c)||!o||!o.n)return null;const L=efSet(c);let x=L.find(y=>y.n===o.n&&(y.a||'')===(o.a||'')&&(y.w||'')===(o.w||''));
+ if(x){const id=x.id,a=ad(c);if(a.gone)try{a.gone(c,x)}catch(e){}Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,o,{id})}else{x=Object.assign({id:efUid()},o);L.push(x)}save();return x}
+function turn(c,key){const a=ad(c);if(!c||!a)return false;if(key!=null){if(c.efk===key)return false;c.efk=key}
+ const end=[],ask=[],msg=[];try{const t=a.turn&&a.turn(c);if(t)msg.push(...[].concat(t))}catch(e){}
+ efSet(c).forEach(x=>{if(x.r!=null){x.r-=1;if(x.r<=0){end.push(x.n);return}}if(x.s){x.q=1;ask.push(x.id)}});rm(c,x=>x.r!=null&&x.r<=0);
+ c.efp=end.length||ask.length||msg.length?{end,ask,msg}:null;save();return true}
+function prompt(c){const p=c.efp||{},pm=pmN(c),bt=(l,k,g,d)=>`<button type="button"${g?' class="go"':''} data-efp="${k}"${d?' disabled':''}>${l}</button>`;
+ if(p.fim){const L=arr(c).filter(x=>x.s||x.r!=null);return `<div class="bkc"><b>O combate acabou</b><div class="mut">O mestre encerrou o combate ou parou de mostrá-lo. ${L.length?'Estes efeitos eram contados por turno: '+L.map(x=>esc(x.n)).join(', ')+'. Quer encerrá-los?':''}</div><div class="bkbt">${bt('Encerrar esses efeitos','fimok',1)}${bt('Manter na lista','x')}</div></div>`}
+ const end=p.end||[],ask=arr(c).filter(x=>x.q&&(p.ask||[]).includes(x.id));let h=(p.msg||[]).map(t=>`<div class="bkc"><div>${esc(t)}</div></div>`).join('');
+ if(end.length)h+=`<div class="bkc"><b>Acabou</b><div class="mut">${end.map(esc).join(', ')} ${end.length>1?'terminaram':'terminou'} (duração esgotada).</div></div>`;
+ if(ask.length){const av=ad(c).av(c);h+=`<div class="mut" style="margin:2px 2px 8px">Você tem ${av} ${pm}.</div>`+ask.map(x=>{const lack=x.c>av;
+   return `<div class="bkc"><b>${esc(x.n)}</b><div class="mut">Continuar sustentando? ${x.c>0?'Custa '+x.c+' '+pm+' neste turno.':'Sem custo.'}</div>${lack?`<div class="mut" style="color:var(--redd)">${pm} insuficiente para continuar.</div>`:''}<div class="bkbt">${bt('Continuar'+(x.c>0?' (−'+x.c+'\u00a0'+pm+')':''),'keep:'+x.id,1,lack)}${bt('Encerrar','drop:'+x.id)}</div></div>`}).join('')+`<div class="mut" style="margin:6px 2px 0">Se fechar sem escolher, o efeito fica na lista marcado como “decidir”.</div>`}
+ else h+=`<div class="bkbt">${bt('Ok','x',1)}</div>`;
+ return h}
+function show(){let c=cur();if(!c||!c.efp)return;
+ efWin(c.efp.fim?'Combate encerrado':'Início do seu turno',prompt(c),a=>{c=cur();if(!c||!c.efp){efClose();return}const L=efSet(c),p=c.efp;
+  if(a==='x'){c.efp=null;save();efClose();draw(c);return}
+  if(a==='fimok'){rm(c,x=>x.s||x.r!=null);c.efp=null;save();efClose();draw(c);toast('Efeitos do combate encerrados');return}
+  const[k,id]=a.split(':'),x=L.find(y=>y.id===id);if(!x)return;
+  if(k==='keep'){if(x.c>0&&!ad(c).pay(c,x.c,'Sustentar: '+x.n))return;x.q=0;save()}
+  else if(k==='drop'){rm(c,y=>y===x);save();toast('Encerrado: '+x.n)}
+  else return;
+  if(!arr(c).some(y=>y.q&&(p.ask||[]).includes(y.id))&&!(p.end||[]).length&&!(p.msg||[]).length){c.efp=null;save();efClose();draw(c);return}
+  efBody(prompt(c));draw(c)})}
+const poll=()=>{const c=cur();if(!c||!c.efp||document.querySelector('.pgw,.ypkp,dialog[open]'))return;show()};
+setInterval(poll,1500);
+const t0=window.efOnTurn,e0=window.efOnEnd;
+window.efOnTurn=(c,k)=>{if(!ad(c)){t0(c,k);return}if(turn(c,k)){draw(c);setTimeout(poll,60)}};
+window.efOnEnd=c=>{if(!ad(c)){e0(c);return}c.efk='';if(!arr(c).some(x=>x.s||x.r!=null))return;c.efp={fim:1};save();setTimeout(poll,60)};
+// ---------- a lista na ficha ----------
+function html(c){if(!ad(c))return '';const L=arr(c),rd=efRO();
+ let lk=null,cb=null;try{lk=window.GMX&&GMX.LK?GMX.LK[c.id]:null;cb=lk&&GMX.CBS?GMX.CBS[FCS.norm(lk.code)]:null}catch(e){}
+ const st=lk?(cb?'Combate do mestre aberto: a contagem desce sozinha no começo da sua vez.':'A contagem desce sozinha quando o mestre abrir o combate.'):'Sem campanha ligada: toque em “Passar turno” a cada rodada.';
+ const rows=L.map(x=>{const t=tx(c,x);return `<div class="efr${x.q?' q':''}"><div class="efm"><b>${esc(x.n)}</b><div class="mut">${esc(meta(c,x))}${x.q?' · <span class="efd">decidir</span>':''}${t?'<br>'+esc(t):''}</div></div>${rd?'':(x.q&&x.s?'<button type="button" class="btn r" data-efx="ask">Decidir</button>':'')+(x.mn?`<button type="button" class="btn" data-efx="less:${esc(x.id)}">${esc(x.mn.l)}</button>`:'')+`<button type="button" class="btn" data-efx="end:${esc(x.id)}">Encerrar</button>`}</div>`}).join('');
+ return (L.length?rows:'<p class="mut">Nenhum efeito agora. Poderes com duração entram aqui sozinhos quando você usa. Para outros, toque em “+ Efeito”.</p>')+(rd?'':`<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button type="button" class="btn r" data-efx="add">+ Efeito</button>${L.length?'<button type="button" class="btn" data-efx="pass">Passar turno</button><button type="button" class="btn" data-efx="cena">Fim da cena</button>':''}</div>${L.length?`<p class="mut" style="margin:8px 2px 0">${st}</p>`:''}`)}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-efx]'):null;if(!b)return;const c=cur();if(!c)return;e.stopPropagation();
+ const a=b.dataset.efx,id=a.split(':')[1],x=id&&arr(c).find(y=>y.id===id);
+ if(a==='add'){addOpen();return}
+ if(a==='pass'){turn(c);draw(c);if(c.efp)show();else toast('Turno passado');return}
+ if(a==='cena'){const n=rm(c,()=>true);c.ef=[];c.efp=null;save();draw(c);toast(n>1?'Efeitos encerrados':'Efeito encerrado');return}
+ if(a==='ask'){const q=arr(c).filter(y=>y.q&&y.s).map(y=>y.id);if(q.length){c.efp={end:[],ask:q};show()}else draw(c);return}
+ if(!x)return;
+ if(a.startsWith('less:')){const v=(+x.fx[x.mn.k]||0)-x.mn.v;x.fx[x.mn.k]=v;if(v<=0){rm(c,y=>y===x);toast('Encerrado: '+x.n)}save();draw(c);return}
+ rm(c,y=>y===x);save();draw(c);toast('Encerrado: '+x.n)},true);
+// ---------- efeito escrito pela pessoa ----------
+const E={n:'',m:'c',r:3,c:1,v:{}};
+function addSync(c){const el=document.getElementById('efdy');if(!el)return;const pm=pmN(c);
+ el.innerHTML=`<div class="gmchs">${[['c','Até o fim da cena'],['r','Por rodadas'],['s','Sustentado']].map(([k,l])=>`<button type="button" class="gmch${E.m===k?' on':''}" data-efp="m:${k}">${l}</button>`).join('')}</div>`+(E.m==='r'?efStep('rd',E.r,1,30,E.r===1?'rodada':'rodadas'):'')+(E.m==='s'?efStep('pc',E.c,0,20,pm+' por turno'):'')}
+function addOpen(){let c=cur();if(!c)return;Object.assign(E,{n:'',m:'c',r:3,c:1,v:{}});
+ efWin('Novo efeito',`<label for="efn">Nome</label><input id="efn" class="gmi" placeholder="Ex.: ajuda de um aliado" autocomplete="off" maxlength="40" enterkeyhint="done"><div class="mut" style="margin:2px 2px 6px">Como ele acaba?</div><div id="efdy"></div><div class="mut" style="margin:4px 2px 6px">O que ele soma na sua ficha? Deixe em branco o que não muda. Para tirar, use −.</div><div class="g3 efks">${ad(c).keys.map(([k,l])=>`<div><label for="efk-${k}">${esc(l)}</label><input id="efk-${k}" class="gmi" type="number" data-efk="${k}" placeholder="0" autocomplete="off"></div>`).join('')}</div><div class="bkbt"><button type="button" class="go" data-efp="ok">Adicionar</button></div>`,a=>{c=cur();
+  if(!c||a==='x'){efClose();return}
+  if(a.startsWith('m:'))E.m=a.slice(2);
+  else if(a.startsWith('rd:'))E.r=Math.max(1,Math.min(30,E.r+(+a.slice(3))));
+  else if(a.startsWith('pc:'))E.c=Math.max(0,Math.min(20,E.c+(+a.slice(3))));
+  else if(a==='ok'){const n=E.n.trim().slice(0,40);if(!n){toast('Escreva o nome do efeito');const i=document.getElementById('efn');if(i)i.focus();return}
+   const fx={};Object.keys(E.v).forEach(k=>{const v=parseInt(String(E.v[k]).replace(/−/g,'-').replace(/\s/g,''),10);if(v)fx[k]=Math.max(-99,Math.min(99,v))});
+   efSet(c).push(Object.assign({id:efUid(),n,a:'man'},E.m==='r'?{r:E.r}:E.m==='s'?{s:1,c:E.c}:{},Object.keys(fx).length?{fx}:{}));save();efClose();toast('Efeito na lista: '+n);draw(c);return}
+  addSync(c)},t=>{if(t.id==='efn')E.n=t.value;else if(t.dataset.efk)E.v[t.dataset.efk]=t.value});
+ addSync(c)}
+return {reg:(s,o)=>{AD[s]=o},add,sum,html,turn,list:arr,draw,end:rm}})();
+// ===== EFEITOS NOS OUTROS SISTEMAS (fim) =====
 // ===== PASSAR FICHAS PARA OUTRO APARELHO (início) =====
 // Leva fichas de um aparelho para outro por um código de 12 caracteres (ou link), sem arquivo.
 // Usa os mesmos brokers MQTT da mesa online: as fichas viajam criptografadas (AES-GCM) com uma chave tirada do código,

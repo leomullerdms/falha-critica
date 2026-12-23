@@ -441,14 +441,19 @@ const AT6={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',
 const conceito=(c,H,extra,dica)=>`<div class="cfw-f">${H.ph({f:'nome'})}${H.ph({f:'jogador'})}${extra||''}</div>`+H.hint('<b>Dica:</b> pense numa frase que resume o personagem, como "'+(dica||'uma anã ferreira que virou caçadora de monstros')+'". Ela ajuda nas próximas escolhas.');
 const DND_CD={bar:'Guerreiro feroz que entra em fúria para bater mais forte e aguentar mais dano.',brd:'Artista que inspira os aliados com música e palavras, e lança magias.',cle:'Servo de um deus: cura, protege e lança magias divinas.',dru:'Guardião da natureza que lança magias e pode tomar a forma de animais.',gue:'Mestre das armas e das armaduras, com mais ataques que qualquer um.',mon:'Lutador ágil que usa o próprio corpo e a energia interior em golpes rápidos.',pal:'Guerreiro sagrado com juramento, golpes divinos e cura pelas mãos.',pat:'Guardião dos ermos (o patrulheiro): caçador bom com arco e rastros, que também lança algumas magias.',lad:'Esperto e furtivo: ataca de surpresa e é o melhor em perícias.',fei:'Nasceu com magia no sangue e molda as próprias magias.',bru:'Fez um pacto com um ser poderoso, que dá magias e dons estranhos.',mag:'Estudioso da magia arcana, com o maior livro de magias do jogo.'};
 const dndBg=(c,H)=>{try{return (H.data().bg||[]).find(b=>b.n===c.bg)||null}catch(e){return null}};
-const dndPk=c=>Object.values(c.pk||{}).filter(x=>x&&x.p).length;
+// a ficha já marca sozinha as perícias do antecedente e as fixas da raça ou espécie (H.calc().psk): aqui só contam as que a pessoa marca
+const dndPsk=H=>(H.calc()||{}).psk||{};
+const dndPk=(c,H)=>{const A=dndPsk(H);return Object.keys(c.pk||{}).filter(n=>c.pk[n]&&c.pk[n].p&&!A[n]).length};
 const d14=c=>!!c&&c.ed==='2014';// ficha das regras de 2014
 const dndRac=(c,H)=>((H.data()||{}).rac||[]).find(x=>x.id===c.raca)||null;
 // perícias que vêm da raça ou espécie (Hábil, Sentidos Aguçados, Versatilidade em Perícias...), lidas dos traços
+// q = quantas a pessoa marca; ja = a que já entrou sozinha; es = tem a escolha na própria ficha (Elfo de 2024)
 const dndRacPk=(c,H)=>((dndRac(c,H)||{}).tr||[]).map(t=>{const m=/proficiência (?:em (uma|duas)\b[^.]*perícias?|nas? perícias? ([^.]*)|em [A-ZÀ-Ý][^.]*\(escolha uma\))/.exec(t.t);if(!m)return null;
- return {n:t.n,t:t.t,q:m[1]==='duas'?2:m[2]&&/ e /.test(m[2])&&!/ ou /.test(m[2])?m[2].split(/, | e /).length:1}}).filter(Boolean);
+ const es=!m[1]&&!m[2],ja=m[2]||es&&c.op&&c.op.sagu||'';return {n:t.n,t:t.t,es,ja,q:ja?0:m[1]==='duas'?2:1}}).filter(Boolean);
 const dndRacAb=r=>{const k=Object.keys(r.ab||{});return (k.length===6?'+1 em todos':k.map(a=>AT6[a]+' +'+r.ab[a]).join(', '))+(r.abx?' e +1 em '+r.abx.n+' à sua escolha':'')};
-const dndPkN=(c,H)=>{const K=dndCls(c);const m=K&&/escolha (\d+)/i.exec(K.info['PROFICIÊNCIAS']||'');const b=dndBg(c,H);return (m?+m[1]:2)+(b?b.per.length:2)+dndRacPk(c,H).reduce((a,x)=>a+x.q,0)};
+const dndPkN=(c,H)=>{const K=dndCls(c);const m=K&&/escolha (\d+)/i.exec(K.info['PROFICIÊNCIAS']||'');return (m?+m[1]:2)+(dndBg(c,H)?0:2)+dndRacPk(c,H).reduce((a,x)=>a+x.q,0)};
+// 2014: a mesma perícia vinda de dois lugares deixa trocar uma delas por outra
+const dndRep=(c,H)=>d14(c)?Object.values(dndPsk(H)).reduce((a,l)=>a+l.length-1,0):0;
 const dndCls=c=>{try{return DNDDBG.D.cls.find(k=>k.id===c.cls[0].id)||null}catch(e){return null}};
 const linha=(t,re)=>{const l=String(t||'').split('\n').find(x=>re.test(x));return l?l.replace(re,'').trim():''};
 const DND=MOD({id:'dnd',titulo:'D&D 5e',x:'zx',k:'zk',load:'dndLoad',dbg:'DNDDBG',
@@ -458,17 +463,17 @@ const DND=MOD({id:'dnd',titulo:'D&D 5e',x:'zx',k:'zk',load:'dndLoad',dbg:'DNDDBG
   corpo:(c,H)=>conceito(c,H,H.ph({f:'tend'})),feito:c=>!!String(c.nome||'').trim()},
  {id:'cls',n:'Classe',antes:(c,v)=>{if(c.cls&&c.cls[0]&&c.cls[0].id!==v)Object.values(c.pk||{}).forEach(x=>{if(x)x.p=0})},t:'Escolha a classe',d:'A classe é a profissão de aventureiro: diz como você luta, quantos pontos de vida tem, quais salvaguardas e perícias treina e se lança magias.',falta:'a classe',
   corpo:(c,H)=>{const D=H.data();const L=D.cls.map(k=>({v:k.id,n:k.n,d:DND_CD[k.id]||'',k:'Dado de vida d'+k.dv+' · '+linha(k.info['TRAÇOS BÁSICOS'],/^Atributo Primário:/),m:[linha(k.info['PROFICIÊNCIAS'],/^Perícias:/)&&'Perícias: '+linha(k.info['PROFICIÊNCIAS'],/^Perícias:/),k.cast?'Lança magias':''].filter(Boolean)}));
-   const K=H.PK.cls&&dndCls(c);return H.cards(L,{key:'cls.0.id',passo:'cls'})+(K?H.sec('O que '+K.n+' tem no 1º nível','cfrd')+H.ph({tab:'cls',box:new RegExp('^'+K.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b')}):'')}},
+   const K=H.PK.cls&&dndCls(c);return H.cards(L,{key:'cls.0.id',passo:'cls'})+(K?H.sec('O que '+K.n+' tem no 1º nível','cfrd')+H.ph({tab:'cls',f:'op.cle1'})+H.ph({tab:'cls',f:'op.dru1'})+H.ph({tab:'cls',box:new RegExp('^'+K.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b')}):'')}},
  {id:'esp',n:c=>d14(c)?'Raça':'Espécie',t:c=>d14(c)?'Escolha a raça':'Escolha a espécie',falta:c=>d14(c)?'a raça':'a espécie',
   d:c=>d14(c)?'A raça é o povo do personagem. Ela aumenta atributos e dá o tamanho, o deslocamento e traços especiais.':'A espécie é o povo do personagem. Ela dá o tamanho, o deslocamento e traços especiais. Nas regras de 2024, os aumentos de atributo vêm do antecedente, não da espécie.',
   corpo:(c,H)=>{const D=H.data();const L=D.rac.map(r=>({v:r.id,n:r.n,k:r.tam+' · deslocamento '+String(r.desl).replace('.',',')+' m'+(r.vis?' · visão no escuro '+r.vis+' m':''),d:(r.tr||[]).map(t=>t.n).join(', '),m:r.ab?['Atributos: '+dndRacAb(r)]:[]}));
-   return H.cards(L,{key:'raca',passo:'esp'})+(H.PK.esp?H.sec(d14(c)?'Traços e escolhas da raça':'Traços e escolhas da espécie','cfrd')+H.ph({f:'lin'})+H.ph({f:'drac'})+H.ph({f:'rb14.',pre:1})+H.ph({tab:'cls',box:/^(Espécie|Raça)/}):'')},
+   return H.cards(L,{key:'raca',passo:'esp'})+(H.PK.esp?H.sec(d14(c)?'Traços e escolhas da raça':'Traços e escolhas da espécie','cfrd')+H.ph({f:'lin'})+H.ph({f:'drac'})+H.ph({f:'rb14.',pre:1})+H.ph({tab:'cls',f:'op.sagu'})+H.ph({tab:'cls',f:'op.linab'})+H.ph({tab:'cls',box:/^(Espécie|Raça)/}):'')},
   feito:(c,H)=>{if(!H.PK.esp)return false;const r=dndRac(c,H);if(r&&r.ln&&!c.lin)return false;if(c.raca==='drac'&&!c.drac)return false;return !(r&&r.abx&&(c.rb14||[]).slice(0,r.abx.n).some(x=>!x))}},
  {id:'bg',n:'Antecedente',t:'Escolha o antecedente',falta:'o antecedente',
   d:c=>'O antecedente é o que o personagem fazia antes de aventurar. '+(d14(c)?'Ele dá duas perícias, idiomas ou ferramentas, itens e uma característica própria.':'Ele dá os aumentos de atributo (+2 e +1, ou +1 em três), um talento de origem, duas perícias e uma ferramenta.'),
   corpo:(c,H)=>{const D=H.data(),v14=d14(c);const L=D.bg.map(b=>v14?{v:b.n,n:b.n,d:b.t,k:'Perícias: '+b.per.join(', '),m:[b.idi&&'Idiomas: '+b.idi,b.fer&&'Ferramenta: '+b.fer,b.hab&&'Característica: '+b.hab.n].filter(Boolean)}:{v:b.n,n:b.n,d:b.t,k:'Atributos: '+b.at.map(a=>AT6[a]).join(', '),m:['Talento: '+b.ft,'Perícias: '+b.per.join(', '),'Ferramenta: '+b.fer]})
     .concat([{v:'',n:'Outro (escreva)',d:'Um antecedente combinado com o mestre. Você escreve o nome e escolhe '+(v14?'duas perícias.':'os aumentos.')}]);
-   return H.cards(L,{key:'bg',passo:'bg'})+(H.PK.bg?H.sec(v14?'O que o antecedente dá':'Aumentos de atributo do antecedente','cfrd')+H.ph({f:'bgx'})+(v14?'':H.ph({f:'bgm'})+H.ph({f:'bgb.',pre:1}))+H.ph({tab:'cls',box:/^Antecedente/}):'')},
+   return H.cards(L,{key:'bg',passo:'bg'})+(H.PK.bg?H.sec(v14?'O que o antecedente dá':'Aumentos de atributo do antecedente','cfrd')+H.ph({f:'bgx'})+(v14?'':H.ph({f:'bgm'})+H.ph({f:'bgb.',pre:1})+H.ph({tab:'cls',f:'op.inab'}))+H.ph({tab:'cls',box:/^Antecedente/}):'')},
   feito:(c,H)=>{if(!H.PK.bg)return false;if(d14(c))return !!(c.bg||String(c.bgx||'').trim());return c.bgm==='21'?!!(c.bgb[0]&&c.bgb[1]):(c.bg?true:!!(c.bgb[0]&&c.bgb[1]&&c.bgb[2]))}},
  {id:'atr',n:'Atributos',t:'Distribua os atributos',d:c=>'Use os valores 15, 14, 13, 12, 10 e 8, um em cada atributo (ou role 4d6 e some os 3 maiores, se o mestre deixar). O bônus '+(d14(c)?'da raça':'do antecedente')+' já entra sozinho, e nenhum atributo passa de 20.',falta:'os atributos',
   corpo:(c,H)=>{const K=dndCls(c);const pr=K?linha(K.info['TRAÇOS BÁSICOS'],/^Atributo Primário:/):'';const v=Object.values(c.a).map(Number).sort((a,b)=>b-a).join(', ');
@@ -476,16 +481,19 @@ const DND=MOD({id:'dnd',titulo:'D&D 5e',x:'zx',k:'zk',load:'dndLoad',dbg:'DNDDBG
   feito:c=>{if(c.semlim)return true;const v=Object.values(c.a).map(Number).sort((a,b)=>b-a);if(v.join(',')==='15,14,13,12,10,8')return true;
    // dados rolados (4d6): cada valor entre 3 e 18 e quase nenhum atributo deixado no 10 de fábrica
    return v.every(x=>x>=3&&x<=18)&&v.filter(x=>x===10).length<=1}},
- {id:'per',n:'Perícias',t:'Escolha as perícias',d:'Perícias são coisas em que o personagem é bom. Marque P (proficiente) nas que a classe deixa escolher, nas duas do antecedente e nas que a raça ou espécie der.',falta:'as perícias',
-  corpo:(c,H)=>{const K=dndCls(c),r=dndRac(c,H);const t=K?linha(K.info['PROFICIÊNCIAS'],/^Perícias:/):'';const b=dndBg(c,H);const p=dndPk(c),n=dndPkN(c,H);
-   return (t?H.hint('<b>'+E(K.n)+':</b> '+E(t)+'.'):'')+(b?H.hint('<b>Antecedente '+E(b.n)+':</b> marque também '+E(b.per.join(' e '))+'.'):'')+dndRacPk(c,H).map(x=>H.hint('<b>'+E(r.n+' ('+x.n+')')+':</b> '+E(x.t))).join('')+H.hint('Perícias marcadas: <b>'+p+' de '+n+'</b>.'+(p>n?' Você marcou mais do que pode.':''),p>n)+H.ph({tab:'per',box:/^Perícias/})},
-  feito:(c,H)=>dndPk(c)===dndPkN(c,H)},
+ {id:'per',n:'Perícias',t:'Escolha as perícias',d:'Perícias são coisas em que o personagem é bom. Marque P (proficiente) nas que a classe deixa escolher. As do antecedente já entram sozinhas.',falta:'as perícias',
+  corpo:(c,H)=>{const K=dndCls(c),r=dndRac(c,H);const t=K?linha(K.info['PROFICIÊNCIAS'],/^Perícias:/):'';const b=dndBg(c,H);const p=dndPk(c,H),n=dndPkN(c,H),x=n+dndRep(c,H);
+   return (t?H.hint('<b>'+E(K.n)+':</b> '+E(t)+'.'):'')+(b?H.hint('<b>Antecedente '+E(b.n)+':</b> '+E(b.per.join(' e '))+' já entram sozinhas.'):H.hint('<b>Antecedente:</b> marque também as duas perícias que você combinou com o mestre.'))
+    +dndRacPk(c,H).map(x=>H.hint('<b>'+E(r.n+' ('+x.n+')')+':</b> '+(x.ja?E(x.ja)+' já entra sozinha.':E(x.t)))+(x.es?H.ph({tab:'cls',f:'op.sagu'}):'')).join('')
+    +(x>n?H.hint('A mesma perícia veio de dois lugares: você pode marcar mais uma no lugar dela.'):'')
+    +H.hint('Perícias que você marcou: <b>'+p+' de '+n+'</b>.'+(p>x?' Você marcou mais do que pode.':''),p>x)+H.ph({tab:'per',box:/^Perícias/})},
+  feito:(c,H)=>{const p=dndPk(c,H),n=dndPkN(c,H);return p>=n&&p<=n+dndRep(c,H)}},
  {id:'mag',n:'Magias',t:'Escolha as magias',d:'A sua classe lança magias. Escolha os truques e as magias de 1º círculo que o personagem conhece ou prepara. A ficha mostra quantas você pode ter.',opc:1,se:c=>{const K=dndCls(c);return !!(K&&K.cast&&!(d14(c)&&K.cast.k==='half'))},// em 2014, Paladino e Patrulheiro só têm magia no 2º nível
   corpo:(c,H)=>H.ph({tab:'mag',box:/^Magias/})},
  {id:'rev',n:'Revisão',t:'Tudo pronto?',d:'Confira o resumo. Você pode voltar a qualquer passo tocando nele na barra de cima. Ao criar, a ficha abre já preenchida.'}],
  resumo:(c,H)=>{const R=H.calc()||{},K=dndCls(c),D=H.data(),r=(D.rac||[]).find(x=>x.id===c.raca);
   return [['Personagem',c.nome||'Sem nome',[r&&r.n,K&&K.n+' '+(R.nv||1)].filter(Boolean).join(' · ')],['Vida e defesa',(R.pvMax||'—')+' PV · CA '+(R.ca!=null?R.ca:'—'),'Proficiência +'+(R.pb||2)],
-   ['Atributos',Object.keys(AT6).map(a=>a.toUpperCase()+' '+(R.a?R.a[a]:c.a[a])).join(' · ')],['Antecedente',c.bg||c.bgx||'—'],['Perícias',Object.keys(c.pk||{}).filter(n=>c.pk[n]&&c.pk[n].p).join(', ')||'Nenhuma ainda']]}});
+   ['Atributos',Object.keys(AT6).map(a=>a.toUpperCase()+' '+(R.a?R.a[a]:c.a[a])).join(' · ')],['Antecedente',c.bg||c.bgx||'—'],['Perícias',Object.keys(R.sk||{}).filter(n=>R.sk[n].p).map(n=>d14(c)&&n==='Lidar com Animais'?'Adestrar Animais':n).join(', ')||'Nenhuma ainda']]}});
 const reEsc=t=>String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const REVP={id:'rev',n:'Revisão',t:'Tudo pronto?',d:'Confira o resumo. Você pode voltar a qualquer passo tocando nele na barra de cima. Ao criar, a ficha abre já preenchida.'};
 const sinal=v=>(v>0?'+':'')+v;

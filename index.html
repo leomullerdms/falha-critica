@@ -42,6 +42,8 @@ body{margin:0 auto;background-color:var(--bg);background-image:radial-gradient(e
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .top{position:relative;z-index:6;margin-bottom:-9px;background:var(--hdr);background-image:linear-gradient(100deg,rgba(0,0,0,.18),transparent 30%,rgba(255,255,255,.07) 55%,transparent 80%),var(--noise);color:#f8efe4;padding:14px 14px 34px;display:flex;align-items:center;gap:8px;clip-path:polygon(0 0,100% 0,100% 74%,97% 84%,93% 72%,88% 88%,83% 76%,77% 91%,71% 79%,64% 93%,57% 80%,50% 90%,43% 77%,36% 92%,29% 80%,21% 94%,14% 82%,8% 91%,3% 78%,0 86%)}
 .top h1{margin:0;font-size:30px;flex:1;font-family:var(--display);font-variant:small-caps;font-weight:400;letter-spacing:.07em;line-height:1.1;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
+html:not(.hubm) .top h1{min-width:0;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+@media(max-width:430px){html.t20 .top h1,html.fm .top h1{font-size:23px;letter-spacing:.03em}}
 .top button{background:none;border:0;color:#f8efe4;font-size:30px;line-height:1;width:40px;height:40px;margin-left:-8px;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
 main{padding:6px 14px 10px}
 .box,.ac,.card,.at{position:relative;isolation:isolate;filter:drop-shadow(3px 3px 0 var(--red))}
@@ -1003,6 +1005,10 @@ html.fm nav#nav button.on{color:var(--navon);box-shadow:inset 0 -3px 0 var(--top
 .fmcr:last-of-type{border-bottom:0}
 .fmcr>span{display:flex;flex-direction:column;min-width:0}.fmcr small{color:var(--mut);font-size:12px}
 .fuse{margin-top:8px}
+html.fm .g3{grid-template-columns:repeat(3,minmax(0,1fr))}html.fm .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.fm .g3 .at b,html.fm .g3 label,html.fm .g2 label{overflow-wrap:break-word;hyphens:auto}
+@media(max-width:430px){html.fm .g3{gap:8px}html.fm .g3 .at{padding:6px 2px 8px}html.fm .g3 .at b{font-size:14px;letter-spacing:.02em}}
+.fatk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}.fatk>b{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}.fatk>span{display:flex;gap:6px;flex:0 1 auto;margin-left:auto}.fatk .btn{white-space:nowrap;padding-left:12px;padding-right:12px}
 .at .big small{font-size:14px;color:var(--mut);font-weight:600}
 .fsa6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin:8px 0}
 .fsa6 label{display:flex;flex-direction:column;gap:2px;text-transform:none;letter-spacing:0;font-size:12px;margin:0}
@@ -2235,7 +2241,11 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'1d343fa050',dnd:'17f2e5af7c',fm:'781df9a2fe',fu:'28d2af0350',ij:'4832b74dbb',op:'578e3350ec',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
+<<<<<<< HEAD
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'1d343fa050',dnd:'17f2e5af7c',fm:'dce5ded462',fu:'28d2af0350',ij:'4832b74dbb',op:'578e3350ec',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
+=======
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'dce5ded462',fu:'28d2af0350',ij:'4832b74dbb',op:'768e3ebd46',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
+>>>>>>> origin/claude/project-thread-2wrwzn
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -6193,12 +6203,20 @@ window.fcEx=(expr,crit)=>{const s=String(expr||'').replace(/−/g,'-').replace(/
  const tot=d.reduce((a,x)=>a+x.s*x.v,0)+b;
  return {ok,d:d.map(x=>({f:x.f,v:x.v})),b,tot,sub:d.length?d.map(x=>(x.s<0?'−':'')+x.v).join(' + ').replace(/\+ −/g,'− ')+bs(b):''}};
 // teste de ataque com dano junto. o: {t, n (dados de d20; 0 ou menos = 2 e fica o pior), b, mg (margem), dmg (expressão),
+<<<<<<< HEAD
 // mu (multiplicador), cx ({v, n}: dano a mais só no crítico e o nome dele), cm ('mult' | 'max' | 'none'), pool ({n,f}: soma de dados em vez de d20, ex.: 3d8), dt (texto do dano)}
+=======
+// mu (multiplicador), cm ('mult' | 'max' | 'none'), dmgc (expressão do dano só no crítico), pool ({n,f}: soma de dados em vez de d20, ex.: 3d8), dt (texto do dano)}
+>>>>>>> origin/claude/project-thread-2wrwzn
 window.fcAtk=o=>{let d,pick=null,nat=0,tot,worst=false;
  if(o.pool){d=[];for(let i=0;i<o.pool.n;i++)d.push({f:o.pool.f,v:rnd(o.pool.f)});tot=d.reduce((a,x)=>a+x.v,0)+(+o.b||0)}
  else{const am=ADV;let n=Math.round(+o.n||1);if(am!=='n'){n=window.fcAdvN(n);o=Object.assign({},o,{note:o.note||(am==='v'?'Com vantagem':'Com desvantagem')})}if(n<=0){n=2;worst=true}d=[];for(let i=0;i<Math.min(n,10);i++)d.push({f:20,v:rnd(20)});const vs=d.map(x=>x.v);nat=worst?Math.min(...vs):Math.max(...vs);pick=d.length>1?vs.indexOf(nat):null;tot=nat+(+o.b||0)}
  const mg=+o.mg||20,crit=!o.pool&&nat>=mg&&(o.cm||'mult')!=='none',fail=!o.pool&&nat===1;
+<<<<<<< HEAD
  let dmg=null;if(o.dmg){const x=fcEx(o.dmg,crit?{mode:o.cm||'mult',mu:+o.mu||2}:null);const k=crit&&o.cx&&o.cx.v?o.cx:{v:0,n:''};if(x.ok)dmg={t:o.dt||'Dano',d:x.d,b:x.b+k.v,tot:Math.max(0,x.tot+k.v),sub:x.sub+(k.v?' + '+k.v:''),crit,critTx:crit?(o.cm==='max'?'crítico: dados no máximo':'crítico ×'+(+o.mu||2))+(k.n?' · '+k.n:''):'',note:o.dnote||''}}
+=======
+ let dmg=null;if(o.dmg){const x=fcEx(crit&&o.dmgc?o.dmgc:o.dmg,crit?{mode:o.cm||'mult',mu:+o.mu||2}:null);if(x.ok)dmg={t:o.dt||'Dano',d:x.d,b:x.b,tot:Math.max(0,x.tot),sub:x.sub,crit,critTx:crit?(o.cm==='max'?'crítico: dados no máximo':'crítico ×'+(+o.mu||2)):'',note:o.dnote||''}}
+>>>>>>> origin/claude/project-thread-2wrwzn
  const note=crit?(nat===20&&mg>=20?'20 natural! Crítico!':'Crítico!'):fail?(o.f1||'1 natural'):worst?'fica com o pior':(o.note||'');
  return fcRoll({t:o.t,d,pick,b:+o.b||0,tot,sub:o.pool?d.map(x=>x.v).join(' + ')+bs(+o.b||0):(nat+bs(+o.b||0)),note,tone:crit?'crit':fail?'fail':'',dmg,sys:o.sys})};
 })();

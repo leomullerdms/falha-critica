@@ -2235,7 +2235,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'059ac71b9f',dnd:'17f2e5af7c',fm:'781df9a2fe',fu:'28d2af0350',ij:'4832b74dbb',op:'578e3350ec',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'1d343fa050',dnd:'17f2e5af7c',fm:'781df9a2fe',fu:'28d2af0350',ij:'4832b74dbb',op:'578e3350ec',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -4334,6 +4334,22 @@ const SK=[["atletismo","Atletismo","for",""],["luta","Luta","for",""],
 ["adestramento","Adestramento","car","t"],["atuacao","Atuação","car","t"],["diplomacia","Diplomacia","car",""],["enganacao","Enganação","car",""],["intimidacao","Intimidação","car",""],["jogatina","Jogatina","car","t"]];
 // ===== ESTADO =====
 const $=s=>document.querySelector(s);
+// ===== HORA CERTA (início) =====
+// Cada mudança leva a hora em que foi feita e, entre dois aparelhos, vale a mais nova. Como o relógio do aparelho pode estar errado, a hora usada
+// é a do servidor: a diferença entre os dois relógios (fc_rel, em ms) é medida quando o site fala com a internet e fica guardada para usar sem ela
+const FC_HORA=(()=>{const K='fc_rel',le=()=>{try{const v=localStorage.getItem(K);return v===null||!isFinite(+v)?null:+v}catch(e){return null}};let d=le(),q=0,p=null;
+ // h: a hora do servidor (o cabeçalho Date, que vem sem os milésimos); a e b: a do aparelho antes e depois do pedido. Até 5 segundos não conta
+ const poe=(h,a,b)=>{if(!h||b<a||b-a>15000)return;const prim=d===null;let n=Math.round((h+500-(a+b)/2)/1000)*1000;if(Math.abs(n)<5000)n=0;q=b;if(n===d)return;
+  d=n;try{localStorage.setItem(K,String(n))}catch(e){}if(prim&&n&&window.fcHoraPrim)fcHoraPrim(n)};
+ const pede=async(u,o)=>{const a=Date.now(),r=await fetch(u,Object.assign({cache:'no-store'},o)),b=Date.now(),h=Date.parse(r.headers.get('date')||'');poe(h,a,b);return !!h};
+ // nos aplicativos o site vem do próprio aparelho: quem diz a hora é o Google, onde a conta já está ligada
+ const mede=async()=>{if(!/localhost|127\.0\.0\.1/.test(location.hostname))try{if(await pede('robots.txt',{method:'HEAD'}))return}catch(e){}
+  try{await pede('https://identitytoolkit.googleapis.com/v1/sessionCookiePublicKeys')}catch(e){}};
+ addEventListener('storage',e=>{if(e.key===K)d=le()});
+ return {get d(){return d||0},poe,ve:()=>q&&Math.abs(Date.now()-q)<6e5?Promise.resolve():p=p||mede().finally(()=>{p=null})}})();
+// a hora certa, sempre depois de p (a hora da versão anterior da mesma coisa)
+window.fcAgora=p=>Math.max(Date.now()+FC_HORA.d,(+p||0)+1);
+// ===== HORA CERTA (fim) =====
 // ===== FICHAS NESTE APARELHO (início) =====
 // TAB: as fichas gravadas no aparelho, como esta aba viu por último (raw = o texto todo, m = o texto de cada ficha). Com isso dá para juntar o que
 // outra aba do site gravou nesse meio-tempo em vez de gravar por cima. nova: a versão de agora, quando não coube no aparelho. dela: fichas que
@@ -4371,7 +4387,7 @@ const fcTrocou=()=>{TAB.tr=String(Date.now());try{localStorage.setItem('fc_troca
 // data da última edição de cada ficha (para ordenar a lista): compara cada ficha com a versão salva antes. r: datas vindas de outro aparelho
 const FCED={m:null,p:null,r:{}};window.fcEdGet=id=>{if(!FCED.m){try{FCED.m=JSON.parse(localStorage.getItem('fcFichaEd')||'{}')||{}}catch(e){FCED.m={}}}return FCED.m[id]||0};
 function fcEdStamp(L){const P=L.map(x=>{const j=JSON.stringify(x);return j===undefined?'null':j}),M=new Map();L.forEach((x,i)=>{if(x&&x.id)M.set(x.id,P[i])});FCED.p=M;
- try{fcEdGet('');const B=tabM(),now=Date.now();let ch=0;M.forEach((j,id)=>{if(B.get(id)!==j){FCED.m[id]=FCED.r[id]||now;ch=1}});FCED.r={};
+ try{fcEdGet('');const B=tabM(),now=fcAgora();let ch=0;M.forEach((j,id)=>{if(B.get(id)!==j){FCED.m[id]=FCED.r[id]||now;ch=1}});FCED.r={};
   Object.keys(FCED.m).forEach(k=>{if(!M.has(k)){delete FCED.m[k];ch=1}});if(ch)localStorage.setItem('fcFichaEd',JSON.stringify(FCED.m))}catch(e){}return '['+P.join(',')+']'}
 // junta duas versões da mesma ficha que mudaram ao mesmo tempo (em outra aba, em outro aparelho ou pelo mestre).
 // b = a versão que as duas tinham em comum; a = a daqui; n = a que chegou. O que mudou de um lado só fica;
@@ -5862,7 +5878,7 @@ const lxRestore=id=>{const L=lxAll(),x=L.find(q=>q.c.id===id);if(!x)return;let c
 const LXC_K='fc_cs_lx',lxCsL=()=>{let o;try{o=JSON.parse(localStorage.getItem(LXC_K)||'{}')||{}}catch(e){o={}}const lim=Date.now()-LX_D*864e5;Object.keys(o).forEach(k=>{if(!(o[k]&&o[k].s&&o[k].t>lim))delete o[k]});return o};
 const lxCsG=o=>{try{if(Object.keys(o).length)localStorage.setItem(LXC_K,JSON.stringify(o));else localStorage.removeItem(LXC_K)}catch(e){}};
 window.lxCsPoe=s=>{const o=lxCsL();o[s.id]={t:Date.now(),s};lxCsG(o)};
-const lxCsVolta=id=>{const g=lxCsL(),x=g[id];if(!x)return;try{const o=JSON.parse(localStorage.getItem('fc_cs')||'{}');o.l=Array.isArray(o.l)?o.l:[];if(!o.l.some(s=>s.id===id)){x.s.u=Date.now();o.l.unshift(x.s);if(o.del)delete o.del[id];localStorage.setItem('fc_cs',JSON.stringify(o))}delete g[id];lxCsG(g)}catch(e){}};
+const lxCsVolta=id=>{const g=lxCsL(),x=g[id];if(!x)return;try{const o=JSON.parse(localStorage.getItem('fc_cs')||'{}');o.l=Array.isArray(o.l)?o.l:[];if(!o.l.some(s=>s.id===id)){x.s.u=fcAgora(Math.max(+x.s.u||0,+(o.del||{})[id]||0));o.l.unshift(x.s);if(o.del)delete o.del[id];localStorage.setItem('fc_cs',JSON.stringify(o))}delete g[id];lxCsG(g)}catch(e){}};
 const lxDrop=id=>{lxSet(lxAll().filter(q=>q.c.id!==id));lxRedraw()};
 // aviso com "Desfazer" logo depois de apagar
 let lxBT=0;
@@ -5936,7 +5952,7 @@ const bkParse=txt=>{let a=JSON.parse(txt);const R={a:[],meta:{},camps:[],links:{
  if(!['a','camps','hb','cs','mp'].some(k=>R[k].length))throw 0;return R};
 // homebrews e sistemas da comunidade que vieram de um arquivo ou de outro aparelho: entram os que faltam e os mais novos que os daqui.
 // O que foi apagado depois de o arquivo ser salvo volta. Devolve quantos entraram
-const bkJunta=(k,L)=>{const o=bkLe(k)||{},l=bkLst(k),del=o.del||{},R=[];(L||[]).forEach(x=>{const a=l.find(y=>y.id===x.id);if(a&&(+a.u||0)>=(+x.u||0))return;R.push(del[x.id]>=(+x.u||0)?Object.assign({},x,{u:Date.now()}):x)});
+const bkJunta=(k,L)=>{const o=bkLe(k)||{},l=bkLst(k),del=o.del||{},R=[];(L||[]).forEach(x=>{const a=l.find(y=>y.id===x.id);if(a&&(+a.u||0)>=(+x.u||0))return;R.push(del[x.id]>=(+x.u||0)?Object.assign({},x,{u:fcAgora(del[x.id])}):x)});
  if(!R.length)return 0;
  if(k==='fc_hb'){if(!window.hbMergeRemote)return 0;hbMergeRemote(JSON.stringify({l:R}))}
  else{const n=new Set(R.map(x=>x.id));o.l=R.concat(l.filter(x=>!n.has(x.id)));try{localStorage.setItem(k,JSON.stringify(o))}catch(e){toast('Sem espaço no aparelho para salvar os sistemas do arquivo');return 0}if(window.csReload)csReload();try{if(window.FCCLOUD)FCCLOUD.flush()}catch(e){}}
@@ -6001,7 +6017,7 @@ const bkAct=async a=>{
  if(a==='merge'||a==='replace'){bkApply(a);return}
  if(a==='icancel'){BK_.imp=null;BK_.rst=-1;bkRender();return}
  if(a.startsWith('rst:')){BK_.rst=+a.slice(4);BK_.imp=null;bkRender();return}
- if(a==='dorst'){const S=bkSnaps()[BK_.rst];if(!S)return;try{const arr=JSON.parse(S.d),g=S.g?JSON.parse(S.g):null;bkSnap(true,'antes de restaurar');fcTrocou();db=arr.map(fix);save();if(g&&window.gmData)gmData.merge((g.c||[]).map(c=>Object.assign(c,{mt:Date.now()})),g.l);toast('Cópia de '+bkDt(S.t)+' restaurada');bkClose();cur=null;bkRefresh()}catch(e){toast('Não consegui restaurar essa cópia')}return}
+ if(a==='dorst'){const S=bkSnaps()[BK_.rst];if(!S)return;try{const arr=JSON.parse(S.d),g=S.g?JSON.parse(S.g):null;bkSnap(true,'antes de restaurar');fcTrocou();db=arr.map(fix);save();if(g&&window.gmData)gmData.merge((g.c||[]).map(c=>{const a=gmData.camps().find(x=>x.id===c.id);return Object.assign(c,{mt:fcAgora(Math.max(+c.mt||0,a?+a.mt||0:0))})}),g.l);toast('Cópia de '+bkDt(S.t)+' restaurada');bkClose();cur=null;bkRefresh()}catch(e){toast('Não consegui restaurar essa cópia')}return}
  if(a==='txt'){BK_.txt=!BK_.txt;bkRender();return}
  if(a==='copy'){const t=document.getElementById('bkt'),ok=await bkCopia(t?t.value:bkFile()[0]);if(ok&&!t)bkPut({snooze:Date.now()+7*864e5});toast(ok?'Texto copiado. Cole em um lugar seguro':'Não consegui copiar. Toque em “Copiar ou colar como texto”, selecione tudo e copie');return}
  if(a==='itxt'){const t=document.getElementById('bkt');if(!t)return;try{BK_.imp=bkParse(t.value);BK_.rst=-1;bkRender()}catch(e){toast('Texto inválido: cole um backup completo')}return}
@@ -7875,7 +7891,7 @@ document.addEventListener('click',e=>{if(typeof SYS==='undefined'||SYS!=='hb')re
  if(a==='ladd'){x[d.l]=x[d.l]||[];x[d.l].push(d.l==='ak'?{n:'',w:'cc',b:0,q:1,dm:'',cr:'',tp:''}:{n:'',d:''});HS.dirty=true;re(true);return}
  if(a==='lrm'){x[d.l].splice(+d.i,1);HS.dirty=true;re(true);return}
  if(a==='save'){if(!String(x.n||'').trim()){toast('Dê um nome antes de salvar');const i=document.querySelector('[data-hbf="n"]');if(i)i.focus();return}
-  x.n=x.n.trim();if(window.hbClsCheck){const m=hbClsCheck(x);if(m===false)return}x.u=Date.now();const i=HB.l.findIndex(h=>h.id===x.id),nf=i>=0&&window.hbRenomeia?hbRenomeia(HB.l[i],x):0;if(i>=0)HB.l[i]=JSON.parse(JSON.stringify(x));else HB.l.unshift(JSON.parse(JSON.stringify(x)));persist();if(nf)try{save()}catch(e){}HS.dirty=false;HS.ss=x.sis;toast(window.hbClsInc&&hbClsInc(x)?'Rascunho salvo. '+hbClsInc(x):'Salvo'+(nf?'. O nome novo já está '+(nf>1?'nas '+nf+' fichas que usam':'na ficha que usa'):''));re(true);return}
+  x.n=x.n.trim();if(window.hbClsCheck){const m=hbClsCheck(x);if(m===false)return}const i=HB.l.findIndex(h=>h.id===x.id);x.u=fcAgora(Math.max(+x.u||0,i>=0?+HB.l[i].u||0:0));const nf=i>=0&&window.hbRenomeia?hbRenomeia(HB.l[i],x):0;if(i>=0)HB.l[i]=JSON.parse(JSON.stringify(x));else HB.l.unshift(JSON.parse(JSON.stringify(x)));persist();if(nf)try{save()}catch(e){}HS.dirty=false;HS.ss=x.sis;toast(window.hbClsInc&&hbClsInc(x)?'Rascunho salvo. '+hbClsInc(x):'Salvo'+(nf?'. O nome novo já está '+(nf>1?'nas '+nf+' fichas que usam':'na ficha que usa'):''));re(true);return}
  if(a==='usef'){const o=x.x||{},f=JSON.parse(JSON.stringify(o.f||{}));f.id=uid();if(!f.sis&&x.sis!=='t20')f.sis=x.sis;db.unshift(f);save();toast('Ficha criada na lista de '+SD[x.sis].n);return}
  if(a==='share'){if(HS.dirty){toast('Salve antes de publicar');return}if(window.comPublish)comPublish('hb',x.id);return}
  if(a==='dup'){const c2=JSON.parse(JSON.stringify(x));c2.id=uid();c2.n=(x.n||'')+' (cópia)';c2.u=0;HS.e=c2;HS.dirty=true;re();window.scrollTo(0,0);toast('Cópia criada. Salve para guardar.');return}
@@ -7883,12 +7899,12 @@ document.addEventListener('click',e=>{if(typeof SYS==='undefined'||SYS!=='hb')re
    // quem usa este homebrew: a ficha perde os efeitos dele
    if(us.length){av=document.createElement('p');av.className='hbmiss';av.setAttribute('role','status');av.textContent=(us.length>1?us.length+' fichas usam isto: ':'Uma ficha usa isto: ')+us.slice(0,4).join(', ')+(us.length>4?' e mais '+(us.length-4):'')+'. Se apagar, '+(us.length>1?'elas perdem':'ela perde')+' os efeitos.';b.parentNode.before(av)}
    setTimeout(()=>{if(av)av.remove();if(b.isConnected){b.dataset.arm='';b.textContent='Apagar'}},us.length?7000:3000);return}
-  HB.l=HB.l.filter(h=>h.id!==x.id);HB.del[x.id]=Date.now();persist();toast('Apagado');HS.dirty=false;trans(()=>{HS.v=HS.ss?'sys':'list';HS.e=null;render();window.scrollTo(0,0)},-1);return}});
+  HB.del[x.id]=fcAgora((get(x.id)||x).u);HB.l=HB.l.filter(h=>h.id!==x.id);persist();toast('Apagado');HS.dirty=false;trans(()=>{HS.v=HS.ss?'sys':'list';HS.e=null;render();window.scrollTo(0,0)},-1);return}});
 document.addEventListener('keydown',e=>{if(typeof SYS==='undefined'||SYS!=='hb')return;const t=e.target;if(t&&t.matches&&t.matches('.hbcard')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 // baixados da Comunidade: copy=true cria um item novo (um por publicação); senão mantém o id (homebrews que vêm junto com uma ficha)
 fcHB.addMany=(L,src,copy)=>{let n=0;(L||[]).forEach(o=>{if(!o||!o.sis||!o.k)return;const x=JSON.parse(JSON.stringify(o));
- if(copy){if(HB.l.some(h=>h.src===src))return;x.id=uid();x.src=src}else if(get(x.id))return;x.u=Date.now();delete HB.del[x.id];HB.l.unshift(x);n++});if(n)persist();return n};
-fcHB.addFicha=(sis,n,d,au,x,src)=>{if(HB.l.some(h=>h.src===src&&h.k==='ficha'))return 0;HB.l.unshift({id:uid(),sis,k:'ficha',n,d:d||'',au:au||'',x,src,u:Date.now(),fx:[],uso:[]});persist();return 1};
+ if(copy){if(HB.l.some(h=>h.src===src))return;x.id=uid();x.src=src}else if(get(x.id))return;x.u=fcAgora(HB.del[x.id]);delete HB.del[x.id];HB.l.unshift(x);n++});if(n)persist();return n};
+fcHB.addFicha=(sis,n,d,au,x,src)=>{if(HB.l.some(h=>h.src===src&&h.k==='ficha'))return 0;HB.l.unshift({id:uid(),sis,k:'ficha',n,d:d||'',au:au||'',x,src,u:fcAgora(),fx:[],uso:[]});persist();return 1};
 fcHB.count=()=>HB.l.filter(h=>hbOn().includes(h.sis)).length;
 // estilos
 const st=document.createElement('style');st.textContent=`
@@ -8656,9 +8672,9 @@ async function decMsg(m,cid,mine){const w=m.k&&m.k[mine.id];if(!w)return null;
 // aparelhos (chaves públicas) de uma conta: os 8 mais recentes, vistos nos últimos 120 dias
 const DEVC={};
 async function devsOf(a,uid,force){const c=DEVC[uid];if(c&&!force&&Date.now()-c.t<120000)return c.L;
- const L=(await a.chatKeys(uid)).filter(d=>d&&d.x&&d.y&&Date.now()-(d.t||0)<120*864e5).sort((p,q)=>(q.t||0)-(p.t||0)).slice(0,8);DEVC[uid]={t:Date.now(),L};return L}
+ const L=(await a.chatKeys(uid)).filter(d=>d&&d.x&&d.y&&fcAgora()-(d.t||0)<120*864e5).sort((p,q)=>(q.t||0)-(p.t||0)).slice(0,8);DEVC[uid]={t:Date.now(),L};return L}
 async function publishKey(a,uid){const k=await myKey(uid);if(k.pub&&Date.now()-k.pub<864e5)return k;
- await a.chatKeyPut(uid,k.id,{x:k.x,y:k.y,t:Date.now()});k.pub=Date.now();try{await idbPut('dev_'+uid,k)}catch(e){}delete DEVC[uid];return k}
+ await a.chatKeyPut(uid,k.id,{x:k.x,y:k.y,t:fcAgora()});k.pub=Date.now();try{await idbPut('dev_'+uid,k)}catch(e){}delete DEVC[uid];return k}
 const cidOf=(a,b)=>[a,b].sort().join('_');
 
 
@@ -9137,15 +9153,15 @@ const title=m=>m.n||(m.ms?'Mesa de '+sysN(m):'Procurando mestre de '+sysN(m));
 const full=m=>!!m.ms&&(m.j||[]).length>=m.vg;
 const membros=(ms,j)=>(ms?[ms]:[]).concat(j);
 const prazo=m=>(m.ft||0)+H24;
-const late=m=>m.st==='cf'&&m.ft&&Date.now()>prazo(m)+60000;
+const late=m=>m.st==='cf'&&m.ft&&fcAgora()>prazo(m)+60000;
 const isIn=(m,uid)=>!!uid&&(m.m||[]).includes(uid);
 const hh=t=>{const [h,mi]=String(t||'').split(':');return h?(+h)+'h'+(mi&&mi!=='00'?mi:''):''};
 const diasT=d=>{const L=(d||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7));return L.length===7?'Todos os dias':L.map(i=>DIAS[i]).join(', ')};
 const quando=m=>`${diasT(m.dias)} · ${hh(m.hi)}–${hh(m.hf)}`;
-const falta=m=>{const r=Math.max(0,prazo(m)-Date.now()),h=Math.floor(r/36e5),mi=Math.floor(r%36e5/6e4);return h?`${h}h ${String(mi).padStart(2,'0')}min`:`${mi}min`};
+const falta=m=>{const r=Math.max(0,prazo(m)-fcAgora()),h=Math.floor(r/36e5),mi=Math.floor(r%36e5/6e4);return h?`${h}h ${String(mi).padStart(2,'0')}min`:`${mi}min`};
 const pend=(m,uid)=>m.st==='cf'&&isIn(m,uid)&&!(m.cf||[]).includes(uid);
 // anúncio aberto e sem nenhuma mudança há 30 dias sai da lista de mesas abertas; quem criou pode renovar
-const VENCE=30*H24,venc=m=>m.st==='ab'&&Date.now()-(m.u||m.c||Date.now())>VENCE,aberta=m=>m.st==='ab'&&!venc(m);
+const VENCE=30*H24,venc=m=>m.st==='ab'&&fcAgora()-(m.u||m.c||fcAgora())>VENCE,aberta=m=>m.st==='ab'&&!venc(m);
 // ---------- dados ----------
 const PG=150;// quantas mesas vêm de cada vez
 async function load(tab,force,mais){if(!force&&!mais&&MS.data[tab])return;const ja=MS.data[tab]||[];if(mais){if(MS.maisL)return;MS.maisL=1}else MS.st[tab]='load';paint();
@@ -9164,7 +9180,7 @@ async function load(tab,force,mais){if(!force&&!mais&&MS.data[tab])return;const 
 function keep(m){['all','mine'].forEach(t=>{const L=MS.data[t];if(!L)return;const i=L.findIndex(x=>x.id===m.id);if(i>=0)L[i]=m});if(MS.cur&&MS.cur.id===m.id)MS.cur=m}
 function drop(id){['all','mine'].forEach(t=>{if(MS.data[t])MS.data[t]=MS.data[t].filter(x=>x.id!==id)});if(MS.cur&&MS.cur.id===id)MS.cur=null}
 // ---------- ações ----------
-async function upd(m,v){const a=await api();await a.mesaUpd(m.id,Object.assign(v,{u:'$ts'}));const n=Object.assign({},m,v,{u:Date.now()});if(v.ft==='$ts')n.ft=Date.now();keep(n);return n}
+async function upd(m,v){const a=await api();await a.mesaUpd(m.id,Object.assign(v,{u:'$ts'}));const n=Object.assign({},m,v,{u:fcAgora()});if(v.ft==='$ts')n.ft=fcAgora();keep(n);return n}
 async function expire(m){const C2=new Set(m.cf||[]);const j=(m.j||[]).filter(x=>C2.has(x)),ms=C2.has(m.ms)?m.ms:'',mm=membros(ms,j);
  const a=await api();if(!mm.length){await a.mesaDel(m.id);drop(m.id);return null}
  const v={j,ms,m:mm,st:'ab',ft:null};if(!C2.has(m.dn))v.dn=mm[0];if(m.ms&&!C2.has(m.ms)){v.n='';v.d=''}const n=await upd(m,v);await grpSai(m.id,mm);return n}
@@ -9946,7 +9962,7 @@ const boards=c=>Array.isArray(c.qd)?c.qd:[];
 const sig=o=>{const r=Object.assign({},o);delete r.m;return JSON.stringify(r)};
 // como o quadro estava na última gravação: nome, ordem e cada item, para saber o que mudou de verdade
 const base=b=>({n:b.n||'',o:b.it.map(o=>o.id).join(),i:new Map(b.it.map(o=>[o.id,{s:sig(o),m:+o.m||0}]))});
-const marca=()=>{const b=Q.b,v=Q.sg;if(!b||!v)return;const t=Math.max(Date.now(),(+b.u||0)+1),has=new Set();let ch=(b.n||'')!==v.n||b.it.map(o=>o.id).join()!==v.o;
+const marca=()=>{const b=Q.b,v=Q.sg;if(!b||!v)return;const t=fcAgora(b.u),has=new Set();let ch=(b.n||'')!==v.n||b.it.map(o=>o.id).join()!==v.o;
  b.it.forEach(o=>{has.add(o.id);const a=v.i.get(o.id);if(a&&a.s===sig(o)){if(a.m)o.m=a.m;return}o.m=t;ch=true;if(b.del)delete b.del[o.id]});
  v.i.forEach((a,id)=>{if(!has.has(id))(b.del=b.del||{})[id]=t});
  if(!ch)return;b.u=t;poda(b);Q.sg=base(b)};
@@ -9987,7 +10003,7 @@ window.qdTab=c=>{const L=boards(c),host=G()&&G().host(c);
  ${L.length?`<div class="qdgrid">${L.map(card).join('')}</div>`:'<p class="mut qdempty">Nenhum quadro ainda.</p>'}
  ${host||!L.length?`<div class="bkbt"><button type="button" class="btn r" data-qd="new">+ Novo quadro</button></div>`:''}</div>`};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-qd]'):null;if(!b||typeof SYS==='undefined'||SYS!=='gm')return;const a=b.dataset.qd,c=G()&&G().camp();if(!c)return;
- if(a==='new'){const n='Quadro '+(boards(c).length+1);const bd={id:uid(),n,u:Date.now(),vp:{x:40,y:80,z:1},it:[{id:uid(),t:'note',x:40,y:40,w:200,h:150,c:NOTE[0],tx:'Toque duas vezes para escrever'}]};c.qd=boards(c).concat([bd]);save();openB(c,bd);return}
+ if(a==='new'){const n='Quadro '+(boards(c).length+1);const bd={id:uid(),n,u:fcAgora(),vp:{x:40,y:80,z:1},it:[{id:uid(),t:'note',x:40,y:40,w:200,h:150,c:NOTE[0],tx:'Toque duas vezes para escrever'}]};c.qd=boards(c).concat([bd]);save();openB(c,bd);return}
  if(a==='open'){const bd=boards(c).find(x=>x.id===b.dataset.id);if(bd)openB(c,bd)}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.matches&&t.matches('.qdcard')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 // ---------- desenho ----------
@@ -12019,7 +12035,10 @@ const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>{const e=new
 let SGEN=0,BOOTP=null;const PEND={};
 let U=null,ST='off',LP=null,unsub=null,lastRaw=null,first=true,busy=false,flushT=null,err='',deferred={};
 const hsh=fcHs;
-const now=()=>Date.now();
+const now=()=>fcAgora();
+// a primeira medida do relógio deste aparelho: o que mudou aqui e ainda não subiu foi anotado com o relógio errado
+window.fcHoraPrim=dif=>{try{S.q.concat(S.dq).forEach(id=>{if(S.mt[id])S.mt[id]+=dif});sv();fcEdGet('');
+ db.forEach(c=>{const l=c&&S.last[c.id];if(!c||!FCED.m[c.id]||l!==undefined&&!S.q.includes(c.id)&&l===hsh(JSON.stringify(c)))return;FCED.m[c.id]+=dif});localStorage.setItem('fcFichaEd',JSON.stringify(FCED.m))}catch(e){}};
 // recarregar a página no máximo 2 vezes em 30 s (evita laço de recarga)
 const RLOAD=(ms)=>setTimeout(()=>{let L=[];try{L=JSON.parse(sessionStorage.getItem('fc_rlc')||'[]').filter(t=>Date.now()-t<30000)}catch(e){}
  if(L.length>=2){try{toast('Recarregue a página para concluir')}catch(e){}return}
@@ -12268,10 +12287,10 @@ let CPN=[],CPT=0;
 const cfCopia=cf=>cf.some(p=>p.some(x=>x&&typeof x==='object'||typeof x==='string'&&x.length>40));
 function applyRemote(list){let touched=false,hubDirty=false;const abre=fcAberta(),pinta=[];
  if(!first)try{scan()}catch(e){}
- list.forEach(({id,v,mine})=>{if(mine||!v)return;const t=+v.t||0,lt=S.mt[id]||0,rh=v.del?'del':v.d?hsh(v.d):'';if(!rh)return;
+ list.forEach(({id,v,mine})=>{if(mine||!v)return;const t=Math.min(+v.t||0,now()),lt=S.mt[id]||0,rh=v.del?'del':v.d?hsh(v.d):'';if(!rh)return;
   const loc=db.find(x=>x.id===id),lj=loc?JSON.stringify(loc):'',mudou=!!loc&&(S.q.includes(id)||!!S.big[id]);
   // apagada aqui e ainda não na nuvem: só volta se mudou lá depois
-  if(!loc&&S.dq.includes(id)){if(v.del||t<=lt)return;S.dq=S.dq.filter(x=>x!==id)}
+  if(!loc&&S.dq.includes(id)){if(v.del||rh===S.base[id]||t<=lt)return;S.dq=S.dq.filter(x=>x!==id)}
   if(v.del){
    if(!loc){delete S.base[id];delete S.last[id];S.mt[id]=Math.max(t,lt);return}
    if(mudou&&lt>t){delete S.base[id];qAdd(id);return} // apagada em outro aparelho, mas mudada aqui depois: continua
@@ -12320,7 +12339,9 @@ async function start(u){const g0=++SGEN;U=u;err='';first=true;set('sync');const 
  S.uid=u.uid;S.nm=u.name||'';S.on=1;sv();if(window.FC_METAV){const v=window.FC_METAV;window.FC_METAV=null;metaVolta(v)}
  try{api.putUser(u.uid,Object.assign({name:u.name,email:u.email,last:now()},u.cr?{cr:u.cr}:{})).catch(()=>{})}catch(e){}
  lgAsk(api,u);
+ const hora=tmo(FC_HORA.ve(),3000).catch(()=>{});
  setTimeout(()=>{try{if(window.admSync)admSync().then(ch=>{if(ch)hubRefresh()}).catch(()=>{})}catch(e){}},0);
+ await hora; // antes de comparar o que está aqui com o que está na nuvem
  await tmo(pullMeta(api,u.uid),10000).catch(e=>{if(e&&e.code==='fc/timeout'&&api.net)api.net()});
  try{if(xHas()){const m=await tmo(api.getMeta(u.uid,'xsys'),8000);if(!xOn()&&m&&m.c){await xApply(m.c,true);toast('Sistemas extras da sua conta ativados');return}
   if(xOn()&&!(m&&m.c)){if(localStorage.getItem('fc_xsys_u')===u.uid){try{api.putMeta(u.uid,'xsys',{h:XMAINH,t:now()}).catch(()=>{})}catch(e){}}else{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u');RLOAD(300);return}}
@@ -12336,9 +12357,9 @@ async function start(u){const g0=++SGEN;U=u;err='';first=true;set('sync');const 
   if(!got){got=true;tabVe();const remote=new Map(changes.map(c=>[c.id,c.v]));
    // o que mudou neste aparelho com a conta fora (sem internet ou sem login) também sobe
    db.forEach(c=>{if(!c||!c.id||S.q.includes(c.id))return;const h=hsh(JSON.stringify(c)),l=S.last[c.id]!==undefined?S.last[c.id]:S.base[c.id];if(l===h)return;
-    if(l!==undefined||remote.has(c.id)){S.mt[c.id]=l!==undefined?Math.max(S.mt[c.id]||0,fcEdGet(c.id)||now()):fcEdGet(c.id)||1;S.last[c.id]=h;qAdd(c.id)}});
+    if(l!==undefined||remote.has(c.id)){S.mt[c.id]=l!==undefined?Math.min(now(),Math.max(S.mt[c.id]||0,fcEdGet(c.id)||now())):fcEdGet(c.id)||1;S.last[c.id]=h;qAdd(c.id)}});
    // ficha que sumiu daqui com a conta fora: se a pessoa apagou (está na lixeira), apaga da nuvem também; se não, volta da nuvem
-   {const aqui=new Set(db.map(c=>c&&c.id)),lx=new Map();try{lxAll().forEach(x=>lx.set(x.c.id,+x.t||0))}catch(e){}
+   {const aqui=new Set(db.map(c=>c&&c.id)),lx=new Map();try{lxAll().forEach(x=>lx.set(x.c.id,(+x.t||0)+FC_HORA.d))}catch(e){}
     Object.keys(S.last).forEach(id=>{if(aqui.has(id))return;delete S.last[id];const v=remote.get(id);if(v&&!v.del&&lx.has(id)&&(v.d&&hsh(v.d)===S.base[id]||lx.get(id)>(+v.t||0))){S.mt[id]=now();dqAdd(id)}})}
    applyRemote(changes);
    // primeira vez: o que só existe aqui sobe para a nuvem
@@ -14636,7 +14657,7 @@ const DEV=(()=>{let d='';try{d=localStorage.getItem('fc_dev')||''}catch(e){}if(!
 const devName=()=>{const u=navigator.userAgent||'';const so=/iPhone|iPad|iPod/.test(u)?'iPhone/iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'aparelho';const br=/Edg\//.test(u)?'Edge':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';return so+(br?' · '+br:'')};
 const isHost=c=>!!c&&c.host===DEV;
 // campanhas criadas antes desta versão não têm servidor definido: o aparelho que as guarda é o servidor
-GM.camps.forEach(c=>{if(c.host===undefined){c.host=c.pend?'':DEV;c.hts=c.host?(c.cr||Date.now()):0}});
+GM.camps.forEach(c=>{if(c.host===undefined){c.host=c.pend?'':DEV;c.hts=c.host?(c.cr||fcAgora()):0}});
 GM.camps.forEach(campFix);
 // cada campanha guarda quando foi alterada (mt), para a sincronização entre aparelhos da conta saber qual versão é a mais nova.
 // não contam: fichas e presença dos jogadores (chegam pela sala em todo aparelho) e quem é o servidor (tem data própria, hts)
@@ -14651,7 +14672,7 @@ const ckey=c=>{try{const o=Object.assign({},c);['host','hts','hn','ha','cbx','mt
 // o desenho de um mapa feito em outro aparelho entra aqui, qualquer que seja a versão mais nova da campanha
 const ezJunta=(c,L)=>{let ch=false;((c.tt||{}).maps||[]).forEach(m=>{if(!m.img||m.ez&&m.ezi===m.img)return;const r=L.find(x=>x&&x.id===m.id&&x.ez&&x.ezi===m.img);if(r){m.ez=r.ez;m.ezi=r.ezi;ch=true}});return ch};
 const CK={};GM.camps.forEach(c=>{CK[c.id]=ckey(c)});
-const mtBump=()=>{const t=Date.now();GM.camps.forEach(c=>{const k=ckey(c);if(CK[c.id]!==k){if(CK[c.id]!==undefined||!c.mt)c.mt=t;CK[c.id]=k}})};
+const mtBump=()=>GM.camps.forEach(c=>{const k=ckey(c);if(CK[c.id]!==k){if(CK[c.id]!==undefined||!c.mt)c.mt=fcAgora(c.mt);CK[c.id]=k}});
 let gmT=0;
 let gmFull=0;
 // outra aba do site também grava as campanhas: junta o que ela gravou antes de gravar por cima
@@ -14681,7 +14702,7 @@ const gmRemoteRender=()=>{clearTimeout(mrT);mrT=setTimeout(()=>{try{
 window.gmMergeRemote=raw=>{let o;try{o=JSON.parse(raw)}catch(e){return}if(!o||!Array.isArray(o.camps))return;
  mtBump();let ch=false;const lost=[];const gone=GM.gone||(GM.gone={});
  Object.keys(o.gone||{}).forEach(id=>{const t=+o.gone[id]||0;if(t>(+gone[id]||0)){gone[id]=t;ch=true}});
- const drop=(c,t)=>{gone[c.id]=Math.max(+gone[c.id]||0,t||Date.now());GM.camps=GM.camps.filter(x=>x!==c);delete CK[c.id];if(GMS.camp===c.id)GMS.camp=null;ch=true};
+ const drop=(c,t)=>{gone[c.id]=Math.max(+gone[c.id]||0,t||fcAgora(c.mt));GM.camps=GM.camps.filter(x=>x!==c);delete CK[c.id];if(GMS.camp===c.id)GMS.camp=null;ch=true};
  // apagadas em outro aparelho (e não mexidas aqui depois disso)
  GM.camps.slice().forEach(c=>{const t=+gone[c.id]||0;if(t&&t>=(+c.mt||0))drop(c,t)});
  o.camps.forEach(rc0=>{if(!rc0||!rc0.id||!rc0.code)return;if(gone[rc0.id]&&(+gone[rc0.id]||0)>=(+rc0.mt||0))return;
@@ -14691,7 +14712,7 @@ window.gmMergeRemote=raw=>{let o;try{o=JSON.parse(raw)}catch(e){return}if(!o||!A
    // a mesma campanha aberta pelo código nos dois aparelhos: fica uma só
    const dup=GM.camps.find(x=>FC.norm(x.code)===FC.norm(rc.code));
    if(dup){const rw=dup.pend&&!rc.pend?true:rc.pend&&!dup.pend?false:(+rc.mt||0)!==(+dup.mt||0)?(+rc.mt||0)>(+dup.mt||0):rc.id<dup.id;
-    if(!rw){gone[rc.id]=Math.max(+gone[rc.id]||0,Date.now());ntMerge(dup,rc);drMerge(dup,rc);hostMerge(dup,rc);ch=true;return}
+    if(!rw){gone[rc.id]=Math.max(+gone[rc.id]||0,fcAgora(rc.mt));ntMerge(dup,rc);drMerge(dup,rc);hostMerge(dup,rc);ch=true;return}
     ntMerge(rc,dup);drMerge(rc,dup);plKeep(rc,dup.pl);if((+dup.hts||0)>(+rc.hts||0)){rc.host=dup.host;rc.hts=dup.hts;rc.hn=dup.hn||'';rc.ha=dup.ha||0}
     const wasOpen=GMS.camp===dup.id;drop(dup);if(wasOpen)GMS.camp=rc.id}
    campFix(rc);GM.camps.push(rc);CK[rc.id]=ckey(rc);ch=true;return}
@@ -14715,10 +14736,10 @@ if(window.FC_GMR){const r=window.FC_GMR;window.FC_GMR=null;setTimeout(()=>window
 const gmSave=()=>{clearTimeout(gmT);gmT=setTimeout(gmSaveNow,400)};
 addEventListener('pagehide',()=>gmSaveNow());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')gmSaveNow()});
 // vínculos com campanhas. Os desfeitos ficam anotados com a hora (LKD) para os outros aparelhos da conta também desfazerem
-const K_LD='fc_links_del',LKD=rdJ(K_LD,{});let LKN=new Set(Object.keys(LK));
-const lkGrava=()=>{LKN=new Set(Object.keys(LK));const D=Object.keys(LKD);if(D.length>200)D.sort((a,b)=>LKD[a]-LKD[b]).slice(0,D.length-200).forEach(k=>delete LKD[k]);
+const K_LD='fc_links_del',LKD=rdJ(K_LD,{});const lkHs=()=>new Map(Object.keys(LK).map(id=>[id,+LK[id].t||0]));let LKN=lkHs();
+const lkGrava=()=>{LKN=lkHs();const D=Object.keys(LKD);if(D.length>200)D.sort((a,b)=>LKD[a]-LKD[b]).slice(0,D.length-200).forEach(k=>delete LKD[k]);
  try{const d=JSON.stringify(LKD);if(d!==(localStorage.getItem(K_LD)||'{}'))localStorage.setItem(K_LD,d);localStorage.setItem(K_LK,JSON.stringify(LK))}catch(e){}};
-const lkSave=()=>{const t=Date.now();LKN.forEach(id=>{if(!LK[id])LKD[id]=t});Object.keys(LK).forEach(id=>{if(!LKD[id])return;if(!LKN.has(id)||(+LK[id].t||0)>=LKD[id]){LK[id].t=Math.max(+LK[id].t||0,LKD[id]);delete LKD[id]}});lkGrava()};
+const lkSave=()=>{LKN.forEach((t,id)=>{if(!LK[id])LKD[id]=fcAgora(t)});Object.keys(LK).forEach(id=>{if(!LKD[id])return;if(!LKN.has(id)||(+LK[id].t||0)>=LKD[id]){LK[id].t=Math.max(+LK[id].t||0,LKD[id]);delete LKD[id]}});lkGrava()};
 // entra o vínculo feito em outro aparelho (ou em outra aba) e sai o que foi desfeito lá
 window.lkMerge=(raw,del)=>{let r;try{r=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return}if(!r||typeof r!=='object')return;del=del&&typeof del==='object'?del:{};let ch=false;
  const sai=(id,l)=>{try{saiMesa(l)}catch(e){}delete LK[id];delete LAST[id];ch=true};
@@ -15064,13 +15085,13 @@ function mesaOpen(sid){MS.sid=sid;MS.conf=false;MSH=mesaHtml();
   if(a==='join'){const code=(document.getElementById('msc')||{}).value||'',nm=((document.getElementById('msj')||{}).value||'').trim();
    if(!FC.okCode(code)){toast('Código inválido. Ele tem 16 letras e números, como XXXX-XXXX-XXXX-XXXX');return}
    if(nm&&nm!==c.jogador&&!c.jogador){c.jogador=nm;save()}
-   LK[c.id]={code:FC.norm(code),pid:uid(),jn:nm,cn:'',gmn:'',t:Date.now()};lkSave();try{localStorage.removeItem(K_PJ)}catch(x){}
+   LK[c.id]={code:FC.norm(code),pid:uid(),jn:nm,cn:'',gmn:'',t:fcAgora(LKD[c.id])};lkSave();try{localStorage.removeItem(K_PJ)}catch(x){}
    roomSync();pushOne(c.id,true);MS.conf=false;mesaPopRender(true);mesaRefresh();clearTimeout(msT);msT=setTimeout(mesaPopRender,8300)}
   else if(a==='paste'){navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText().then(t=>{const m2=String(t).match(/[A-Za-z0-9]{4}(?:[- ]?[A-Za-z0-9]{4}){3}/);const i=document.getElementById('msc');if(i)i.value=m2?m2[0].toUpperCase():String(t).trim().toUpperCase().slice(0,24)}).catch(()=>toast('Não consegui ler a área de transferência. Cole no campo.')):toast('Cole o código no campo.')}
   else if(a==='priv'){prvSet(c.id,!c.priv)}
   else if(a==='dia')drOpenP(c.id);
   else if(a==='sync'){pushOne(c.id,true);const e=RM.get(FC.norm(LK[c.id].code));if(e)e.room.poke();toast('Ficha enviada');setTimeout(mesaPopRender,300)}
-  else if(a==='retry'){const lk=LK[c.id];lk.t=Date.now();lkSave();const e=RM.get(FC.norm(lk.code));if(e)e.room.poke();pushOne(c.id,true);mesaPopRender(true);clearTimeout(msT);msT=setTimeout(mesaPopRender,8300)}
+  else if(a==='retry'){const lk=LK[c.id];lk.t=fcAgora(lk.t);lkSave();const e=RM.get(FC.norm(lk.code));if(e)e.room.poke();pushOne(c.id,true);mesaPopRender(true);clearTimeout(msT);msT=setTimeout(mesaPopRender,8300)}
   else if(a==='leave'){MS.conf=true;mesaPopRender(true)}
   else if(a==='cancel'){MS.conf=false;mesaPopRender(true)}
   else if(a==='leave2'){const lk=LK[c.id];if(lk){delete LK[c.id];delete LAST[c.id];lkSave();saiMesa(lk);roomSync();agSync();rgSai(c.id,lk)}MS.conf=false;mesaPopRender(true);mesaRefresh();toast('Você saiu da campanha')}
@@ -15114,7 +15135,7 @@ function gmHome(){gedStop();wakeOff();SYS='gm';GMS.camp=null;GMS.view=null;ROset
 function newCamp(){popOpen('gnw','Nova campanha de '+sysOf({sy:GMS.sys}).nome,`<label for="gnn">Nome da campanha</label><input id="gnn" class="gmi" placeholder="Ex.: A Maldição de Lamnor" autocomplete="off"><label for="gnm">Seu nome (mestre)</label><input id="gnm" class="gmi" placeholder="Aparece para os jogadores" autocomplete="off">${GMS.sys==='dnd'?`<label for="gne">Regras do D&D</label><select id="gne" class="gmi"><option value="2024">D&D 2024 (regras novas)</option><option value="2014">D&D 2014 (regras antigas)</option></select><p class="mut">Os jogadores só entram com fichas da mesma versão. O bestiário mostra os monstros dessa versão.</p>`:''}<div class="bkbt"><button type="button" class="go" data-gmp="ok">Criar campanha</button></div><p class="mut">O app cria um código só desta campanha. Os jogadores entram com ele, pela ficha, em “Mesa online”.</p>`,a=>{
   if(a!=='ok')return;const nome=(document.getElementById('gnn').value||'').trim(),m=(document.getElementById('gnm').value||'').trim();
   if(!nome){toast('Dê um nome para a campanha');return}
-  const c={id:uid(),code:FC.gen(),nome,mestre:m,cr:Date.now(),notas:[],pl:{},ban:[],cb:newCb(),sy:GMS.sys||'t20',host:DEV,hts:Date.now()};if(c.sy==='dnd'){const ge=document.getElementById('gne');c.ed=ge&&ge.value==='2014'?'2014':'2024'}GM.camps.unshift(c);gmSaveNow();popClose('gnw');if(c.sy==='t20'&&window.campComplOn&&campComplOn())campCompl(c,()=>{gmSaveNow();campOpen(c.id)});else if(c.sy==='op'&&window.OP_CAMP){c.opx={sah:1,as:0};OP_CAMP.open(c,()=>{gmSaveNow();campOpen(c.id)})}else campOpen(c.id)})}
+  const c={id:uid(),code:FC.gen(),nome,mestre:m,cr:Date.now(),notas:[],pl:{},ban:[],cb:newCb(),sy:GMS.sys||'t20',host:DEV,hts:fcAgora()};if(c.sy==='dnd'){const ge=document.getElementById('gne');c.ed=ge&&ge.value==='2014'?'2014':'2024'}GM.camps.unshift(c);gmSaveNow();popClose('gnw');if(c.sy==='t20'&&window.campComplOn&&campComplOn())campCompl(c,()=>{gmSaveNow();campOpen(c.id)});else if(c.sy==='op'&&window.OP_CAMP){c.opx={sah:1,as:0};OP_CAMP.open(c,()=>{gmSaveNow();campOpen(c.id)})}else campOpen(c.id)})}
 function joinCamp(){popOpen('gjw','Abrir campanha com código',`<p class="mut">Use quando já criou a campanha em outro aparelho. Os jogadores que estão conectados reaparecem sozinhos. Com a mesma conta Google nos dois aparelhos nem precisa de código: a campanha aparece inteira. Sem conta, as anotações e o combate ficam só no aparelho em que foram feitos (leve pelo backup).</p><label for="gjc">Código da campanha</label><input id="gjc" class="gmi" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><div class="bkbt"><button type="button" class="go" data-gmp="ok">Abrir campanha</button></div>`,a=>{
   if(a!=='ok')return;const code=document.getElementById('gjc').value;
   if(!FC.okCode(code)){toast('Código inválido. Ele tem 16 letras e números');return}
@@ -15123,16 +15144,16 @@ function joinCamp(){popOpen('gjw','Abrir campanha com código',`<p class="mut">U
   const c={id:uid(),code:k,nome:'Campanha',mestre:'',cr:Date.now(),notas:[],pl:{},ban:[],cb:newCb(),sy:GMS.sys||'t20',pend:true,host:'',hts:0};GM.camps.unshift(c);gmSaveNow();campOpen(c.id);
   // assume o servidor sozinho só se estiver conectado aos servidores há alguns segundos e ninguém respondeu (sem conexão não dá para saber se já existe um servidor)
   const claim=n=>{if(!c.pend)return;const e=RM.get(k);
-   if(e&&e.n>0&&Date.now()-(e.tc||Date.now())>=4000){c.pend=false;c.host=DEV;c.hts=Date.now();c.ha=1;gmSaveNow();roomSync();if(GMS.camp===c.id)campRender();gmPub(c);toast('Ninguém respondeu: este aparelho virou o servidor da campanha')}
+   if(e&&e.n>0&&Date.now()-(e.tc||Date.now())>=4000){c.pend=false;c.host=DEV;c.hts=fcAgora(c.hts);c.ha=1;gmSaveNow();roomSync();if(GMS.camp===c.id)campRender();gmPub(c);toast('Ninguém respondeu: este aparelho virou o servidor da campanha')}
    else if(n<30)setTimeout(()=>claim(n+1),2000)};
   setTimeout(()=>claim(0),9000)})}
 const contaOn=()=>{try{return !!(window.FCCOMM&&FCCOMM.user())}catch(e){return false}};
 function delCamp(id){const c=GM.camps.find(x=>x.id===id);if(!c)return;const conta=contaOn();
  popOpen('gdw','Apagar campanha',`<div class="bkc"><b>Apagar “${esc(c.nome)}”?</b><div class="mut">As anotações, o combate e as cópias das fichas dos jogadores são apagados${conta?' de todos os aparelhos da sua conta':''}. Os jogadores são avisados e saem da campanha; a ficha de cada um continua com ele.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Apagar campanha</button>${conta||c.pend?'':'<button type="button" data-gmp="aqui">Tirar só deste aparelho</button>'}<button type="button" data-gmp="x">Cancelar</button></div>${conta||c.pend?'':'<div class="mut">“Tirar só deste aparelho” serve para quem abriu a mesma campanha em outro aparelho pelo código: lá ela continua normal.</div>'}</div>`,a=>{
-  if(a!=='ok'&&a!=='aqui')return;GM.camps=GM.camps.filter(x=>x.id!==id);if(a==='ok')(GM.gone||(GM.gone={}))[id]=Date.now();gmSaveNow();agSync();popClose('gdw');if(a==='ok'&&!c.pend)campFim(c);roomSync();gmHome()})}
+  if(a!=='ok'&&a!=='aqui')return;GM.camps=GM.camps.filter(x=>x.id!==id);if(a==='ok')(GM.gone||(GM.gone={}))[id]=fcAgora(c.mt);gmSaveNow();agSync();popClose('gdw');if(a==='ok'&&!c.pend)campFim(c);roomSync();gmHome()})}
 // a campanha acabou: o recado fica guardado na sala e quem estiver com o site fechado também recebe (aplicativos antigos entendem pela lista rm)
 function campFim(c){const P=Object.keys(c.pl||{});
- avPoe(c.code,[['gm',{n:c.nome,m:c.mestre||'',sy:c.sy||'t20',rm:[...new Set((c.ban||[]).concat(P))],h:DEV,ht:Math.max(Date.now(),(+c.hts||0)+1),hn:devName(),ha:0,cb:null,ba:null,ag:null,fim:1}],['dr',null]].concat(drFix(c).filter(e=>e.pub).map(e=>['dr/'+e.id,null]),...P.map(p=>['p/','in/','gp/','bd/'].map(s=>[s+p,null]))));
+ avPoe(c.code,[['gm',{n:c.nome,m:c.mestre||'',sy:c.sy||'t20',rm:[...new Set((c.ban||[]).concat(P))],h:DEV,ht:fcAgora(c.hts),hn:devName(),ha:0,cb:null,ba:null,ag:null,fim:1}],['dr',null]].concat(drFix(c).filter(e=>e.pub).map(e=>['dr/'+e.id,null]),...P.map(p=>['p/','in/','gp/','bd/'].map(s=>[s+p,null]))));
  if(window.ttFimSala)ttFimSala(c).then(L=>avPoe(c.code,L)).catch(()=>{})}
 function onFim(k,o){
  // cópia desta campanha em outro aparelho do mestre: com a mesma conta ela some daqui em segundos; sem conta continua, mas os jogadores já saíram
@@ -15148,7 +15169,7 @@ const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Besti�
 const baseOn=c=>!!(c&&(c.sy||'t20')==='t20'&&c.base&&c.base.on&&Array.isArray(c.base.cm)&&window.baseTab&&(c.compl||[]).includes('ha')&&((c.regras||{}).ha||[]).includes('base'));
 const ctabs=c=>CTABS.filter(([k])=>(k!=='bs'||(c&&(c.sy==='t20'||c.sy==='op'||c.sy==='dnd')&&!!window.besTab))&&(k!=='ba'||baseOn(c)));
 // o servidor passa sozinho para o aparelho em que o mestre abre ou mexe na campanha por último
-function hostTake(c){if(!c||c.pend||isHost(c))return false;const was=c.host;if(cbVaz(c)||nuvFalta())c.cbx=1;else delete c.cbx;c.host=DEV;c.hts=Math.max(Date.now(),(+c.hts||0)+1);c.hn='';c.ha=0;gmSaveNow();roomSync();gmPub(c);if(was)toast('Este aparelho agora é o servidor da campanha');return true}
+function hostTake(c){if(!c||c.pend||isHost(c))return false;const was=c.host;if(cbVaz(c)||nuvFalta())c.cbx=1;else delete c.cbx;c.host=DEV;c.hts=fcAgora(c.hts);c.hn='';c.ha=0;gmSaveNow();roomSync();gmPub(c);if(was)toast('Este aparelho agora é o servidor da campanha');return true}
 const hostTouch=()=>{const c=GMS.camp&&camp();if(c&&!c.pend&&!isHost(c)&&hostTake(c))setTimeout(()=>{if(GMS.camp===c.id&&!GMS.view&&GMS.tab==='jg'){const y=window.scrollY;campRender();window.scrollTo(0,y)}},400)};
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,hostTouch,true));
 function campOpen(id){gedStop();trans(()=>{GMS.camp=id;GMS.view=null;GMS.tab='jg';{const cc=GM.camps.find(x=>x.id===id);if(cc&&cc.sy)GMS.sys=cc.sy}ROset(false);SYS='gm';themeHub();roomSync();hostTake(GM.camps.find(x=>x.id===id));campRender();window.scrollTo(0,0)},1)}
@@ -15301,7 +15322,7 @@ function hostBox(c){
  return `<div class="gmsv"><b>O servidor é outro aparelho${c.hn?' ('+esc(c.hn)+')':''}</b><div class="mut">A campanha está sendo mestrada pelo outro aparelho. Para mestrar por aqui, é só tocar nesta tela: este aparelho assume sozinho.</div><div class="bkbt"><button type="button" data-gm="host">Tornar este aparelho o servidor</button></div></div>`}
 function hostAsk(){const c=camp();if(!c||isHost(c))return;
  popOpen('ghw','Trocar o servidor',`<div class="bkc"><b>Tornar este aparelho o servidor de “${esc(c.nome)}”?</b><div class="mut">O aparelho atual${c.hn?' ('+esc(c.hn)+')':''} deixa de ser o servidor assim que este se conectar. ${window.FCCLOUD&&FCCLOUD.state().U?'Com a sua conta conectada, anotações e combate vêm junto sozinhos.':'Anotações e combate ficam guardados no aparelho antigo; para levá-los, use o backup (ou entre na sua conta nos dois aparelhos).'}</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Tornar este o servidor</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
-  if(a!=='ok')return;c.host=DEV;c.hts=Date.now();c.hn='';c.ha=0;gmSaveNow();roomSync();gmPub(c);popClose('ghw');campRender();toast('Este aparelho agora é o servidor da campanha')})}
+  if(a!=='ok')return;c.host=DEV;c.hts=fcAgora(c.hts);c.hn='';c.ha=0;gmSaveNow();roomSync();gmPub(c);popClose('ghw');campRender();toast('Este aparelho agora é o servidor da campanha')})}
 // tela acesa enquanto o servidor está com a campanha aberta
 let WL=null;
 async function wakeOn(){try{if(navigator.wakeLock&&document.visibilityState==='visible'&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){WL=null}}
@@ -15681,13 +15702,13 @@ const ntList=c=>{const q=NQ.trim().toLowerCase(),L=c.notas.filter(n=>!q||((n.t||
  return L.map(n=>`<div class="card gmn" role="button" tabindex="0" data-gm="ntopen" data-id="${esc(n.id)}"><div><div class="ct">${esc(n.t||(n.x||'').split('\n')[0].slice(0,40)||'Sem título')}</div><div class="mut gmn-p">${esc((n.x||'').replace(/\s+/g,' ').slice(0,110))}</div><div class="mut gmn-d">${esc(new Date(n.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}))}</div></div></div>`).join('')};
 function tabNt(c){return `<div class="row" style="margin:14px 2px 6px"><button type="button" class="btn r" data-gm="ntnew">+ Nova nota</button></div>${c.notas.length>3?`<input id="gmq" class="gmi gmq-i" type="search" placeholder="Buscar nas notas" value="${esc(NQ)}" autocomplete="off">`:''}<div id="gmnl">${ntList(c)}</div>`}
 document.addEventListener('input',e=>{if(e.target.id==='gmq'){const c=camp();NQ=e.target.value;const el=document.getElementById('gmnl');if(c&&el)el.innerHTML=ntList(c)}});
-function ntEdit(id){const c=camp();if(!c)return;let n=id&&c.notas.find(x=>x.id===id),isNew=!n;if(isNew)n={id:uid(),t:'',x:'',d:Date.now()};
+function ntEdit(id){const c=camp();if(!c)return;let n=id&&c.notas.find(x=>x.id===id),isNew=!n;if(isNew)n={id:uid(),t:'',x:'',d:fcAgora()};
  popOpen('gnw2',isNew?'Nova nota':'Nota',`<label for="gnt">Título</label><input id="gnt" class="gmi" value="${esc(n.t)}" placeholder="Ex.: Sessão 3" autocomplete="off"><label for="gnx">Texto</label><textarea id="gnx" class="gmi" rows="10" placeholder="Escreva aqui.">${esc(n.x)}</textarea><div class="bkbt"><button type="button" class="go" data-gmp="save">Salvar nota</button><button type="button" data-gmp="del">Apagar nota</button></div>`,(a,b,m)=>{
-  if(a==='save'){const tt=m.querySelector('#gnt'),tx=m.querySelector('#gnx');n.t=tt?tt.value:n.t;n.x=tx?tx.value:n.x;if(!n.t&&!n.x){toast('A nota está vazia');return}n.d=Date.now();if(!c.notas.includes(n))c.notas.push(n);
+  if(a==='save'){const tt=m.querySelector('#gnt'),tx=m.querySelector('#gnx');n.t=tt?tt.value:n.t;n.x=tx?tx.value:n.x;if(!n.t&&!n.x){toast('A nota está vazia');return}n.d=fcAgora(n.d);if(!c.notas.includes(n))c.notas.push(n);
    const ok=gmSaveNow();let back=false;try{back=JSON.parse(localStorage.getItem(K_GM)).camps.some(cc=>cc.id===c.id&&(cc.notas||[]).some(x=>x.id===n.id&&x.x===n.x&&x.t===n.t))}catch(e){}
    if(ok&&back){try{window.FCCLOUD&&FCCLOUD.flush()}catch(e){}toast('Nota salva');popClose('gnw2')}else toast('Não deu para salvar neste aparelho');return}
   if(a==='del'){c.notas=c.notas.filter(x=>x.id!==n.id);c.ndel=(c.ndel||[]).concat([n.id]).slice(-300);gmSaveNow();popClose('gnw2');campRender()}},
-  t=>{if(t.id!=='gnt'&&t.id!=='gnx')return;if(t.id==='gnt')n.t=t.value;else n.x=t.value;n.d=Date.now();if(!c.notas.includes(n)&&(n.t||n.x))c.notas.push(n);gmSave()},()=>{if(GMS.camp===c.id&&GMS.tab==='nt'&&!GMS.view)campRender()})}
+  t=>{if(t.id!=='gnt'&&t.id!=='gnx')return;if(t.id==='gnt')n.t=t.value;else n.x=t.value;n.d=fcAgora(n.d);if(!c.notas.includes(n)&&(n.t||n.x))c.notas.push(n);gmSave()},()=>{if(GMS.camp===c.id&&GMS.tab==='nt'&&!GMS.view)campRender()})}
 // ---------- diário da campanha ----------
 // O mestre escreve o resumo de cada sessão; as publicadas vão para os jogadores pela sala da campanha (criptografadas com o código),
 // uma mensagem por sessão (cabe nos limites dos servidores públicos) e um índice com as que valem. Rascunhos ficam só com o mestre.
@@ -15719,14 +15740,14 @@ function drList(c){const L=drOrd(drFix(c));
 function tabDr(c){const L=drFix(c),np=L.filter(e=>e.pub).length,nr=L.length-np;
  return `<div class="row" style="margin:14px 2px 6px"><button type="button" class="btn r" data-gm="drnew">+ Nova sessão</button></div><p class="mut drinf">${np?np+(np>1?' sessões publicadas':' sessão publicada')+' para os jogadores':'Nada publicado ainda'}${nr?' · '+nr+(nr>1?' rascunhos só seus':' rascunho só seu'):''}. Eles leem pela “Mesa online” da ficha.</p><div id="gmdl">${drList(c)}</div>`}
 function drEdit(id){const c=camp();if(!c)return;drFix(c);let e=id&&c.dia.find(x=>x.id===id);const isNew=!e;
- if(isNew)e={id:uid(),n:c.dia.reduce((m,x)=>Math.max(m,+x.n||0),0)+1,dt:drHoje(),t:'',x:'',pub:0,c:Date.now(),d:Date.now()};
+ if(isNew)e={id:uid(),n:c.dia.reduce((m,x)=>Math.max(m,+x.n||0),0)+1,dt:drHoje(),t:'',x:'',pub:0,c:fcAgora(),d:fcAgora()};
  const body=()=>`<div class="g2 drg"><div><label for="drn">Sessão nº</label><input id="drn" class="gmi" type="number" inputmode="numeric" min="1" max="9999" value="${esc(e.n||'')}"></div><div><label for="drd">Data</label><input id="drd" class="gmi" type="date" value="${esc(e.dt||'')}"></div></div>
 <label for="drt">Título</label><input id="drt" class="gmi" value="${esc(e.t)}" placeholder="Ex.: A emboscada na estrada de Valkaria" maxlength="120" autocomplete="off">
 <label for="drx">Resumo da sessão</label><textarea id="drx" class="gmi" rows="11" maxlength="${DR_MAX}" placeholder="O que o grupo fez, quem encontrou, o que descobriu e onde a história parou.">${esc(e.x)}</textarea>
 <p class="mut">${e.pub?'Publicada: os jogadores já veem esta sessão. Ao salvar, eles recebem a versão nova.':'Rascunho: só você vê. Publique quando quiser que os jogadores leiam.'}</p>
 <div class="bkbt">${e.pub?'<button type="button" class="go" data-gmp="save">Salvar</button><button type="button" data-gmp="hide">Voltar para rascunho</button>':'<button type="button" class="go" data-gmp="pub">Publicar para os jogadores</button><button type="button" data-gmp="save">Salvar rascunho</button>'}${isNew?'':'<button type="button" data-gmp="del">Apagar</button>'}</div>`;
  const read=m=>{const g=s=>m.querySelector(s);const n=parseInt(g('#drn').value,10);return {n:n>0?Math.min(9999,n):0,dt:g('#drd').value||'',t:g('#drt').value.trim().slice(0,120),x:g('#drx').value.slice(0,DR_MAX)}};
- const keep=(m,pub,msg)=>{const v=read(m);if(!v.t&&!v.x.trim()){toast('Escreva um título ou o resumo');return}Object.assign(e,v,{pub:pub?1:0,d:Date.now()});if(!c.dia.includes(e))c.dia.push(e);
+ const keep=(m,pub,msg)=>{const v=read(m);if(!v.t&&!v.x.trim()){toast('Escreva um título ou o resumo');return}Object.assign(e,v,{pub:pub?1:0,d:fcAgora(e.d)});if(!c.dia.includes(e))c.dia.push(e);
   if(!gmSaveNow()){toast('Não deu para salvar neste aparelho');return}try{window.FCCLOUD&&FCCLOUD.flush()}catch(x){}drPub(c);popClose('drw');toast(msg)};
  popOpen('drw',isNew?'Nova sessão do diário':'Sessão do diário',body(),(a,b,m)=>{
   if(a==='pub')keep(m,1,isHost(c)?'Sessão publicada para os jogadores':'Sessão publicada. Ela chega aos jogadores quando o aparelho servidor da campanha estiver aberto');
@@ -15787,12 +15808,12 @@ function gmBack(){
 function gmReset(){gedStop();wakeOff();GMS.camp=null;GMS.view=null;GMS.sys=null;ROset(false);document.documentElement.classList.remove('gms-t20','gms-cl','gms-rup','gms-op','gms-fm','gms-opr','gms-dnd','gms-ij','gms-fu','gms-rn','gms-vm');roomSync()}
 window.gmBack=gmBack;window.gmReset=gmReset;window.gmHome=gmHome;window.gmDepth=()=>(GMS.sys?1:0)+(GMS.camp?1:0);
 window.mesaRow=mesaRow;window.mesaTick=mesaTick;window.mesaRefresh=mesaRefresh;
-window.gmData={camps:()=>GM.camps,links:()=>LK,link:id=>LK[id]?cp(LK[id]):null,setLink:(id,lk)=>{LK[id]=lk;lkSave();roomSync();try{pushOne(id,true)}catch(e){}},dropLink:id=>{if(LK[id]){delete LK[id];lkSave();roomSync()}},replace:(camps,links)=>{if(Array.isArray(camps)){const G=GM.gone||(GM.gone={}),t=Date.now();GM.camps.forEach(c=>{G[c.id]=t;delete CK[c.id]});GM.camps=camps.filter(c=>c&&c.id&&c.code).map(c=>{delete G[c.id];c.mt=t;c.host=DEV;c.hts=t;c.pl=c.pl||{};c.notas=c.notas||[];c.ban=c.ban||[];campFix(c);return c});gmSaveNow()}
+window.gmData={camps:()=>GM.camps,links:()=>LK,link:id=>LK[id]?cp(LK[id]):null,setLink:(id,lk)=>{LK[id]=lk;lkSave();roomSync();try{pushOne(id,true)}catch(e){}},dropLink:id=>{if(LK[id]){delete LK[id];lkSave();roomSync()}},replace:(camps,links)=>{if(Array.isArray(camps)){const G=GM.gone||(GM.gone={}),t=fcAgora(Math.max(0,...Object.values(G),...GM.camps.concat(camps).map(c=>c?Math.max(+c.mt||0,+c.hts||0):0)));GM.camps.forEach(c=>{G[c.id]=t;delete CK[c.id]});GM.camps=camps.filter(c=>c&&c.id&&c.code).map(c=>{delete G[c.id];c.mt=t;c.host=DEV;c.hts=t;c.pl=c.pl||{};c.notas=c.notas||[];c.ban=c.ban||[];campFix(c);return c});gmSaveNow()}
  if(links&&typeof links==='object'){Object.keys(LK).forEach(k=>delete LK[k]);Object.assign(LK,links);lkSave()}roomSync()},
- merge:(camps,links)=>{let add=0;const ja=[],t=Date.now();(camps||[]).forEach(c=>{if(!c||!c.id||!c.code)return;
+ merge:(camps,links)=>{let add=0;const ja=[];(camps||[]).forEach(c=>{if(!c||!c.id||!c.code)return;
    // já está aqui: junta as anotações e fica com a versão mais nova, sem mudar o aparelho que é o servidor
    if(GM.camps.some(x=>x.id===c.id||FC.norm(x.code)===FC.norm(c.code))){ja.push(Object.assign({},c,{hts:0}));return}
-   if(GM.gone)delete GM.gone[c.id];delete CK[c.id];c.mt=t;c.pl=c.pl||{};c.notas=c.notas||[];c.ban=c.ban||[];campFix(c);c.host=DEV;c.hts=t;GM.camps.push(c);add++});
+   c.mt=fcAgora(Math.max(+c.mt||0,+(GM.gone||{})[c.id]||0));if(GM.gone)delete GM.gone[c.id];delete CK[c.id];c.pl=c.pl||{};c.notas=c.notas||[];c.ban=c.ban||[];campFix(c);c.host=DEV;c.hts=fcAgora(c.hts);GM.camps.push(c);add++});
   if(ja.length)window.gmMergeRemote(JSON.stringify({camps:ja}));
   if(links&&typeof links==='object')Object.keys(links).forEach(k=>{if(!LK[k]&&sheetBy(k))LK[k]=links[k]});gmSaveNow();lkSave();roomSync();return add},
  count:()=>GM.camps.length};
@@ -17478,7 +17499,7 @@ const T={v:'menu',sel:{},lk:true,mv:false};
 function sListen(){
  if(!S||S.room)return;
  S.room=xRoom(S.code,{x:(s,o)=>{if(s==='x/a'&&o&&o.k==='ack')sAck(o)},st:n=>{if(S){S.n=n;xUp()}}});
- clearTimeout(S.tx);S.tx=setTimeout(sExpire,Math.max(1000,S.exp-Date.now()))}
+ clearTimeout(S.tx);S.tx=setTimeout(sExpire,Math.max(1000,S.exp-fcAgora()))}
 function sExpire(){if(!S||S.acked)return;xClean(S.room);xStore(null);S=null;if(T.v==='wait'){T.v='menu'}xUp(true);toast('O código expirou. As fichas foram apagadas do servidor.')}
 async function sStart(){
  const ids=db.filter(c=>T.sel[c.id]).map(c=>c.id);if(!ids.length)return;
@@ -17486,7 +17507,7 @@ async function sStart(){
  const lks={},lkIds=[];
  if(T.lk&&window.gmData)ids.forEach(id=>{const l=gmData.link(id);if(l){lks[id]=l;lkIds.push(id)}});
  // o que as fichas usam vai junto: o sistema da comunidade de cada uma e os homebrews dos sistemas delas
- const exp=Date.now()+TTL,pl={k:'xfer',v:1,f,lk:lks,exp,n:f.length,cs:bkLst('fc_cs').filter(s=>f.some(c=>c.csid===s.id)),hb:bkLst('fc_hb').filter(h=>h.k!=='ficha'&&f.some(c=>(c.sis||'t20')===h.sis))},sem=pl.hb.length&&JSON.stringify(pl).length>3e6;
+ const exp=fcAgora()+TTL,pl={k:'xfer',v:1,f,lk:lks,exp,n:f.length,cs:bkLst('fc_cs').filter(s=>f.some(c=>c.csid===s.id)),hb:bkLst('fc_hb').filter(h=>h.k!=='ficha'&&f.some(c=>(c.sis||'t20')===h.sis))},sem=pl.hb.length&&JSON.stringify(pl).length>3e6;
  if(sem)pl.hb=[];
  if(JSON.stringify(pl).length>3e6){toast('Muita coisa para enviar de uma vez. Escolha menos fichas ou use o backup em arquivo.');return}
  const code=xGen();
@@ -17512,7 +17533,7 @@ function sAck(o){
 function sCancel(){if(!S)return;clearTimeout(S.tx);xClean(S.room||xRoom(S.code,{}));xStore(null);S=null}
 function sResume(){
  const o=xLoad();if(!o)return;
- if(Date.now()>o.exp){const r=xRoom(o.code,{});xClean(r);xStore(null);return}
+ if(fcAgora()>o.exp){const r=xRoom(o.code,{});xClean(r);xStore(null);return}
  S=Object.assign({room:null,n:0,acked:null},o);sListen()}
 // ---------- quem recebe ----------
 function rClose(){if(!R)return;clearTimeout(R.to);clearTimeout(R.t2);const r=R.room;R=null;if(r)setTimeout(()=>{try{r.close()}catch(e){}},300)}
@@ -17528,7 +17549,7 @@ function rFind(code){
  T.v='find';xUp(true)}
 function rGot(o){
  clearTimeout(R.to);
- if(Date.now()>(+o.exp||0)+10*60e3){T.v='exp';xUp(true);return}
+ if(fcAgora()>(+o.exp||0)+10*60e3){T.v='exp';xUp(true);return}
  const f=(Array.isArray(o.f)?o.f:[]).filter(x=>x&&typeof x==='object'&&(x.atr||x.nome!==undefined));
  if(!f.length){T.v='nf';xUp(true);return}
  R.got={f,lk:o.lk&&typeof o.lk==='object'?o.lk:{},hb:bkIds(o.hb).filter(x=>x.sis&&x.k),cs:bkIds(o.cs)};
@@ -17551,7 +17572,7 @@ function rImport(){
    else{db[ix]=c;rep++}}
   else{db.push(c);add++}
   if(oid)ids.push(oid);
-  if(carry&&window.gmData){gmData.setLink(c.id,Object.assign({},I.lk[oid],{t:Date.now()}));lkT.push(oid);lkN++}});
+  if(carry&&window.gmData){gmData.setLink(c.id,Object.assign({},I.lk[oid],{t:fcAgora()}));lkT.push(oid);lkN++}});
  save();cur=null;try{if(typeof clc!=='undefined')clc=null}catch(e){}
  try{R.room.pubX('x/a',{k:'ack',ids,lk:lkT,n:ids.length},true);R.room.clearSub('x/t')}catch(e){}
  R.res={add,rep,lk:lkN,hb,cs};
@@ -17704,7 +17725,7 @@ const idle=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/
 async function check(){if(busy||Date.now()-last<60000)return;busy=true;last=Date.now();
  try{
   // o GitHub Pages dá a mesma data a todos os arquivos de uma publicação: basta o cabeçalho de um arquivo pequeno (menos de 1 KB)
-  const h=await fetch('robots.txt',{method:'HEAD',cache:'no-store'}),t=h.ok&&Date.parse(h.headers.get('last-modified')||'')||0,ag=Date.parse(h.headers.get('date')||'')||Date.now(),g=vLe();
+  const a=Date.now(),h=await fetch('robots.txt',{method:'HEAD',cache:'no-store'}),b=Date.now(),t=h.ok&&Date.parse(h.headers.get('last-modified')||'')||0,ag=Date.parse(h.headers.get('date')||'')||b,g=vLe();FC_HORA.poe(ag===b?0:ag,a,b);
   // (nos 15 minutos depois de uma publicação, uma cópia antiga ainda pode aparecer: o que foi lido nesse tempo é conferido de novo)
   let nv=t&&g.t===t&&(g.k-t>9e5||newer(g.v,fcVer().v))?g.v:t&&Math.abs(Date.parse(document.lastModified)-t)<2000?fcVer().v:'';
   if(!nv){if(!t&&ag-(g.k||0)<36e5)return;nv=await vSite();if(!nv)return}

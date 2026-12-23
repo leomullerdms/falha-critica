@@ -21,14 +21,14 @@ const load=()=>{try{const o=JSON.parse(localStorage.getItem(K)||'{}');o.l=Array.
 let ST=load();
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(ST))}catch(e){try{toast('Sem espaço no aparelho para salvar')}catch(x){}}try{if(window.FCCLOUD&&FCCLOUD.flush)FCCLOUD.flush()}catch(e){}};
 const sysGet=id=>ST.l.find(s=>s.id===id)||null;
-const sysPut=s=>{s.u=Date.now();const i=ST.l.findIndex(x=>x.id===s.id);if(i>=0)ST.l[i]=s;else ST.l.unshift(s);persist()};
-const sysDel=id=>{ST.l=ST.l.filter(s=>s.id!==id);ST.del[id]=Date.now();persist()};
+const sysPut=s=>{const i=ST.l.findIndex(x=>x.id===s.id);s.u=fcAgora(Math.max(+s.u||0,i>=0?+ST.l[i].u||0:0,+ST.del[s.id]||0));if(i>=0)ST.l[i]=s;else ST.l.unshift(s);persist()};
+const sysDel=id=>{ST.del[id]=fcAgora((sysGet(id)||{}).u);ST.l=ST.l.filter(s=>s.id!==id);persist()};
 // os sistemas mudaram fora desta tela (outra aba ou outro aparelho da conta): lê de novo e redesenha, menos com o editor aberto ou alguém digitando
 window.csReload=()=>{ST=load();if(typeof SYS==='undefined'||SYS!=='cs'||V.v==='ed')return;const a=document.activeElement;if(!(a&&a.matches&&a.matches('#app input,#app select,#app textarea')))render()};
 addEventListener('storage',e=>{if(e.key===K)csReload()});
 // sistema feito pela própria pessoa que tinha ficado marcado como baixado (ao tocar em "Baixar sistema" na publicação dela): volta a ser dela
 const eu=()=>{try{const u=window.FCCOMM&&FCCOMM.user();return u?u.uid:''}catch(e){return ''}};
-const meus=()=>{const u=eu();if(!u)return;let n=0;ST.l.forEach(s=>{if(s.src===u+'_'+s.id){delete s.src;delete s.au;delete s.cu;s.u=Date.now();n++}});if(n)persist()};
+const meus=()=>{const u=eu();if(!u)return;let n=0;ST.l.forEach(s=>{if(s.src===u+'_'+s.id){delete s.src;delete s.au;delete s.cu;s.u=fcAgora(s.u);n++}});if(n)persist()};
 const fichas=id=>(typeof db!=='undefined'?db:[]).filter(c=>c.sis==='cs'&&c.csid===id);
 const saveDb=()=>{try{save()}catch(e){}};
 

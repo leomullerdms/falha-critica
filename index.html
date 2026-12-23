@@ -4356,8 +4356,8 @@ window.fcAgora=p=>Math.max(Date.now()+FC_HORA.d,(+p||0)+1);
 // nasceram na outra aba. falta: a outra aba (uma versão antiga do site) gravou sem uma ficha que ninguém apagou.
 const TAB={raw:null,m:null,nova:'',dela:new Set(),falta:false,tr:null};
 const load=()=>{try{const r=localStorage.getItem('t20fichas')||'[]',L=JSON.parse(r);TAB.raw=r;TAB.m=null;return Array.isArray(L)?L:[]}catch(e){return[]}};
-// partes da conta além das fichas: campanhas, vínculos de mesa, homebrews, sistemas da comunidade e apelidos do chat
-const FC_METAS=['fc_gm','fc_links','fc_hb','fc_cs','fc_chat_ap'];
+// partes da conta além das fichas: campanhas, vínculos de mesa, homebrews, sistemas da comunidade, apelidos do chat e o que já foi lido nele
+const FC_METAS=['fc_gm','fc_links','fc_hb','fc_cs','fc_chat_ap','fc_chat_rd'];
 const fcHs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
 // outra conta entrou neste aparelho e a pessoa escolheu o que fazer com as fichas da conta anterior (janela "De quem são estas fichas?").
 // Roda antes de qualquer tela ler as fichas. O que já está na nuvem da conta anterior só sai daqui; o que ainda não subiu fica guardado
@@ -8732,14 +8732,21 @@ const feed=()=>({M:new Map(),st:'load',err:'',more:true,olderBusy:false,first:tr
 const sorted=F=>[...F.M.values()].sort((a,b)=>(a.t||9e15)-(b.t||9e15)||(a.id<b.id?-1:1));
 const oldest=F=>{let o=null;F.M.forEach(m=>{if(m.ts&&(!o||m.t<o.t))o=m});return o};
 const RD=()=>{try{return JSON.parse(localStorage.getItem('fc_chat_rd')||'{}')}catch(e){return {}}};
-const setRd=(cid,t)=>{const r=RD();if((r[cid]||0)>=t)return;r[cid]=t;try{localStorage.setItem('fc_chat_rd',JSON.stringify(r))}catch(e){}bump()};
+const setRd=(cid,t)=>{const r=RD();if((r[cid]||0)>=t)return;r[cid]=t;try{localStorage.setItem('fc_chat_rd',JSON.stringify(r,Object.keys(r).sort()))}catch(e){}bump()};
+// lido em outro aparelho da conta (ou em outra aba)
+window.chatRdRefresh=()=>{pubIni();bump();if(onChat()&&ST.v==='dms')render()};
+addEventListener('storage',e=>{if(e.key==='fc_chat_rd')chatRdRefresh()});
 // ---------- não lidas (selo no Chat da barra principal) ----------
 // Com a conta aberta, a lista de conversas privadas, os grupos das mesas e as 20 mensagens mais novas do
 // público ficam escutando mesmo fora do chat. O total vai para window.fcChatUnread() e para o evento
 // 'fc-chat-unread' (o tema.js põe o número em cima do ícone do Chat). Abrir a conversa (ou ver o Público) zera.
 const PUBN=20;
-const pubUnread=()=>{const u=me();if(!u||!ST.pubL)return 0;const r=RD().pub||0;return ST.pubL.filter(m=>m.u!==u.uid&&!m.p&&(m.t||0)>r).length};
+const pubUnread=()=>{const u=me();if(!u||!ST.pubL)return 0;const r=RD().pub;if(r==null)return 0;return ST.pubL.filter(m=>m.u!==u.uid&&!m.p&&(m.t||0)>r).length};
 function markPub(){const lt=Math.max((ST.pubL||[]).reduce((x,m)=>Math.max(x,m.p?0:m.t||0),0),ST.pub?[...ST.pub.M.values()].reduce((x,m)=>Math.max(x,m.p?0:m.t||0),0):0);if(lt)setRd('pub',lt)}
+// conversa ou grupo aberto e à vista: o que está na tela conta como lido
+function markDm(){const D=ST.dm;if(!onChat()||ST.v!=='dm'||document.hidden||!D||!D.F||D.F.st!=='ok')return;const lt=[...D.F.M.values()].reduce((x,m)=>Math.max(x,m.p?0:m.t||0),0);if(lt)setRd(D.cid,lt+1)}
+// primeira vez da conta no chat público: o que já estava lá conta como visto (espera chegar o que ela já leu em outro aparelho)
+function pubIni(){if(ST.pubL&&RD().pub==null&&(!window.fcNuvPronta||fcNuvPronta()))setRd('pub',ST.pubL.reduce((x,m)=>Math.max(x,m.t||0),0)||fcAgora())}
 let lastN=-1;
 function bump(){let n=0;try{n=unreadN()+pubUnread()}catch(e){}
  if(onChat()){const t=document.querySelector('.fchtabs');if(t){const h=tabsH();if(t.outerHTML!==h)t.outerHTML=h}}
@@ -8749,8 +8756,7 @@ function bump(){let n=0;try{n=unreadN()+pubUnread()}catch(e){}
 window.fcChatUnread=()=>Math.max(lastN,0);
 function watchPubN(a,u){if(UN.pubn||!a.chatPubWatch)return;
  UN.pubn=a.chatPubWatch(PUBN,L=>{ST.pubL=L;
-  // primeira vez neste aparelho: o que já estava lá conta como visto
-  if(RD().pub==null)setRd('pub',L.reduce((x,m)=>Math.max(x,m.t||0),0)||Date.now());
+  pubIni();
   if(onChat()&&ST.v==='pub'&&!document.hidden)markPub();bump()},
   e=>{stop('pubn')})}
 let bgBusy=false;
@@ -8903,7 +8909,7 @@ function watchPub(a){if(UN.pub)return;const F=ST.pub=ST.pub||feed();
   if(F.win){F.win.forEach(id=>{if(!L.some(m=>m.id===id)&&F.lastOld!==id){const m=F.M.get(id);if(m&&m.t>=(L.length===PAGE?L[L.length-1].t:0))F.M.delete(id)}})}F.win=L.map(m=>m.id);
   if(F.st!=='ok'){F.st='ok';F.more=L.length>=PAGE;if(window.FCP)FCP.load(L.map(m=>m.u)).then(ch=>{if(ch&&ST.v==='pub')paintList()})}
   else if(window.FCP)FCP.load(L.map(m=>m.u)).then(ch=>{if(ch&&ST.v==='pub')paintList()});
-  if(ST.v==='pub'&&!document.hidden)markPub();
+  if(onChat()&&ST.v==='pub'&&!document.hidden)markPub();
   if(ST.v==='pub'){const L2=document.getElementById('fchl');if(L2&&!L2.querySelector('.fchm')&&!L2.querySelector('.fchtop'))render();else paintList(novo?(meu?'bottom':'new'):'')}},
   e=>{F.st='err';F.err=errTx(e);stop('pub');if(ST.v==='pub')render()})}
 function watchDms(a,u){if(UN.dms)return;ST.dms=ST.dms||{st:'load',L:[]};
@@ -8924,7 +8930,7 @@ function watchDm(a,u){if(UN.dm||!ST.dm)return;const D=ST.dm,F=D.F=D.F||feed(),ci
   L.forEach(m=>{const o=F.M.get(m.id);if(o&&o.x!=null){o.t=m.t;o.ts=m.ts;o.p=m.p;return}if(!o&&had){novo=true;if(m.f===u.uid)meu=true}F.M.set(m.id,Object.assign(o||{},m));ids.push(m.id)});
   await decAll(F,cid,u.uid,ids);if(ST.dm!==D)return;
   if(F.st!=='ok'){F.st='ok';F.more=L.length>=PAGE}
-  const lt=L.reduce((x,m)=>Math.max(x,m.t||0),0);if(lt)setRd(cid,lt+1);
+  markDm();
   if(ST.v==='dm')paintList(novo?(meu?'bottom':'new'):'')},
   e=>{F.st='err';F.err=errTx(e);stop('dm');if(ST.v==='dm')render()})}
 async function older(){const F=ST.v==='pub'?ST.pub:ST.dm&&ST.dm.F;if(!F||F.st!=='ok'||!F.more||F.olderBusy)return;const o=oldest(F);if(!o)return;
@@ -9031,8 +9037,9 @@ setInterval(()=>{const u=me(),k=u?u.uid:'';
  // troca de conta (dentro ou fora do chat): começa do zero
  if(ST._u!==k){ST._u=k;stopAll();ST.pub=null;ST.dms=null;ST.grps=null;ST.dm=null;ST.prof=null;ST.pubL=null;if(ST.v==='dm'||ST.v==='prof')ST.v='dms';bump();if(onChat()){render();start()}}
  // fora do chat: as mensagens abertas param; a contagem de não lidas continua
+ if(u)pubIni();
  if(!onChat()){stop('pub');stop('dm');bg();return}
- if(ST.v==='pub'&&!document.hidden)markPub();
+ if(ST.v==='pub'&&!document.hidden)markPub();else markDm();
  const sg=tagSig();if(ST._tg!==sg){const fst=ST._tg==null;ST._tg=sg;if(!fst){if(ST.v==='dms')render();else{paintList();const h=document.querySelector('.fchdh');if(h)h.outerHTML=dmTopH()}}}},1500);
 
 const st=document.createElement('style');st.textContent=`
@@ -12253,23 +12260,27 @@ const metaVolta=v=>Object.keys(v||{}).forEach(k=>k==='fc_links_del'?metaJunta('f
 // junta o que chegou com o que já está neste aparelho, sem recarregar a página. del: vínculos de mesa desfeitos {ficha: hora}
 function metaJunta(k,d,del){try{if(k==='fc_hb'){if(window.hbMergeRemote)hbMergeRemote(d)}else if(k==='fc_cs')csMerge(d);else if(k==='fc_gm')gmIn(d);else if(k==='fc_links'){if(window.lkMerge)lkMerge(d,del)}
  // apelidos do chat: o deste aparelho vence
- else if(k==='fc_chat_ap'){localStorage.setItem(k,JSON.stringify(Object.assign(JSON.parse(d)||{},JSON.parse(metaRaw(k)||'{}'))));if(window.chatApRefresh)chatApRefresh()}}catch(e){}}
+ else if(k==='fc_chat_ap'){localStorage.setItem(k,JSON.stringify(Object.assign(JSON.parse(d)||{},JSON.parse(metaRaw(k)||'{}'))));if(window.chatApRefresh)chatApRefresh()}
+ // mensagens lidas: de cada conversa vale a leitura mais recente
+ else if(k==='fc_chat_rd'){const a=JSON.parse(metaRaw(k)||'{}')||{},b=JSON.parse(d)||{};Object.keys(b).forEach(i=>{a[i]=Math.max(+a[i]||0,+b[i]||0)});localStorage.setItem(k,JSON.stringify(a,Object.keys(a).sort()));if(window.chatRdRefresh)chatRdRefresh()}}catch(e){}}
 const metaDes=()=>metaRaw('fc_links_del');
 const metaH=k=>hsh(metaRaw(k)+(k==='fc_links'?metaDes():''));
 // um documento da nuvem leva até 1 MB: o que passa disso vai compactado (z)
 const metaZip=async s=>{const b=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let o='';for(let i=0;i<b.length;i+=32768)o+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(o)};
 const metaTxt=async m=>!m?'':m.d?m.d:m.z?new Response(new Blob([Uint8Array.from(atob(m.z),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text():'';
-const MGR={fc_gm:'As campanhas deste aparelho estão grandes demais para a nuvem',fc_hb:'Os homebrews deste aparelho estão grandes demais para a nuvem',fc_cs:'Os sistemas que você criou estão grandes demais para a nuvem',fc_links:'Os vínculos de mesa estão grandes demais para a nuvem',fc_chat_ap:'Os apelidos do chat estão grandes demais para a nuvem'};
+const MGR={fc_gm:'As campanhas deste aparelho estão grandes demais para a nuvem',fc_hb:'Os homebrews deste aparelho estão grandes demais para a nuvem',fc_cs:'Os sistemas que você criou estão grandes demais para a nuvem',fc_links:'Os vínculos de mesa estão grandes demais para a nuvem',fc_chat_ap:'Os apelidos do chat estão grandes demais para a nuvem',fc_chat_rd:'As leituras do chat estão grandes demais para a nuvem'};
 const metaGr=()=>FC_METAS.filter(k=>S['g_'+k]).map(k=>MGR[k]+' e estão salvos só aqui.'+(k==='fc_gm'?' Apague quadros brancos ou anotações antigas para voltarem a subir.':''));
 const gmSlim=r=>{try{const o=JSON.parse(r);(o.camps||[]).forEach(c=>{Object.values(c.pl||{}).forEach(p=>{if(p&&p.s)delete p.s})});return JSON.stringify(o)}catch(e){return r}};
-async function pushMeta(api,uid){for(const k of FC_METAS){if(metaVaz(k)||S['m_'+k]===metaH(k))continue;
+async function pushMeta(api,uid){for(const k of FC_METAS){if(!metaMud(k))continue;
  // outro aparelho gravou depois da última vez que este olhou: junta antes de gravar por cima
  await metaChega(k,await tmo(api.getMeta(uid,k),12000));
  const h=metaH(k),r=metaRaw(k)||'{}',d=k==='fc_gm'?gmSlim(r):r,o={d,t:now(),dv:devc()};let del='';if(S['m_'+k]===h)continue;
  if(k==='fc_links'&&metaDes()){del=metaDes();o.del=JSON.parse(del)}
  if(d.length>900000){o.d='';try{o.z=await metaZip(d)}catch(e){}if(!o.z||o.z.length>950000){S['m_'+k]=h;if(!S['g_'+k]){S['g_'+k]=1;toast(MGR[k]+'. Eles continuam salvos aqui.')}sv();continue}}
- await tmo(api.putMeta(uid,k,o),20000);S['m_'+k]=h;S['r_'+k]=hsh(d+(del?JSON.stringify(o.del):''));delete S['g_'+k];sv()}}
-const metaDirty=()=>FC_METAS.some(k=>!metaVaz(k)&&S['m_'+k]!==metaH(k));
+ await tmo(api.putMeta(uid,k,o),20000);if(k==='fc_chat_rd')S.trd=now();S['m_'+k]=h;S['r_'+k]=hsh(d+(del?JSON.stringify(o.del):''));delete S['g_'+k];sv()}}
+// mudou aqui e ainda não subiu? As leituras do chat sobem no máximo uma vez por minuto
+const metaMud=k=>!metaVaz(k)&&S['m_'+k]!==metaH(k)&&(k!=='fc_chat_rd'||Math.abs(now()-(S.trd||0))>6e4);
+const metaDirty=()=>FC_METAS.some(metaMud);
 const metaEmpty=(k,r)=>{if(!r)return true;try{const o=JSON.parse(r);return k==='fc_gm'?!(o&&(o.camps&&o.camps.length||o.gone&&Object.keys(o.gone).length)):!(o&&Object.keys(o).length)}catch(e){return true}};
 const metaVaz=k=>metaEmpty(k,metaRaw(k))&&!(k==='fc_links'&&metaDes());
 // o que está na nuvem agora: só mexe aqui se mudou desde a última vez
@@ -12317,7 +12328,7 @@ function applyRemote(list){let touched=false,hubDirty=false;const abre=fcAberta(
 // ficha apagada em outro aparelho enquanto estava aberta aqui: sai quando a pessoa fechar, se ela não mexeu depois
 function applyDeferred(){const ids=Object.keys(deferred);if(!ids.length)return;const ab=fcAberta();if(ab&&ids.includes(ab.id))return;const L=ids.map(id=>({id,v:deferred[id]}));deferred={};applyRemote(L)}
 // outra conta entrou neste aparelho: o que já é da conta anterior não sobe sozinho para esta. A pessoa escolhe
-const daOutra=()=>({f:db.filter(c=>c&&c.id&&S.last[c.id]!==undefined).length,m:FC_METAS.filter(k=>k!=='fc_chat_ap'&&S['m_'+k]!==undefined&&!metaEmpty(k,metaRaw(k)))});
+const daOutra=()=>({f:db.filter(c=>c&&c.id&&S.last[c.id]!==undefined).length,m:FC_METAS.filter(k=>!k.startsWith('fc_chat')&&S['m_'+k]!==undefined&&!metaEmpty(k,metaRaw(k)))});
 function deQuem(u){return new Promise(ok=>{const o=daOutra(),L=[];if(o.f)L.push(o.f+(o.f>1?' fichas':' ficha'));if(o.m.includes('fc_gm')){let n=0;try{n=JSON.parse(metaRaw('fc_gm')).camps.length}catch(e){}if(n)L.push(n+(n>1?' campanhas':' campanha'))}if(o.m.some(k=>k==='fc_hb'||k==='fc_cs'))L.push('homebrews');if(!L.length)L.push('vínculos de mesa');
  const o1=document.getElementById('cldt');if(o1)o1.remove();const nm=esc(u.name||u.email||'esta conta'),m=document.createElement('div');m.className='gmw';m.id='cldt';
  m.innerHTML=`<div class="pgw" role="dialog" aria-modal="true" aria-labelledby="cldtt"><div class="pgh"><b id="cldtt">De quem são estas fichas?</b></div><div class="gmb"><p>Este aparelho tem <b>${esc(L.length>1?L.slice(0,-1).join(', ')+' e '+L[L.length-1]:L[0])}</b> de outra conta${S.nm?' (<b>'+esc(S.nm)+'</b>)':''}. Você entrou agora como <b>${nm}</b>.</p>
@@ -12351,7 +12362,7 @@ async function start(u){const g0=++SGEN;U=u;err='';first=true;set('sync');const 
  if(unsub)try{unsub()}catch(e){}
  if(unsubM)try{unsubM()}catch(e){}unsubM=null;
  // aba do mestre, vínculos de mesa e homebrews ao vivo: o que outro aparelho da conta salvar entra aqui em segundos
- if(api.watchMeta)try{const L=['fc_gm','fc_links','fc_hb','fc_cs'].map(k=>api.watchMeta(u.uid,k,(m,pend)=>{if(pend||!m||(m.dv&&m.dv===devc())||!U||U.uid!==u.uid)return;metaChega(k,m).catch(()=>{})},()=>{}));unsubM=()=>L.forEach(f=>{try{f&&f()}catch(e){}})}catch(e){}
+ if(api.watchMeta)try{const L=['fc_gm','fc_links','fc_hb','fc_cs','fc_chat_rd'].map(k=>api.watchMeta(u.uid,k,(m,pend)=>{if(pend||!m||(m.dv&&m.dv===devc())||!U||U.uid!==u.uid)return;metaChega(k,m).catch(()=>{})},()=>{}));unsubM=()=>L.forEach(f=>{try{f&&f()}catch(e){}})}catch(e){}
  let got=false;
  unsub=api.watch(u.uid,changes=>{
   if(!got){got=true;tabVe();const remote=new Map(changes.map(c=>[c.id,c.v]));

@@ -369,7 +369,7 @@ function nFx(c,R){
   if(nu){const d0=DSA();if(!d0&&s==='lev')F.cab.push([13+M.des,'Proteção Leve: 13 + DES']);else if(!d0&&s==='med'){F.cab.push([16+Math.min(2,M.des),'Proteção Média: 16 + DES (máx. 2)']);rd(1,'Proteção Média',['fis','ele'])}else if(!d0&&s==='pes'){F.cab.push([19,'Proteção Pesada: 19']);rd(2,'Proteção Pesada',['fis','ele'])}else if(s)add('ca',1,'Proteção Nula')}
   res('venenoso','Construto');
   if(v==='Brutal'){const t=ch('conr','Resistência do Construto Brutal',['ácido','elétrico','energético','ígneo','gélido','necrótico','psíquico','radiante']);if(t)res(t,'Construto Brutal')}}
- if(o==='yor'){if(v==='Aquático'){add('ca',p,'Escorregadio (Yordle Aquático)');res('contundente','Yordle Aquático')}if(v==='Felpudo'&&!pes)add('desl',10,'Yordle Felpudo')}
+ if(o==='yor'){if(v==='Aquático'){add('ca',p,'Escorregadio (Yordle Aquático)');res('contundente','Yordle Aquático')}if(v==='Felpudo'&&!c.wp.some(w=>nWf(w).pes))add('desl',10,'Yordle Felpudo (sem arma pesada)')}
  if(o==='tro'){nat('mor','Mordida',nv>=6?'1d8':'1d6','perfurante','x2','for','Troll',{pd:1});if(v==='Troll da Areia')up('Furtividade','Troll da Areia',1);if(v==='Troll da Selva')res('venenoso','Troll da Selva')}
  if(o==='vas'){const d={'Oovi-Kat':5,Fauhwoon:5,Kiilash:5,Marai:-5}[v];if(d)add('desl',d,'Vastaya '+v);
   if(v==='Shimon')W((A,W)=>{if(W.un)A.add('Shimon',{cat:1})});if(v==='Shimon'){const s=ch('shp','Perícia do Shimon',SKN);if(s)up(s,'Shimon')}
@@ -555,7 +555,7 @@ function nCalc(c){const R={},d=ND;
  R.kiMax+=c.x.ki+V('ki');if(AU){if(AU.ki.af)R.kiMax+=Math.floor(R.nv/5);if(AU.ki.fl)R.kiMax+=lvOf(c,'bod');if(AU.ki.cu)R.kiMax+=R.kiMax>0?1:2}
  R.kiMax=Math.max(0,R.kiMax);
  R.mana=c.r.mana==null?R.manaMax:cl(c.r.mana,0,R.manaMax);R.ki=c.r.ki==null?R.kiMax:cl(c.r.ki,0,R.kiMax);
- if((x=lvOf(c,'com'))){R.res.push({k:'folego',n:'Retomar o Fôlego',max:1+nx(lvSub(c,'Guardião'),7,20),rec:'longo',sub:'1d10 + '+(M.con+x)+' PV',roll:'1d10+'+(M.con+x),heal:1});R.res.push(x>=2&&{k:'surto',n:'Surto de Ação',max:x>=17?3:x>=10?2:1,rec:'longo'});if(x>=9)R.res.push({k:'indo',n:'Indomável',max:x>=17?3:x>=13?2:1,rec:'pleno'})}
+ if((x=lvOf(c,'com'))){R.res.push({k:'folego',n:'Retomar o Fôlego',max:1+nx(lvSub(c,'Guardião'),7,20),rec:'longo',sub:'1d10 + '+(M.con+x)+' PV',roll:'1d10+'+(M.con+x),heal:1,cu:1});R.res.push(x>=2&&{k:'surto',n:'Surto de Ação',max:x>=17?3:x>=10?2:1,rec:'longo'});if(x>=9)R.res.push({k:'indo',n:'Indomável',max:x>=17?3:x>=13?2:1,rec:'pleno'})}
  if((x=lvOf(c,'arc'))>=2)R.res.push({k:'arcana',n:'Pontos de Arcana',max:x,rec:'longo',sub:'Metamagia'});
  if((x=lvOf(c,'ati'))>=2)R.res.push({k:'brav',n:'Bravura',max:at(CLS('ati').res[0][2],x),rec:'curto',sub:'Bravata e Ardis'});
  if((x=lvOf(c,'bru'))){const K=CLS('bru');R.fd=at(K.fd,x);R.res.push({k:'furia',n:'Fúria',max:at(K.fu,x),rec:'pleno',sub:'+'+R.fd+' de dano'})}
@@ -577,7 +577,8 @@ const nIn=(lb,p,v,o={})=>`<div${o.cls?` class="${o.cls}"`:''}><label>${lb}</labe
 const nTx=(lb,p,v,ph='',r=3)=>`<div>${lb?`<label>${lb}</label>`:''}<textarea data-rnk="${p}" rows="${r}" placeholder="${esc(ph)}">${esc(v||'')}</textarea></div>`;
 const nSel=(p,v,opts,lb)=>`<select data-rnk="${p}"${lb?` aria-label="${esc(lb)}"`:''}>${opts.map(o=>{const [k,l,dis]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}"${String(v)===String(k)?' selected':''}${dis?' disabled':''}>${esc(l)}</option>`}).join('')}</select>`;
 const nChk=(p,on,lb)=>`<label class="fck"><input type="checkbox" data-rnk="${p}" ${on?'checked':''}> ${lb}</label>`;
-const nRoll=(b,n)=>`data-rnx="roll" data-b="${b}" data-n="${esc(n)}"`;
+// vt = testes em que a ficha pode conhecer vantagem ou desvantagem (R.vat), separados por |
+const nRoll=(b,n,vt)=>`data-rnx="roll" data-b="${b}" data-n="${esc(n)}"${vt?` data-vt="${esc(vt)}"`:''}`;
 const nTheme=on=>{const L=document.documentElement.classList;L.toggle('rn',!!on);if(on){L.remove('hubm','cl','rup','op','fm','opr','dnd','ij','fu')}};
 const nTxt=t=>{let h='';String(t||'').split('\n').forEach(l=>{if(!l.trim())return;if(l.startsWith('■ ')){h+=`<h5 class="zh5">${esc(l.slice(2))}</h5>`;return}if(l.startsWith('• ')){h+=`<p class="zli">• ${esc(l.slice(2))}</p>`;return}h+=`<p>${esc(l)}</p>`});return h};
 const nDet=(n,t,o={})=>`<details class="ydet"${o.open?' open':''}${o.da||''}><summary><span class="ydn">${o.pre||''}<b>${esc(n)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</span>${o.right||''}</summary><div class="ytx">${o.html||nTxt(t)}</div>${o.foot||''}</details>`;
@@ -586,6 +587,32 @@ const NOTA=`<p class="zsrd">Runarcana é um RPG gratuito feito por fãs, de Ardd
 const bar=(v,m,k)=>`<div class="rbar ${k}"><i style="width:${Math.max(0,Math.min(100,m?v/m*100:0))}%"></i></div>`;
 const pips=(k,left,max,lb)=>max<=8?Array.from({length:max},(_,i)=>`<button type="button" class="zpip${i<left?' on':''}" data-rnx="ru" data-k="${k}" data-v="${i}" aria-label="${esc(lb)} ${i+1}"></button>`).join(''):`<div class="st clst"><button type="button" data-rnx="rus" data-k="${k}" data-d="1" aria-label="Gastar"${left<=0?' disabled':''}>−</button><input value="${left}/${max}" readonly inputmode="none" aria-label="Restante"><button type="button" data-rnx="rus" data-k="${k}" data-d="-1" aria-label="Recuperar"${left>=max?' disabled':''}>+</button></div>`;
 const left=(c,k,max)=>Math.max(0,max-nn(c.ru[k]));
+// ---------- escolhas, efeitos e resumo do que a ficha soma ----------
+const nOp=o=>`<div><label>${esc(o.lb)}</label>${nSel('op.'+o.k,o.v,[['',o.vazio||'— escolha —'],...o.opts],o.lb)}${o.dica?`<p class="ytip" style="margin:4px 0 8px">${esc(o.dica)}</p>`:''}</div>`;
+const nOps=L=>`<div class="nops">${L.map(nOp).join('')}</div>`;
+// vantagem ou desvantagem que a ficha conhece para um teste: 'vantagem', 'desvantagem' ou ''
+const nVt=(R,k)=>{const T=k.split('|').map(x=>R.vat[x]).filter(Boolean),v=T.some(x=>x.v.length),d=T.some(x=>x.d.length);return v&&d?'':v?'vantagem':d?'desvantagem':''};
+const nFalta=(c,R)=>{const L=R.fx.op.filter(o=>!o.v&&o.req!==0);if(!L.length)return '';const a=L.filter(o=>o.aba!=='run'),b=L.filter(o=>o.aba==='run'),t=x=>esc(x.map(o=>o.lb).join(', '));
+ return `<p class="ytip zhzw">Falta escolher${a.length?' na aba <b>Habilid.</b>: '+t(a)+'.':''}${b.length?(a.length?' E':'')+' na aba <b>Runas</b>: '+t(b)+'.':''}</p>`};
+const nLog=(c,R)=>{const F=R.fx;if(!F.on)return '';const G={};F.log.forEach(([k,v,s])=>(G[k]=G[k]||[]).push(s+' '+sg(v)));
+ const L=[['Classe de Armadura',[R.caD,...(R.S[1]?[R.S[0]+' '+sg(R.S[1])]:[]),...(G.ca||[])]]];Object.keys(FXL).forEach(k=>{if(k!=='ca'&&G[k])L.push([FXL[k],G[k]])});
+ if(R.cpv!==R.m.con)L.push(['PV por nível',['metade da DES ('+sg(R.cpv)+') no lugar da CON']]);
+ AK.forEach(k=>{if(R.fa[k])L.push([AN[k],['20º nível '+sg(R.fa[k])]])});
+ if(F.rd.length)L.push(['Redução de dano',F.rd.map(x=>x.src+' '+x.v+(x.t.includes('fis')&&x.t.includes('ele')?(x.t.includes('ver')?' (até verdadeiro)':''):' ('+x.t.map(t=>({fis:'físico',ele:'elemental',esp:'espiritual',ver:'verdadeiro'}[t]||t)).join(', ')+')'))]);
+ const rs=Object.keys(F.res);if(rs.length)L.push(['Resistência',rs.map(t=>t+' ('+F.res[t].join(', ')+')')]);
+ const NM=Object.assign({ini:'Iniciativa',des:'testes de DES',for:'testes de FOR'},...AK.map(k=>({['sv:'+k]:'salvaguarda de '+AB[k]})));
+ [['v','Vantagem'],['d','Desvantagem']].forEach(([q,n])=>{const x=Object.keys(F.vat).filter(k=>F.vat[k][q].length);if(x.length)L.push([n,x.map(k=>(NM[k]||k)+' ('+F.vat[k][q].join(', ')+')')])});
+ return `<details class="ytoc nlog"><summary>O que a ficha já somou</summary>${L.map(([n,x])=>`<p><b>${esc(n)}:</b> ${esc(x.join(' · '))}</p>`).join('')}</details>`};
+// fichas de antes desta conta podem ter o mesmo bônus posto à mão: avisa uma vez
+const nMao=c=>['pv','ca','ini','desl','cd','atq','mana','ki','rd'].some(k=>c.x[k])||c.wp.some(w=>n0(w.o)||n0(w.dmo))||(tot(c)>=20&&AK.some(k=>c.ax[k]>2));
+const nNovas=(c,R)=>{if(c.fxv||!R.fx.on||!(R.fx.log.length||R.fx.w.length||R.fx.rd.length))return '';if(!nMao(c)){c.fxv=1;return ''}
+ return nBox('A ficha agora soma mais coisas',`<p class="ytip" style="margin-top:0">Os bônus de classe, subclasse, origem, heranças e runas entram sozinhos nas contas. Se você já tinha posto algum deles à mão (PV extra, bônus na CA, bônus de uma arma…), tire para não contar duas vezes.</p>${nLog(c,R)}<button type="button" class="btn r" data-rnx="fxok">Entendi</button>`)};
+function nJogo(c,R){const F=R.fx;if(!F.on)return '';const jg=F.op.filter(o=>o.jogo),L=R.lam;let h=nFalta(c,R);
+ if(jg.length)h+=nOps(jg);
+ if(L)h+=`<div class="zres"><div><b>Lâminas Navori</b><small>Até ${L.max}. Cada duas em ataque dão +1 no acerto, cada duas em defesa dão +1 na CA. Cada lâmina além da primeira segura 1 Ki</small></div></div><div class="g2"><div><label>Em ataque</label>${nStep('lam.a',L.a,{dn:L.a<=0,up:L.a+L.d>=L.max,lb:'Lâminas em ataque'})}</div><div><label>Em defesa</label>${nStep('lam.d',L.d,{dn:L.d<=0,up:L.a+L.d>=L.max,lb:'Lâminas em defesa'})}</div></div>`;
+ h+=F.tg.map(t=>`<div class="zres${t.on?' nlig':''}"><div><b>${esc(t.lb)}</b><small>${esc(t.sub)}${t.ki&&!/Ki/.test(t.sub)?' · '+t.ki+' Ki':''}${t.brav?' · '+t.brav+' de Bravura':''}</small></div><div class="zresr"><button type="button" class="btn${t.on?' r':''}" data-rnx="lig" data-k="${esc(t.k)}" aria-pressed="${t.on}">${t.on?'Ligado':'Ligar'}</button></div></div>`).join('');
+ return h?nBox('Efeitos e escolhas em jogo',h+(F.tg.length?'<p class="ytip">Ligue quando o efeito estiver valendo: a ficha soma sozinha. O descanso longo e o pleno desligam todos.</p>':'')):''}
+(()=>{if(document.getElementById('rnfxcss'))return;const st=document.createElement('style');st.id='rnfxcss';st.textContent='html.rn .nops{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 10px;margin-bottom:6px}html.rn .nlog p{margin:4px 0;font-size:13.5px;line-height:1.45}html.rn .zres.nlig b{color:var(--red)}html.rn .nmk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}html.rn .nmk .chip{padding:4px 9px;font-size:13.5px}html.rn .ywd small.nob{color:var(--red)}html.rn .ndmg .fck{margin-top:7px}html.rn .ndmg .nprev{margin:10px 0 0;font-weight:700}';document.head.append(st)})();
 // ---------- telas ----------
 function rnHome(){SYS='rn';nTheme(true);nc=null;NL.solo=false;nPkClose();
  $('#ttl').textContent='Runarcana';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar aos sistemas');const n=$('#nav');n.hidden=true;n.classList.remove('ynav');
@@ -614,11 +641,12 @@ function nGeral(c,R){const d=D(),O=ORG(c.org);let h=window.mesaRow?mesaRow(c):''
   <div class="g2"><div><label>Origem</label>${nSel('org',c.org,d.org.map(o=>[o.id,o.n]),'Origem')}</div><div><label>Região</label>${nSel('reg',c.reg,[['','— escolha —'],...d.reg.map(r=>[r,r])],'Região')}</div></div>
   ${O&&O.vo.length?`<div><label>${esc(O.vt)}</label>${nSel('orv',c.orv,[['','— escolha —'],...O.vo.map(v=>[v,v])],O.vt)}</div>`:''}
   <div class="g2"><div><label>+2 em</label>${nSel('ob.0',c.ob[0],[['','— escolha —'],...AK.map(k=>[k,AN[k],k===c.ob[1]])],'+2 da origem')}</div><div><label>+1 em</label>${nSel('ob.1',c.ob[1],[['','— escolha —'],...AK.map(k=>[k,AN[k],k===c.ob[0]])],'+1 da origem')}</div></div>
+  <div class="g2"><div><label>Tamanho</label>${nSel('op.tam',tamOf(c),TAMK.map(k=>[k,TAM[k][0]]),'Tamanho')}</div><div class="ytip" style="align-self:end;margin:0 0 6px">${(()=>{const T=TAM[tamOf(c)];return T[1]?sg(T[1])+' na CA e '+sg(T[2])+' em Furtividade'+(T[3]?', RD '+T[3]:'')+(R.fx.on?'':' (some à mão no modo manual)')+(T[1]>0&&!(c.org==='yor'&&c.orv==='Felpudo')?'. Armas pesadas atacam com desvantagem':''):'Médio não muda a CA'})()}.</div></div>
   ${O?`<p class="ytip">${esc(O.n)}: ${O.her} ponto${O.her===1?'':'s'} de Herança de Origem (+1 nos níveis 5, 9, 13 e 17)${O.nt?'. '+esc(O.nt):''}.${c.am==='auto'?' Escolha as Heranças e as perícias na aba <b>Perícias</b>.':''} ${lnk('personagens/origens/'+O.sl+'/index.html','Origem completa')}</p>`:''}
   <label style="margin-top:8px">Classe e nível</label>${clsRows}
   ${R.nv<20?`<button type="button" class="btn" data-rnx="cadd" style="margin-top:6px">+ Multiclasse</button>`:''}
   <div class="cla"><div class="cla-n"><b>Nível ${R.nv}</b><small>Proficiência ${sg(R.pb)}</small></div><div class="g2" style="flex:1;margin-left:12px">${nIn('Experiência','xp',c.xp,{n:1,ph:'0'})}<div><label>Próximo</label><input value="${R.xpNext==null?'Máximo':R.xpNext.toLocaleString('pt-BR')+' XP'}" readonly tabindex="-1"></div></div></div>`);
- h+=nBox('Atributos',`${window.slimSw?slimSw(c.semlim,'data-rnx="slim"'):''}<div class="yat">${AK.map(k=>`<div class="yac"><button type="button" class="yam" ${nRoll(R.m[k]-R.ex,'Teste de '+AN[k])} aria-label="Rolar ${AN[k]}">${sg(R.m[k])}</button><b>${AB[k]} ${R.a[k]}</b>${nStep('a.'+k,c.a[k],{dn:c.a[k]<=1,up:c.a[k]>=(c.semlim?99:30),lb:AN[k]})}${R.ob[k]||c.ax[k]?`<small class="zrb">${[R.ob[k]?'+'+R.ob[k]+' origem':'',c.ax[k]?sg(c.ax[k])+' aprimor.':''].filter(Boolean).join(' · ')}</small>`:''}<button type="button" class="ysv${R.sv[k].p?' on':''}" ${nRoll(R.sv[k].b,'Salvaguarda de '+AN[k])}>Salvag. ${sg(R.sv[k].b)}</button></div>`).join('')}</div>
+ h+=nBox('Atributos',`${window.slimSw?slimSw(c.semlim,'data-rnx="slim"'):''}<div class="yat">${AK.map(k=>`<div class="yac"><button type="button" class="yam" ${nRoll(R.m[k]-R.ex,'Teste de '+AN[k],k)} aria-label="Rolar ${AN[k]}">${sg(R.m[k])}</button><b>${AB[k]} ${R.a[k]}</b>${nStep('a.'+k,c.a[k],{dn:c.a[k]<=1,up:c.a[k]>=(c.semlim?99:30),lb:AN[k]})}${R.ob[k]||c.ax[k]||R.fa[k]?`<small class="zrb">${[R.ob[k]?'+'+R.ob[k]+' origem':'',c.ax[k]?sg(c.ax[k])+' aprimor.':'',R.fa[k]?sg(R.fa[k])+' 20º nível':''].filter(Boolean).join(' · ')}</small>`:''}<button type="button" class="ysv${R.sv[k].p?' on':''}" ${nRoll(R.sv[k].b,'Salvaguarda de '+AN[k],'sv:'+k)}>Salvag. ${sg(R.sv[k].b)}</button></div>`).join('')}</div>
   ${(()=>{const pts=AK.reduce((s,k)=>s+(PCOST[c.a[k]]??99),0);const ok=AK.every(k=>c.a[k]>=8&&c.a[k]<=15);return `<p class="ytip">${ok&&!c.semlim?`Compra de pontos: <b>${pts} de 27</b> gastos${pts>27?' (passou do limite)':''}. `:''}Valores antes da origem; os bônus de +2/+1 entram sozinhos. Salvaguardas da classe: ${R.C0?[...R.C0.sv].map(k=>AN[k]).join(' e '):'—'}${R.C0&&R.C0.svc?' e mais uma entre '+R.C0.svc.map(k=>AN[k]).join(' ou '):''}.${c.exa?' Exaustão: −'+R.ex+' nos testes, já descontado.':''}</p>`})()}
   ${R.C0&&R.C0.svc?`<div class="g2"><div><label>Salvaguarda à escolha</label>${nSel('svc',c.svc,[['','— escolha —'],...R.C0.svc.map(k=>[k,AN[k]])],'Salvaguarda à escolha')}</div><div></div></div>`:''}
   <details class="ytoc"><summary>Aprimoramentos e outras salvaguardas</summary><div class="g3u">${AK.map(k=>nIn(AB[k]+' aprimor.','ax.'+k,c.ax[k]||'',{n:1,ph:'+0'})).join('')}</div><div class="ysvx">${AK.map(k=>R.sv[k].st?'':nChk('svx.'+k,!!c.svx[k],'Salvag. '+AB[k])).join('')}</div></details>`);
@@ -709,7 +737,7 @@ function nHzPick(c,R){const d=D();const mine={};c.hz.forEach(x=>mine[x.n]=(mine[
 (()=>{if(document.getElementById('rnhzcss'))return;const st=document.createElement('style');st.id='rnhzcss';st.textContent='html.rn .zhzw{color:var(--bad,#c0392b)}html.rn .ysn small.zsrc{display:block;font-size:11.5px;color:var(--mut);font-weight:500}html.rn .ftg.au{opacity:.75;cursor:default}html.rn .ydet .chips{margin:6px 0}html.rn .ydet .chip{padding:5px 9px;font-size:14px}';document.head.append(st)})();
 function nPer(c,R){
  let h=nBox('Perícias',`<p class="ytip">Toque no valor para rolar. P = proficiente, E = especialização (proficiência dobrada).${c.am==='auto'?' No modo automático, o que vem da classe, origem, região, passado e heranças já fica marcado (embaixo do nome diz de onde veio).':''}${c.exa?' Exaustão já descontada.':''}</p>`+
-  AK.filter(a=>SKL.some(s=>s[1]===a)).map(a=>`<div class="ypg"><div class="ypgh">${AN[a]}</div>${SKL.filter(s=>s[1]===a).map(([n])=>{const s=R.sk[n];const lk=v=>s.ap>=v?' au" disabled title="Vem de: '+esc(s.src.join(', ')):'';return `<div class="ysk"><button type="button" class="ysv2" ${nRoll(s.b,n)}>${sg(s.b)}</button><span class="ysn"><b>${n}</b>${s.src.length?`<small class="zsrc">${esc([...new Set(s.src)].join(' · '))}</small>`:''}</span><span class="ytg"><button type="button" class="ftg${s.p===1?' on':''}${lk(1)}" data-rnx="prof" data-n="${esc(n)}" data-v="1" aria-pressed="${s.p===1}" aria-label="Proficiente em ${n}">P</button><button type="button" class="ftg${s.p===2?' on':''}${lk(2)}" data-rnx="prof" data-n="${esc(n)}" data-v="2" aria-pressed="${s.p===2}" aria-label="Especialista em ${n}">E</button></span><input class="yso" data-rnk="pk.${esc(n)}.o" data-rnn="1" type="number" inputmode="numeric" value="${c.pk[n].o||''}" placeholder="+0" aria-label="Outros bônus em ${n}"></div>`}).join('')}</div>`).join(''));
+  AK.filter(a=>SKL.some(([n])=>R.sk[n].a===a)).map(a=>`<div class="ypg"><div class="ypgh">${AN[a]}</div>${SKL.filter(([n])=>R.sk[n].a===a).map(([n])=>{const s=R.sk[n],vt=nVt(R,n+'|'+a);const lk=v=>s.ap>=v?' au" disabled title="Vem de: '+esc(s.src.join(', ')):'';return `<div class="ysk"><button type="button" class="ysv2" ${nRoll(s.b,n,n+'|'+a)}>${sg(s.b)}</button><span class="ysn"><b>${n}</b>${s.src.length||vt?`<small class="zsrc">${esc([...new Set(s.src),vt].filter(Boolean).join(' · '))}</small>`:''}</span><span class="ytg"><button type="button" class="ftg${s.p===1?' on':''}${lk(1)}" data-rnx="prof" data-n="${esc(n)}" data-v="1" aria-pressed="${s.p===1}" aria-label="Proficiente em ${n}">P</button><button type="button" class="ftg${s.p===2?' on':''}${lk(2)}" data-rnx="prof" data-n="${esc(n)}" data-v="2" aria-pressed="${s.p===2}" aria-label="Especialista em ${n}">E</button></span><input class="yso" data-rnk="pk.${esc(n)}.o" data-rnn="1" type="number" inputmode="numeric" value="${c.pk[n].o||''}" placeholder="+0" aria-label="Outros bônus em ${n}"></div>`}).join('')}</div>`).join(''));
  const K=R.C0;
  const auto=c.am==='auto';
  const seg=`<div class="yseg" role="group" aria-label="Modo">${[['auto','Automático'],['man','Manual']].map(([k,l])=>`<button type="button" class="${c.am===k?'on':''}" aria-pressed="${c.am===k}" data-rnx="amode" data-m="${k}">${l}</button>`).join('')}</div><p class="ytip" style="margin-top:0">${auto?'Escolha nas listas: as perícias, idiomas e efeitos das heranças entram sozinhos na ficha.':'Você escreve tudo e marca as perícias à mão. Nada é somado sozinho.'}</p>`;
@@ -726,7 +754,7 @@ const nDist=w=>{if(w.di!=null)return !!w.di;const x=ND&&ND.wp.find(y=>y[0]===w.n
 // dano = expressão do dano; danoc = a do crítico, quando muda (Crítico Brutal, Pulso Rubi); src = de onde veio cada parte; vat = vantagens
 const soma=(d,n)=>d+(n?(n>0?'+':'')+n:'');
 function nAtq(c,R,w){const F=R.fx,M=R.m,cr=crOf(w.cr),W=nWf(w),a0=AK.includes(w.at)?w.at:'for';
- const A={at:a0,ad:a0,W,di:W.di,dn:String(w.dn||'').trim(),mg:cr.mg,mu:cr.mu,ba:0,bd:0,xm:1,fx:0,cat:0,cc:0,ex:[],src:[],obs:[],vat:[],
+ const A={at:a0,ad:a0,W,di:W.di,dn:String(w.dn||'').trim(),mg:cr.mg,mu:cr.mu,ba:0,bd:0,xm:1,fx:0,cat:0,cc:0,ex:[],src:[],obs:[],vat:[],dv:[],
   add(s,o){const t=[];if(o.a){A.ba+=o.a;t.push(sg(o.a)+' acerto')}if(o.d){A.bd+=o.d;t.push(sg(o.d)+' dano')}if(o.ex){A.ex.push(o.ex);t.push('+'+o.ex)}
    if(o.cat){A.cat+=o.cat;t.push('dado '+sg(o.cat))}if(o.mg){A.mg-=o.mg;t.push('margem −'+o.mg)}if(o.mu){A.mu+=o.mu;t.push('multiplicador +'+o.mu)}if(o.cc){A.cc+=o.cc;t.push('dado +'+o.cc+' no crítico')}
    if(t.length)A.src.push(s+': '+t.join(', '))},
@@ -735,7 +763,9 @@ function nAtq(c,R,w){const F=R.fx,M=R.m,cr=crOf(w.cr),W=nWf(w),a0=AK.includes(w.
   podeAtq(k,s){if(M[k]>M[A.at]){A.at=k;A.src.push(s+': '+AB[k]+' no acerto')}}};
  // ataque pronto da origem ou da classe (chifres, garras, escudo…): o dado acompanha o nível enquanto a pessoa não mudar
  if(w.nk&&F.on){const N=F.nat.find(n=>n.k===w.nk);if(N&&(!w.dn0||w.dn===w.dn0))A.dn=N.dn}
+ if(W.vers&&w.m2&&W.vd)A.dado(W.vd,'Com as duas mãos');
  if(w.sm)A.xm=0;if(w.pd)A.add('Proficiência',{d:R.pb});
+ if(F.on&&W.pes&&TAM[R.tam][1]>0&&!(c.org==='yor'&&c.orv==='Felpudo'))A.dv.push('arma pesada demais para o seu tamanho');
  if(F.on){if(W.im&&(w.im||n0(w.o)>=0))A.add('Imprópria',{a:-W.im});F.wa.forEach(f=>f(A,W,w));F.w.forEach(f=>f(A,W,w))}
  if(c.furia&&R.fd&&A.ad==='for'&&!A.di&&!R.pes){const x2=F.on&&lvSub(c,'Anima do Berserker')>=18&&R.pv<R.pvMax/2,m=String(R.fd).match(/^(\d+)(d\d+)$/),d=x2&&m?2*m[1]+m[2]:R.fd;A.ex.push(d);A.src.push('Fúria'+(x2?' em dobro':'')+': +'+d)}
  A.mg=Math.max(2,A.mg);A.b=M[A.at]+(w.p?R.pb:0)+n0(w.o)+A.ba-R.ex;A.mb=M[A.ad]*A.xm+n0(w.dmo)+A.bd;
@@ -759,43 +789,48 @@ function nLiga(c,R,T,pago){const g=[],usa=(k,q)=>{c.ru[k]=nn(c.ru[k])+q};let pr=
  return g.join(', ')}
 function nDesl(c,T){c.lig[T.k]=0;let t='';if(T.exa){c.exa=cl(c.exa+T.exa,0,11);t='+'+T.exa+' de Exaustão'}if(T.folg)delete c.lig.folgv;return t}
 function nCom(c,R){let h='';
- const wrow=(w,i)=>{const A=nAtq(c,R,w),at=A.at;
+ const wrow=(w,i)=>{const A=nAtq(c,R,w),W=A.W,at=AK.includes(w.at)?w.at:'for',mk=R.fx.mk.filter(m=>m.f(W)||w[m.k]);
   return `<div class="ywp"><div class="ywh"><input data-rnk="wp.${i}.n" value="${esc(w.n)}" aria-label="Nome da arma"><button type="button" class="fsx" data-rnx="wdel" data-i="${i}" aria-label="Remover arma">✕</button></div>
-  <div class="ywr"><button type="button" class="btn r" data-rnx="atk" data-i="${i}">Atacar ${sg(A.b)}</button><span class="ywd">${esc(A.dn||'—')}${A.dn&&A.mb?' '+sg(A.mb):''}${A.ex.map(x=>' + '+esc(x)).join('')} <small>${esc(w.ty||'')} · crítico ${A.mg<20?A.mg+'–20 ':''}×${A.mu}${A.src.length?' · já soma: '+esc(A.src.join(', ')):''}</small></span></div>
+  <div class="ywr"><button type="button" class="btn r" data-rnx="atk" data-i="${i}">Atacar ${sg(A.b)}</button><span class="ywd">${esc(A.dc||'—')}${A.dc&&A.mb+A.fx?' '+sg(A.mb+A.fx):''}${A.ex.map(x=>' + '+esc(x)).join('')} <small>${esc(w.ty||'')} · crítico ${A.mg<20?A.mg+'–20 ':''}×${A.mu}${A.vat.length&&!A.dv.length?' · com vantagem':A.dv.length&&!A.vat.length?' · com desvantagem':''}</small>${A.obs.length?`<small class="nob">${esc(A.obs.join(' · '))}</small>`:''}</span></div>
   <div class="g4"><div><label>Atributo</label>${nSel('wp.'+i+'.at',at,AK.map(k=>[k,AB[k]]),'Atributo')}</div><div><label>Dano</label><input data-rnk="wp.${i}.dn" value="${esc(w.dn)}" aria-label="Dado de dano"></div><div><label>Crítico</label><input data-rnk="wp.${i}.cr" value="${esc(w.cr||'x2')}" aria-label="Crítico" placeholder="19 x3"></div><div><label>Bônus</label><input data-rnk="wp.${i}.o" data-rnn="1" type="number" inputmode="numeric" value="${w.o||''}" placeholder="+0" aria-label="Bônus no ataque"></div></div>
   <div class="g2"><div class="ywp-p">${nChk('wp.'+i+'.p',!!w.p,'Proficiente')}</div><div class="ywp-p">${nChk('wp.'+i+'.di',A.di,'À distância')}</div></div>
-  ${w.pr||w.ms?`<div class="mut ywpr">${esc(w.pr||'')}${w.ms?`${w.pr?' · ':''}Maestria: <b>${esc(w.ms)}</b>`:''}</div>`:''}</div>`};
- const pip=r=>{const l=left(c,r.k,r.max);if(r.max>=99)return `<div class="zres"><div><b>${esc(r.n)}</b><small>${esc(r.sub||'')}${r.sub?' · ':''}ilimitado</small></div></div>`;
-  return `<div class="zres"><div><b>${esc(r.n)}</b><small>${esc(r.sub||'')}${r.sub?' · ':''}${r.rec==='nunca'?'não volta nos descansos':'volta no descanso '+r.rec}</small></div><div class="zresr">${r.roll?`<button type="button" class="btn r" data-rnx="ruse" data-k="${r.k}"${l?'':' disabled'}>Usar</button>`:''}${pips(r.k,l,r.max,r.n)}${r.own!=null?`<button type="button" class="fsx" data-rnx="rxdel" data-i="${r.own}" aria-label="Apagar recurso">✕</button>`:''}</div></div>`};
+  ${W.vers||mk.length?`<div class="nmk">${W.vers?`<button type="button" class="chip${w.m2?' on':''}" data-rnx="wmk" data-i="${i}" data-k="m2" aria-pressed="${!!w.m2}">Com as duas mãos${W.vd?' ('+esc(W.vd)+')':''}</button>`:''}${mk.map(m=>`<button type="button" class="chip${w[m.k]?' on':''}" data-rnx="wmk" data-i="${i}" data-k="${m.k}" aria-pressed="${!!w[m.k]}">${esc(m.lb)}</button>`).join('')}</div>`:''}
+  ${W.p||w.ms?`<div class="mut ywpr">${esc(W.p)}${w.ms?`${W.p?' · ':''}Maestria: <b>${esc(w.ms)}</b>`:''}</div>`:''}
+  ${A.src.length?`<details class="ytoc nlog" style="margin:8px 0 0"><summary>Já soma sozinho (${A.src.length})</summary>${A.src.map(x=>`<p>${esc(x)}</p>`).join('')}</details>`:''}</div>`};
+ const pip=r=>{const l=left(c,r.k,r.max),bt=r.roll||r.tpv?`<button type="button" class="btn r" data-rnx="ruse" data-k="${r.k}"${l?'':' disabled'}>Usar</button>`:'';if(r.max>=99)return `<div class="zres"><div><b>${esc(r.n)}</b><small>${esc(r.sub||'')}${r.sub?' · ':''}ilimitado</small></div>${bt?`<div class="zresr">${bt}</div>`:''}</div>`;
+  return `<div class="zres"><div><b>${esc(r.n)}</b><small>${esc(r.sub||'')}${r.sub?' · ':''}${r.rec==='nunca'?'não volta nos descansos':'volta no descanso '+r.rec}</small></div><div class="zresr">${bt}${pips(r.k,l,r.max,r.n)}${r.own!=null?`<button type="button" class="fsx" data-rnx="rxdel" data-i="${r.own}" aria-label="Apagar recurso">✕</button>`:''}</div></div>`};
+ h+=nNovas(c,R);
  h+=nBox('Recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${nStep('r.pv',R.pv,{dn:R.pv<=0,up:R.pv>=R.pvMax,lb:'Pontos de Vida'})}${bar(R.pv,R.pvMax,'pv')}<div class="ftmp"><span>Temporários</span>${nStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
   ${R.manaMax?`<div><label>Mana <b>máx ${R.manaMax}</b></label>${nStep('r.mana',R.mana,{dn:R.mana<=0,up:R.mana>=R.manaMax,lb:'Mana'})}${bar(R.mana,R.manaMax,'pm')}<small class="mut">Volta toda no descanso pleno${R.manaL?' e +'+R.manaL+' no longo':''}</small></div>`:''}
   ${R.kiMax?`<div><label>Ki <b>máx ${R.kiMax}</b></label>${nStep('r.ki',R.ki,{dn:R.ki<=0,up:R.ki>=R.kiMax,lb:'Ki'})}${bar(R.ki,R.kiMax,'pe')}<small class="mut">Volta no descanso longo</small></div>`:''}
   <div><label>Dados de Vida</label><div class="zdv">${Object.keys(R.dvs).map(f=>`<span>${R.dvs[f]}d${f}</span>`).join(' + ')}</div><small class="mut">${R.nv-c.r.dv} de ${R.nv} disponíveis${Object.keys(R.dvs).length>1?' ('+Object.keys(R.dvs).map(f=>(R.dvs[f]-nn(c.r.dvf[f]))+'d'+f).join(' + ')+')':''}</small>
   <div class="zds"><span>Contra a morte</span><div><small>Sucessos</small>${[1,2,3].map(i=>`<button type="button" class="zpip ok${c.ds.s>=i?' on':''}" data-rnx="ds" data-k="s" data-v="${i}" aria-label="Sucesso ${i}"></button>`).join('')}</div><div><small>Falhas</small>${[1,2,3].map(i=>`<button type="button" class="zpip bad${c.ds.f>=i?' on':''}" data-rnx="ds" data-k="f" data-v="${i}" aria-label="Falha ${i}"></button>`).join('')}</div><button type="button" class="btn" data-rnx="dsr">Rolar</button></div></div></div>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dano">Sofrer dano</button><button type="button" class="btn" data-rnx="cura">Curar</button><button type="button" class="btn" data-rnx="rdv">Gastar dado de vida</button></div>
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dano">Sofrer dano</button><button type="button" class="btn" data-rnx="cura">Curar</button>${R.fx.ame||(R.fx.on&&c.pulso==='ame')?'<button type="button" class="btn" data-rnx="abati">Abati um inimigo</button>':''}<button type="button" class="btn" data-rnx="rdv">Gastar dado de vida</button></div>
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dcurto">Descanso curto</button><button type="button" class="btn" data-rnx="dlongo">Descanso longo</button><button type="button" class="btn${c.lg>=2?' r':''}" data-rnx="dpleno">Descanso pleno</button></div>
-  <p class="ytip">Descansos longos desde o último pleno: <b>${c.lg} de 2</b>. O pleno (o terceiro) devolve todos os PV, metade dos Dados de Vida, a Mana e os usos das Runas, e zera a Exaustão.${R.rd?' Sofrer dano já desconta a RD '+esc(R.rd)+' da armadura quando for físico.':''}</p>
-  ${FCHP.box(c,R.hpL,'data-rnx',{con:R.m.con})}
+  <p class="ytip">Descansos longos desde o último pleno: <b>${c.lg} de 2</b>. O pleno (o terceiro) devolve todos os PV, metade dos Dados de Vida, a Mana e os usos das Runas, e zera a Exaustão. Sofrer dano já desconta a RD e a resistência que a ficha conhece.</p>
+  ${FCHP.box(c,R.hpL,'data-rnx',{con:R.cpv})}
   <details class="ytoc"><summary>Ajustes</summary><div class="g4">${nIn('PV extra','x.pv',c.x.pv,{n:1})}${nIn('Mana extra','x.mana',c.x.mana,{n:1})}${nIn('Ki extra','x.ki',c.x.ki,{n:1})}<div class="ywp-p">${nChk('insp',c.insp,'Inspiração')}</div></div></details>`);
  h+=nBox('Em jogo',`<div class="ystat">
   <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
-  <button type="button" ${nRoll(R.ini,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
+  <button type="button" ${nRoll(R.ini,'Iniciativa','ini|des')}><small>Iniciativa${(v=>v?' ('+v+')':'')(nVt(R,'ini|des'))}</small><b>${sg(R.ini)}</b></button>
   <div><small>Deslocamento</small><b>${R.desl} pés</b></div>
   <div><small>Proficiência</small><b>${sg(R.pb)}</b></div>
   <div><small>Percepção passiva</small><b>${R.pp}</b></div>
   <div><small>CD das Runas</small><b>${R.rcd}</b></div>
-  ${R.rd?`<div><small>Redução de dano</small><b>${esc(R.rd)}</b></div>`:''}${R.cast[0]?`<div><small>CD de magia</small><b>${R.cast[0].cd}</b></div>`:''}</div>
-  <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa>10?'Morte: passou de 10':c.exa?'−'+R.ex+' em toda jogada de d20 e na CD de magias':'Sem exaustão'}</small></div>${nStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>10,lb:'Exaustão'})}</div>`);
- h+=nBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${nSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + DES (máx. 2)':'')+(a[4]?' · RD '+a[4]:''):'')]),'Armadura')}</div></div>
+  ${R.rd?`<div><small>Redução de dano</small><b>${R.rdg}</b></div>`:''}${R.cast[0]?`<div><small>CD de magia</small><b>${R.cast[0].cd}</b></div>`:''}</div>
+  <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa>10?'Morte: passou de 10':c.exa?'−'+R.ex+' em toda jogada de d20 e na CD de magias':'Sem exaustão'}</small></div>${nStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>10,lb:'Exaustão'})}</div>
+  ${R.cds.length?`<p class="ytip"><b>CDs das suas habilidades:</b> ${R.cds.map(x=>esc(x[0])+' <b>'+x[1]+'</b> ('+x[2]+')').join(' · ')}</p>`:''}${nLog(c,R)}`);
+ h+=nJogo(c,R);
+ h+=nBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${nSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + '+(/^(Couraça Peitoral|Placas Parcial)$/.test(a[0])?'DES ou FOR':'DES')+' (máx. 2)':'')+(a[4]?' · RD '+a[4]:''):'')]),'Armadura')}</div></div>
   <div class="g2" style="margin-top:8px"><div><label>Escudo</label>${nSel('esc',c.esc,D().esc.map(s=>[s[0],s[0]+(s[1]?' (+'+s[1]+')':'')]),'Escudo')}</div>${nIn('Outros bônus na CA','x.ca',c.x.ca,{n:1})}</div>
   <div class="g2">${nIn('RD extra','x.rd',c.x.rd,{n:1})}<div></div></div>
-  <p class="ytip">${R.A[0]==='Sem armadura'?'Sem armadura: 10 + DES'+(lvOf(c,'bru')?'; Bruto: 10 + DES + CON (a ficha usa a maior)':'')+'.':R.A[6]?'Esta armadura dá desvantagem em Furtividade.':''}${R.forOk?'':' Força abaixo do mínimo da armadura: −10 pés de deslocamento.'}${R.rd?' RD '+esc(R.rd)+': tira esse valor do dano físico recebido.':''}</p>`);
+  <p class="ytip">${esc(R.caD)}.${R.A[6]?' Esta armadura dá desvantagem em Furtividade.':''}${R.forOk?'':' Força abaixo do mínimo da armadura ou do escudo: −10 pés de deslocamento.'}${R.sPes?' Este escudo tira 5 pés de deslocamento'+(R.S[0]==='Escudo de Torre'?' e dá desvantagem em testes e salvaguardas de DES':'')+'.':''}${R.S[0]==='Broquel'?' Broquel: reação para +1 na CA contra um ataque.':''}${R.rd?' RD '+esc(R.rd)+': tira esse valor do dano físico e elemental.':''}</p>`);
  h+=nBox('Ataques',`${c.wp.map(wrow).join('')||'<p class="mut">Nenhum ataque.</p>'}
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="wadd">+ Arma da lista</button><button type="button" class="btn" data-rnx="wnew">+ Ataque livre</button></div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="wadd">+ Arma da lista</button><button type="button" class="btn" data-rnx="wnew">+ Ataque livre</button>${R.fx.nat.filter(n=>!c.wp.some(w=>w.nk===n.k)).map(n=>`<button type="button" class="btn" data-rnx="wnat" data-k="${n.k}">+ ${esc(n.n)}</button>`).join('')}</div>
   <p class="ytip">Corpo a corpo usa FOR; à distância e Acuidade podem usar DES. O crítico usa a margem e o multiplicador da arma (ex.: “19 x3”).${R.atks>1?' Você ataca '+R.atks+' vezes com a ação Atacar.':''}${R.furt?' Ataque Furtivo: '+R.furt+'.':''}</p>`+(R.furt?`<button type="button" class="btn" data-rnx="dmg" data-e="${R.furt}" data-n="Ataque Furtivo" style="margin-top:6px">Rolar Ataque Furtivo (${R.furt})</button>`:''));
  h+=nBox('Recursos de classe',(R.res.map(pip).join('')||'<p class="mut">Sem recursos de classe neste nível.</p>')+
   (R.fd?`<div class="zres"><div><b>Em Fúria</b><small>${R.pes?'Não funciona com armadura pesada':'+'+R.fd+' no dano corpo a corpo com FOR, vantagem em testes de FOR e resistência a dano físico'}</small></div><div class="zresr"><button type="button" class="btn${c.furia?' r':''}" data-rnx="furia">${c.furia?'Sair da Fúria':'Entrar em Fúria'}</button></div></div>`:'')+
-  (R.marc?`<div class="zres"><div><b>Dado Marcial ${R.marc}</b><small>Vel ${R.vel}</small></div><div class="zresr"><button type="button" class="btn" data-rnx="dmg" data-e="${R.marc}+${R.m.des}" data-n="Golpe marcial">Rolar</button></div></div>`:'')+
+  (R.marc?`<div class="zres"><div><b>Dado Marcial ${R.marc}</b><small>Vel ${R.vel}${R.fx.on?(R.A[0]==='Sem armadura'&&R.S[0]==='Sem escudo'?' · já entra no ataque desarmado e nas armas Bodisatva, com FOR ou DES':' · só vale sem armadura e sem escudo'):''}</small></div><div class="zresr"><button type="button" class="btn" data-rnx="dmg" data-e="${soma(R.marc,Math.max(R.m.for,R.m.des))}" data-n="Golpe marcial">Rolar</button></div></div>`:'')+
   `<button type="button" class="btn" data-rnx="rxadd" style="margin-top:8px">+ Recurso próprio</button>`);
  h+=nBox('Condições',`<div class="ychips">${c.cond.map((n,i)=>`<button type="button" class="ychip" data-rnx="cdl" data-i="${i}">${esc(n)} ✕</button>`).join('')||'<span class="mut">Nenhuma condição.</span>'}</div>
   <button type="button" class="btn" style="margin-top:8px" data-rnx="condadd">+ Condição</button> ${lnk('mestrando/conduzindo-o-jogo/condicoes/index.html','O que cada condição faz')}`);
@@ -807,33 +842,43 @@ function nRun(c,R){const d=D();let h='';
   <label style="margin-top:10px">Pulso Rúnico</label><div class="yseg nseg">${d.pulso.map(p=>`<button type="button" class="${c.pulso===p[0]?'on':''} npul-${p[0]}" data-rnx="pulso" data-k="${p[0]}">${p[1]}</button>`).join('')}</div>
   ${P?`<p class="ytip"><b>Pulso ${esc(P[1])} (${esc(P[2])}).</b> ${esc(P[3])}</p>`:'<p class="ytip">Escolha um dos cinco Pulsos.</p>'}
   ${P&&P[0]!=='ame'?`<div class="zres"><div><b>Pulso de hoje: ${c.pr||'—'}</b><small>${c.pr?'Rolado no último descanso longo':'Role depois de um descanso longo'}${P[0]==='saf'&&c.pr?' · pontos para gastar':''}</small></div><div class="zresr">${P[0]==='saf'&&c.pr?`<button type="button" class="btn" data-rnx="saf">Gastar 1</button>`:''}<button type="button" class="btn r" data-rnx="pulr">Rolar ${R.pd[1]}</button></div></div>`:''}
-  ${nIn(P&&P[0]==='esm'?'Tipos de dano reduzidos':P&&P[0]==='rub'?'Tipo de dano amplificado':P&&P[0]==='ame'?'Recurso recuperado (Vida, Mana ou Ki)':'Escolhas do Pulso','pe',c.pe,{ph:P&&P[0]==='esm'?'Ex.: cortante e ígneo':'Anote a sua escolha'})}
+  ${(()=>{const L=R.fx.op.filter(o=>o.aba==='run');return L.length?nOps(L):nIn(P&&P[0]==='esm'?'Tipos de dano reduzidos':P&&P[0]==='rub'?'Tipo de dano amplificado':P&&P[0]==='ame'?'Recurso recuperado (Vida, Mana ou Ki)':'Escolhas do Pulso','pe',c.pe,{ph:P&&P[0]==='esm'?'Ex.: cortante e ígneo':'Anote a sua escolha'})})()}
+  ${P&&R.fx.on?`<p class="ytip">${{esm:'O resultado do dia já sai do dano em Sofrer dano, na aba Combate.',rub:'Ligue “Pulso Rubi no próximo ataque” na aba Combate para somar.',dia:'Entra nas curas da ficha: marque no botão Curar, na aba Combate.',ame:'Use “Abati um inimigo”, na aba Combate, para recuperar. Vale para inimigos com ND até 3 abaixo do seu nível.',saf:''}[P[0]]}</p>`:''}
   <p class="ytip">Dado base ${R.pd[0]}, Pulso ${R.pd[1]} (proficiência ${sg(R.pb)}). CD = 8 + proficiência + metade do nível; ataque = proficiência + metade do nível. ${lnk('personagens/personalizacao/runas/pulsos-runicos/index.html','Pulsos completos')}</p>`);
+ // Segredo Lunar (Selo da Lua Minguante): usos a mais para as outras Runas
+ const SL=R.res.find(x=>x.k==='selo'),sl=SL?left(c,'selo',SL.max):0;
  let rh='';
  for(let i=0;i<3;i++){const r=c.runas[i]||{n:'',m:['','']};const lock=i>=R.nRun;const X=d.RU[r.n];const I=R.ru[i];
   if(lock){rh+=`<div class="nrun lock"><b>${ord(RUNLV[i])} nível</b><small>Nova Runa ao chegar no ${ord(RUNLV[i])} nível.</small></div>`;continue}
-  const k='run'+i,l=I?left(c,k,I.max):0;
+  const k='run'+i,l=I?left(c,k,I.max):0,T=R.fx.tg.find(t=>t.uso===k),ok=l||(sl&&X&&X[0]!=='Selo da Lua Minguante');
   rh+=`<div class="nrun${X?' on':''}"><div class="ywh"><button type="button" class="btn${X?'':' r'}" data-rnx="runpk" data-i="${i}">${X?esc(X[0]):'Escolher Runa'}</button>${X?`<span class="nrp">${esc(X[2])}${I.syn?' · <b>Sinergia</b>':''}</span><button type="button" class="fsx" data-rnx="rundel" data-i="${i}" style="margin-left:auto" aria-label="Remover Runa" title="Remover Runa">✕</button>`:''}</div>
    ${X?`<p class="ytip">${esc(X[5])}</p><p class="ytip"><b>Sinergia:</b> ${esc(X[3])}</p>
    <div class="g2">${[0,1].map(j=>`<div><label>${j+1}ª Maestria</label>${nSel('runas.'+i+'.m.'+j,r.m[j],[['','— escolha —'],['ef',X[4]],['uso','+1 uso']],'Maestria')}</div>`).join('')}</div>
-   <div class="zres"><div><b>Usos</b><small>${I.max} por descanso pleno</small></div><div class="zresr"><button type="button" class="btn r" data-rnx="runuse" data-i="${i}"${l?'':' disabled'}>Ativar</button>${pips(k,l,I.max,'Uso')}</div></div>
+   <div class="zres"><div><b>Usos</b><small>${I.max} por descanso pleno${!l&&ok?' · usa o Segredo Lunar':''}</small></div><div class="zresr">${T&&T.on?`<button type="button" class="btn" data-rnx="lig" data-k="${T.k}">Encerrar</button>`:`<button type="button" class="btn r" data-rnx="runuse" data-i="${i}"${ok?'':' disabled'}>Ativar</button>`}${pips(k,l,I.max,'Uso')}</div></div>
    ${lnk('personagens/personalizacao/runas/lista-de-runas/index.html','Texto completo da Runa')}`:''}</div>`}
  h+=nBox('Runas',`${rh}<p class="ytip">Maestrias: <b>${R.msUsed} de ${R.nMs}</b> escolhidas (níveis 3, 5, 10, 12, 17 e 19; cada Runa tem duas).${R.msUsed>R.nMs?' Você marcou Maestrias a mais.':''} Só uma Runa por rodada, salvo efeitos passivos ou duradouros.</p>`);
  return h}
 // ---------- magias ----------
 // classe de cada feitiço: a que a pessoa escolheu, ou a que tem o feitiço na lista (sem lista = Mistérios do Arcanista)
 const nSpc=(c,R,n)=>{const L=R.cast;if(L.length<2)return L[0]||null;const s=D().SP[n];return L.find(k=>k.id===c.spc[n])||(s&&s.cl.length&&L.find(k=>s.cl.includes(k.id)))||L.find(k=>k.id==='arc')||L[0]};
+// ajuste de um feitiço: Mana a menos (elemento do Despertar, Grimório) e bônus das almas da Relíquia
+const spAj=(c,R,s,K)=>{const F=R.fx,o={mn:0,cd:0,at:0};if(!F.on||!K||K.id!=='arc')return o;const el=!!F.elem&&s.my.includes(F.elem);
+ o.mn=(el?1:0)+(el&&c.op.foco==='ele'?Math.floor(R.pb/2):0)+(F.gri?1:0);if(F.alm)o.cd=o.at=s.my.includes('Necromancia')?F.alm:F.alm>=3?1:0;return o};
+// cada magia das Cicatrizes Rúnicas também custa PV: o nível dela, ou 1 no truque
+const spPv=(K,l)=>K&&K.id==='bru'?Math.max(1,l):0;
+const spCusto=(c,R,s,K,useKi,l)=>useKi?l:l?Math.max(1,D().mana[l]-spAj(c,R,s,K).mn):0;
 function nMag(c,R){const d=D();
  if(!R.cast.length&&!c.sp.length)return nBox('Magias','<p class="mut">Nenhuma das suas classes conjura desde o 1º nível. Arcanista e Acólito usam Mana; o Xamã usa Ki. Algumas subclasses (Arqueiro Rúnico, Espião, Ravasz e Cicatrizes Rúnicas) também conjuram, a partir do 3º nível.</p><button type="button" class="btn" data-rnx="spadd">+ Feitiço mesmo assim</button>');
  let h=nBox('Conjuração',`<div class="ystat">${R.cast.map(k=>`<div><small>${esc(k.n)} · ${AB[k.ab]}</small><b>CD ${k.cd}</b></div><button type="button" ${nRoll(k.at,'Ataque mágico')}><small>Ataque mágico</small><b>${sg(k.at)}</b></button>`).join('')}<div><small>Nível máximo</small><b>${R.msp?ord(R.msp):'—'}</b></div></div>
   <div class="ykv">${R.manaMax?`<span><small>Mana</small><b>${R.mana}/${R.manaMax}</b></span>`:''}${R.kiMax&&lvOf(c,'xam')?`<span><small>Ki</small><b>${R.ki}/${R.kiMax}</b></span>`:''}${R.cast.map(k=>`<span><small>Truques (${esc(k.n)})</small><b>${k.tr}</b></span>${k.kn?`<span><small>Conhecidas</small><b>${k.kn}</b></span>`:''}${k.prep?`<span><small>Preparadas</small><b>${k.prep}</b></span>`:''}`).join('')}<span><small>Na ficha</small><b>${c.sp.length}</b></span></div>
   <p class="ytip">Custo em Mana por nível: 1º 2, 2º 3, 3º 5, 4º 6, 5º 7, 6º 9, 7º 12, 8º 16, 9º 21. Xamã paga 1 Ki por nível. Truques são de graça. Para lançar acima do nível, escolha o nível no botão.</p>
+  ${(()=>{const L=R.fx.sp.filter(s=>!s.id||R.cast.some(k=>k.id===s.id)),e=R.fx.elem,x=[...L.map(s=>s.t),...(e?[e+': −1 de Mana'+(lvOf(c,'arc')>=2?' e dados de dano uma categoria maior':'')]:[]),...(R.fx.gri?['Grimório: −1 de Mana nas magias preparadas que estão nele']:[]),...(c.op.foco==='orb'&&R.fx.on?['Orbe: +'+5*Math.max(1,Math.floor(lvOf(c,'arc')/2))+' pés de alcance']:[])];return x.length?`<p class="ytip"><b>Nas suas magias:</b> ${esc(x.join(' · '))}.</p>`:''})()}
   <div class="g2">${nIn('Bônus na CD','x.cd',c.x.cd,{n:1})}${nIn('Bônus no ataque','x.atq',c.x.atq,{n:1})}</div>`);
- const card=s=>{const K=nSpc(c,R,s.n),useKi=K?K.res==='Ki':!R.manaMax&&R.kiMax,cost=lv=>useKi?lv:d.mana[lv];const lvls=s.lv?Array.from({length:Math.max(1,(R.msp||s.lv)-s.lv+1)},(_,i)=>s.lv+i):[0];
+ const card=s=>{const K=nSpc(c,R,s.n),useKi=K?K.res==='Ki':!R.manaMax&&R.kiMax,aj=spAj(c,R,s,K),cost=lv=>spCusto(c,R,s,K,useKi,lv);const lvls=s.lv?Array.from({length:Math.max(1,(R.msp||s.lv)-s.lv+1)},(_,i)=>s.lv+i):[0];
   return `<div class="ytc"><div class="ytch"><span class="ytg2">${s.lv?ord(s.lv):'Truque'}</span><b>${esc(s.n)}</b><button type="button" class="fsx" data-rnx="spdel" data-n="${esc(s.n)}" aria-label="Esquecer">✕</button></div>
-  <div class="ytcm">${s.my.length?`<span><small>Mistério</small>${esc(s.my.join(', '))}</span>`:''}${K?`<span><small>CD</small>${K.cd}</span><span><small>Ataque</small>${sg(K.at)}</span>`:''}</div>
+  <div class="ytcm">${s.my.length?`<span><small>Mistério</small>${esc(s.my.join(', '))}</span>`:''}${K?`<span><small>CD</small>${K.cd+aj.cd}</span><span><small>Ataque</small>${sg(K.at+aj.at)}</span>`:''}</div>
   ${R.cast.length>1?`<div style="margin:4px 0 6px">${nSel('spc.'+s.n,K.id,R.cast.map(k=>[k.id,'Conta como '+k.n+' ('+k.res+', CD '+k.cd+')']),'Classe de '+s.n)}</div>`:''}
-  <div class="row ytcb">${s.lv?lvls.map(l=>`<button type="button" class="btn r zcb" data-rnx="cast" data-n="${esc(s.n)}" data-l="${l}"${(useKi?R.ki:R.mana)<cost(l)?' disabled':''}>${l>s.lv?ord(l)+' · ':''}${cost(l)} ${useKi?'Ki':'Mana'}</button>`).join(''):`<button type="button" class="btn r" data-rnx="cast" data-n="${esc(s.n)}" data-l="0">Lançar truque</button>`}</div>
+  <div class="row ytcb">${s.lv?lvls.map(l=>`<button type="button" class="btn r zcb" data-rnx="cast" data-n="${esc(s.n)}" data-l="${l}"${(useKi?R.ki:R.mana)<cost(l)?' disabled':''}>${l>s.lv?ord(l)+' · ':''}${cost(l)} ${useKi?'Ki':'Mana'}${spPv(K,l)?' e '+spPv(K,l)+' PV':''}</button>`).join(''):`<button type="button" class="btn r" data-rnx="cast" data-n="${esc(s.n)}" data-l="0">Lançar truque${spPv(K,0)?' (1 PV)':''}</button>`}</div>
   <p class="ytip">${lnk('magia/feiticos/'+slug(s.n)+'/index.html','Descrição completa')}</p></div>`};
  const L=c.sp.map(n=>d.SP[n]).filter(Boolean).sort((a,b)=>a.lv-b.lv||a.n.localeCompare(b.n));
  const lv=[...new Set(L.map(s=>s.lv))];
@@ -843,6 +888,7 @@ function nMag(c,R){const d=D();
  return h}
 // ---------- classe ----------
 function nCls(c,R){let h='';
+ {const L=R.fx.op.filter(o=>o.aba!=='run');if(L.length)h+=nBox('Escolhas que mudam os números',nFalta(c,R)+nOps(L)+'<p class="ytip">O que você escolhe aqui entra sozinho nas contas da ficha.</p>');else if(!R.fx.on)h+=nBox('Escolhas que mudam os números','<p class="ytip" style="margin:0">A ficha está no modo Manual (aba Perícias): nada de classe, origem ou runa é somado sozinho.</p>')}
  c.cls.forEach(x=>{const K=CLS(x.id);if(!K)return;const sub=K.sub[1].find(s=>s[0]===x.sub);
   const feats=K.ft.filter(f=>f[0]<=x.nv).map(f=>nDet(f[1],f[2],{sub:ord(f[0])+' nível'})).join('');
   const nSub=K.subLv.filter(l=>l<=x.nv).length;
@@ -896,6 +942,56 @@ function nAsk(t,lb,max,fn,o={}){nPk({t,items:[],form:`${o.tx?`<p class="ytip">${
 const nSet=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();const t=ks.reduce((a,k)=>a[k]??(a[k]={}),o);t[l]=v};
 const setR=(c,R,k,v)=>{const mx=k==='pv'?R.pvMax:k==='mana'?R.manaMax:R.kiMax;c.r[k]=cl(v,0,mx);if(c.r[k]===mx)c.r[k]=null};
 const nDmg=(t,e,o={})=>{const x=window.fcEx?fcEx(e):null;if(!x||!x.ok){toast(t+': '+e);return null}if(window.fcRoll)fcRoll({t,d:x.d,b:x.b,tot:x.tot,sub:x.sub,note:o.note||'',sys:'rn'});return x.tot};
+// teste de d20: junta a vantagem que a ficha conhece e o Talento Confiável (com proficiência, 9 ou menos no dado vale 10)
+const nTeste=(n,bn,vt,R)=>{const r=nRnd(),s=R.sk[n],tal=!!(R.fx.tal&&s&&s.p);
+ if(!window.fcRoll20||!window.fcRoll){toast(n+': '+((tal?Math.max(10,r):r)+bn));return}
+ nVat(vt,nt=>{const m=typeof fcAdvGet==='function'?fcAdvGet():'n',nat=x=>x===20?'20 natural!':x===1?'1 natural':'';
+  if(!tal){fcRoll20(n,r,bn,nt?{note:m==='n'?[nat(r),nt].filter(Boolean).join(' · '):nt}:undefined);return}
+  if(m!=='n')fcAdvSet('n');const w=m==='n'?0:nRnd(),q=!w?r:m==='v'?Math.max(r,w):Math.min(r,w),v=Math.max(10,q);
+  fcRoll({t:n,d:w?[{f:20,v:r},{f:20,v:w}]:[{f:20,v:r}],pick:w?(q===r?0:1):null,b:bn,tot:v+bn,sub:v+(bn?(bn>0?' + ':' − ')+Math.abs(bn):''),tone:q===20?'crit':'',note:[q<10?'Talento Confiável: o '+q+' vale 10':nat(q),m==='v'?'Vantagem: fica com o maior':m==='d'?'Desvantagem: fica com o menor':'',nt].filter(Boolean).join(' · '),sys:'rn'})},R.vat)};
+// ----- sofrer dano: a RD sai primeiro e a resistência depois (metade, arredondada para cima: 15 vira 8) -----
+let NDT='fis'; // último tipo escolhido na janela
+const TDG=[['Físico',['fis',...TDF,...TDFM]],['Elemental',['ele',...TDE,...TDEM]],['Espiritual',['esp',...TDS]],['Verdadeiro',['ver',...TDV]]];
+const TDN={fis:'Físico (qualquer)',ele:'Elemental (qualquer)',esp:'Espiritual (qualquer)',ver:'Verdadeiro (qualquer)'};
+const nRdDe=(c,R,t)=>{const g=tdG(t),mg=!!TDM[t],b=TDM[t]||t,L=[];
+ if(g==='fis'||g==='ele'){const a=mg?Math.max(R.rda,R.rdm):R.rda;if(a)L.push([R.A[0],a]);if(c.x.rd)L.push(['RD extra',c.x.rd])}
+ R.fx.rd.forEach(x=>{if(x.t.includes(g)||x.t.includes(t)||x.t.includes(b))L.push([x.src,x.v])});return L};
+// de onde vem a resistência ao tipo; nos tipos gerais, só vale quando cobre todos os do grupo
+const nResDe=(R,t)=>{const F=R.fx,G={fis:TDF,ele:TDE,esp:TDS,ver:TDV}[t],L=G?(G.every(x=>F.res[x])?G.flatMap(x=>F.res[x]):[]):F.res[t]||[];return [...new Set([...L,...(F.resA?[F.resA]:[])])]};
+const nDanoConta=(c,R,o)=>{const F=R.fx,tx=[];let v=Math.max(0,o.v);
+ if(o.r==='i'||(F.imu&&tdG(o.t)!=='ver'))return {v:0,tx:['imune'+(o.r==='i'?'':' ('+F.imu+')')]};
+ if(F.g20&&v){const q=Math.min(v,o.crit?10:20);v-=q;tx.push('Guardião −'+q)}
+ let rd=nRdDe(c,R,o.t).reduce((s,x)=>s+x[1],0);if(o.exc)rd=Math.floor(rd/2);if(o.el&&F.rdo)rd+=F.rdo[0];rd=Math.max(0,Math.min(v,rd));
+ if(rd){v-=rd;tx.push('RD −'+rd)}
+ if(o.r==='v'){v*=2;tx.push('vulnerável ×2')}if(o.r==='r'&&v){v=Math.ceil(v/2);tx.push('resistência: metade')}
+ return {v,tx}};
+function nDanoJ(c,R){const F=R.fx,cai=R.pv<=0,G=k=>document.getElementById(k);
+ nPk({t:'Sofrer dano',items:[],form:`<div class="ndmg"><div class="g2"><div><label>Quanto de dano?</label><input id="naskv" type="number" inputmode="numeric" min="0"></div><div><label>Tipo</label><select id="ndt" aria-label="Tipo de dano">${TDG.map(([n,L])=>`<optgroup label="${n}">${L.map(t=>`<option value="${t}"${t===NDT?' selected':''}>${esc(TDN[t]||t[0].toUpperCase()+t.slice(1)+(TDM[t]?' (mágico)':''))}</option>`).join('')}</optgroup>`).join('')}</select></div></div>
+  <div><label>Contra esse dano você é</label><select id="ndr" aria-label="Resistência"><option value="n">Normal</option><option value="r">Resistente: metade</option><option value="v">Vulnerável: dobro</option><option value="i">Imune: nada</option></select></div><p class="ytip" id="ndi" style="margin:6px 0 0"></p>
+  <label class="fck" id="ndel"><input type="checkbox" id="nde"> Ataque Furtivo ou exceção da armadura: a RD vale metade</label>
+  ${F.rdo?`<label class="fck"><input type="checkbox" id="ndl"> ${esc(F.rdo[1])}: −${F.rdo[0]}</label>`:''}
+  ${cai||F.g20?'<label class="fck"><input type="checkbox" id="ndc"> Foi acerto crítico</label>':''}
+  <p class="nprev" id="ndp" aria-live="polite"></p>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn" data-zpx>Cancelar</button><button type="button" class="btn r" id="naskok">Aplicar</button></div></div>`});
+ const i=G('naskv'),T=G('ndt'),ck=k=>{const e=G(k);return !!(e&&e.checked)},ler=()=>({v:nn(i.value),t:T.value,r:G('ndr').value,exc:ck('nde'),el:ck('ndl'),crit:ck('ndc')});
+ const prev=()=>{const o=ler(),q=nDanoConta(c,R,o);G('ndp').textContent=o.v?'Você perde '+q.v+' PV'+(q.tx.length?' ('+q.tx.join(', ')+')':'')+(c.r.tpv&&q.v?', '+Math.min(c.r.tpv,q.v)+' dos temporários':''):''};
+ const tipo=()=>{const t=T.value,L=nRdDe(c,R,t),S=nResDe(R,t),im=F.imu&&tdG(t)!=='ver';G('ndr').value=im?'i':S.length?'r':'n';const x=G('ndel');x.style.display=L.length?'':'none';G('nde').checked=!!L.length&&ARMEX[R.A[0]]===(TDM[t]||t);
+  G('ndi').textContent=[im?'Imune: '+F.imu:'',L.length?'RD '+L.reduce((s,y)=>s+y[1],0)+': '+L.map(y=>y[0]+' '+y[1]).join(', '):tdG(t)==='esp'||tdG(t)==='ver'?'A RD comum não vale para esse dano':'Sem RD contra esse dano',S.length?'Resistência: '+S.join(', '):''].filter(Boolean).join('. ')+'.';prev()};
+ T.addEventListener('change',tipo);['ndr','nde','ndl','ndc'].forEach(k=>{const e=G(k);if(e)e.addEventListener('change',prev)});i.addEventListener('input',prev);tipo();
+ setTimeout(()=>{try{i.focus()}catch(e){}},60);
+ const go=()=>{const o=ler();if(!o.v){nPkClose();nRender();return}NDT=o.t;const q=nDanoConta(c,R,o),tp=Math.min(c.r.tpv,q.v),real=q.v-tp,tx=[];c.r.tpv-=tp;
+  if(cai){if(real){const n=o.crit?2:1;c.ds.f=Math.min(3,c.ds.f+n);tx.push(real>=R.pvMax?'morte instantânea: dano igual ou maior que os seus PV máximos':n===2?'duas falhas contra a morte':'uma falha contra a morte')}}
+  else{setR(c,R,'pv',R.pv-real);if(R.pv-real<=0){c.ds={s:0,f:0};tx.push(real-R.pv>=R.pvMax?'morte instantânea: o dano que sobrou é igual ou maior que os seus PV máximos':'0 PV: você cai')}}
+  if(q.v)F.tg.filter(t=>t.dano&&t.on).forEach(t=>{nDesl(c,t);tx.push(t.lb+' acabou')});
+  nPkClose();save();nRender();toast('−'+q.v+' PV'+(tp?' ('+tp+' temporários)':'')+(q.tx.length?' · '+q.tx.join(' · '):'')+(tx.length?' · '+tx.join(' · '):''))};
+ G('naskok').addEventListener('click',go);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})}
+function nCuraJ(c,R){const F=R.fx,G=k=>document.getElementById(k),dia=c.pulso==='dia'&&c.pr,B=[...(dia?[[c.pr,'Pulso Diamante','uma vez por turno',1]]:[]),...F.cura.map(x=>[x[0],x[1],'se a cura foi sua',0])],con=F.on&&c.org==='con';
+ nPk({t:'Curar',items:[],form:`<div class="ndmg"><div><label>Quantos PV?</label><input id="naskv" type="number" inputmode="numeric" min="0"></div>${B.map((x,j)=>`<label class="fck"><input type="checkbox" id="ncu${j}"${x[3]?' checked':''}> ${esc(x[1])}: +${x[0]} (${x[2]})</label>`).join('')}${con?'<label class="fck"><input type="checkbox" id="ncm" checked> Feitiço ou efeito de cura: Construto recebe metade</label>':''}<p class="nprev" id="ndp" aria-live="polite"></p>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn" data-zpx>Cancelar</button><button type="button" class="btn r" id="naskok">Curar</button></div></div>`});
+ const i=G('naskv'),tot=()=>{let v=nn(i.value);if(!v)return 0;B.forEach((x,j)=>{if(G('ncu'+j).checked)v+=x[0]});return con&&G('ncm').checked?Math.floor(v/2):v},prev=()=>{const v=tot();G('ndp').textContent=v&&(B.length||con)?'Você recupera '+v+' PV':''};
+ i.addEventListener('input',prev);[...B.map((x,j)=>'ncu'+j),...(con?['ncm']:[])].forEach(k=>G(k).addEventListener('change',prev));setTimeout(()=>{try{i.focus()}catch(e){}},60);
+ const go=()=>{const v=tot();nPkClose();if(v){setR(c,R,'pv',R.pv+v);c.ds={s:0,f:0};save();toast('+'+Math.min(v,R.pvMax-R.pv)+' PV')}nRender()};
+ G('naskok').addEventListener('click',go);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})}
 const rnBack=()=>{if(NPK){nPkClose();if(nc)nRender();return}
  if(NL.solo){trans(()=>{NL.solo=false;rnHome()},-1);return}
  if(nc){trans(()=>{nc=null;rnHome()},-1)}else goHub()};
@@ -911,11 +1007,15 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
  if(a==='slim'){c.semlim=c.semlim?0:1;save();nRender();toast(c.semlim?'Sem limites ligado nesta ficha':'Limites das regras de volta');return}
  if(a==='tab'){if(d.k===NT)return;const ks=NTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(NT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{NT=nt;NARM='';nRender();window.scrollTo(0,0)},dir,typeof TR_ABA!=='undefined'?TR_ABA:undefined);return}
  const R=nCalc(c);
- if(a==='roll'){const r=nRnd(),bn=Math.round(+d.b)||0;if(window.fcRoll20){fcRoll20(d.n,r,bn);return}toast(d.n+': '+(r+bn));return}
+ if(a==='roll'){nTeste(d.n,Math.round(+d.b)||0,d.vt?d.vt.split('|'):[],R);return}
  if(a==='st'){const p=d.p,dv=+d.d;
   if(p==='r.pv'||p==='r.mana'||p==='r.ki'){const k=p.slice(2);setR(c,R,k,R[k]+dv)}
   else if(p==='tpv')c.r.tpv=Math.max(0,c.r.tpv+dv);
   else if(p==='exa')c.exa=cl(c.exa+dv,0,11);
+  else if(p==='lam.a'||p==='lam.d'){const L=R.lam;if(!L)return;const k=p.slice(4),n=cl(L[k]+dv,0,L.max-(k==='a'?L.d:L.a));if(n===L[k])return;
+   // cada lâmina além da primeira prende 1 de Ki enquanto está no ar
+   const q=Math.max(0,L.a+L.d-L[k]+n-1)-Math.max(0,L.a+L.d-1);if(q>0&&R.ki<q){toast('Cada lâmina além da primeira precisa de 1 Ki livre');return}
+   c.lam={a:L.a,d:L.d};c.lam[k]=n;if(c.r.ki!==null)c.r.ki=Math.max(0,c.r.ki-q)}
   else if(/^a\.\w+$/.test(p)){const k=p.slice(2);c.a[k]=cl(c.a[k]+dv,1,c.semlim?99:30)}
   else if(/^cls\.\d+$/.test(p)){const x=c.cls[+p.split('.')[1]];if(dv>0&&R.nv>=20)return;x.nv=cl(x.nv+dv,1,20)}
   save();nRender();return}
@@ -927,21 +1027,35 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
  if(a==='ds'){const k=d.k,v=+d.v;c.ds[k]=c.ds[k]===v?v-1:v;save();nRender();return}
  if(a==='dsr'){if(R.pv>0){toast('O teste contra a morte é só com 0 PV');return}
   const r=nRnd(),t=r-R.ex;if(r===20){c.ds={s:0,f:0};setR(c,R,'pv',1)}else if(r===1)c.ds.f=Math.min(3,c.ds.f+2);else if(t>=10)c.ds.s=Math.min(3,c.ds.s+1);else c.ds.f=Math.min(3,c.ds.f+1);save();nRender();if(window.fcRoll)fcRoll({t:'Teste contra a morte',d:[{f:20,v:r}],b:-R.ex,tot:t,tone:r===20?'crit':r===1?'fail':'',note:r===20?'20 natural: volta com 1 PV!':r===1?'1 natural: duas falhas':t>=10?'Sucesso':'Falha',sys:'rn'});return}
- if(a==='dano'){nAsk('Sofrer dano','Quanto de dano?',0,(v,fis)=>{const rd=fis?n0(String(R.A[4]).split('/')[0])+c.x.rd:0;let real=Math.max(0,v-rd);const tp=Math.min(c.r.tpv,real);c.r.tpv-=tp;real-=tp;setR(c,R,'pv',R.pv-real);save();nRender();toast('−'+real+' PV'+(tp?' (−'+tp+' temporários)':'')+(rd&&v?' · RD '+Math.min(v,rd):'')+(R.pv-real<=0?' · 0 PV: você cai':''))},{ok:'Aplicar',chk:R.A[4]||c.x.rd?'Dano físico (aplica a RD)':'',chkOn:true});return}
- if(a==='cura'){nAsk('Curar','Quantos PV?',0,v=>{setR(c,R,'pv',R.pv+v);if(R.pv+v>0)c.ds={s:0,f:0};save();nRender()},{ok:'Curar'});return}
- if(a==='hpm'||a==='hpr'||a==='hpa'||a==='hpx'){const k=FCHP.act(c,a,t,R.hpL,{rnd:nRnd,con:R.m.con,sys:'rn'});if(k&&k!=='wait'){save();nRender()}return}
+ if(a==='dano'){nDanoJ(c,R);return}
+ if(a==='cura'){nCuraJ(c,R);return}
+ if(a==='fxok'){c.fxv=1;save();nRender();return}
+ // liga ou desliga um efeito
+ if(a==='lig'){const T=R.fx.tg.find(x=>x.k===d.k);if(!T)return;if(T.on){const t=nDesl(c,T);save();nRender();toast(T.lb+': desligado'+(t?' · '+t:''));return}
+  const g=nLiga(c,R,T);if(g==null)return;save();nRender();toast(T.lb+': ligado'+(g?' · '+g:''));return}
+ // marca de uma arma (Astra, Arma Vinculada, duas mãos…): quase todas valem para uma arma só
+ if(a==='wmk'){const w=c.wp[+d.i],k=d.k;if(!w)return;if(!w[k]&&k!=='m2'&&k!=='forj'){const m=R.fx.mk.find(x=>x.k===k),mx=m&&m.max||1,L=c.wp.filter(x=>x[k]);if(mx===1)L.forEach(x=>{x[k]=0});else if(L.length>=mx){toast(m.lb+': no máximo '+mx+'. Tire de outra arma antes.');return}
+   if(k==='ast')w.as2=0;if(k==='as2')w.ast=0}w[k]=w[k]?0:1;save();nRender();return}
+ if(a==='wnat'){const N=R.fx.nat.find(x=>x.k===d.k);if(!N)return;c.wp.push({id:nUid(),n:N.n,dn:N.dn,dn0:N.dn,nk:N.k,ty:N.ty,cr:N.cr,at:N.at,di:!!N.di,p:true,o:0,pr:N.pr||'',pd:N.pd||0,sm:N.sm||0});save();nRender();toast(N.n+': ataque adicionado');return}
+ // Pulso Ametista: recupera ao abater um inimigo
+ if(a==='abati'){const q=R.fx.ame,h=Math.floor(R.pb/2),nm={pv:'PV',mana:'Mana',ki:'Ki'}[q];if(!q){toast('Escolha na aba Runas o que o Pulso Ametista recupera');return}
+  const x=nDmg('Pulso Ametista',q==='ki'?R.pd[1]:R.pd[1]+'+'+(q==='pv'?R.pb:h),{note:q==='ki'?'recupera a metade + '+h+' de Ki':nm+' recuperado'+(q==='mana'?'a':'s')});if(x==null)return;const g=q==='ki'?Math.floor(x/2)+h:x;setR(c,R,q,R[q]+g);save();nRender();if(q==='ki')toast('+'+g+' de Ki');return}
+ if(a==='hpm'||a==='hpr'||a==='hpa'||a==='hpx'){const k=FCHP.act(c,a,t,R.hpL,{rnd:nRnd,con:R.cpv,sys:'rn'});if(k&&k!=='wait'){save();nRender()}return}
  if(a==='rdv'){const L=Object.keys(R.dvs).map(Number).sort((x,y)=>y-x).map(f=>[f,R.dvs[f]-nn(c.r.dvf[f])]).filter(x=>x[1]>0);if(!L.length){toast('Sem Dados de Vida');return}
   nPk({t:'Gastar Dado de Vida',items:[],form:`<p class="ytip">No descanso curto dá para gastar 1 até o próximo descanso longo${c.r.dvc?', e você já gastou':''}. No descanso longo, quantos quiser.</p>${L.map(([f,l])=>`<div class="zres"><div><b>d${f}${R.m.con?' '+sg(R.m.con):''}</b><small>${l} disponíve${l===1?'l':'is'}</small></div><div class="zresr"><button type="button" class="btn" data-rnx="rdvg" data-f="${f}" data-q="c"${c.r.dvc?' disabled':''}>No curto</button><button type="button" class="btn r" data-rnx="rdvg" data-f="${f}">No longo</button></div></div>`).join('')}`});return}
  if(a==='rdvg'){const f=+d.f;if(!(R.dvs[f]-nn(c.r.dvf[f])>0)||(d.q==='c'&&c.r.dvc))return;nPkClose();const r=nRnd(f),v=Math.max(0,r+R.m.con);c.r.dvf[f]=nn(c.r.dvf[f])+1;c.r.dv++;if(d.q==='c')c.r.dvc=1;setR(c,R,'pv',R.pv+v);if(v)c.ds={s:0,f:0};save();nRender();if(window.fcRoll)fcRoll({t:'Dado de Vida',d:[{f,v:r}],b:R.m.con,tot:v,note:'+'+v+' PV',sys:'rn'});return}
  if(a==='dcurto'){restRes(c,R,['curto']);save();nRender();toast('Descanso curto: recursos de descanso curto de volta');return}
- if(a==='dlongo'){restRes(c,R,['curto','longo']);c.r.ki=null;const mg=Math.min(R.manaL,R.manaMax-R.mana);if(mg>0)setR(c,R,'mana',R.mana+mg);c.r.tpv=0;c.r.dvc=0;c.exa=Math.max(0,c.exa-Math.max(1,R.m.con));c.furia=false;c.lg=Math.min(2,c.lg+1);c.pr=0;save();nRender();toast('Descanso longo: '+[mg>0?'+'+mg+' de Mana':'',R.kiMax?'Ki':'','recursos'].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' e $1')+' de volta'+(c.pulso&&c.pulso!=='ame'?'. Role o Pulso na aba Runas.':''));return}
- if(a==='dpleno'){restRes(c,R,['curto','longo','pleno']);for(let i=0;i<3;i++)delete c.ru['run'+i];c.r.pv=null;c.r.mana=null;c.r.ki=null;{let q=Math.max(1,Math.floor(R.nv/2));Object.keys(c.r.dvf).sort((x,y)=>y-x).forEach(f=>{const g=Math.min(q,c.r.dvf[f]);c.r.dvf[f]-=g;c.r.dv-=g;q-=g})}c.r.dvc=0;c.r.tpv=0;c.exa=0;c.ds={s:0,f:0};c.furia=false;c.lg=0;c.pr=0;save();nRender();toast('Descanso pleno: PV, Mana, Ki e Runas de volta');return}
+ if(a==='dlongo'){restRes(c,R,['curto','longo']);c.r.ki=null;const mg=Math.min(R.manaL,R.manaMax-R.mana);if(mg>0)setR(c,R,'mana',R.mana+mg);c.r.tpv=0;c.r.dvc=0;c.exa=Math.max(0,c.exa-Math.max(1,R.m.con));c.furia=false;c.lig={};c.lg=Math.min(2,c.lg+1);c.pr=0;save();nRender();toast('Descanso longo: '+[mg>0?'+'+mg+' de Mana':'',R.kiMax?'Ki':'','recursos'].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' e $1')+' de volta'+(c.pulso&&c.pulso!=='ame'?'. Role o Pulso na aba Runas.':''));return}
+ if(a==='dpleno'){restRes(c,R,['curto','longo','pleno']);for(let i=0;i<3;i++)delete c.ru['run'+i];c.r.pv=null;c.r.mana=null;c.r.ki=null;{let q=Math.max(1,Math.floor(R.nv/2));Object.keys(c.r.dvf).sort((x,y)=>y-x).forEach(f=>{const g=Math.min(q,c.r.dvf[f]);c.r.dvf[f]-=g;c.r.dv-=g;q-=g})}c.r.dvc=0;c.r.tpv=0;c.exa=0;c.ds={s:0,f:0};c.furia=false;c.lig={};c.lg=0;c.pr=0;save();nRender();toast('Descanso pleno: PV, Mana, Ki e Runas de volta');return}
  if(a==='insp'){c.insp=!c.insp;save();nRender();return}
  if(a==='cadd'){if(R.nv>=20)return;const used=c.cls.map(x=>x.id);const f=D().cls.find(k=>!used.includes(k.id));if(f)c.cls.push({id:f.id,nv:1,sub:''});save();nRender();return}
  if(a==='cdel'){c.cls.splice(+d.i,1);save();nRender();return}
  if(a==='ru'){const r=R.res.find(x=>x.k===d.k)||{max:R.ru.reduce((m,x)=>'run'+x.i===d.k?x.max:m,0)};const v=+d.v,l=left(c,d.k,r.max);c.ru[d.k]=v<l?r.max-v:r.max-v-1;if(c.ru[d.k]<=0)delete c.ru[d.k];save();nRender();return}
  if(a==='rus'){const r=R.res.find(x=>x.k===d.k);if(!r)return;c.ru[d.k]=cl(nn(c.ru[d.k])+(+d.d),0,r.max);if(!c.ru[d.k])delete c.ru[d.k];save();nRender();return}
- if(a==='ruse'){const r=R.res.find(x=>x.k===d.k);if(!r||!left(c,r.k,r.max))return;c.ru[r.k]=nn(c.ru[r.k])+1;const v=nDmg(r.n,r.roll,{note:r.heal?'PV recuperados':''});if(r.heal&&v)setR(c,R,'pv',R.pv+v);save();nRender();return}
+ if(a==='ruse'){const r=R.res.find(x=>x.k===d.k);if(!r||(r.max<99&&!left(c,r.k,r.max)))return;if(r.max<99)c.ru[r.k]=nn(c.ru[r.k])+1;
+  if(r.tpv){c.r.tpv=Math.max(c.r.tpv,r.tpv);save();nRender();toast(r.n+': '+r.tpv+' PV temporários');return}
+  let e=r.roll;const q=[r.heal?'PV recuperados':r.cu?'PV de cura':''];if(r.cu){if(c.pulso==='dia'&&c.pr){e+='+'+c.pr;q.push('Pulso Diamante +'+c.pr)}R.fx.cura.filter(y=>!/magias/.test(y[1])).forEach(y=>{e+='+'+y[0];q.push(y[1]+' +'+y[0])})}
+  const v=nDmg(r.n,e,{note:q.filter(Boolean).join(' · ')});if(r.heal&&v){setR(c,R,'pv',R.pv+v);c.ds={s:0,f:0}}save();nRender();return}
  if(a==='rxadd'){nPk({t:'Recurso próprio',items:[],form:`<div class="g2"><div><label>Nome</label><input id="nrxn" placeholder="Ex.: Flechas, Poção"></div><div><label>Usos</label><input id="nrxm" type="number" inputmode="numeric" value="3"></div></div><div><label>Volta no descanso</label><select id="nrxr"><option value="longo">Longo</option><option value="curto">Curto</option><option value="pleno">Pleno</option><option value="nunca">Não volta</option></select></div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn" data-zpx>Cancelar</button><button type="button" class="btn r" id="nrxok">Criar</button></div>`});
   document.getElementById('nrxok').addEventListener('click',()=>{const n=document.getElementById('nrxn').value.trim();if(!n){toast('Dê um nome ao recurso');return}c.rx.push({n,max:nn(document.getElementById('nrxm').value)||1,rec:document.getElementById('nrxr').value});save();nPkClose();nRender()});return}
  if(a==='rxdel'){const i=+d.i,ru={};c.rx.splice(i,1);
@@ -950,10 +1064,14 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
  if(a==='furia'){if(!c.furia&&R.pes){toast('Com armadura pesada a Fúria não funciona');return}if(!c.furia){const r=R.res.find(x=>x.k==='furia');if(r&&r.max<99&&!left(c,'furia',r.max)){toast('Sem usos de Fúria');return}if(r&&r.max<99)c.ru.furia=nn(c.ru.furia)+1}c.furia=!c.furia;save();nRender();toast(c.furia?'Em Fúria! +'+R.fd+' no dano':'Fúria encerrada');return}
  if(a==='dmg'){nDmg(d.n,d.e);return}
  if(a==='atk'){const w=c.wp[+d.i];if(!w)return;const A=nAtq(c,R,w);
-  if(window.fcAtk){fcAtk({t:w.n||'Ataque',n:1,b:A.b,mg:A.mg,cm:'mult',mu:A.mu,all:1,dmg:A.dano,dt:'Dano'+(w.ty?' ('+w.ty+')':''),sys:'rn'});return}toast((w.n||'Ataque')+' '+sg(A.b));return}
+  if(window.fcAtk)nVat('a',nt=>{const m=typeof fcAdvGet==='function'?fcAdvGet():'n';fcAtk({t:w.n||'Ataque',n:1,b:A.b,mg:A.mg,cm:'mult',mu:A.mu,all:1,dmg:A.dano,dmgc:A.danoc,dt:'Dano'+(w.ty?' ('+w.ty+')':''),dnote:A.obs.join(' · '),note:nt?(m==='v'?'Com vantagem: ':m==='d'?'Com desvantagem: ':'')+nt:'',sys:'rn'})},{a:{v:A.vat,d:A.dv}});
+  else toast((w.n||'Ataque')+' '+sg(A.b));
+  // efeitos que valem só para o próximo ataque desligam se entraram nesta conta
+  const P=R.fx.tg.filter(t=>t.prox&&t.on).filter(t=>{const o=c.lig[t.k];c.lig[t.k]=0;const B=nAtq(c,nCalc(c),w);if(B.dano!==A.dano||B.b!==A.b||B.src.length!==A.src.length)return true;c.lig[t.k]=o;return false});
+  if(P.length){save();nRender()}return}
  if(a==='wdel'){c.wp.splice(+d.i,1);save();nRender();return}
  if(a==='wnew'){c.wp.push({id:nUid(),n:'Ataque',dn:'1d6',ty:'',cr:'x2',at:'for',p:true,o:0});save();nRender();return}
- if(a==='wadd'){nPk({t:'Armas',items:D().wp.map(w=>({k:w[0],n:w[0],c:w[1],r:w[2]+' · '+w[3],t:(w[4]?'Maestria: '+w[4]+'. ':'')+(w[5]||'')})),on:k=>{const w=D().wp.find(x=>x[0]===k);if(!w)return;const dn=dnOf(w[2]);const dis=/distância|fogo/i.test(w[1]),fin=/Acuidade/i.test(w[5]);c.wp.push({id:nUid(),n:w[0],dn:w[2].split('/')[0].trim().replace(/\s*[a-zíáéóú]+$/i,''),di:dis,ty:TYN[dn.t]||dn.t||'',cr:w[3].replace(/^[a-z]\s+/,''),at:fin?(R.m.des>=R.m.for?'des':'for'):dis?'des':'for',p:true,o:0,pr:w[5],ms:w[4]});save();nPkClose();nRender();toast(w[0]+' adicionada')}});return}
+ if(a==='wadd'){nPk({t:'Armas',items:D().wp.map(w=>({k:w[0],n:w[0],c:w[1],r:w[2]+' · '+w[3],t:(w[4]?'Maestria: '+w[4]+'. ':'')+(w[5]||'')})),on:k=>{const w=D().wp.find(x=>x[0]===k);if(!w)return;const dn=dnOf(w[2]);const dis=/distância|fogo/i.test(w[1]),fin=/Acuidade/i.test(w[5]);c.wp.push({id:nUid(),n:w[0],dn:w[2].split('/')[0].trim().replace(/\s*[a-zíáéóú]+$/i,''),di:dis,ty:TYN[dn.t]||dn.t||'',cr:w[3].replace(/^[a-z]\s+/,''),at:fin?(R.m.des>=R.m.for?'des':'for'):dis?'des':'for',p:true,o:0,pr:w[5],ms:w[4],bs:w[0],im:/imprópria/i.test(w[5])?1:0});save();nPkClose();nRender();toast(w[0]+' adicionada')}});return}
  if(a==='condadd'){nPk({t:'Condições',items:D().cond.map(n=>({k:n,n,dis:c.cond.includes(n)?'Já tem':''})),on:k=>{if(!c.cond.includes(k))c.cond.push(k);save();nPkClose();nRender()}});return}
  if(a==='cdl'){c.cond.splice(+d.i,1);save();nRender();return}
  if(a==='pulso'){c.pulso=c.pulso===d.k?'':d.k;c.pr=0;save();nRender();return}
@@ -961,15 +1079,24 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
  if(a==='saf'){if(c.pr>0){c.pr--;save();nRender();toast('1 ponto de Pulso gasto ('+sg(R.pb)+' no dano ou +1 na rolagem)')}return}
  if(a==='runpk'){const i=+d.i;const mine=c.runas.map(r=>r.n);const P=(D().pulso.find(p=>p[0]===c.pulso)||[])[1];nPk({t:'Escolher Runa',cats:['Esmeralda','Rubi','Diamante','Ametista','Safira'],note:'Runas do seu Pulso'+(P?' ('+P+')':'')+' ganham Sinergia. Runas de nível 8 e 15 pedem esse nível de personagem.',items:D().run.map(X=>({k:X[0],n:X[0],c:X[2],cs:X[2],r:X[1]?'nível '+X[1]:'',html:`<p>${esc(X[5])}</p><p><b>Sinergia:</b> ${esc(X[3])}</p><p><b>Maestria:</b> ${esc(X[4])} ou +1 uso.</p>`,dis:mine.includes(X[0])&&c.runas[i].n!==X[0]?'Já tem':X[1]>R.nv?'Nível '+X[1]:''})),on:k=>{while(c.runas.length<=i)c.runas.push({n:'',m:['','']});if(c.runas[i].n!==k)c.runas[i]={n:k,m:['','']};delete c.ru['run'+i];save();nPkClose();nRender()}});return}
  if(a==='rundel'){const i=+d.i,r=c.runas[i];if(!r||!r.n)return;const n=r.n;c.runas[i]={n:'',m:['','']};delete c.ru['run'+i];save();nRender();toast('Runa '+n+' removida');return}
- if(a==='runuse'){const I=R.ru[+d.i];if(!I||!I.X)return;const k='run'+I.i;if(!left(c,k,I.max)){toast('Sem usos');return}c.ru[k]=nn(c.ru[k])+1;save();nRender();toast(I.X[0]+' ativada · '+left(c,k,I.max)+' uso'+(left(c,k,I.max)===1?'':'s')+' restante'+(left(c,k,I.max)===1?'':'s')+' · Dado de Pulso '+R.pd[1]);return}
+ if(a==='runuse'){const I=R.ru[+d.i];if(!I||!I.X)return;const k='run'+I.i,T=R.fx.tg.find(t=>t.uso===k&&!t.on),rs=()=>{const l=left(c,k,I.max);return l+' uso'+(l===1?' restante':'s restantes')};
+  if(T){const g=nLiga(c,R,T);if(g==null)return;save();nRender();toast(I.X[0]+' ativada e somando na ficha · '+rs());return}
+  if(!left(c,k,I.max)){const S=R.res.find(x=>x.k==='selo');if(!S||!left(c,'selo',S.max)||I.X[0]==='Selo da Lua Minguante'){toast('Sem usos');return}c.ru.selo=nn(c.ru.selo)+1}else c.ru[k]=nn(c.ru[k])+1;
+  save();nRender();toast(I.X[0]+' ativada · '+rs()+' · Dado de Pulso '+R.pd[1]);return}
  if(a==='spdel'){c.sp=c.sp.filter(n=>n!==d.n);delete c.spc[d.n];save();nRender();return}
  if(a==='spadd'){const mine=new Set(c.cls.map(x=>x.id));const NM={};D().cls.forEach(k=>NM[k.id]=k.n);
   nPk({t:'Aprender feitiço',cats:['Truque','1º','2º','3º','4º','5º','6º','7º','8º','9º'],note:(R.msp?'Você conjura até o '+ord(R.msp)+' nível. ':'')+'Feitiços com a sua classe aparecem primeiro. O Arcanista usa as listas de Mistérios.',
    items:D().spl.slice().sort((x,y)=>(y.cl.some(k=>mine.has(k))-x.cl.some(k=>mine.has(k)))||x.lv-y.lv||x.n.localeCompare(y.n)).map(s=>({k:s.n,n:s.n,c:s.lv?ord(s.lv):'Truque',r:[s.my.join(', '),s.cl.map(k=>NM[k]).join(', ')].filter(Boolean).join(' · '),html:`<p>${s.or.length?'Origens: '+esc(s.or.join(', '))+'. ':''}</p><p>${lnk('magia/feiticos/'+slug(s.n)+'/index.html','Descrição completa')}</p>`,dis:c.sp.includes(s.n)?'Já tem':''})),
    on:(k,b)=>{if(!c.sp.includes(k))c.sp.push(k);save();b.disabled=true;b.textContent='Aprendido';const it=NPK.items.find(x=>x.k===k);if(it)it.dis='Já tem';toast('Feitiço aprendido')}});return}
- if(a==='cast'){const s=D().SP[d.n];if(!s)return;const l=+d.l,K=nSpc(c,R,d.n);if(!l){toast(s.n+': truque lançado'+(K?' · CD '+K.cd:''));return}const useKi=K?K.res==='Ki':!R.manaMax&&R.kiMax;const cost=useKi?l:D().mana[l];
-  if(useKi){if(R.ki<cost){toast('Ki insuficiente');return}setR(c,R,'ki',R.ki-cost)}else{if(R.mana<cost){toast('Mana insuficiente');return}setR(c,R,'mana',R.mana-cost)}
-  save();nRender();toast(s.n+(l>s.lv?' no '+ord(l)+' nível':'')+': −'+cost+(useKi?' Ki':' Mana')+(K?' · CD '+K.cd:''));return}
+ if(a==='cast'){const s=D().SP[d.n];if(!s)return;const l=+d.l,K=nSpc(c,R,d.n),aj=spAj(c,R,s,K),cd=K?' · CD '+(K.cd+aj.cd):'',pv=spPv(K,l),useKi=K?K.res==='Ki':!R.manaMax&&R.kiMax,cost=spCusto(c,R,s,K,useKi,l);
+  // em Fúria só as Cicatrizes Rúnicas conjuram: truques no 3º nível, e magias de 1º, 2º e 3º nível no 8º, 13º e 19º
+  if(c.furia){const x=K&&K.id==='bru'?lvSub(c,'Anima das Cicatrizes Rúnicas'):0;if(x<3||l>nx(x,8,13,19)){toast(x<3?'Em Fúria você não pode conjurar':'Em Fúria, por enquanto, você conjura '+(nx(x,8,13,19)?'magias até o '+ord(nx(x,8,13,19))+' nível':'só truques'));return}}
+  if(cost){if(useKi){if(R.ki<cost){toast('Ki insuficiente');return}setR(c,R,'ki',R.ki-cost)}else{if(R.mana<cost){toast('Mana insuficiente');return}setR(c,R,'mana',R.mana-cost)}}
+  if(pv)setR(c,R,'pv',R.pv-pv);
+  // bônus de CD que valem para uma magia só
+  if(K&&K.id==='arc')R.fx.tg.filter(t=>(t.k==='fcor'||t.k==='ffam')&&t.on).forEach(t=>nDesl(c,t));
+  save();nRender();const g=[cost?'−'+cost+(useKi?' Ki':' Mana'):'',pv?'−'+pv+' PV':''].filter(Boolean).join(' e ');
+  toast(s.n+(l?(l>s.lv?' no '+ord(l)+' nível':'')+(g?': '+g:''):': truque lançado'+(g?', '+g:''))+cd+(pv&&R.pv-pv<=0?' · 0 PV: você cai':''));return}
  if(a==='invadd'){c.inv.push({n:'',q:1});save();nRender();return}
  if(a==='invdel'){c.inv.splice(+d.i,1);save();nRender();return}
 }

@@ -2235,7 +2235,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'d57f679bab',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'28d2af0350',ij:'4832b74dbb',op:'768e3ebd46',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'d57f679bab',dnd:'17f2e5af7c',fm:'781df9a2fe',fu:'28d2af0350',ij:'4832b74dbb',op:'578e3350ec',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -7289,6 +7289,8 @@ const N=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const num=v=>{const n=Math.round(+String(v==null?'':v).replace(',','.').replace('−','-'));return isFinite(n)?n:0};
 const sg=v=>(v>=0?'+':'−')+Math.abs(v);
+// deslocamento aceita meio metro (+1,5 m); o resto é número inteiro
+const numD=v=>{const n=Math.round(+String(v==null?'':v).replace(',','.').replace('−','-')*10)/10;return isFinite(n)?n:0};
 const AD=()=>window.fcHBad||{};
 let VER=1;
 // ---------------- armazenamento ----------------
@@ -7350,12 +7352,12 @@ const EF=t=>EFX.find(x=>x.t===t)||EFX[0];
 const WN={'':'todos os ataques',cc:'ataques corpo a corpo',dist:'ataques à distância',esta:'ataques com esta arma'};
 const QN={sempre:'sempre',lig:'só quando ligado na ficha',mach:'quando machucado'};
 const tgN=(s,f)=>{const d=EF(f.t);if(d.tg==='sk')return ((skl(s).find(x=>x[0]===f.s)||[])[1])||'(escolha a perícia)';if(d.tg==='atr')return ((atl(s).find(x=>x[0]===f.s)||[])[1])||'(escolha o atributo)';if(d.tg==='rec')return recN(s,f.s||recl(s)[0][0]);return ''};
-const fxTxt=(s,f)=>{const d=EF(f.t),v=num(f.v),esc2=f.por==='nv'?' por '+SD[s].lvl.replace(/ \(%\)/,''):f.por==='meio'?' a cada 2 '+(s==='op'?'níveis de NEX':'níveis'):'';let t='';
+const fxTxt=(s,f)=>{const d=EF(f.t),v=f.t==='desl'?numD(f.v):num(f.v),esc2=f.por==='nv'?' por '+SD[s].lvl.replace(/ \(%\)/,''):f.por==='meio'?' a cada 2 '+(s==='op'?'níveis de NEX':'níveis'):'';let t='';
  if(f.t==='sk')t=sg(v)+' em '+tgN(s,f)+esc2;else if(f.t==='atr')t=sg(v)+' em '+tgN(s,f)+esc2;else if(f.t==='tr')t='Treinado em '+tgN(s,f);
  else if(f.t==='def')t=sg(v)+' na Defesa'+esc2;else if(f.t==='rec')t=sg(v)+' '+tgN(s,f)+' máximo'+esc2;
  else if(f.t==='atk')t=sg(v)+' em '+WN[f.w||'']+esc2;else if(f.t==='dmg')t=sg(v)+' no dano de '+WN[f.w||'']+esc2;
  else if(f.t==='dice')t='+'+(f.e||'1d6')+' de dano em '+WN[f.w||''];else if(f.t==='mg')t='Margem de ameaça '+sg(v)+' em '+WN[f.w||''];
- else if(f.t==='mu')t='Multiplicador de crítico '+sg(v)+' em '+WN[f.w||''];else if(f.t==='desl')t=sg(v)+' m de deslocamento'+esc2;else t=f.x||'(escreva o texto)';
+ else if(f.t==='mu')t='Multiplicador de crítico '+sg(v)+' em '+WN[f.w||''];else if(f.t==='desl')t=sg(v).replace('.',',')+' m de deslocamento'+esc2;else t=f.x||'(escreva o texto)';
  const q=f.q&&f.q!=='sempre'?' · '+QN[f.q]:'',nv=num(f.nv)>0?' · a partir de '+(s==='op'?'NEX '+num(f.nv)+'%':'nível '+num(f.nv)):'';return t+q+nv};
 // ---------------- motor ----------------
 const MEMO=new WeakMap();
@@ -7368,7 +7370,7 @@ const entries=(c,s)=>{if(!c)return [];const L=[];(Array.isArray(c.hbx)?c.hbx:[])
  try{(ad(s).items?ad(s).items(c):[]).forEach(it=>{const h=get(it.hb);if(h&&h.sis===s)L.push({h,on:!!it.hbon,it})})}catch(e){}
  try{if(window.hbClsSrc)hbClsSrc(c,s).forEach(x=>L.push(x))}catch(e){}return L};
 const fxOk=(c,s,e,f)=>{const q=f.q||'sempre';if(q==='lig'&&!e.on)return false;if(q==='mach'&&!hurt(c))return false;if(num(f.nv)>0&&lv(c,s)<num(f.nv))return false;return true};
-const val=(c,s,f)=>{const v=num(f.v),n=lvn(c,s);return f.por==='nv'?v*n:f.por==='meio'?v*Math.floor(n/2):v};
+const val=(c,s,f)=>{const v=f.t==='desl'?numD(f.v):num(f.v),n=lvn(c,s);return f.por==='nv'?v*n:f.por==='meio'?v*Math.floor(n/2):v};
 const wOk=(f,a,e)=>{const w=f.w||'';if(!w)return true;const aw=a&&typeof a==='object'?a.w:a;if(w==='esta')return !!(a&&typeof a==='object'&&e.h&&a.hb===e.h.id);return w===aw};
 const each=(c,s,t,fn)=>{entries(c,s).forEach(e=>(e.h.fx||[]).forEach(f=>{if(f.t===t&&fxOk(c,s,e,f))fn(f,e)}))};
 const fcHB={
@@ -7515,7 +7517,7 @@ function new1H(){const on=hbOn().filter(s=>!SD[s].fo);return `<div class="hbw"><
 function new2H(){const s=HS.ns;
  return `<div class="hbw"><h2 class="hbh2">O que você quer criar?</h2><p class="mut">${E(SD[s].n)}</p><div class="hbgrid hbg2">${['cls'].concat(window.hbCK&&hbCK[s]&&hbCK[s].tri?['tri']:[],window.hbCK&&hbCK[s]&&hbCK[s].raca?['raca']:[],window.hbCK&&hbCK[s]&&hbCK[s].ori?['ori']:[],window.hbCK&&hbCK[s]&&hbCK[s].regra?['regra']:[],['pod','rit','item','cri']).map(k=>`<button type="button" class="hbpick hbk" data-hbu="kind" data-v="${k}"><i class="hb-${k}">${ICON[k]}</i><b>${E(k==='rit'?SD[s].rit:k==='tri'?kindN('tri',s):KIND[k][0])}</b><span>${E(KD(s)[k])}</span></button>`).join('')}</div></div>`}
 // ---------- editor ----------
-const F=(l,p,v,o={})=>`<div class="${o.cls||''}"><label>${l}${o.hint?` <small>${E(o.hint)}</small>`:''}</label>${o.ta?`<textarea data-hbf="${p}" rows="${o.ta}" placeholder="${E(o.ph||'')}">${E(v)}</textarea>`:`<input data-hbf="${p}" value="${E(v==null?'':v)}" placeholder="${E(o.ph||'')}"${o.n?' inputmode="numeric"':''}>`}</div>`;
+const F=(l,p,v,o={})=>`<div class="${o.cls||''}"><label>${l}${o.hint?` <small>${E(o.hint)}</small>`:''}</label>${o.ta?`<textarea data-hbf="${p}" rows="${o.ta}" placeholder="${E(o.ph||'')}">${E(v)}</textarea>`:`<input data-hbf="${p}" value="${E(v==null?'':v)}" placeholder="${E(o.ph||'')}"${o.n?` inputmode="${o.n==='d'?'decimal':'numeric'}"`:''}>`}</div>`;
 const S=(l,p,v,opts,o={})=>`<div class="${o.cls||''}"><label>${l}</label><select data-hbf="${p}" data-re="1">${opts.map(([a,b])=>`<option value="${E(a)}"${String(v)===String(a)?' selected':''}>${E(b)}</option>`).join('')}</select></div>`;
 Object.assign(fcHB._,{F,S});const sec=(t,body,o={})=>`<section class="box hbsec"><span class="lb ct">${t}</span>${o.sub?`<p class="mut hbsub">${o.sub}</p>`:''}${body}</section>`;
 const ELS=[['co','Conhecimento'],['en','Energia'],['mo','Morte'],['sa','Sangue'],['me','Medo']];
@@ -7526,7 +7528,7 @@ function fxEd(e){const s=e.sis,L=e.fx||[];const opt=EFX.filter(x=>!x.when||x.whe
   if(d.tg==='atr')body+=S('Atributo','fx.'+i+'.s',f.s||'',[['','Escolha…']].concat(atl(s)));
   if(d.tg==='rec')body+=S('Recurso','fx.'+i+'.s',f.s||recl(s)[0][0],recl(s));
   if(d.w)body+=S('Em quais ataques','fx.'+i+'.w',f.w||'',[['','Todos'],['cc','Corpo a corpo'],['dist','À distância']].concat(e.k==='item'&&e.ik==='arma'?[['esta','Só com esta arma']]:[]));
-  if(d.num)body+=F(d.t==='desl'?'Metros':'Valor','fx.'+i+'.v',f.v??'',{n:1,ph:d.t==='mg'||d.t==='mu'?'1':'2',cls:'hbsm'});
+  if(d.num)body+=F(d.t==='desl'?'Metros':'Valor','fx.'+i+'.v',f.v??'',{n:d.t==='desl'?'d':1,ph:d.t==='mg'||d.t==='mu'?'1':'2',cls:'hbsm'});
   if(d.ex2)body+=F('Dado','fx.'+i+'.e',f.e||'',{ph:'1d6',cls:'hbsm'});
   if(d.tx)body+=F('Texto','fx.'+i+'.x',f.x||'',{ph:d.ex,cls:'hbwide'});
   if(d.num)body+=S('Aumenta com o nível?','fx.'+i+'.por',f.por||'',[['','Não, valor fixo'],['nv','Sim, multiplica pelo '+(s==='op'?'nível (NEX ÷ 5)':'nível')],['meio','Sim, a cada 2 níveis']]);
@@ -7607,11 +7609,14 @@ document.addEventListener('click',e=>{if(typeof SYS==='undefined'||SYS!=='hb')re
  if(a==='ladd'){x[d.l]=x[d.l]||[];x[d.l].push(d.l==='ak'?{n:'',w:'cc',b:0,q:1,dm:'',cr:'',tp:''}:{n:'',d:''});HS.dirty=true;re(true);return}
  if(a==='lrm'){x[d.l].splice(+d.i,1);HS.dirty=true;re(true);return}
  if(a==='save'){if(!String(x.n||'').trim()){toast('Dê um nome antes de salvar');const i=document.querySelector('[data-hbf="n"]');if(i)i.focus();return}
-  x.n=x.n.trim();if(window.hbClsCheck){const m=hbClsCheck(x);if(m===false)return}x.u=Date.now();const i=HB.l.findIndex(h=>h.id===x.id);if(i>=0)HB.l[i]=JSON.parse(JSON.stringify(x));else HB.l.unshift(JSON.parse(JSON.stringify(x)));persist();HS.dirty=false;HS.ss=x.sis;toast(window.hbClsInc&&hbClsInc(x)?'Rascunho salvo. '+hbClsInc(x):'Salvo');re(true);return}
+  x.n=x.n.trim();if(window.hbClsCheck){const m=hbClsCheck(x);if(m===false)return}x.u=Date.now();const i=HB.l.findIndex(h=>h.id===x.id),nf=i>=0&&window.hbRenomeia?hbRenomeia(HB.l[i],x):0;if(i>=0)HB.l[i]=JSON.parse(JSON.stringify(x));else HB.l.unshift(JSON.parse(JSON.stringify(x)));persist();if(nf)try{save()}catch(e){}HS.dirty=false;HS.ss=x.sis;toast(window.hbClsInc&&hbClsInc(x)?'Rascunho salvo. '+hbClsInc(x):'Salvo'+(nf?'. O nome novo já está '+(nf>1?'nas '+nf+' fichas que usam':'na ficha que usa'):''));re(true);return}
  if(a==='usef'){const o=x.x||{},f=JSON.parse(JSON.stringify(o.f||{}));f.id=uid();if(!f.sis&&x.sis!=='t20')f.sis=x.sis;db.unshift(f);save();toast('Ficha criada na lista de '+SD[x.sis].n);return}
  if(a==='share'){if(HS.dirty){toast('Salve antes de publicar');return}if(window.comPublish)comPublish('hb',x.id);return}
  if(a==='dup'){const c2=JSON.parse(JSON.stringify(x));c2.id=uid();c2.n=(x.n||'')+' (cópia)';c2.u=0;HS.e=c2;HS.dirty=true;re();window.scrollTo(0,0);toast('Cópia criada. Salve para guardar.');return}
- if(a==='del'){if(d.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo para apagar';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Apagar'}},3000);return}
+ if(a==='del'){if(d.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo para apagar';const us=x.k!=='ficha'&&window.hbDaFicha?(typeof db!=='undefined'?db:[]).filter(c=>hbDaFicha(c).some(h=>h.id===x.id)).map(c=>c.nome||'uma ficha sem nome'):[];let av=null;
+   // quem usa este homebrew: a ficha perde os efeitos dele
+   if(us.length){av=document.createElement('p');av.className='hbmiss';av.setAttribute('role','status');av.textContent=(us.length>1?us.length+' fichas usam isto: ':'Uma ficha usa isto: ')+us.slice(0,4).join(', ')+(us.length>4?' e mais '+(us.length-4):'')+'. Se apagar, '+(us.length>1?'elas perdem':'ela perde')+' os efeitos.';b.parentNode.before(av)}
+   setTimeout(()=>{if(av)av.remove();if(b.isConnected){b.dataset.arm='';b.textContent='Apagar'}},us.length?7000:3000);return}
   HB.l=HB.l.filter(h=>h.id!==x.id);HB.del[x.id]=Date.now();persist();toast('Apagado');HS.dirty=false;trans(()=>{HS.v=HS.ss?'sys':'list';HS.e=null;render();window.scrollTo(0,0)},-1);return}});
 document.addEventListener('keydown',e=>{if(typeof SYS==='undefined'||SYS!=='hb')return;const t=e.target;if(t&&t.matches&&t.matches('.hbcard')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 // baixados da Comunidade: copy=true cria um item novo (um por publicação); senão mantém o id (homebrews que vêm junto com uma ficha)
@@ -7716,7 +7721,7 @@ function fxEdP(e,bp,L){const k=K(),s=e.sis,opt=k.EFX.filter(x=>!x.when||x.when(s
   if(d.tg==='atr')body+=S('Atributo',p+'s',f.s||'',[['','Escolha…']].concat(k.atl(s)));
   if(d.tg==='rec')body+=S('Recurso',p+'s',f.s||k.recl(s)[0][0],k.recl(s));
   if(d.w)body+=S('Em quais ataques',p+'w',f.w||'',[['','Todos'],['cc','Corpo a corpo'],['dist','À distância']]);
-  if(d.num)body+=F(d.t==='desl'?'Metros':'Valor',p+'v',f.v??'',{n:1,ph:'2',cls:'hbsm'});
+  if(d.num)body+=F(d.t==='desl'?'Metros':'Valor',p+'v',f.v??'',{n:d.t==='desl'?'d':1,ph:'2',cls:'hbsm'});
   if(d.ex2)body+=F('Dado',p+'e',f.e||'',{ph:'1d6',cls:'hbsm'});
   if(d.tx)body+=F('Texto',p+'x',f.x||'',{ph:d.ex,cls:'hbwide'});
   if(d.num)body+=S('Aumenta com o nível?',p+'por',f.por||'',[['','Não, valor fixo'],['nv','Sim, multiplica pelo nível'],['meio','Sim, a cada 2 níveis']]);
@@ -7894,6 +7899,41 @@ window.hbClsSrc=(c,s)=>{const out=[];if(!c||!K())return out;try{
  if(s==='cl'){const h=byId('cl','cls',c.cls);if(h){withFx(h.hab).forEach(([x,i])=>out.push(ent(h,x,i,'h')));withFx(h.pw).forEach(([x,i])=>{if((c.hab||[]).includes(x.n))out.push(ent(h,x,i,'p'))})}
   (c.sub||[]).forEach(sb=>{const t=triOf('cl',sb.c,sb.n);if(t)withFx(t.hab).forEach(([x,i])=>out.push(ent(t,x,i,'t')))})}
 }catch(e){}return out};
+// homebrews que uma ficha usa: vão junto quando ela é publicada ou enviada, e o aviso ao apagar um homebrew conta por aqui
+window.hbDaFicha=c=>{const L=[];if(!c||!K())return L;const s=c.sis||'t20',all=K().all(),lo=x=>String(x||'').trim().toLowerCase();
+ const add=h=>{if(h&&h.sis===s&&h.k!=='ficha'&&!L.includes(h))L.push(h)},nm=(k,n)=>n?all.find(h=>h.sis===s&&h.k===k&&ok(h)&&lo(h.n)===lo(n)):null;
+ try{(Array.isArray(c.hbx)?c.hbx:[]).forEach(x=>x&&add(K().get(x.id)));
+  ['it','wp','inv','at'].forEach(k=>{if(Array.isArray(c[k]))c[k].forEach(i=>{if(i&&i.hb)add(K().get(i.hb))})});
+  if(s==='t20'){(Array.isArray(c.cls)?c.cls:[]).forEach(x=>x&&add(nm('cls',x.n)));add(nm('raca',c.raca));add(nm('ori',c.og?c.og.n:c.origem))}
+  if(s==='op'){add(nm('ori',c.origem));add(byId('op','cls',c.cls));add(triOf('op',c.cls,c.tri));(c.rit||[]).forEach(r=>r&&add(nm('rit',r.n)))}
+  if(s==='fm')[c.esp].concat(Object.keys(c.mc||{})).forEach(id=>add(byId('fm','cls',id)));
+  if(s==='rup')(c.kl||[]).forEach(k=>{add(byId('rup','cls',k.id));add(triOf('rup',k.id,k.sub))});
+  if(s==='cl'){add(byId('cl','cls',c.cls));(c.sub||[]).forEach(x=>add(triOf('cl',x.c,x.n)))}}catch(e){}return L};
+// As fichas guardam o NOME da raça, da classe, da origem, da trilha e dos poderes escolhidos. Mudou o nome no homebrew:
+// as fichas que usam passam para o nome novo, senão perderiam os efeitos. Devolve quantas mudaram
+window.hbRenomeia=(a,b)=>{if(!a||!b||typeof db==='undefined')return 0;const s=b.sis,lo=x=>String(x||'').trim().toLowerCase(),nome=!!a.n&&a.n!==b.n;
+ // poder ou habilidade com outro nome na mesma posição da lista
+ const mapa=k=>{const A=a[k]||[],B=b[k]||[],na=new Set(A.map(x=>x.n)),nb=new Set(B.map(x=>x.n)),M={};A.forEach((x,i)=>{const y=B[i];if(y&&x.n&&y.n&&!nb.has(x.n)&&!na.has(y.n))M[x.n]=y.n});return M};
+ const P=mapa('pw'),H=mapa('hab');if(!nome&&!Object.keys(P).length&&!Object.keys(H).length)return 0;let n=0;
+ db.forEach(c=>{if((c.sis||'t20')!==s)return;let ch=0;
+  const nm=(o,k)=>{if(nome&&o&&o[k]&&lo(o[k])===lo(a.n)){o[k]=b.n;ch=1}},tr=(L,k,M)=>{if(Array.isArray(L))L.forEach((x,i)=>{if(k?x&&M[x[k]]:M[x]){if(k)x[k]=M[x[k]];else L[i]=M[x];ch=1}})};
+  try{
+   if(b.k==='rit'){if(s==='op')(c.rit||[]).forEach(r=>nm(r,'n'))}
+   else if(s==='t20'){
+    if(b.k==='raca')nm(c,'raca');
+    if(b.k==='cls'&&Array.isArray(c.cls)){tr(c['h_'+b.id],'p',P);const v=ch;c.cls.forEach(x=>nm(x,'n'));if(ch!==v||nome&&ch)c.classe=c.cls.map(x=>x.n?x.n+(c.cls.length>1?' '+(+x.l||0):''):'').filter(Boolean).join(' / ')}
+    if(b.k==='ori'&&c.og&&lo(c.og.n)===lo(a.n)){tr(c.og.pw,'p',H);nm(c,'origem');nm(c.og,'n')}}
+   else if(s==='op'){
+    if(b.k==='ori')nm(c,'origem');if(b.k==='cls'&&c.cls==='hb_'+b.id)tr(c.pw,'n',P);if(b.k==='tri'&&c.cls===a.cls)nm(c,'tri')}
+   else if(s==='fm'&&b.k==='cls'&&(c.esp==='hb_'+b.id||(c.mc||{})['hb_'+b.id]))tr((c.hb||[]).filter(z=>z&&z.k==='sp'),'n',P);
+   else if(s==='rup')(c.kl||[]).forEach(k=>{if(b.k==='cls'&&k.id==='hb_'+b.id)tr(k.hab,'',P);if(b.k==='tri'&&k.id===a.cls&&lo(k.sub)===lo(a.n)){tr(k.sh,'',H);nm(k,'sub')}});
+   else if(s==='cl'){if(b.k==='cls'&&c.cls==='hb_'+b.id)tr(c.hab,'',P);if(b.k==='tri')(c.sub||[]).forEach(x=>{if(x.c===a.cls)nm(x,'n')})}
+  }catch(e){}if(ch)n++});return n};
+// cópia de uma ficha para outra pessoa, sem o que é da campanha e do aparelho. Sem o 2º valor é uma cópia completa (envio direto);
+// na Comunidade (true ou false) o nome do jogador nunca vai, e a aba Notas só vai se a pessoa marcar
+window.fcFichaCopia=(c,notas)=>{const f=JSON.parse(JSON.stringify(c));['hbu','gme','insG','bzR','priv'].forEach(k=>delete f[k]);if(notas===undefined)return f;
+ if('jogador' in f)f.jogador='';if(notas)return f;
+ if(f.nt)f.nt={};['notas','hist','campanha','cronica'].forEach(k=>{if(typeof f[k]==='string')f[k]=''});if(f.ds&&typeof f.ds==='object')['ap','pe','hi','ob'].forEach(k=>{if(f.ds[k])f.ds[k]=''});return f};
 // ---------- estilos ----------
 const st=document.createElement('style');st.textContent=`
 .hbmeter{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:2px 0 12px;background:var(--card)}.hbmeter>div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.hbmeter b{font-size:16px}.hbmeter span{color:var(--mut);font-size:13px}
@@ -8151,8 +8191,10 @@ function pubH(){const u=me(),on=sysOn();
  if(P&&P.sel){const s=P.sel;return `<div class="hbw"><section class="box hbsec"><span class="lb ct">${s.t==='ficha'?'Ficha':s.t==='sis'?'Sistema':'Homebrew'}</span><div class="hbg">
   <div class="hbwide"><label>Nome na comunidade</label><input id="cmn" value="${E(P.n)}" maxlength="80"></div>
   <div class="hbwide"><label>Descrição <small>o que é, para qual nível, como usar</small></label><textarea id="cmd" rows="5" maxlength="1500" placeholder="Conte para os outros jogadores o que tem aqui.">${E(P.d)}</textarea></div>
-  ${s.t==='ficha'&&s.foto?`<label class="ofok hbwide"><input type="checkbox" id="cmf"${P.foto?' checked':''}> Incluir a foto do personagem</label>`:''}</div>
-  <p class="mut hbsub">Vai aparecer com o seu nome: <b>${E(u.name||'você')}</b>. ${C()&&C().adm&&C().adm()?'':'Ela entra na hora, com a marca “Não revisado” até ser aprovada. '}Você pode atualizar ou remover quando quiser.</p></section>
+  ${s.t==='ficha'&&s.foto?`<label class="ofok hbwide"><input type="checkbox" id="cmf"${P.foto?' checked':''}> Incluir a foto do personagem</label>`:''}
+  ${s.t==='ficha'?`<label class="ofok hbwide"><input type="checkbox" id="cmnt"${P.notas?' checked':''}> Incluir a aba Notas (história, aliados e anotações)</label>`:''}</div>
+  ${s.t==='ficha'?`<p class="mut hbsub">O nome do jogador não vai junto.${(L=>L.length?' Vão junto os homebrews que ela usa: <b>'+L.map(h=>E(h.n)).join(', ')+'</b>.':'')(window.hbDaFicha?hbDaFicha((typeof db!=='undefined'?db:[]).find(c=>c.id===s.id)):[])}</p>`:''}
+  <p class="mut hbsub">Vai aparecer com o seu nickname: <b>${E(window.FCP&&FCP.get(u.uid)&&FCP.get(u.uid).nk?'@'+FCP.get(u.uid).nk:'Jogador')}</b>. ${C()&&C().adm&&C().adm()?'':'Ela entra na hora, com a marca “Não revisado” até ser aprovada. '}Você pode atualizar ou remover quando quiser.</p></section>
   <div class="hbsave"><button type="button" class="btn r" data-cmu="send"${CS.busy?' disabled':''}>${CS.busy?'Publicando…':'Publicar'}</button><button type="button" class="btn" data-cmu="unsel">Escolher outro</button></div></div>`}
  const F=(typeof db!=='undefined'?db:[]).filter(c=>on.includes(sysOf(c)));const H=(window.fcHB?fcHB.list():[]).filter(h=>on.includes(h.sis)&&h.k!=='ficha');
  const SL=csL().filter(s=>!s.src&&on.includes('cs'));
@@ -8161,15 +8203,14 @@ function pubH(){const u=me(),on=sysOn();
  <section class="hbsect"><div class="hbsth"><i class="cm-ficha" aria-hidden="true">☰</i><div><b>Fichas</b><small>Os outros baixam uma cópia; a sua continua igual.</small></div></div>${F.length?F.map(c=>`<div class="card hbcard" role="button" tabindex="0" data-cmu="selF" data-id="${E(c.id)}"><div class="crest hbi cm-ficha" aria-hidden="true">${c.foto?`<img src="${E(c.foto)}" alt="" style="width:100%;height:100%;object-fit:cover">`:'☰'}</div><div><div class="ct">${E(c.nome||'Sem nome')}</div><div class="mut">${E(SN[sysOf(c)][1])}</div></div><span class="go" aria-hidden="true">›</span></div>`).join(''):'<p class="mut">Nenhuma ficha ainda.</p>'}</section>
  <section class="hbsect"><div class="hbsth"><i class="cm-pod" aria-hidden="true">✦</i><div><b>Dos seus Homebrews</b><small>Classes, trilhas, raças, poderes, rituais e magias, itens e criaturas.</small></div></div>${H.length?H.map(h=>`<div class="card hbcard" role="button" tabindex="0" data-cmu="selH" data-id="${E(h.id)}"><div class="crest hbi cm-${E(h.k)}" aria-hidden="true">${ICON[h.k]}</div><div><div class="ct">${E(h.n)}</div><div class="mut">${E(SN[h.sis][1])} · ${E(KN[h.k])}</div></div><span class="go" aria-hidden="true">›</span></div>`).join(''):'<p class="mut">Você ainda não tem homebrews.</p>'}</section></div>`}
 // pacote que vai para a nuvem
-function pack(sel,foto){if(sel.t==='sis'){const S=csG(sel.id);return S?{sis:'cs',k:'sis',x:JSON.stringify(csPk(S))}:null}
+function pack(sel,foto,notas){if(sel.t==='sis'){const S=csG(sel.id);return S?{sis:'cs',k:'sis',x:JSON.stringify(csPk(S))}:null}
  if(sel.t==='hb'){const h=window.fcHB&&fcHB.get(sel.id);if(!h)return null;const o=JSON.parse(JSON.stringify(h));delete o.u;return {sis:h.sis,k:h.k,x:JSON.stringify(o)}}
- const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===sel.id);if(!c)return null;const f=JSON.parse(JSON.stringify(c));if(!foto)delete f.foto;
- const ids=new Set((f.hbx||[]).map(x=>x.id));['it','wp','inv'].forEach(k=>(f[k]||[]).forEach(i=>{if(i&&i.hb)ids.add(i.hb)}));
- const hb=[...ids].map(id=>window.fcHB&&fcHB.get(id)).filter(Boolean).map(h=>{const o=JSON.parse(JSON.stringify(h));delete o.u;return o});
- const o={f,hb};if(f.sis==='cs'){const S=csG(f.csid);if(S)o.cs=Object.assign(csPk(S),{au:S.au||''})}
+ const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===sel.id);if(!c)return null;const f=fcFichaCopia(c,!!notas);if(!foto)delete f.foto;
+ const hb=hbDaFicha(c).map(h=>{const o=JSON.parse(JSON.stringify(h));delete o.u;return o});
+ const o={f,hb};if(notas)o.nt=1;if(f.sis==='cs'){const S=csG(f.csid);if(S)o.cs=Object.assign(csPk(S),{au:S.au||''})}
  return {sis:sysOf(c),k:'ficha',x:JSON.stringify(o)}}
-async function publish(){const u=me(),P=CS.pub;if(!u||!P||!P.sel)return;const n=(document.getElementById('cmn').value||'').trim(),d=(document.getElementById('cmd').value||'').trim(),fe=document.getElementById('cmf');
- if(!n){toast('Dê um nome');return}const pk=pack(P.sel,fe?fe.checked:false);if(!pk){toast('Não encontrei o que publicar');return}if(pk.x.length>MAXX){toast('Grande demais para publicar ('+Math.round(pk.x.length/1000)+' KB). Tente sem a foto.');return}
+async function publish(){const u=me(),P=CS.pub;if(!u||!P||!P.sel)return;const n=(document.getElementById('cmn').value||'').trim(),d=(document.getElementById('cmd').value||'').trim(),fe=document.getElementById('cmf'),ne=document.getElementById('cmnt');
+ if(!n){toast('Dê um nome');return}P.n=n;P.d=d;P.foto=!!(fe&&fe.checked);P.notas=!!(ne&&ne.checked);const pk=pack(P.sel,P.foto,P.notas);if(!pk){toast('Não encontrei o que publicar');return}if(pk.x.length>MAXX){toast('Grande demais para publicar ('+Math.round(pk.x.length/1000)+' KB). Tente sem a foto.');return}
  CS.busy=true;render();const id=u.uid+'_'+P.sel.id;await chkBan();if(CS.ban){CS.busy=false;render();return}
  try{const a=await api();const old=await a.commGet(id).catch(()=>null);const t=Date.now();
   const v={uid:u.uid,au:(window.FCP&&FCP.get(u.uid)&&FCP.get(u.uid).nk?'@'+FCP.get(u.uid).nk:'Jogador').slice(0,40),t:P.sel.t,sis:pk.sis,k:pk.k,n:n.slice(0,80),d:d.slice(0,1500),x:pk.x,dl:old?old.dl||0:0,c:old?old.c||t:t,u:t};
@@ -8177,6 +8218,8 @@ async function publish(){const u=me(),P=CS.pub;if(!u||!P||!P.sel)return;const n=
  catch(e){CS.busy=false;render();toast(errTx(e))}}
 // baixar
 async function download(x){const o=parse(x);if(!o){toast('Arquivo com defeito');return}
+ // publicações antigas levavam o nome do jogador e as anotações livres sem avisar: não entram na cópia
+ if(x.t==='ficha'&&o.f){if('jogador' in o.f)o.f.jogador='';if(!o.nt){if(typeof o.f.notas==='string')o.f.notas='';if(o.f.nt)delete o.f.nt.ge}}
  if(x.k==='sis'||x.sis==='cs'){try{await FCM.need('cs')}catch(e){toast('Não deu para baixar agora. Confira a internet.');return}
   if(x.k==='sis'){const r=csInstall(o,x);CS.csOpen=[x.id,r.id];toast(r.meu?'Este sistema é seu e já está neste aparelho':me()&&x.uid===me().uid?'O seu sistema está de volta neste aparelho':r.had?r.novo?'Sistema atualizado para a versão nova':'Você já tem a versão mais nova deste sistema':'Sistema baixado. Ele fica em Sistemas da comunidade.')}
   else{const r=csInstallFicha(o,x);if(!r){toast('Essa ficha veio sem o sistema dela');return}CS.csOpen=[x.id,r];toast('Ficha baixada para '+((csG(r)||{}).n||'o sistema'))}
@@ -9122,9 +9165,24 @@ const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catc
 // envios ativos deste aparelho: {code:{n,exp,id}}
 const ld=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return {}}};
 const sv=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
-const clear=code=>{try{const r=room(code);setTimeout(()=>{try{r.clearSub('x/s')}catch(e){}setTimeout(()=>{try{r.close()}catch(e){}},4000)},800)}catch(e){}};
-// apaga do servidor o que já venceu
-setTimeout(()=>{const o=ld();let ch=false;Object.keys(o).forEach(c=>{if(Date.now()>o[c].exp){clear(c);delete o[c];ch=true}});if(ch)sv(o)},2500);
+// tira do servidor. Sem internet, o código fica marcado (fim) e a limpeza é feita na próxima vez que o site abrir
+const clear=code=>{fecha(code);try{let v=0;const r=room(code,{st:n=>{if(!n||v)return;v=1;try{r.clearSub('x/s')}catch(e){}setTimeout(()=>{try{r.close()}catch(e){}const o=ld();if(o[code]&&(o[code].fim||Date.now()>o[code].exp)){delete o[code];sv(o)}},4000)}});
+ setTimeout(()=>{if(!v)try{r.close()}catch(e){}},15000)}catch(e){}};
+// ENV: envios em andamento. O código só vale depois que o pacote volta do servidor (pnd = ainda não voltou)
+const ENV={};
+function fecha(code){const e=ENV[code];if(!e)return;delete ENV[code];clearTimeout(e.t);clearTimeout(e.a);try{e.r.close()}catch(x){}}
+function poe(code,pk){fecha(code);const o=ld();if(!o[code])return false;o[code].pnd=1;sv(o);const e=ENV[code]={st:''};
+ try{e.r=room(code,{x:(s,q)=>{if(ENV[code]!==e||e.st==='ok'||s!=='x/s'||!q||q.k!=='share'||q.exp!==pk.exp)return;e.st='ok';clearTimeout(e.a);const o=ld();if(o[code]){delete o[code].pnd;sv(o)}pinta(code);
+   e.t=setTimeout(()=>{if(ENV[code]===e)fecha(code)},8000)}});e.r.pubX('x/s',pk,true)}catch(x){delete ENV[code];return false}
+ e.a=setTimeout(()=>{if(e.st!=='ok'){e.st='sem';pinta(code)}},7000);return true}
+const stTx={'':['','Enviando… em instantes o código passa a valer.'],ok:['ok','Pronto: quem tiver o código já pode receber.'],sem:['sem','Sem conexão agora. O código só funciona quando este aviso mudar para “Pronto”. Se você fechar, o site tenta de novo quando a internet voltar.']};
+const stH=code=>{const [c,t]=stTx[ENV[code]?ENV[code].st:(ld()[code]||{}).pnd?'sem':'ok'];return `<p class="shst ${c}" role="status">${t}</p>`};
+const pinta=code=>{const m=document.getElementById('shw'),p=m&&m.dataset.code===code&&m.querySelector('.shst');if(p)p.outerHTML=stH(code)};
+// apaga do servidor o que já venceu ou foi encerrado, e manda de novo o que tinha ficado sem internet
+const arruma=()=>{const o=ld();Object.keys(o).forEach(c=>{const v=o[c];if(v.fim||Date.now()>v.exp){clear(c);return}if(!v.pnd||ENV[c]&&ENV[c].st!=='sem')return;
+  const id=String(v.id||''),fi=/^f:/.test(id),src=fi?(typeof db!=='undefined'?db:[]).find(x=>'f:'+x.id===id):window.fcHB&&fcHB.get(id);if(!src)return;
+  let pk=fi?fichaPkg(src,true):pkgOf(src);if(fi&&JSON.stringify(pk).length>900000)pk=fichaPkg(src,false);pk.exp=v.exp;poe(c,pk)})};
+setTimeout(arruma,4000);addEventListener('online',()=>setTimeout(arruma,1500));
 // ---------- janela ----------
 const modal=(t,body)=>{const old=document.getElementById('shw');if(old)old.remove();const m=document.createElement('div');m.className='gmw';m.id='shw';
  m.innerHTML=`<div class="pgw" role="dialog" aria-modal="true" aria-label="${E(t)}"><div class="pgh"><b>${E(t)}</b><button type="button" data-shx aria-label="Fechar">✕</button></div><div class="gmb">${body}</div></div>`;
@@ -9134,26 +9192,25 @@ let RR=null;
 const closeM=()=>{const m=document.getElementById('shw');if(m)m.remove();document.body.style.overflow='';if(RR){try{RR.r.close()}catch(e){}clearTimeout(RR.t);RR=null}};
 // ---------- enviar ----------
 function pkgOf(h){const o=JSON.parse(JSON.stringify(h));delete o.u;
- if(h.k==='ficha'){const ids=(h.x&&h.x.hb)||[];return {k:'share',v:1,t:'ficha',sis:h.sis,n:h.n,d:h.d||'',au:h.au||'',x:h.x,hb:ids.map(id=>window.fcHB&&fcHB.get(id)).filter(Boolean)}}
+ if(h.k==='ficha'){const hb=((h.x&&h.x.hb)||[]).map(id=>fcHB.get(id)).filter(Boolean);hbDaFicha(h.x&&h.x.f).forEach(x=>{if(!hb.includes(x))hb.push(x)});return {k:'share',v:1,t:'ficha',sis:h.sis,n:h.n,d:h.d||'',au:h.au||'',x:h.x,hb}}
  return {k:'share',v:1,t:'hb',sis:h.sis,n:h.n,d:h.d||'',item:o}}
 // ficha da lista (a que está aberta): vai uma cópia, com os homebrews que ela usa
 const myAu=()=>{try{const u=window.FCCOMM&&FCCOMM.user();const p=u&&window.FCP&&FCP.get(u.uid);return p&&p.nk?'@'+p.nk:''}catch(e){return ''}};
-function fichaPkg(c,foto){const f=JSON.parse(JSON.stringify(c));if(!foto)delete f.foto;delete f.hbu;
- const ids=new Set((f.hbx||[]).map(x=>x&&x.id).filter(Boolean));['it','wp','inv'].forEach(k=>(f[k]||[]).forEach(i=>{if(i&&i.hb)ids.add(i.hb)}));
- const hb=[...ids].map(id=>window.fcHB&&fcHB.get(id)).filter(Boolean).map(h=>{const o=JSON.parse(JSON.stringify(h));delete o.u;return o});
+function fichaPkg(c,foto){const f=fcFichaCopia(c);if(!foto)delete f.foto;
+ const hb=hbDaFicha(c).map(h=>{const o=JSON.parse(JSON.stringify(h));delete o.u;return o});
  const sis=c.sis||'t20',pk={k:'share',v:1,t:'ficha',sis,n:c.nome||'Ficha sem nome',d:'',au:myAu(),x:{f,hb:hb.map(h=>h.id)},hb};
  // ficha de um sistema da comunidade: o sistema vai junto, senão quem recebe não tem como abrir
  if(sis==='cs'){const S=window.csPack&&csPack(c.csid);if(S)pk.cs=Object.assign(S,{au:(csGet(c.csid)||{}).au||pk.au||''})}
  return pk}
 window.shareSendFicha=id=>{const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===id);if(!c){toast('Não encontrei a ficha');return}
- const o=ld(),key='f:'+id;let code=Object.keys(o).find(k=>o[k].id===key&&Date.now()<o[k].exp);
+ const key='f:'+id;
  let pk=fichaPkg(c,true),js=JSON.stringify(pk),semFoto=false;if(js.length>900000&&c.foto){pk=fichaPkg(c,false);js=JSON.stringify(pk);semFoto=true}
  if(js.length>900000){toast('A ficha é grande demais para enviar assim');return}
- // sempre manda a versão atual da ficha; se já havia um código ativo para ela, o mesmo código passa a ter a versão nova
- if(!code)code=gen();pk.exp=Date.now()+TTL;o[code]={n:pk.n,exp:pk.exp,id:key};sv(o);
- try{const r=room(code);r.pubX('x/s',pk,true);setTimeout(()=>{try{r.close()}catch(e){}},8000)}catch(e){toast('Não deu para preparar o envio agora');return}
- if(semFoto)toast('Foto grande demais: a ficha vai sem a foto');
- showCode(code,o[code],'ficha')};
+ if(manda(key,pk)&&semFoto)toast('Foto grande demais: a ficha vai sem a foto')};
+// sempre manda a versão atual; se já havia um código ativo para isto, o mesmo código passa a ter a versão nova
+function manda(id,pk){const o=ld(),code=Object.keys(o).find(c=>o[c].id===id&&!o[c].fim&&Date.now()<o[c].exp)||gen();
+ pk.exp=Date.now()+TTL;o[code]={n:pk.n,exp:pk.exp,id};sv(o);if(!poe(code,pk)){toast('Não deu para preparar o envio agora');return false}
+ showCode(code,o[code]);return true}
 // botão do topo da ficha: enviar direto ou publicar na Comunidade
 window.shareFichaChoose=id=>{const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===id);if(!c)return;const S=c.sis||'t20';
  const com=window.comPublish&&window.comCan&&comCan(S),pr=!!window.fcPrint;
@@ -9164,23 +9221,19 @@ window.shareFichaChoose=id=>{const c=(typeof db!=='undefined'?db:[]).find(x=>x.i
  ${pr?'<button type="button" class="hbpick shp" data-shc="print"><b>Imprimir ou salvar em PDF</b><span>Uma folha clara com a ficha inteira, pronta para levar à mesa presencial.</span></button>':''}`);
  m.addEventListener('click',e=>{const b=e.target.closest('[data-shc]');if(!b)return;const a=b.dataset.shc;closeM();if(a==='direct')shareSendFicha(id);else if(a==='print')setTimeout(fcPrint,250);else comPublish('ficha',id)})};
 window.shareSend=id=>{const h=window.fcHB&&fcHB.get(id);if(!h)return;
- const o=ld();const prev=Object.keys(o).find(c=>o[c].id===id&&Date.now()<o[c].exp);
- if(prev){showCode(prev,o[prev]);return}
- const pk=pkgOf(h);pk.exp=Date.now()+TTL;const js=JSON.stringify(pk);if(js.length>900000){toast('Grande demais para enviar assim. Tente sem a foto.');return}
- const code=gen();o[code]={n:h.n,exp:pk.exp,id};sv(o);
- try{const r=room(code);r.pubX('x/s',pk,true);setTimeout(()=>{try{r.close()}catch(e){}},8000)}catch(e){toast('Não deu para preparar o envio agora');return}
- showCode(code,o[code])};
-function showCode(code,info,kind){const L=canLink()?link(code):'';const left=Math.max(1,Math.round((info.exp-Date.now())/3600e3));const fi=kind==='ficha'||/^f:/.test(info.id||'');const chat=!!window.chatShareTo;
+ const pk=pkgOf(h);if(JSON.stringify(pk).length>900000){toast('Grande demais para enviar assim. Tente sem a foto.');return}
+ manda(id,pk)};
+function showCode(code,info){const L=canLink()?link(code):'';const left=Math.max(1,Math.round((info.exp-Date.now())/3600e3));const fi=/^f:/.test(info.id||'');const chat=!!window.chatShareTo;
  const m=modal(fi?'Enviar ficha':'Enviar para alguém',`<p class="mut">${fi?`Mande para quem você quiser. ${chat?'Pelo <b>Chat</b>, a pessoa só toca na mensagem para abrir. ':''}Por outro app, ela abre o link ou vai em Sistemas › Homebrews, toca em <b>Receber</b> e digita o código. Ela recebe uma cópia da ficha como está agora (o que você mudar depois não chega). Vale por ${left} hora${left>1?'s':''}.`:`Mande este código (ou o link) para quem você quiser. A pessoa abre Sistemas › Homebrews, toca em <b>Receber</b> e digita o código. Vale por ${left} hora${left>1?'s':''}, para quantas pessoas tiverem o código.`}</p>
- <div class="shcode" aria-label="Código">${E(fmt(code))}</div><p class="mut shn"><b>${E(info.n)}</b></p>
+ <div class="shcode" aria-label="Código">${E(fmt(code))}</div><p class="mut shn"><b>${E(info.n)}</b></p>${stH(code)}
  <div class="hbsave">${chat?'<button type="button" class="btn r" data-sha="chat">Mandar pelo Chat</button>':''}${navigator.share?`<button type="button" class="btn${chat?'':' r'}" data-sha="native">Compartilhar…</button>`:''}<button type="button" class="btn${navigator.share||chat?'':' r'}" data-sha="copy">${L?'Copiar link':'Copiar código'}</button>${L?'<button type="button" class="btn" data-sha="ccode">Copiar só o código</button>':''}<button type="button" class="btn hbdel" data-sha="stop">Parar de compartilhar</button></div>`);
- m.addEventListener('click',async e=>{const b=e.target.closest('[data-sha]');if(!b)return;const a=b.dataset.sha;
+ m.dataset.code=code;m.addEventListener('click',async e=>{const b=e.target.closest('[data-sha]');if(!b)return;const a=b.dataset.sha;
   const txt=`${info.n} — Falha Crítica\nCódigo: ${fmt(code)}${L?'\n'+L:''}`;
   if(a==='native'){try{await navigator.share({title:info.n,text:txt})}catch(x){}return}
   if(a==='chat'){closeM();chatShareTo(`${fi?'Te mandei a ficha':'Te mandei'} “${info.n}” pelo Falha Crítica.\nCódigo: ${fmt(code)}${L?'\n'+L:''}`);return}
   if(a==='copy'){toast(await copy(L||fmt(code))?(L?'Link copiado':'Código copiado'):'Não deu para copiar');return}
   if(a==='ccode'){toast(await copy(fmt(code))?'Código copiado':'Não deu para copiar');return}
-  if(a==='stop'){const o=ld();delete o[code];sv(o);clear(code);closeM();toast('Compartilhamento encerrado')}})}
+  if(a==='stop'){const o=ld();if(o[code]){o[code].fim=1;delete o[code].pnd;sv(o)}clear(code);closeM();toast('Compartilhamento encerrado')}})}
 // escolha: direto ou pela Comunidade
 window.shareChoose=id=>{const h=window.fcHB&&fcHB.get(id);if(!h)return;
  const m=modal('Compartilhar',`<p class="mut"><b>${E(h.n)}</b></p>
@@ -9195,7 +9248,7 @@ window.shareRecv=code=>{const body=`<p class="mut">Digite o código que a pessoa
  if(code)go()};
 function find(code){const out=document.getElementById('shres');if(!out)return;if(!ok(code)){out.innerHTML='<p class="mut shm">O código tem 12 letras e números, como XXXX-XXXX-XXXX.</p>';return}
  if(RR){try{RR.r.close()}catch(e){}clearTimeout(RR.t)}out.innerHTML='<p class="mut shm">Procurando…</p>';
- RR={code:norm(code),got:null};RR.r=room(code,{x:(s,o)=>{if(s==='x/s'&&o&&o.k==='share'&&RR&&!RR.got)got(o)}});
+ RR={code:norm(code),got:null};RR.r=room(code,{x:(s,o)=>{if(s==='x/s'&&o&&o.k==='share'&&RR&&(!RR.got||(+o.exp||0)>(+RR.got.exp||0)))got(o)}});
  RR.t=setTimeout(()=>{if(RR&&!RR.got){out.innerHTML='<p class="mut shm">Não achei nada com esse código. Confira se digitou certo, se ainda está dentro das 24 horas e se os dois aparelhos estão com internet.</p>'}},20000)}
 function got(o){RR.got=o;clearTimeout(RR.t);const out=document.getElementById('shres');if(!out)return;
  if(o.exp&&Date.now()>o.exp){out.innerHTML='<p class="mut shm">Esse código já venceu. Peça um novo.</p>';return}
@@ -9216,7 +9269,7 @@ function keep(use){const o=RR&&RR.got;if(!o||!window.fcHB)return;const src='sh:'
 const deep=()=>{const m=String(location.hash||'').match(/^#receber=([A-Za-z0-9-]{12,16})/i);if(!m)return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}shareRecv(m[1])};
 setTimeout(deep,800);addEventListener('hashchange',deep);
 const st=document.createElement('style');st.textContent=`.shcode{font:800 30px/1.1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-align:center;padding:16px 8px;margin:10px 0;border:2px dashed var(--line);border-radius:14px;user-select:all;word-break:break-all}
-.shn{text-align:center}.shp{width:100%;margin-bottom:10px}.shm{margin-top:10px}.shpv{margin-top:10px}#shin{font:700 20px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase}`;document.head.append(st);
+.shn{text-align:center}.shst{margin:0 0 12px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);font-size:14px;line-height:1.4;text-align:center}.shst.ok{border-color:#2e7d4f;color:#2e7d4f;font-weight:600}.shst.sem{background:#fff3cd;border-color:#e3c66a;color:#6b4d00}[data-theme=dark] .shst.ok{color:#7fd6a0}.shp{width:100%;margin-bottom:10px}.shm{margin-top:10px}.shpv{margin-top:10px}#shin{font:700 20px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase}`;document.head.append(st);
 })();
 // ===== ENVIAR PARA ALGUÉM (fim) =====
 // ===== ADMINISTRAÇÃO (início) =====

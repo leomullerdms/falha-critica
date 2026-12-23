@@ -238,7 +238,7 @@ function fmEff(c,R){const E={aten:0,ini:0,desl:0,def:0,pv:0,sk:{},atk:{cac:0,dis
  if(h('Adepto de Briga')){E.atkW.push([/desarmad/i,3,'Adepto de Briga']);E.why.push('Adepto de Briga +3 no ataque desarmado')}
  if(c.esp==='et'&&R.pl>=20){E.cd+=5;E.atk.ama+=5;E.why.push('O Honrado +5 nas CDs e no ataque amaldiçoado')}
  if(R.res&&L.res>=20){E.atk.cac+=5;E.atk.dist+=5;const d=Math.floor(nv/2);E.dmg.cac+=d;E.dmg.dist+=d;E.why.push('Libertação do Destino +5 nos ataques e +'+d+' no dano')}
- if(window.fcHB){const H=(t,a)=>fcHB.parts(c,'fm',t,a),ap=(L2,fn,lb)=>L2.forEach(([n,v])=>{fn(v);E.why.push(n+' '+sg(v)+' '+lb)});
+ if(window.fcHB){const H=(t,a)=>fcHB.parts(c,'fm',t,a),ap=(L2,fn,lb)=>L2.forEach(([n,v])=>{fn(v);E.why.push(n+' '+sg(v).replace('.',',')+' '+lb)});
   ap(H('def'),v=>E.def+=v,'Defesa');ap(H('desl'),v=>E.desl+=v,'m de deslocamento');ap(H('sk','Iniciativa'),v=>E.ini+=v,'Iniciativa');ap(H('sk','Atenção'),v=>E.aten+=v,'Atenção');
   ap(H('atk',{w:'cc'}),v=>{E.atk.cac+=v;E.atk.ama+=v},'no ataque corpo a corpo');ap(H('atk',{w:'dist'}),v=>E.atk.dist+=v,'no ataque à distância');ap(H('dmg',{w:'cc'}),v=>E.dmg.cac+=v,'no dano corpo a corpo');ap(H('dmg',{w:'dist'}),v=>E.dmg.dist+=v,'no dano à distância');
   SKL.forEach(([n])=>{H('sk',n).forEach(([hn,v])=>{E.sk[n]=(E.sk[n]||0)+v;E.why.push(hn+' '+sg(v)+' '+n)})})}

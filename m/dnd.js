@@ -1082,9 +1082,9 @@ function zCls(c,R){const d=D();let h=zOpsBox(R);
  return h}
 function zItn(c,R){let h='';
  h+=zBox('Dinheiro',`<div class="zmo">${['pc','pp','pe','po','pl'].map(k=>zIn(k.toUpperCase(),'mo.'+k,c.mo[k]||'',{n:1,ph:'0'})).join('')}</div>`);
- h+=zBox('Equipamento',`${c.inv.map((x,i)=>`<div class="yinv"><input data-zk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-zk="inv.${i}.q" data-zn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade"><button type="button" class="fsx" data-zx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
+ h+=zBox('Equipamento',`${fcKg.head(c)}${c.inv.map((x,i)=>`<div class="yinv ykg"><input data-zk="inv.${i}.n" value="${esc(x.n)}" placeholder="Item" aria-label="Item"><input data-zk="inv.${i}.q" data-zn="1" type="number" inputmode="numeric" value="${x.q??1}" aria-label="Quantidade">${fcKg.in("zk",i,x)}<button type="button" class="fsx" data-zx="invdel" data-i="${i}" aria-label="Remover item">✕</button></div>`).join('')||'<p class="mut">Nenhum item ainda.</p>'}
   <button type="button" class="btn" data-zx="invadd">+ Item</button>`);
- h+=zBox('Carga',`<div class="ystat"><div><small>Limite</small><b>${Math.round(R.a.for*7.5*(!R.e14&&c.raca==='gol'?2:1))} kg</b></div></div><p class="ytip">Limite = Força × 7,5${!R.e14&&c.raca==='gol'?', em dobro pelo Porte Poderoso do Golias':''}.</p>`);
+ h+=zBox('Carga',`${fcKg.box(c,'zk',Math.round(R.a.for*7.5*(!R.e14&&c.raca==='gol'?2:1)),'o seu deslocamento cai para 1,5 m')}<p class="ytip">Limite = Força × 7,5${!R.e14&&c.raca==='gol'?', em dobro pelo Porte Poderoso do Golias':''}.</p>`);
  return h}
 function zPers(c,R){return fcNotasH(c,'data-zk',{ap:'apar',pe:null,ge:'notas'},zBox('Personalidade',`${zTx('Traços de personalidade','tp',c.tp,'',2)}${zTx('Ideais','ide',c.ide,'',2)}${zTx('Vínculos','vin',c.vin,'',2)}${zTx('Defeitos','def',c.def,'',2)}`))}
 // ---------- regras ----------
@@ -1382,7 +1382,7 @@ document.addEventListener('change',e=>{const t=e.target;if(SYS!=='dnd')return;
  const p=t.dataset&&t.dataset.zk;if(!p||!zc)return;
  zUse(edOf(zc));if(t.type==='checkbox'){zSet(zc,p,t.checked);save();zRender();return}
  if(t.tagName==='SELECT'){zSet(zc,p,t.value);if(p==='raca'){zc.lin='';zc.drac='';zc.rb14=['','']}if(p==='bg'||p==='bgm'){zc.bgb=['','','']}save();zRender();return}
- if(t.dataset.zn){save();zRender()}});
+ if(t.dataset.zn||t.dataset.kg){save();zRender()}});
 window.dndSum=c=>{c=zFix(c);let R=null;const ed=edOf(c),pe=ZE;try{if(ZDS[ed])R=zCalc(c);else zLoad(ed).catch(()=>{})}catch(e){}zUse(pe);const k=c._c||{};const pvM=R?R.pvMax:k.pvMax||0;
  const pv=c.r.pv==null?pvM:n0(c.r.pv);
  return {sis:'dnd',ed:EDN[ed],n:c.nome||'',jg:c.jogador||'',r:k.rn||'',k:k.cn||'',nv:R?R.nv:k.nv||tot(c),pv:[pv,pvM,c.r.tpv||0],pm:[0,0,0],df:R?R.ca:k.ca||10,cd:(c.cond||[]).map(n=>[n,'-']),gx:[['CA',String(R?R.ca:k.ca||10)],['Inic',sg(R?R.ini:k.ini||0)],['Perc. passiva',String(R?R.pp:k.pp||10)],['Prof',sg(R?R.pb:k.pb||2)],['Desl',String(R?R.desl:k.desl||9).replace('.',',')+' m'],['Exaustão',String(c.exa||0)]].concat((R?R.cast[0]&&R.cast[0].cd:k.cd)?[['CD magia',String(R?R.cast[0].cd:k.cd)]]:[])}};

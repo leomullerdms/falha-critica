@@ -712,6 +712,7 @@ html.fxhub[data-fxv="ferr"] #app .hubg>.card.sys.gm{display:none!important}
 .fxh-p{border-color:var(--line);box-shadow:0 0 0 1px color-mix(in srgb,var(--red) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--red) 30%,#111),var(--card))}
 .fxh-p span{color:var(--redd,var(--red))}
 .fxh-t h2{font-family:var(--orn,var(--display))}
+html.fcor :is(.fxh-s,.fxh-i svg,.fxh-i dt){color:var(--fx-mut)}html.fcor .fxh-p{background:linear-gradient(160deg,color-mix(in srgb,var(--red) 26%,var(--bg)),var(--card))}
 .fxh-o{color:var(--red)}.fxh-o i{background:linear-gradient(90deg,var(--red),transparent)}.fxh-o i:last-child{background:linear-gradient(90deg,transparent,var(--red))}
 .fxh-i{background:color-mix(in srgb,var(--bg) 60%,transparent);border-color:var(--line)}
 
@@ -770,6 +771,9 @@ html.ro #fxfhd input:disabled,html.ro #fxfhd select:disabled,html.ro #fxfhd text
 #fxfhd.fxh-on .fxh-x svg{width:12px;height:12px;transition:transform .2s}
 html.fxh-min #fxfhd.fxh-on .fxh-f{display:none}
 html.fxh-min #fxfhd.fxh-on .fxh-x svg{transform:rotate(180deg)}
+/* botão Cores da ficha, ao lado de Recolher */
+#fxfhd .fxh-x.fxh-cor{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0 6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--fx-mut);font:600 11.5px var(--fx-sans);cursor:pointer}#fxfhd .fxh-x.fxh-cor svg{width:14px;height:14px;transform:none!important}
+#fxfhd .fxh-sh.fxh-cor{margin-left:8px}
 #fxfhd .fxh-h{position:relative}
 #fxfhd .fxh-hd{position:absolute;top:-4px;right:-4px;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--fx-mut);font:600 11.5px var(--fx-sans);cursor:pointer;z-index:2}
 #fxfhd .fxh-hd:hover,#fxfhd .fxh-x:hover,#fxfhd .fxh-sh:hover{color:var(--fx-ink);border-color:var(--red)}

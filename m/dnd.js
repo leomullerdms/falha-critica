@@ -155,7 +155,7 @@ const zMon24=X=>{const M={};X.mon.forEach(m=>M[m.id.replace('dnd:24-','')]=m);
  m=M.unicorn;if(m&&!m.bon)m.bon=[['Bênção do Unicórnio (3/dia)','O unicórnio toca outra criatura com o chifre e conjura Curar Ferimentos ou Restauração Menor nela, com o mesmo atributo de conjuração da ação Conjuração.']];
  m=M['swarm-of-insects'];if(m){if(m.dl==='6 m')m.dl='6 m, escalada ou voo 6 m (o Mestre escolhe)';m.hab.forEach(h=>{h[1]=h[1].replace('grando bastante','grande o bastante')})}
  m=M['ancient-copper-dragon'];if(m&&m.len){m.len=m.len.filter(l=>!/^Espinho \(/.test(l[0]));m.len.forEach(l=>{l[1]=l[1].replace('Espinho Mental (versão de nível 4)','Espinho Mental (versão de nível 5)')})}};
-const DRAG24={id:'summon-dragon',n:'Convocar Dragão',lv:5,esc:'Conjuração',rit:false,con:true,cls:['mag'],tc:'Ação',al:'18 m',co:'V, S, M (um objeto com a imagem de um dragão gravada, no valor de 500+ PO)',du:'Concentração, até 1 hora',
+const DRAG24={id:'summon-dragon',n:'Invocar Dragão',lv:5,esc:'Conjuração',rit:false,con:true,cls:['mag'],tc:'Ação',al:'18 m',co:'V, S, M (um objeto com a imagem de um dragão gravada, no valor de 500+ PO)',du:'Concentração, até 1 hora',
  d:'Você convoca um espírito de Dragão. Ele aparece num espaço desocupado que você consiga ver no alcance e usa a ficha de Espírito Dracônico abaixo. A criatura some quando chega a 0 Pontos de Vida ou quando a magia acaba.\nA criatura é aliada sua e dos seus aliados. Em combate, ela usa a sua Iniciativa, mas age logo depois de você. Obedece às suas ordens faladas (sem gastar ação sua). Se você não der ordens, ela usa a ação Esquivar e se move para fugir de perigo.\nUsando um Espaço de Magia de Círculo Superior. Use o círculo do espaço como círculo da magia na ficha.\n■ Espírito Dracônico\nDragão Grande, neutro. CA 14 + o círculo da magia. PV 50 + 10 para cada círculo da magia acima do 5º. Deslocamento 9 m, Voo 18 m, Natação 9 m.\nFOR 19 (+4), DES 14 (+2), CON 17 (+3), INT 10 (+0), SAB 14 (+2), CAR 14 (+2).\nResistências: Ácido, Elétrico, Gélido, Ígneo, Venenoso. Imunidades: Amedrontado, Enfeitiçado, Envenenado.\nSentidos: Percepção às Cegas 9 m, Visão no Escuro 18 m; Percepção passiva 12. Idiomas: Dracônico e entende os idiomas que você conhece. ND: nenhum (XP 0; o Bônus de Proficiência é igual ao seu).\nResistências Compartilhadas. Ao convocar o espírito, escolha uma das Resistências dele. Você tem Resistência a esse tipo de dano até a magia acabar.\nAtaques Múltiplos. O espírito faz um número de ataques de Dilacerar igual à metade do círculo da magia (arredondado para baixo) e usa Sopro.\nDilacerar. Ataque corpo a corpo: bônus igual ao seu modificador de ataque mágico, alcance 3 m. Acerto: 1d6 + 4 mais o círculo da magia de dano Perfurante.\nSopro. Salvaguarda de Destreza contra a CD para evitar suas magias, cada criatura num Cone de 9 m. Falha: 2d6 de dano de um tipo a que o espírito tenha Resistência (você escolhe ao conjurar). Sucesso: metade do dano.'};
 const zAcerta=(X,e)=>{
  if(e==='24'&&!X.SP[DRAG24.id]&&!X.sp.some(s=>s.n===DRAG24.n)){const i=X.sp.findIndex(s=>s.n.localeCompare(DRAG24.n,'pt')>0);X.sp.splice(i<0?X.sp.length:i,0,DRAG24);X.SP[DRAG24.id]=DRAG24}
@@ -227,6 +227,8 @@ const EFX={
  'foresight':{t:'vantagem em ataques, testes e salvaguardas',lg:1},
  'bane':{t:'−1d4 nos ataques e nas salvaguardas',mal:1},
  'slow':{t:'−2 na CA e nas salvaguardas de DES, e metade do deslocamento',mal:1}};
+// bônus de Arma Mágica pelo círculo do espaço
+const zMagW=l=>l>=6?3:l>=(E14()?4:3)?2:1;
 const efT=k=>{const x=EFX[k];return x?E14()&&x.t14||x.t:''};
 const efN=k=>ZD&&ZD.SP[k]?ZD.SP[k].n:k;
 const efOp=k=>{const o=EFX[k]&&EFX[k].op;return typeof o==='function'?o():o||null};
@@ -611,6 +613,9 @@ function zIniRec(c,R){const nv=id=>lvOf(c,id),e14=R.e14,tx=[],r=k=>R.res.find(x=
  if(nv('brd')>=(e14?20:18))falta('insp',e14?1:2,'Inspiração Superior: Inspiração de Bardo de volta');
  if(nv('mon')>=(e14?20:15)){const x=r('chi'),l=x?x.max-nn(c.ru.chi):9;if(e14?l===0:l<=3)falta('chi',4,(e14?'Perfeição':'Foco Perfeito')+': '+(e14?'Ki':'Pontos de Foco')+' de volta')}
  if(!e14&&nv('dru')>=20)falta('forma',1,'Forma Selvagem Perene: 1 uso de volta');
+ // o que é escolha do jogador só vira lembrete
+ const pode=(k,g,t)=>{const x=r(k);if(x&&x.max>nn(c.ru[k])&&nn(c.ru[g])>0)tx.push(t)};
+ pode('fpers','furia','Fúria Persistente: aperte Usar para recuperar todas as Fúrias');pode('metab','chi','Metabolismo Incomum: aperte Usar para recuperar os Pontos de Foco');
  if(tx.length){save();zRender();toast(tx.join(' · '))}}
 // ---------- ataques ----------
 const zDesarm=w=>norm(w.n)==='desarmado'||w.b==='Desarmado';
@@ -634,7 +639,7 @@ function zArma(c,R,w){const y=wBase(w),dist=zDist(w),un=zDesarm(w),pr=w.pr||'',e
  // 2014: o dano de Fúria só vale para ataque corpo a corpo; 2024: para qualquer ataque com Força
  if(R.fd&&A.at==='for'&&!(e14&&dist))mais(R.fd,'Fúria');
  if(R.est.due&&!dist&&!un&&!duas&&!seg&&!c.wp.some(z=>z.se))mais(2,'Duelismo');
- const am=meu('magic-weapon');if(am){const l=nn(am.l)||2,q=e14?(l>=6?3:l>=4?2:1):(l>=6?3:l>=3?2:1);A.a+=q;mais(q,efN('magic-weapon')+' '+sg(q)+' no ataque e')}
+ const am=meu('magic-weapon');if(am){const q=zMagW(am.l);A.a+=q;mais(q,efN('magic-weapon')+' '+sg(q)+' no ataque e')}
  if(meu('armsag')){const q=Math.max(1,M.car);A.a+=q;A.n.push('Arma Sagrada '+sg(q)+' no ataque')}
  if(w.pac&&lvOf(c,'bru')>=12&&c.inv2.includes('Bebedor de Vida'))mais(Math.max(1,M.car),'Bebedor de Vida');
  if(!un&&on('divine-favor'))dado('1d4',efN('divine-favor'),'radiante');
@@ -695,8 +700,8 @@ function zEfLiga(c,k,o){const X=EFX[k]||{},n=efN(k),de=x=>zEfLiga(c,k,Object.ass
  // Auxílio e Banquete de Heróis também sobem os PV atuais
  if(k==='aid'){const q=5*Math.max(1,x.l-1);tx='+'+q+' PV máximos e atuais';if(c.r.pv!=null)c.r.pv=nn(c.r.pv)+q}
  if(k==='heroes-feast'){x.v=zRnd(10)+zRnd(10);tx='+'+x.v+' PV máximos e atuais';if(c.r.pv!=null)c.r.pv=nn(c.r.pv)+x.v}
- if(op)tx=(op.find(y=>y[0]===o.o)||[])[1]||tx;
- save();zRender();zTok(n+' em você: '+tx,o.tx)}
+ if(op||k==='magic-weapon')tx=efSub(c,k);
+ save();zRender();zTok(n+(X.eu&&k!=='shield'||X.ar?'':' em você')+': '+tx,o.tx)}
 // liga uma habilidade de classe ou raça e paga o que ela gasta
 function zTgLiga(c,R,k,w){const T=R.tg.find(x=>x.k===k);if(!T)return;
  if(T.on){delete c.ef[k];save();zRender();zTok(T.n+': desligado');return}
@@ -746,7 +751,7 @@ function zConj(c,R,s,l){const G=R.gs[s.id]||{fr:[]};let lvl=G.lv||s.lv,como='',s
  zCast(c,zCalc(c),s,lvl,{como:[como,sai?'a concentração em '+sai+' acabou':'',inv].filter(Boolean).join(' · '),slot,eu:!!G.eu&&(l==='w'),max:l==='w'&&G.vt===2})}
 // o que a magia faz na hora: efeito que fica ligado, cura, ataque ou dano com salvaguarda. o = {como, slot, eu, max}; sem o, é o botão Ataque ou Dano da carta
 function zCast(c,R,s,lvl,o){if(s.id==='divine-smite'&&o){zSmiteD(c,lvl);return}const Z=spRoll(c,R,s,lvl),t=s.n+(s.lv?' ('+ord(lvl)+')':''),sv=spSv(s,Z),como=o&&o.como||'';
- if(o&&EFX[s.id]&&(!EFX[s.id].e||EFX[s.id].e===ZE)){zEfLiga(c,s.id,{l:lvl,m:1,perg:1,eu:o.eu,tx:/acabou|não foi/.test(como)?como:''});return}
+ if(o&&EFX[s.id]&&!EFX[s.id].mal&&(!EFX[s.id].e||EFX[s.id].e===ZE)){zEfLiga(c,s.id,{l:lvl,m:1,perg:1,eu:o.eu,tx:/acabou|não foi/.test(como)?como:''});return}
  const Bn=zSpB(c,R,s,Z.K),nt=[Z.nr>1&&!s.at?Z.nr+' '+s.nw+'s':'',s.nt,sv,...zMaisN(Bn.um)].filter(Boolean).join(' · ');
  // Sobrecarga (mago 14): dano máximo nas magias de 1º a 5º círculo
  const sb=!!(c.px.sobre&&Z.dm&&s.lv&&lvl<=5&&Z.K&&Z.K.id==='mag'&&lvS(c,'mag')>=14&&!(o&&s.ap));
@@ -821,7 +826,7 @@ function zUsos(c,R,k){const e14=R.e14,M=R.m,nv=id=>lvOf(c,id),ns=id=>lvS(c,id),O
   if(e14&&nv('pal')>=3)rr.canalp()},
  canalp(){const x=cd('pal');if(!e14)diz('Sentido Divino','por 10 minutos, você sabe onde estão celestiais, ínferos e mortos-vivos a até 18 m',1);
   if(ns('pal')>=3){O.push({n:'Arma Sagrada',s:sg(Math.max(1,M.car))+' nos ataques com uma arma',q:c.ef.armsag?0:1,go:()=>zTgLiga(c,zCalc(c),'armsag')});if(e14)diz('Expulsar o Profano','corruptores e mortos-vivos a até 9 m: salvaguarda de SAB CD '+x,1)}
-  if(!e14&&nv('pal')>=9)diz('Repudiar Inimigos',num(Math.max(1,M.car))+' a até 18 m: salvaguarda de SAB CD '+x+' ou fica com Amedrontado por 1 minuto',1)},
+  if(!e14&&nv('pal')>=9)diz('Repudiar Inimigos',num(Math.max(1,M.car))+' a até 18 m: salvaguarda de SAB CD '+x+' ou '+(M.car>1?'ficam Amedrontadas':'fica Amedrontada')+' por 1 minuto',1)},
  interv(){if(!e14){diz('Intervenção Divina','conjure uma magia de Clérigo de até 5º círculo, sem gastar espaço',1);return}const sim=()=>{c.iv7=7;save()};
   if(nv('cle')>=20)add('Intervenção Divina','dá certo sem rolar; volta em 7 dias',1,()=>{sim();zTok('A sua divindade atende. O mestre decide como')});
   else add('Intervenção Divina','dá certo com '+nv('cle')+' ou menos no d100',1,()=>{const r=zRnd(100),y=r<=nv('cle');if(y)sim();if(window.fcRoll)fcRoll({t:'Intervenção Divina',d:[{f:100,v:r}],b:0,tot:r,tone:y?'crit':'',note:y?'A sua divindade atende! Só volta em 7 dias':'Não foi desta vez. Tente de novo depois de um descanso longo'})})},
@@ -838,7 +843,7 @@ function zUsos(c,R,k){const e14=R.e14,M=R.m,nv=id=>lvOf(c,id),ns=id=>lvS(c,id),O
   diz('Passo do Vento',(e14?'Desengajar ou Disparada':'Desengajar e Disparada')+' como ação bônus, e o salto dobra',1);
   if(n>=3){const d='1d10'+sm(M.des+n);rola(e14?'Defletir Projéteis':'Defletir Ataques',d,'tire do dano que você sofreu (reação)',0);if(!e14)rola('Devolver o ataque','2'+R0ma(n)+sm(M.des),'se o dano caiu a 0: salvaguarda de DES CD '+x+' ou o alvo sofre este dano',1)}
   if(n>=4)diz('Queda Lenta','reduz o dano da queda em '+5*n+' (reação)',0);if(n>=5)diz(e14?'Ataque Atordoante':'Golpe Atordoante','salvaguarda de CON CD '+x+' ou o alvo fica Atordoado'+(e14?'':'; se passar, metade do deslocamento e vantagem no próximo ataque contra ele'),1);
-  if(n>=14)AK.length&&O.push({n:'Refazer uma salvaguarda',s:e14?'Alma de Diamante':'Sobrevivente Disciplinado',q:1,go:()=>zPerg('Refazer uma salvaguarda','Custa 1 ponto e vale a nova jogada.',AK.map(a=>[a,AN[a]+' '+sg(R.sv[a].b),'']),a=>{if(!zGasta(c,'chi',1))return;save();zRender();const Q=zCalc(c);zTeste(c,Q,zTst(c,Q,'sv:'+a))})});
+  if(n>=14)O.push({n:'Refazer uma salvaguarda',s:e14?'Alma de Diamante':'Sobrevivente Disciplinado',q:1,go:()=>zPerg('Refazer uma salvaguarda','Custa 1 ponto e vale a nova jogada.',AK.map(a=>[a,AN[a]+' '+sg(R.sv[a].b),'']),a=>{if(!zGasta(c,'chi',1))return;save();zRender();const Q=zCalc(c);zTeste(c,Q,zTst(c,Q,'sv:'+a))})});
   if(ns('mon')>=17)e14?rola('Palma Vibrante','10d10','salvaguarda de CON CD '+x+': se falhar, o alvo cai a 0 PV; se passar, sofre este dano necrótico',3):rola('Palma Vibrante','10d12','ao encerrar as vibrações: salvaguarda de CON CD '+x+', metade do dano energético se passar',4);
   const df=R.tg.find(t=>t.k==='defsup');if(df)O.push({n:df.n,s:df.t,q:df.on?0:df.ki,go:()=>zTgLiga(c,zCalc(c),'defsup')})},
  metab(){const e='1'+R0ma(nv('mon'))+'+'+nv('mon');add('Metabolismo Incomum','ao rolar Iniciativa: todos os Pontos de Foco e '+e+' PV',1,()=>{c.ru.chi=0;const v=zDmg('Metabolismo Incomum',e,'PV recuperados');zTok('Pontos de Foco de volta','+'+zCuraEu(c,v)+' PV')})},
@@ -850,12 +855,15 @@ function zUsos(c,R,k){const e14=R.e14,M=R.m,nv=id=>lvOf(c,id),ns=id=>lvS(c,id),O
  incans(){const e='1d8+'+Math.max(1,M.sab);add('Incansável',e+' PV temporários',1,()=>zTok(zPvt(c,zDmg('Incansável',e,'PV temporários'))))},
  veu(){add('Véu da Natureza','Invisível até o fim do seu próximo turno',1,()=>{if(!c.cond.includes('Invisível'))c.cond.push('Invisível');save();zRender();zTok('Você está Invisível. Tire a condição no fim do seu próximo turno')})},
  feit(){const n=nv('fei'),l=zLeft(c,R,'feit');
-  (CLS('fei').opt||[]).filter(o=>c.inv2.includes(o.n)).forEach(o=>{const q=+(/(\d+)/.exec(o.rq||'')||[])[1]||1;diz(o.n,'Metamagia: aplique na magia que está conjurando',q)});
+  (CLS('fei').opt||[]).filter(o=>c.inv2.includes(o.n)).forEach(o=>{const s='aplique na magia que está conjurando';
+   if(/iguais ao círculo/.test(o.rq||'')){const mx=Math.max(R.slots.reduce((a,v,i)=>v?i+1:a,0),R.pact?R.pact.lv:0);O.push({n:o.n,s:'custa o círculo da magia em pontos (1 num truque)',q:0,go:()=>{if(l<1){zTok('Pontos de Feitiçaria: sem usos');return}zPerg(o.n,'Qual é o círculo da magia?',[[0,'Truque · 1 ponto','']].concat(Array.from({length:Math.min(mx,l)},(_,i)=>[i+1,ord(i+1)+' círculo · '+(i+1)+' ponto'+(i?'s':''),''])),q=>{q=Math.max(1,+q);if(!zGasta(c,'feit',q))return;save();zRender();zTok(o.n+': '+s)})}});return}
+   diz(o.n,s,+(/Custo:\s*(\d+)/.exec(o.t||'')||/(\d+)/.exec(o.rq||'')||[])[1]||1)});
   for(let i=1;i<=5;i++)if((e14||n>=CFN[i])&&CFE[i]<=l)add('Criar espaço de '+ord(i)+' círculo','some no descanso longo',CFE[i],()=>{zEspMais(c,i);save();zRender();zTok('Você ganhou um espaço de '+ord(i)+' círculo')});
   if(nn(c.ru.feit)>0&&zEsp(c,R).length)O.push({n:'Converter um espaço em pontos',s:'ganha o círculo do espaço em pontos',q:0,go:()=>zEspPk(c,zCalc(c),'Converter em pontos','Qual espaço gastar?',1,9,q=>{const g=Math.min(q,nn(c.ru.feit));c.ru.feit-=g;save();zRender();zTok('+'+g+' Ponto'+(g>1?'s':'')+' de Feitiçaria')})});
   const er=R.tg.find(t=>t.k==='elemres');if(er)O.push({n:er.n,s:er.t,q:er.on?0:1,go:()=>zTgLiga(c,zCalc(c),'elemres')});
   if(e14&&ns('fei')>=18)diz('Presença Dracônica','criaturas hostis a até 18 m: salvaguarda de SAB CD '+cd('fei')+' ou ficam Enfeitiçadas ou Amedrontadas, por 1 minuto (concentração)',5)},
- rfeit(){const q=Math.min(Math.floor(nv('fei')/2),nn(c.ru.feit));add('Restauração Feiticeira','no fim de um descanso curto: +'+q+' ponto'+(q===1?'':'s'),1,()=>{c.ru.feit=nn(c.ru.feit)-q;save();zRender();zTok('+'+q+' Pontos de Feitiçaria')})},
+ rfeit(){const q=Math.min(Math.floor(nv('fei')/2),nn(c.ru.feit));if(!q&&zLeft(c,R,'rfeit')){O.push({n:'Restauração Feiticeira',s:'no fim de um descanso curto',q:0,go:()=>zTok('Você ainda tem todos os Pontos de Feitiçaria')});return}
+  add('Restauração Feiticeira','no fim de um descanso curto: +'+q+' ponto'+(q===1?'':'s'),1,()=>{c.ru.feit=nn(c.ru.feit)-q;save();zRender();zTok('+'+q+' Ponto'+(q>1?'s':'')+' de Feitiçaria')})},
  golpes(){diz('Golpe de Sorte',e14?'o ataque que errou acerta, ou o d20 do teste de atributo que falhou vale 20':'o d20 do teste que falhou vale 20',1)},
  astu(){const n=R.pact?R.pact.n:0,q=nv('bru')>=20?n:Math.ceil(n/2);add('Astúcia Mágica','rito de 1 minuto: recupera '+(q===1?'1 espaço':q+' espaços')+' de pacto',1,()=>{c.pu=Math.max(0,c.pu-q);save();zRender();zTok('Espaços de pacto de volta')})},
  mest(){add('Mestre Místico','1 minuto: recupera todos os espaços de pacto',1,()=>{c.pu=0;save();zRender();zTok('Espaços de pacto de volta')})},
@@ -1226,7 +1234,8 @@ const zNovas=(c,R)=>{if(c.fxv)return '';if(!zMao(c)){c.fxv=1;return ''}return zB
 const zLin=(n,s,bt,on)=>`<div class="zres${on?' zon':''}"><div><b>${esc(n)}</b><small>${esc(s)}</small></div><div class="zresr">${bt}</div></div>`;
 // texto de um efeito ligado, com a variante, a arma e os valores
 const efSub=(c,k)=>{const x=c.ef[k],L=efOp(k),o=L&&L.find(y=>y[0]===x.o),w=x.w&&c.wp.find(y=>y.id===x.w);if(k==='aid')return '+'+5*Math.max(1,x.l-1)+' PV máximos e atuais';
- return [k==='enlarge-reduce'&&o?o[1]:k==='heroes-feast'?efT(k).replace('2d10',x.v):efT(k),o&&k!=='enlarge-reduce'?o[1]:'',w?w.n:''].filter(Boolean).join(' · ')};
+ if(o)return k==='enhance-ability'?'vantagem nos testes de '+o[1]:k==='guidance'?'+1d4 nos testes de '+skN(o[1]):k==='protection-from-energy'?'resistência a '+o[1].toLowerCase():o[1]+(k==='fire-shield'?', e quem acerta você corpo a corpo sofre 2d8':'');
+ return [k==='heroes-feast'?efT(k).replace('2d10',x.v):k==='magic-weapon'?sg(zMagW(x.l))+' no ataque e no dano':efT(k),w?w.n:''].filter(Boolean).join(' · ')};
 function zJogo(c,R){const F=R.ops.filter(o=>!o.v&&o.opts.length);let h=F.length?`<p class="ytip zfal">Falta escolher na aba <b>Habilid.</b>: ${esc(F.map(o=>o.lb).join(', '))}.</p>`:'';const tb=(a,k,on)=>`<button type="button" class="btn${on?' r':''}" data-zx="${a}" data-k="${esc(k)}" aria-pressed="${!!on}">${on?'Ligado':'Ligar'}</button>`;
  if(c.conc)h+=zLin('Concentração: '+efN(c.conc.id)+(c.conc.l?' ('+ord(c.conc.l)+')':''),'acaba se você cair, falhar na salvaguarda ou conjurar outra magia de concentração','<button type="button" class="btn" data-zx="concx">Encerrar</button>',1);
  h+=Object.keys(c.ef).filter(k=>EFX[k]).map(k=>zLin(efN(k),efSub(c,k),`<button type="button" class="btn" data-zx="efx" data-k="${k}">Desligar</button>`,1)).join('');

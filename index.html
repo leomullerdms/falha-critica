@@ -1440,7 +1440,7 @@ html:not(.pc) #nav:has(button[data-gmt]:nth-of-type(7)) button{min-width:0;paddi
 .bsg>div{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:6px 4px;text-align:center}
 .bsg span{display:block;font-size:12px;color:var(--mut)}
 .bsg b{font-size:17px}
-.bsl{margin:6px 0;line-height:1.45;font-size:15px}
+.bsl{margin:6px 0;line-height:1.45;font-size:15px}.bsl.pl{white-space:pre-line}
 .bsatr{font-weight:700}
 .bsat{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px}
 .bsab{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:44px;padding:8px 12px;border:1.5px solid var(--red);border-radius:10px;background:var(--card);color:var(--ink);font:500 14px var(--text);cursor:pointer}
@@ -2241,7 +2241,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'1d343fa050',dnd:'17f2e5af7c',fm:'6800ae2775',fu:'28d2af0350',ij:'4832b74dbb',op:'578e3350ec',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'1d343fa050',dnd:'51a747f771',fm:'6800ae2775',fu:'28d2af0350',ij:'4832b74dbb',op:'578e3350ec',opr:'cadb86181e',rn:'b4b9884462',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -6190,21 +6190,21 @@ window.fcAdvNote=()=>'';
 window.fcRoll20=(t,v,b,extra)=>{if(ADV!=='n'){const m=ADV;ADV='n';advUi();const w=rnd(20),nat=m==='v'?Math.max(v,w):Math.min(v,w);const ex=Object.assign({},extra||{});const nt=nat===20?'20 natural!':nat===1?'1 natural':'';ex.note=(m==='v'?'Vantagem: fica com o maior':'Desvantagem: fica com o menor')+(nt?' · '+nt:'')+(ex.note?' · '+ex.note:'');
   return fcRoll(Object.assign({t,d:[{f:20,v},{f:20,v:w}],pick:nat===v?0:1,b,tot:nat+b,sub:nat+bs(+b||0),tone:nat===20?'crit':nat===1?'fail':''},ex))}
  return fcRoll(Object.assign({t,d:[{f:20,v}],b,tot:v+b,tone:v===20?'crit':v===1?'fail':'',note:v===20?'20 natural!':v===1?'1 natural':''},extra||{}))};
-// rola uma expressão como "2d6+1d4+3". crit: {mode:'mult',mu:3} multiplica os dados do primeiro grupo (a arma);
-// {mode:'max'} deixa todos os dados no máximo.
+// rola uma expressão como "2d6+1d4+3". crit: {mode:'mult',mu:3} multiplica os dados do primeiro grupo (a arma),
+// ou de todos os grupos com all:1 (D&D e Runarcana dobram também os dados extras); {mode:'max'} deixa todos os dados no máximo.
 window.fcEx=(expr,crit)=>{const s=String(expr||'').replace(/−/g,'-').replace(/\s+/g,'').toLowerCase();const d=[];let b=0,first=true,ok=false;
  (s.match(/[+-]?[^+-]+/g)||[]).forEach(t=>{const sg=t[0]==='-'?-1:1,u=t.replace(/^[+-]/,'');const m=u.match(/^(\d*)d(\d+)$/);
-  if(m){ok=true;let n=Math.min(40,+m[1]||1);const f=+m[2];if(crit&&crit.mode==='mult'&&first)n=Math.min(40,n*(crit.mu||2));first=false;for(let i=0;i<n;i++)d.push({f,v:crit&&crit.mode==='max'?f:rnd(f),s:sg})}
+  if(m){ok=true;let n=Math.min(40,+m[1]||1);const f=+m[2];if(crit&&crit.mode==='mult'&&(first||crit.all))n=Math.min(40,n*(crit.mu||2));first=false;for(let i=0;i<n;i++)d.push({f,v:crit&&crit.mode==='max'?f:rnd(f),s:sg})}
   else if(/^\d+$/.test(u)){ok=true;b+=sg*+u}});
  const tot=d.reduce((a,x)=>a+x.s*x.v,0)+b;
  return {ok,d:d.map(x=>({f:x.f,v:x.v})),b,tot,sub:d.length?d.map(x=>(x.s<0?'−':'')+x.v).join(' + ').replace(/\+ −/g,'− ')+bs(b):''}};
 // teste de ataque com dano junto. o: {t, n (dados de d20; 0 ou menos = 2 e fica o pior), b, mg (margem), dmg (expressão),
-// mu (multiplicador), cx ({v, n}: dano a mais só no crítico e o nome dele), cm ('mult' | 'max' | 'none'), dmgc (expressão do dano só no crítico), pool ({n,f}: soma de dados em vez de d20, ex.: 3d8), dt (texto do dano)}
+// mu (multiplicador), cx ({v, n}: dano a mais só no crítico e o nome dele), cm ('mult' | 'max' | 'none'), all (o crítico multiplica todos os dados do dano, e não só os da arma), dmgc (expressão do dano só no crítico), pool ({n,f}: soma de dados em vez de d20, ex.: 3d8), dt (texto do dano)}
 window.fcAtk=o=>{let d,pick=null,nat=0,tot,worst=false;
  if(o.pool){d=[];for(let i=0;i<o.pool.n;i++)d.push({f:o.pool.f,v:rnd(o.pool.f)});tot=d.reduce((a,x)=>a+x.v,0)+(+o.b||0)}
  else{const am=ADV;let n=Math.round(+o.n||1);if(am!=='n'){n=window.fcAdvN(n);o=Object.assign({},o,{note:o.note||(am==='v'?'Com vantagem':'Com desvantagem')})}if(n<=0){n=2;worst=true}d=[];for(let i=0;i<Math.min(n,10);i++)d.push({f:20,v:rnd(20)});const vs=d.map(x=>x.v);nat=worst?Math.min(...vs):Math.max(...vs);pick=d.length>1?vs.indexOf(nat):null;tot=nat+(+o.b||0)}
  const mg=+o.mg||20,crit=!o.pool&&nat>=mg&&(o.cm||'mult')!=='none',fail=!o.pool&&nat===1;
- let dmg=null;if(o.dmg){const x=fcEx(crit&&o.dmgc?o.dmgc:o.dmg,crit?{mode:o.cm||'mult',mu:+o.mu||2}:null);const k=crit&&o.cx&&o.cx.v?o.cx:{v:0,n:''};if(x.ok)dmg={t:o.dt||'Dano',d:x.d,b:x.b+k.v,tot:Math.max(0,x.tot+k.v),sub:x.sub+(k.v?' + '+k.v:''),crit,critTx:crit?(o.cm==='max'?'crítico: dados no máximo':'crítico ×'+(+o.mu||2))+(k.n?' · '+k.n:''):'',note:o.dnote||''}}
+ let dmg=null;if(o.dmg){const x=fcEx(crit&&o.dmgc?o.dmgc:o.dmg,crit?{mode:o.cm||'mult',mu:+o.mu||2,all:o.all}:null);const k=crit&&o.cx&&o.cx.v?o.cx:{v:0,n:''};if(x.ok)dmg={t:o.dt||'Dano',d:x.d,b:x.b+k.v,tot:Math.max(0,x.tot+k.v),sub:x.sub+(k.v?' + '+k.v:''),crit,critTx:crit?(o.cm==='max'?'crítico: dados no máximo':'crítico ×'+(+o.mu||2))+(k.n?' · '+k.n:''):'',note:o.dnote||''}}
  const note=crit?(nat===20&&mg>=20?'20 natural! Crítico!':'Crítico!'):fail?(o.f1||'1 natural'):worst?'fica com o pior':(o.note||'');
  return fcRoll({t:o.t,d,pick,b:+o.b||0,tot,sub:o.pool?d.map(x=>x.v).join(' + ')+bs(+o.b||0):(nat+bs(+o.b||0)),note,tone:crit?'crit':fail?'fail':'',dmg,sys:o.sys})};
 })();
@@ -7742,7 +7742,7 @@ fcHB.mini=bs=>{const h=get(String(bs).replace(/^hb:/,''));if(!h)return '';const 
  ${(h.hab||[]).filter(x=>x.n).map(x=>`<div class="hbmh"><b>${E(x.n)}.</b> ${E(x.d||'')}</div>`).join('')}${h.d?`<div class="hbmh">${E(h.d)}</div>`:''}</div></details>`};
 fcHB.atk=(id,i)=>{const h=get(id);if(!h||!window.fcAtk)return;const a=(h.ak||[])[+i];if(!a)return;const s=h.sis;const cr=String(a.cr||''),m=cr.match(/(\d+)\s*\//),mu=cr.match(/x\s*(\d+)/i);
  const o={t:h.n+' · '+a.n,b:num(a.b),dmg:a.dm||'',sys:s};if(s==='cl')o.pool={n:3,f:8};else if(s==='op')o.n=Math.max(1,num(h.dd)||1);
- if(s==='fm')o.cm='max';o.mg=m?+m[1]:20;o.mu=mu?+mu[1]:2;fcAtk(o)};
+ if(s==='fm')o.cm='max';if(s==='dnd'||s==='rn')o.all=1;o.mg=m?+m[1]:20;o.mu=mu?+mu[1]:2;fcAtk(o)};
 fcHB.criBtns=s=>{const L=cri(s);return L.length?`<div class="mgh">Seus homebrews</div><div class="bkbt hbcrb">${L.map(h=>`<button type="button" class="go" data-gmp="hbc:${h.id}">${E(h.n)}</button>`).join('')}</div>`:''};
 fcHB.criAdd=id=>{const h=get(id);return h?{n:h.n,pv:num(h.pv),max:num(h.pv),ini:null,bs:'hb:'+h.id}:null};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-gm^="hbca:"]'):null;if(!b)return;e.stopPropagation();const [,id,i]=b.dataset.gm.split(':');fcHB.atk(id,i)},true);
@@ -14495,14 +14495,14 @@ const OPR_Z='';window.OPR_V='09583886c3';
 // D&D 5e (regras de 2024): conteúdo aberto do SRD 5.2 (e monstros do SRD 5.1), da Wizards of the Coast, licença CC-BY-4.0, recriado em português. Compactado (gzip/base64), lido sob demanda por dnd.js.
 const DND_Z='';window.DND_V='8062cb66ba';
 // D&D 5e (regras de 2014): SRD 5.1, da Wizards of the Coast, licença CC-BY-4.0, recriado em português. Lido sob demanda por dnd.js.
-const DND14_Z='';window.DND14_V='f4fc6d03fd';
+const DND14_Z='';window.DND14_V='c333a491d0';
 // (parte "D&D 5e" em m/dnd.js, baixada só quando usada)
 const IJ_Z='';window.IJ_V='baa3d7393a';
 // (parte "Império de Jade" em m/ij.js, baixada só quando usada)
 const FU_Z='';window.FU_V='e549d112a9';
 // (parte "Fabula Ultima" em m/fu.js, baixada só quando usada)
 // ===== Runarcana (início) =====
-const RN_Z='';window.RN_V='442ca602d0';
+const RN_Z='';window.RN_V='f09ca6ed4a';
 // (parte "Runarcana" em m/rn.js, baixada só quando usada)
 // ===== SINCRONIZAÇÃO AO VIVO (início) =====
 // Mestre e jogadores trocam mensagens por brokers MQTT públicos (sem conta, sem servidor próprio).
@@ -14646,7 +14646,7 @@ const SYSX={
  rup:{nome:'A Ruptura',sg:'RUP',pv:'PV',pm:'PM',df:'Defesa',sv:['Fortitude','Reflexos','Vontade'],cond:()=>{try{return RUPD.conds.slice()}catch(e){return []}}},
  fm:{nome:'Feiticeiros & Maldições',sg:'F&M',pv:'PV',pm:'PE',df:'Defesa',sv:['Fortitude','Reflexos','Vontade','Astúcia','Integridade'],cond:()=>{try{return FMD.cond.map(x=>x.n)}catch(e){return []}}},
  op:{nome:'Paranormal',sg:'OP',pv:'PV',pm:'PE',df:'Defesa',sv:['Fortitude','Reflexos','Vontade'],cond:()=>{try{return OPD.cond.map(x=>x.n)}catch(e){return []}}},
- dnd:{nome:'D&D 5e',sg:'D&D',pv:'PV',pm:'—',df:'CA',sv:['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma'],cond:['Agarrado','Amedrontado','Atordoado','Caído','Cego','Enfeitiçado','Envenenado','Impedido','Incapacitado','Inconsciente','Invisível','Paralisado','Petrificado','Surdo','Exaustão']},
+ dnd:{nome:'D&D 5e',sg:'D&D',pv:'PV',pm:'—',df:'CA',sv:['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma'],cond:['Agarrado','Amedrontado','Atordoado','Caído','Cego','Contido','Enfeitiçado','Envenenado','Incapacitado','Inconsciente','Invisível','Paralisado','Petrificado','Surdo','Exaustão']},
  ij:{nome:'Império de Jade',sg:'IJ',pv:'PV',pm:'PM',df:'CA',sv:['Fortitude','Reflexos','Vontade'],cond:['Abalado','Agarrado','Apavorado','Atordoado','Caído','Cego','Confuso','Desprevenido','Enjoado','Enredado','Exausto','Fascinado','Fatigado','Inconsciente','Lento','Paralisado','Pasmo','Sangrando','Surdo']},
  vm:{nome:'Vampiro: A Máscara',sg:'VAM',pv:'Vitalidade',pm:'Vontade',df:'Fome',sv:['Vigor','Autocontrole','Determinação'],cond:['Debilitado','Em frenesi','Em Rötschreck','Torpor','Caído','Agarrado','Atordoado','Cego','Laço de Sangue','Dominado','Exposto ao sol']},
  rn:{nome:'Runarcana',sg:'RN',pv:'PV',pm:'Mana',df:'CA',sv:['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma'],cond:['Agarrado','Amedrontado','Atordoado','Caído','Cego','Chamuscado','Contido','Enfeitiçado','Enfraquecido','Envenenado','Exposição','Incapacitado','Inconsciente','Intoxicado','Invisível','Lentidão','Paralisado','Petrificado','Provocado','Sangramento','Silenciado','Surdo','Exaustão']},
@@ -15578,7 +15578,7 @@ ${b.ord.length?`<div class="gmo"><b>Quem aparece na lista</b>${b.ord.map(x=>{con
 function cbEdit(i){const c=camp();if(!c)return;const b=cbFix(c.cb),x=b.ord[i];if(!x)return;const id=x.id,sx=sysOf(c);
  const html=()=>{const j=b.ord.findIndex(y=>y.id===id),y=b.ord[j];if(!y)return '';const d=cbData(c,y),L=HPL(c,d);
   const on=new Set(y.cd||[]);
-  const chips=condsOf(c.sy).map(n=>`<button type="button" class="gmch${on.has(n)?' on':''}" data-gmp="cd:${esc(n)}">${esc(n)}${on.has(n)?fxShort((y.fx||{})[n]):''}</button>`).join('');
+  const lc=condsOf(c.sy),chips=[...lc,...[...on].filter(n=>!lc.includes(n))].map(n=>`<button type="button" class="gmch${on.has(n)?' on':''}" data-gmp="cd:${esc(n)}">${esc(n)}${on.has(n)?fxShort((y.fx||{})[n]):''}</button>`).join('');
   return `<div class="g2"><div><label for="gei">Iniciativa</label><input id="gei" class="gmi" type="number" inputmode="numeric" value="${y.ini==null?'':y.ini}" placeholder="—"></div><div class="gmmv"><button type="button" data-gmp="up"${j===0?' disabled':''}>↑ Subir</button><button type="button" data-gmp="dn"${j===b.ord.length-1?' disabled':''}>↓ Descer</button></div></div><div class="mut gmhint">Subir, descer ou mover muda só a posição na ordem; o número da iniciativa fica. Digitar uma iniciativa nova reorganiza pelo número.</div>${b.ord.length>2?`<label for="gea">Mover para depois de…</label><select id="gea" class="gmi"><option value="">Escolha um combatente</option><option value="^">Primeiro da ordem</option>${b.ord.filter(z=>z.id!==y.id).map(z=>`<option value="${esc(z.id)}"${b.ord[j-1]&&b.ord[j-1].id===z.id?' disabled':''}>${esc(cbData(c,z).n)}${z.ini==null?'':' ('+z.ini+')'}</option>`).join('')}</select>`:''}
 ${d.pc?`<div class="bkc"><b>${esc(d.n)}</b><div class="mut">${d.priv?'Ficha privada: o jogador não mostra a ficha nem os '+L+' para a campanha.':`${L} ${d.pv}/${d.max}, vindo da ficha do jogador (ao vivo). Só o jogador altera.`}</div></div>`:`<label for="gen">Nome</label><input id="gen" class="gmi" value="${esc(y.n)}" autocomplete="off"><div class="gmhp"><b>${L} ${y.pv}/${y.max}</b><div class="vb pv"><i style="width:${pct(y.pv,y.max)}%"></i><span></span></div></div><div class="gmq">${[-10,-5,-1,1,5,10].map(n=>`<button type="button" data-gmp="hp:${n}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div><div class="g2"><div><label for="gev">Dano ou cura (número)</label><input id="gev" class="gmi" type="number" inputmode="numeric" placeholder="0"></div><div><label for="gem">${L} máximo</label><input id="gem" class="gmi" type="number" inputmode="numeric" value="${y.max}"></div></div><div class="gmq"><button type="button" data-gmp="dmg">Aplicar dano</button><button type="button" data-gmp="heal">Aplicar cura</button></div>`}
 ${!d.pc&&y.bs?cbMiniH(y.bs):''}<label>Condições (${esc(sx.nome)})</label><div class="gmchs">${chips}</div><div class="mut gmhint">Ao tocar numa condição, você diz quantos turnos ela dura e se permite teste para acabar.</div>
@@ -16825,30 +16825,80 @@ const ND_F=[['','Todos'],['0-1','ND até 1'],['2-4','2 a 4'],['5-10','5 a 10'],[
 const TIPOS14=['Aberração','Besta','Celestial','Constructo','Dragão','Elemental','Fada','Corruptor','Gigante','Humanoide','Monstruosidade','Limo','Planta','Morto-vivo'];
 const TIPOS24=['Aberração','Fera','Celestial','Constructo','Dragão','Elemental','Feérico','Ínfero','Gigante','Humanoide','Monstruosidade','Limo','Planta','Morto-Vivo'];
 const TIPS=()=>CE==='14'?TIPOS14:TIPOS24;
-const tipo=r=>{const t=N(r.tp);const f=(edI(r.id)==='14'?TIPOS14:TIPOS24).find(x=>t.startsWith(N(x)));return f||'Outros'};
+const tipo=r=>{const t=N(r.tp).replace(/^enxame \S+ de /,'').replace(/s\b/g,'');const f=(edI(r.id)==='14'?TIPOS14:TIPOS24).find(x=>t.startsWith(N(x)));return f||'Outros'};
 const ST={q:'',nd:'',tp:'',more:0};
 const md=v=>Math.floor((v-10)/2),sg=n=>(n>=0?'+':'−')+Math.abs(n);
 const d20=()=>1+Math.floor(Math.random()*20);
 const rollExpr=(ex,mult)=>{let tot=0;String(ex).replace(/(\d*)d(\d+)|([+\-]\s*\d+)(?!d)/g,(m,n,f,k)=>{if(f){const q=(+n||1)*(mult||1);for(let i=0;i<q;i++)tot+=1+Math.floor(Math.random()*+f)}else if(k)tot+=+k.replace(/\s/g,'');return m});return tot};
-const rollAtk=(r,i)=>{const a=(r.ak||[])[i];if(!a||a.b==null)return '';const k=d20(),t=k+a.b,isC=k===20;const dm=a.dm?rollExpr(a.dm,isC?2:1):null;
- return `<div class="bsr${k===20?' nat':''}${k===1?' um':''}"><b>${E(a.n)}</b>: ${k} ${a.b>=0?'+':'−'} ${Math.abs(a.b)} = <b>${t}</b>${isC?' <span class="bsc">crítico</span>':''}${dm!=null?` · dano <b>${Math.max(0,dm)}</b>${isC?' (dados dobrados)':''}`:''}</div>`};
-const rollSv=(r,i)=>{const AB=['FOR','DES','CON','INT','SAB','CAR'];let b=md(r.atr[i]);const f=(r.f||[]).find(x=>/^(Testes? de Resist|Salvaguarda)/.test(x[0]));if(f){const m=new RegExp(AB[i].charAt(0)+AB[i].slice(1).toLowerCase()+'\\s*([+\\-–−]\\s*\\d+)').exec(f[1]);if(m)b=+m[1].replace(/[–−]/,'-').replace(/\s/g,'')}const k=d20();return `<div class="bsr${k===20?' nat':''}${k===1?' um':''}"><b>${edI(r.id)==='14'?'Resistência':'Salvaguarda'} de ${AB[i]}</b>: ${k} ${b>=0?'+':'−'} ${Math.abs(b)} = <b>${k+b}</b></div>`};
-const rollIni=r=>d20()+md(r.atr[1]);
+// O que dá para rolar em cada ação, lido do próprio texto: ataque, dano (com extras), salvaguarda e dano por turno.
+// Item: {n:nome, b:bônus de ataque ou null, sv:{a:atributo,cd,m:metade se passar} ou null, c:quando, p:[{x:dados,t:tipo,k,c,sv}]}.
+// k: a = dano do acerto; e = extra com condição; u = no lugar do dano anterior ("ou"); s = se falhar na salvaguarda; o = fora do ataque.
+const R_SV=/salvaguarda(?: de ([A-ZÀ-Ý][a-zà-ÿ]+(?: ou [A-ZÀ-Ý][a-zà-ÿ]+)?))?(?:\s*\([^)]*\))?:?\s*CD\s*(\d+)/gi;
+const R_DN=/(\d+)\s*(?:\((\d+d\d+)\s*(?:([+\-−–])\s*(\d+))?\s*\)?)?\s*(?:de\s+)?dano\b(?:\s+(do tipo escolhido|de\s+[a-zà-ÿ]+|[A-Za-zÀ-ÿ]+))?/g;
+const R_CADA=/(?:no|ao) (?:início|começo|fim|final) d[eo]|a cada turno|cada um d[oa]s turnos|\ba cada \d|para cada \d/i;
+const R_COND=/^\s*(?:extra\s*)?(?:,\s*)?(se\s[^.;)]*?|enquanto\s[^.;)]*?|corpo-a-corpo|à distância|com\s[^.;)]*?|em forma[^.;)]*?)(?=,? mais \d|, e o alvo|, ou |[.;)]|$| ou \d)/i;
+const R_DUPLA=/\.\s+(?=[A-ZÀ-Ý][^.:]{2,70}\.\s+Ataque\s[^:.]{4,40}:\s*\+\d+ para atingir)/;
+const rolos=r=>{if(r._ro)return r._ro;const out=[];
+ const add=(n,t,b0)=>{t=String(t||'').replace(/perde(?:rá)?\s+(\d+ \(\d+d\d+(?: \+ \d+)?\)) pontos de vida/gi,'sofre $1 de dano');
+  if(/^(Movimento Incorpóreo|Suscetibilidade)/.test(n))return;
+  const dp=t.split(R_DUPLA);if(dp.length>1){add(n,dp[0]+'.',b0);dp.slice(1).forEach(x=>{const j=x.indexOf('. ');add(x.slice(0,j),x.slice(j+2),null)});return}
+  const ma=/Ataque[^:.]*:\s*\+(\d+)/.exec(t),b=b0!=null?b0:ma?+ma[1]:null,A={n,b,sv:null,c:'',p:[]},L=[];let sv=null,falha=false;
+  const guarda=(ok,novo,p)=>{let q=L.find(ok);if(!q)L.push(q=Object.assign({n,b:null,sv:null,c:'',p:[]},novo));q.p.push(p)};
+  t.replace(/([.!?])\s+/g,'$1\n').split('\n').forEach(s=>{const ac=/Acerto:/.test(s),SV=[],T=[];let m,ult=null;
+   R_SV.lastIndex=0;while((m=R_SV.exec(s)))SV.push({i:m.index,a:m[1]||'',cd:+m[2]});
+   if(/^Falha(?: ou Sucesso)?:|^(?:Se|Caso) (?:falh|fracass)|^(?:Num|Em um|Em uma) (?:falha|fracasso)/.test(s))falha=true;else if(/^(?:Sucesso|Acerto):|^(?:Se|Caso) (?:obti|a salvaguarda|pass)/.test(s))falha=false;
+   if(sv&&!falha&&/^(?:Sucesso:|(?:Se|Caso) (?:obti|a salvaguarda|pass)).*metade/i.test(s))sv.m=true;
+   R_DN.lastIndex=0;while((m=R_DN.exec(s)))T.push(m);
+   T.forEach((m,j)=>{const an=s.slice(0,m.index),de=s.slice(m.index+m[0].length),sA=SV.filter(x=>x.i<m.index).pop();
+    if(sA&&(!sv||sv.cd!==sA.cd||sv.a!==sA.a||sv.s!==s))sv={a:sA.a,cd:sA.cd,s,m:/metade d/i.test(s.slice(sA.i))};
+    const base=ac&&!sA;if(/inclus[oa]s? no ataque/.test(de)||!m[2]&&!base)return;
+    const p={x:m[2]?m[2]+(m[4]?(m[3]==='+'?'+':'-')+m[4]:''):m[1],t:(m[5]||'').replace(/^de(?:\s+|$)/,''),k:'o',c:'',sv:null},cond=(R_COND.exec(de)||[])[1]||'';
+    if(/^(extra|se|no|na|e|a|em|para|por|com|dessa|devido)$/i.test(p.t))p.t='';
+    if(R_CADA.test(s)&&!base){const q=/\b(?:a cada|para cada) (\d+[^,.]{0,14}?(?:minutos?|horas?|metros?|m|rodadas?|litros))\b/i.exec(s);p.c=q?'a cada '+q[1]:'por turno'}
+    else if(base){if(/(?:,\s*|\(|\s)ou\s*$/.test(an)&&T[j-1]){p.k='u';p.c=cond}else if(/mais\s*$/.test(an)&&/^se\s/i.test(cond)){p.k='e';p.c=cond}else p.k='a'}
+    else if(sA||falha&&sv){p.k='s';p.sv=sv}
+    else if(b!=null&&/sofre(?:rá)?\s+mais\s*$/.test(an)){p.k='e';p.c=(/^(Se\s.*?),\s*(?:o alvo|ela|ele|a criatura)\s+sofre(?:rá)?\s+mais\s*$/.exec(an)||[])[1]||''}
+    else if(/mais\s*$/.test(an)&&ult){p.k=ult.k;p.c=ult.c;p.sv=ult.sv}
+    ult=p;
+    if(p.k==='o')guarda(y=>!y.sv&&y.c===p.c&&y.s===s,{c:p.c,s},p);
+    else if(b!=null)A.p.push(p);
+    else if(p.k==='s')guarda(y=>y.sv===p.sv,{sv:p.sv},p);
+    else guarda(y=>!y.sv&&y.s===s,{s},p)});
+   const u=SV[SV.length-1];if(u&&(!sv||sv.s!==s))sv={a:u.a,cd:u.cd,s,m:/metade d/i.test(s.slice(u.i))}});
+  if(b!=null)out.push(A);out.push(...L)};
+ (r.ak||[]).forEach(a=>add(a.n,a.t,a.b));['bon','rea','len','hab'].forEach(k=>(r[k]||[]).forEach(([n,t])=>add(n,t,null)));
+ return r._ro=out};
+const iniB=r=>r.ini!=null?r.ini:md(r.atr[1]);
+const sigA=a=>String(a||'').split(' ou ').map(x=>N(x).slice(0,3).toUpperCase()).join(' ou ');
+const dnV=(p,cr)=>({t:p.t,v:/d/.test(p.x)?Math.max(0,rollExpr(p.x,cr?2:1)):+p.x});
+const dnS=L=>L.reduce((a,p)=>a+p.v,0),dnT=L=>`<b>${dnS(L)}</b>${L.length>1?` (${L.map(p=>E(p.v+(p.t?' '+p.t:''))).join(' + ')})`:L[0].t?' '+E(L[0].t):''}`;
+const rotulo=o=>{const q=(o.b!=null&&o.p.some(p=>p.k==='a')?o.p.filter(p=>p.k==='a'):o.p).map(p=>p.x).join(' + ');return (o.b!=null?sg(o.b):o.sv?`CD ${o.sv.cd}${o.sv.a?' '+sigA(o.sv.a):''}`:o.c||'dano')+(q?' · '+q:'')};
+const rollAtk=(r,i)=>{const o=rolos(r)[i];if(!o)return '';const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),sv=x=>`salvaguarda${x.a?' de '+sigA(x.a):''} CD ${x.cd}`;
+ if(o.b==null){const L=o.p.map(p=>dnV(p));return `<div class="bsr"><b>${E(o.n)}</b>${o.sv?`, ${sv(o.sv)}. Se falhar, dano ${dnT(L)}${o.sv.m?`. Se passar, <b>${Math.floor(dnS(L)/2)}</b>`:''}`:`${o.c?' ('+E(o.c)+')':''}: dano ${dnT(L)}`}</div>`}
+ const k=d20(),cr=k===20,A=[],U=[],X=[],S=[];
+ o.p.forEach(p=>{const v=dnV(p,cr&&p.k!=='s');if(p.k==='a')A.push(v);else if(p.k==='u')U.push({v,j:A.length-1,c:p.c});else if(p.k==='s')S.push(Object.assign(v,{sv:p.sv}));else X.push({v,c:p.c})});
+ const l=[...U.map(u=>`${E(cap(u.c)||'Ou')}: dano ${dnT(A.map((q,j)=>j===u.j?u.v:q))}`),...X.map(x=>`${E(cap(x.c)||'Extra')}: mais ${dnT([x.v])}`)];
+ if(S.length)l.push(`Se falhar na ${sv(S[0].sv)}: mais ${dnT(S)}${S[0].sv.m?`. Se passar, mais <b>${Math.floor(dnS(S)/2)}</b>`:''}`);
+ return `<div class="bsr${cr?' nat':''}${k===1?' um':''}"><b>${E(o.n)}</b>: ${k} ${o.b>=0?'+':'−'} ${Math.abs(o.b)} = <b>${k+o.b}</b>${cr?' <span class="bsc">crítico</span>':''}${A.length?` · dano ${dnT(A)}${cr&&o.p.some(p=>p.k==='a'&&/d/.test(p.x))?' (dados dobrados)':''}`:''}${l.map(x=>'<br>'+x).join('')}</div>`};
+const rollSv=(r,i)=>{const AB=['FOR','DES','CON','INT','SAB','CAR'];let b=md(r.atr[i]);const f=(r.f||[]).find(x=>/^(Testes? de Resist|Salvaguarda)/.test(x[0]));if(f){const m=new RegExp(AB[i].charAt(0)+AB[i].slice(1).toLowerCase()+'\\s*([+\\-–−]\\s*\\d+)').exec(f[1]);if(m)b=+m[1].replace(/[–−]/,'-').replace(/\s/g,'')}const k=d20();return `<div class="bsr${k===20?' nat':''}${k===1?' um':''}"><b>Salvaguarda de ${AB[i]}</b>: ${k} ${b>=0?'+':'−'} ${Math.abs(b)} = <b>${k+b}</b></div>`};
+const rollIni=r=>d20()+iniB(r);
 const line=(l,v)=>v?`<div class="bsl"><b>${E(l)}</b> ${E(v)}</div>`:'';
+// Uma habilidade; o texto pode ter quebras de linha (cada sopro, cada círculo de magia).
+const hb=(n,t)=>`<div class="bsl pl"><b>${E(n)}.</b> ${E(t)}</div>`;
 const ficha=(r,opt)=>{opt=opt||{};const A=r.ak||[],pf=opt.pfx||'ba';
  let h=`<div class="bsh"><div><div class="bstp">${E(r.tp)}</div><div class="mut">${edI(r.id)==='14'?'D&D 2014 · SRD 5.1':'D&D 2024 · SRD 5.2'}</div></div><div class="bsnd">ND ${E(r.nd)}</div></div>`;
- h+=`<div class="bsg"><div><span>CA</span><b>${r.ca}</b></div><div><span>PV</span><b>${r.pv}</b></div><div><span>Inic.</span><b>${sg(md(r.atr[1]))}</b></div><div><span>XP</span><b>${r.xp}</b></div></div>`;
+ h+=`<div class="bsg"><div><span>CA</span><b>${r.ca}</b></div><div><span>PV</span><b>${r.pv}</b></div><div><span>Inic.</span><b>${sg(iniB(r))}</b></div><div><span>XP</span><b>${r.xp}</b></div></div>`;
  h+=line('PV',r.pv+' ('+r.pvd+')')+line('Deslocamento',r.dl);
  h+=`<div class="obssv">${['FOR','DES','CON','INT','SAB','CAR'].map((l,i)=>`<button type="button" class="bsab" data-gmp="${pf}s:${i}"><b>${l} ${r.atr[i]}</b><span>${sg(md(r.atr[i]))}</span></button>`).join('')}</div>`;
  (r.f||[]).forEach(([a,b])=>{h+=line(a,b)});
- (r.hab||[]).forEach(([n,t])=>{h+=`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`});
- const at=A.map((a,i)=>[a,i]).filter(([a])=>a.b!=null);
- if(at.length)h+=`<div class="bsat">${at.map(([a,i])=>`<button type="button" class="bsab" data-gmp="${pf}:${i}"><b>${E(a.n)}</b><span>${sg(a.b)} · ${E(a.dm||'—')}</span></button>`).join('')}</div>`;
+ (r.hab||[]).forEach(([n,t])=>{h+=hb(n,t)});
+ const at=rolos(r);
+ if(at.length)h+=`<div class="bsat">${at.map((o,i)=>`<button type="button" class="bsab" data-gmp="${pf}:${i}"><b>${E(o.n)}</b><span>${E(rotulo(o))}</span></button>`).join('')}</div>`;
  h+=`<div id="${opt.out||'bsout'}" class="bsout" aria-live="polite"></div>`;
- if(A.length)h+=`<div class="mgh">Ações</div>`+A.map(a=>`<div class="bsl"><b>${E(a.n)}.</b> ${E(a.t)}</div>`).join('');
- if(r.bon&&r.bon.length)h+=`<div class="mgh">Ações bônus</div>`+r.bon.map(([n,t])=>`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`).join('');
- if(r.rea&&r.rea.length)h+=`<div class="mgh">Reações</div>`+r.rea.map(([n,t])=>`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`).join('');
- if(r.len&&r.len.length)h+=`<div class="mgh">Ações lendárias</div>${r.leni?`<div class="bsl">${E(r.leni)}</div>`:''}`+r.len.map(([n,t])=>`<div class="bsl"><b>${E(n)}.</b> ${E(t)}</div>`).join('');
+ if(A.length)h+=`<div class="mgh">Ações</div>`+A.map(a=>hb(a.n,a.t)).join('');
+ if(r.bon&&r.bon.length)h+=`<div class="mgh">Ações bônus</div>`+r.bon.map(x=>hb(...x)).join('');
+ if(r.rea&&r.rea.length)h+=`<div class="mgh">Reações</div>`+r.rea.map(x=>hb(...x)).join('');
+ if(r.len&&r.len.length)h+=`<div class="mgh">Ações lendárias</div>${r.leni?`<div class="bsl">${E(r.leni)}</div>`:''}`+r.len.map(x=>hb(...x)).join('');
  return h};
 const filt=()=>{const L0=data(CE)||[];const q=N(ST.q).trim(),qs=q?q.split(/\s+/):[];let L=L0;
  if(qs.length)L=L.filter(r=>qs.every(w=>r._k.includes(w)));
@@ -16858,15 +16908,15 @@ const filt=()=>{const L0=data(CE)||[];const q=N(ST.q).trim(),qs=q?q.split(/\s+/)
 const listH=()=>{const L=filt(),M=60+ST.more;if(!L.length)return `<div class="empty"><p>Nenhum monstro encontrado. Tente outro nome ou tire os filtros.</p></div>`;
  return `<div class="mut bscnt">${L.length} monstro${L.length>1?'s':''}</div>`+L.slice(0,M).map(r=>`<div class="gmr bsrow" data-gm="bsv" data-k="${E(r.id)}" role="button" tabindex="0"><span class="bsnd2">${E(r.nd)}</span><div class="gmr-m"><div class="ct">${E(r.n)}</div><div class="mut">${E(tipo(r))} · CA ${r.ca} · PV ${r.pv}</div></div></div>`).join('')+(L.length>M?`<div class="row" style="margin:10px 2px"><button type="button" class="btn" data-gm="bsmore">Mostrar mais (${L.length-M})</button></div>`:'')};
 const tabH=c=>{const e=edC(c);if(CE!==e){CE=e;ST.tp='';ST.more=0}if(!need(e))return `<div class="yload"><div class="yspin" aria-hidden="true"></div><p>Abrindo o bestiário…</p></div>`;
- return `<div class="bsbar"><input id="bsq" class="gmi" type="search" placeholder="Buscar por nome ou tipo" value="${E(ST.q)}" autocomplete="off" enterkeyhint="search">${c&&c._pub?`<div class="gmchs bsf"><button type="button" class="gmch${e==='24'?' on':''}" data-gm="bsed" data-k="2024">D&D 2024</button><button type="button" class="gmch${e==='14'?' on':''}" data-gm="bsed" data-k="2014">D&D 2014</button></div>`:''}<div class="gmchs bsf">${ND_F.map(([k,l])=>`<button type="button" class="gmch${ST.nd===k?' on':''}" data-gm="bsnd" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${!ST.tp?' on':''}" data-gm="bstp" data-k="">Todos</button>${TIPS().map(t=>`<button type="button" class="gmch${ST.tp===t?' on':''}" data-gm="bstp" data-k="${t}">${t}</button>`).join('')}</div><div class="mut bsbk">ND é o nível de desafio. Toque num monstro para ver a ficha, rolar ataques e ${e==='14'?'resistências':'salvaguardas'} e colocá-lo no combate. ${e==='14'?'Monstros das regras de 2014 (SRD 5.1).':'Monstros das regras de 2024 (SRD 5.2).'}</div></div><div id="bsl">${listH()}</div>`};
+ return `<div class="bsbar"><input id="bsq" class="gmi" type="search" placeholder="Buscar por nome ou tipo" value="${E(ST.q)}" autocomplete="off" enterkeyhint="search">${c&&c._pub?`<div class="gmchs bsf"><button type="button" class="gmch${e==='24'?' on':''}" data-gm="bsed" data-k="2024">D&D 2024</button><button type="button" class="gmch${e==='14'?' on':''}" data-gm="bsed" data-k="2014">D&D 2014</button></div>`:''}<div class="gmchs bsf">${ND_F.map(([k,l])=>`<button type="button" class="gmch${ST.nd===k?' on':''}" data-gm="bsnd" data-k="${k}">${l}</button>`).join('')}</div><div class="gmchs bsf"><button type="button" class="gmch${!ST.tp?' on':''}" data-gm="bstp" data-k="">Todos</button>${TIPS().map(t=>`<button type="button" class="gmch${ST.tp===t?' on':''}" data-gm="bstp" data-k="${t}">${t}</button>`).join('')}</div><div class="mut bsbk">ND é o nível de desafio. Toque num monstro para ver a ficha, rolar ataques e salvaguardas e colocá-lo no combate. ${e==='14'?'Monstros das regras de 2014 (SRD 5.1).':'Monstros das regras de 2024 (SRD 5.2).'}</div></div><div id="bsl">${listH()}</div>`};
 const addCb=(c,r,q,ri)=>{const G=window.GMX;const P=window.cbPrepFor&&cbPrepFor(c),b=P||G.cbFix(c.cb);const base=r.n,ex=b.ord.filter(x=>!x.pid&&String(x.n).replace(/\s+\d+$/,'')===base).length;const pv=r.pv||0;
- for(let i=0;i<q;i++)b.ord.push({id:G.uid(),ini:ri?rollIni(r):null,nt:'',hid:false,cd:[],n:q>1||ex?base+' '+(ex+i+1):base,pv,max:pv,bs:r.id,de:r.ca,ib:P?md(r.atr[1]):undefined});
+ for(let i=0;i<q;i++)b.ord.push({id:G.uid(),ini:ri?rollIni(r):null,nt:'',hid:false,cd:[],n:q>1||ex?base+' '+(ex+i+1):base,pv,max:pv,bs:r.id,de:r.ca,ib:P?iniB(r):undefined});
  c.ha=0;G.gmSave();G.gmPubSoon(c)};
 const act=(r,a,outId)=>{const o=document.getElementById(outId);if(!o)return;let h='';
  if(/s:\d+$/.test(a))h=rollSv(r,+a.split(':')[1]);else h=rollAtk(r,+a.split(':')[1]);
- o.insertAdjacentHTML('afterbegin',h);const d=o.closest('details');if(d)d.open=true};
+ o.insertAdjacentHTML('afterbegin',h);const d=o.closest('details');if(d)d.open=true;if(o.firstElementChild)o.firstElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})};
 const view=(c,id)=>{data(edI(id));const r=BIX&&BIX[id];if(!r)return;const G=window.GMX;let q=1,ri=true;
- const body=()=>ficha(r)+`<div class="bsadd"><div class="mgh">Adicionar ao combate</div><div class="g2"><div><label for="bsqn">Quantidade</label><input id="bsqn" class="gmi" type="number" inputmode="numeric" min="1" max="20" value="${q}"></div><label class="dva bsri"><input type="checkbox" id="bsri" ${ri?'checked':''}> Rolar iniciativa (${sg(md(r.atr[1]))})</label></div><div class="bkbt"><button type="button" class="go" data-gmp="add">Adicionar ao combate</button></div></div>`;
+ const body=()=>ficha(r)+`<div class="bsadd"><div class="mgh">Adicionar ao combate</div><div class="g2"><div><label for="bsqn">Quantidade</label><input id="bsqn" class="gmi" type="number" inputmode="numeric" min="1" max="20" value="${q}"></div><label class="dva bsri"><input type="checkbox" id="bsri" ${ri?'checked':''}> Rolar iniciativa (${sg(iniB(r))})</label></div><div class="bkbt"><button type="button" class="go" data-gmp="add">Adicionar ao combate</button></div></div>`;
  G.popOpen('bsw',r.n,body(),(a)=>{
   if(a.startsWith('ba')){act(r,a,'bsout');return}
   if(a==='add'){q=Math.max(1,Math.min(20,Math.floor(+document.getElementById('bsqn').value||1)));ri=document.getElementById('bsri').checked;addCb(c,r,q,ri);G.popClose('bsw');if(window.cbPrepFor&&cbPrepFor(c)){toast(q>1?q+' no combate preparado':'No combate preparado');G.goTab('cb');return}toast(q>1?q+' monstros no combate':'Adicionado ao combate');if(G.tab()==='cb')G.campRender()}},

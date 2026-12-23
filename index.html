@@ -2235,7 +2235,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'d57f679bab',dnd:'17f2e5af7c',fm:'781df9a2fe',fu:'28d2af0350',ij:'4832b74dbb',op:'578e3350ec',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'059ac71b9f',dnd:'17f2e5af7c',fm:'781df9a2fe',fu:'28d2af0350',ij:'4832b74dbb',op:'578e3350ec',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'5e72cc06e9',vm:'72ac5b5dfd'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -8306,7 +8306,7 @@ document.addEventListener('click',async e=>{if(typeof SYS==='undefined'||SYS!=='
  if(a==='save'){const u=me();if(!u)return;const n=normNick(PS.nk);if(!NICK.test(n)){PS.chk='bad';render();toast('Escolha um nickname válido');return}
   PS.busy=true;render();
   try{const ap=await api();const old=PS.saved&&PS.saved.nk||'';if(n!==old){const o=await ap.nickGet(n);if(o&&o.uid!==u.uid){PS.busy=false;PS.chk='taken';render();toast('Esse nickname já é de outra pessoa');return}}
-   const v2={nk:n,bio:String(PS.p.bio||'').slice(0,200),pp:PS.p.pp||'',fav:(PS.p.fav||[]).slice(0,5),cor:PS.p.cor||CORES[0][0],ft:!!PS.p.ft,foto:PS.p.ft&&u.photo?u.photo:'',c:PS.p.c||u.cr||Date.now(),u:Date.now()};
+   const v2={nk:n,bio:String(PS.p.bio||'').slice(0,200),pp:PS.p.pp||'',fav:(PS.p.fav||[]).filter((k,i,a)=>SISN[k]&&a.indexOf(k)===i),cor:PS.p.cor||CORES[0][0],ft:!!PS.p.ft,foto:PS.p.ft&&u.photo?u.photo:'',c:PS.p.c||u.cr||Date.now(),u:Date.now()};
    await ap.perfilSave(u.uid,v2,old);PS.p=v2;PS.saved=JSON.parse(JSON.stringify(v2));PS.chk='';FCP.set(u.uid,v2);if(window.comDirty)comDirty();toast(n!==old?'Perfil salvo. Agora você é @'+n:'Perfil salvo')}
   catch(err){const c=String(err&&(err.code||err.message)||'');toast(/permission/i.test(c)?'Esse nickname não está disponível':'Não deu para salvar agora. Tente de novo.')}
   PS.busy=false;render();return}});
@@ -8353,17 +8353,21 @@ const sysOf=c=>c&&c.sis||'t20';
 const csL=()=>{try{const o=JSON.parse(localStorage.getItem('fc_cs')||'{}');return Array.isArray(o.l)?o.l:[]}catch(e){return []}};
 const csG=id=>csL().find(s=>s.id===id)||null;
 const csPk=S=>{const o=JSON.parse(JSON.stringify(S));delete o.u;delete o.src;delete o.cu;delete o.au;return o};
-const CS={v:'list',tab:'top',fs:'',fk:'',q:'',data:{},st:{},err:{},det:null,pub:null,busy:false};
+const CS={v:'list',tab:'top',fs:'',fk:'',q:'',data:{},st:{},err:{},mais:{},det:null,pub:null,busy:false};
+const PG=150;// quantas publicações vêm de cada vez
 const app=()=>document.getElementById('app');
 const C=()=>window.FCCOMM||null;
 const me=()=>{try{return C()&&C().user()}catch(e){return null}};
 const dt=t=>{try{return new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return ''}};
-const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return /permission/.test(c)?'O servidor ainda não liberou a Comunidade. Se você é o dono do app, cole as regras novas no Firebase.':/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu para carregar agora. Tente de novo.'};
+// o servidor recusou: só quem administra o site vê a dica das regras
+window.fcRecusa=t=>{let a=false;try{a=!!(window.FCCOMM&&FCCOMM.adm&&FCCOMM.adm())}catch(e){}return t+(a?' Se você é o dono do app, cole as regras novas no Firebase.':' Recarregue a página e tente de novo.')};
+const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return /permission/.test(c)?fcRecusa('O servidor não liberou a Comunidade.'):/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu para carregar agora. Tente de novo.'};
 // ---------- dados ----------
 async function api(){const c=C();if(!c||!c.on())throw new Error('local');return c.api()}
-async function load(tab,force){if(!force&&CS.data[tab])return;CS.st[tab]='load';CS.err[tab]='';paint();
- try{const a=await api();let L;if(tab==='mine'){const u=me();if(!u){CS.data[tab]=[];CS.st[tab]='ok';paint();return}L=await a.commMine(u.uid)}else L=await a.commList(tab==='top'?'dl':'c',150);
-  if(tab==='mine')L.sort((x,y)=>(y.u||0)-(x.u||0));CS.data[tab]=L;CS.st[tab]='ok';if(window.FCP)FCP.load(L.map(x=>x.uid)).then(ch=>{if(ch)paint()})}catch(e){CS.st[tab]='err';CS.err[tab]=String(e&&e.message)==='local'?'local':errTx(e)}paint()}
+async function load(tab,force,mais){if(!force&&!mais&&CS.data[tab])return;const ja=CS.data[tab]||[];if(mais){if(CS.maisL)return;CS.maisL=1}else{CS.st[tab]='load';CS.err[tab]=''}paint();
+ try{const a=await api();let L;if(tab==='mine'){const u=me();if(!u){CS.data[tab]=[];CS.st[tab]='ok';paint();return}L=await a.commMine(u.uid)}else{L=await a.commList(tab==='top'?'dl':'c',PG,!!mais);
+   if(mais){CS.maisL=0;if(CS.data[tab]!==ja)return;CS.mais[tab]=L.length>=PG;const tem=new Set(ja.map(x=>x.id));L=ja.concat(L.filter(x=>!tem.has(x.id)))}else CS.mais[tab]=L.length>=PG}
+  if(tab==='mine')L.sort((x,y)=>(y.u||0)-(x.u||0));CS.data[tab]=L;CS.st[tab]='ok';if(window.FCP)FCP.load(L.map(x=>x.uid)).then(ch=>{if(ch)paint()})}catch(e){if(mais){CS.maisL=0;toast(errTx(e));paint();return}CS.st[tab]='err';CS.err[tab]=String(e&&e.message)==='local'?'local':errTx(e)}paint()}
 const filt=L=>L.filter(x=>(!CS.rv||x.rv)&&sysOn().includes(x.sis)&&(!CS.fs||x.sis===CS.fs)&&(!CS.fk||x.k===CS.fk)&&(!CS.q||N(x.n+' '+x.d+' '+au(x)).includes(N(CS.q))));
 // ---------- telas ----------
 window.comHome=()=>{CS.v='list';CS.det=null;CS.pub=null;render();load(CS.tab)};
@@ -8406,9 +8410,9 @@ function itemsH(){const t=CS.tab,st=CS.st[t];if(t==='liv')return livH();
  if(st==='err')return CS.err[t]==='local'?'<p class="mut hbem">A Comunidade funciona no site do app, com internet. Abra o Falha Crítica pelo endereço de sempre.</p>':`<p class="mut hbem">${E(CS.err[t])}</p><div class="row"><button type="button" class="btn" data-cmu="retry">Tentar de novo</button></div>`;
  const P=pinsH();if(st!=='ok')return P+'<p class="mut hbem">Carregando…</p>';
  if(t==='mine'&&!me())return `<p class="mut hbem">Entre com Google para ver e publicar as suas criações.</p><div class="row"><button type="button" class="btn r" data-cmu="login">Entrar com Google</button></div>`;
- const L=filt(CS.data[t]||[]);
- if(!L.length)return P+`<p class="mut hbem">${(CS.data[t]||[]).length?'Nada com esses filtros.':t==='mine'?'Você ainda não publicou nada.':'Ainda não tem nada aqui. Que tal ser o primeiro a compartilhar?'}</p>`;
- return P+L.map(rowH).join('')}
+ const L=filt(CS.data[t]||[]),mais=t!=='mine'&&CS.mais[t]?`<div class="row" style="margin-top:12px"><button type="button" class="btn" data-cmu="mais"${CS.maisL?' disabled':''}>${CS.maisL?'Carregando…':CS.q||CS.fs||CS.fk||CS.rv?'Procurar em mais publicações':'Ver mais publicações'}</button></div>`:'';
+ if(!L.length)return P+`<p class="mut hbem">${(CS.data[t]||[]).length?mais?'Nada com esses filtros nas '+CS.data[t].length+' primeiras publicações.':'Nada com esses filtros.':t==='mine'?'Você ainda não publicou nada.':'Ainda não tem nada aqui. Que tal ser o primeiro a compartilhar?'}</p>`+mais;
+ return P+L.map(rowH).join('')+mais}
 function listH(){const on=sysOn();
  return `<div class="hbw"><div class="hbintro"><b>Feito pela comunidade</b><p>Baixe fichas e homebrews de outros jogadores e compartilhe os seus. Tudo o que você baixa vai para os seus Homebrews.</p><button type="button" class="btn r hbnew" data-cmu="pub">+ Compartilhar</button></div>
  <div class="cmtabs" role="tablist">${[['top','Mais baixados'],['new','Recentes'],['mine','Minhas'],['liv','Livros']].map(([k,l])=>`<button type="button" role="tab" data-cmu="tab" data-v="${k}" aria-selected="${CS.tab===k}">${l}</button>`).join('')}</div>
@@ -8502,6 +8506,7 @@ document.addEventListener('click',async e=>{if(typeof SYS==='undefined'||SYS!=='
  if(a==='fs'||a==='fk'){CS[a]=CS[a]===d.v?'':d.v;const y=window.scrollY;render();window.scrollTo(0,y);return}
  if(a==='rv'){CS.rv=!CS.rv;const y=window.scrollY;render();window.scrollTo(0,y);return}
  if(a==='retry'){load(CS.tab,true);return}
+ if(a==='mais'){load(CS.tab,false,true);return}
  if(a==='login'){if(C())C().signIn();return}
  if(a==='mknick'){if(typeof openSys==='function')openSys('perfil');return}
  if(a==='prof'){const uid=d.uid;CS.prof={uid,st:'load',posts:[]};trans(()=>{CS.v='prof';render();window.scrollTo(0,0)},1);
@@ -8589,7 +8594,7 @@ const nameT=(uid,fb)=>apGet(uid)||nickOf(uid,fb);
 const tagsOf=uid=>{const T=[];if(!uid)return T;try{const d=DEMO();if(d?d.own&&d.own(uid):(window.fcApoio&&fcApoio.own&&fcApoio.own(uid)))T.push(['own','★ Criador','Criador do Falha Crítica'])}catch(e){}try{const d=DEMO();if(d&&d.apo?d.apo(uid):(window.fcApoio&&fcApoio.is(uid)))T.push(['apo','♥ Apoiador','Apoia o Falha Crítica com doações'])}catch(e){}return T};
 const tagH=uid=>tagsOf(uid).map(([k,l,t])=>`<span class="fchtag fchtag-${k}" title="${E(t)}">${E(l)}</span>`).join('');
 const tagSig=()=>{try{const d=DEMO();return d?'d':window.fcApoio?fcApoio.list().join(',')+'|'+(fcApoio.ownId?fcApoio.ownId():''):''}catch(e){return ''}};
-const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return c==='local'?'O chat funciona no site do app, com internet.':/permission/i.test(c)?'O servidor ainda não liberou o chat. Se você é o dono do app, cole as regras novas no Firebase.':/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu para carregar agora. Tente de novo.'};
+const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return c==='local'?'O chat funciona no site do app, com internet.':/permission/i.test(c)?fcRecusa('O servidor não liberou o chat.'):/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu para carregar agora. Tente de novo.'};
 
 // ---------- censura de palavrões (chat público) ----------
 // Compara cada palavra inteira já sem acento, em minúsculas, com números trocados por letras (p0rr4 → porra) e aceitando letras
@@ -9122,7 +9127,7 @@ const me=()=>{try{return C()&&C().user()}catch(e){return null}};
 const onMesa=()=>typeof SYS!=='undefined'&&SYS==='mesa';
 async function api(){const c=C();if(!c||!c.on())throw new Error('local');return c.api()}
 const isAdm=()=>{try{return !!(C()&&C().adm&&C().adm())}catch(e){return false}};
-const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return c==='local'?'As mesas funcionam no site do app, com internet.':/permission/i.test(c)?'O servidor recusou. Se você é o dono do app, cole as regras novas no Firebase.':/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu certo agora. Tente de novo.'};
+const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return c==='local'?'As mesas funcionam no site do app, com internet.':c==='sumiu'?'Esta mesa não existe mais.':c==='mestre'?'Outra pessoa entrou como mestre agora há pouco.':c==='cheia'?'A última vaga foi ocupada agora há pouco.':c==='reabriu'?'Alguém saiu e a mesa reabriu. Quando ela completar de novo, confirme outra vez.':/permission/i.test(c)?fcRecusa('O servidor não aceitou.'):/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Verifique a internet e tente de novo.':'Não deu certo agora. Tente de novo.'};
 const nick=uid=>window.FCP?FCP.name(uid,'Jogador'):'Jogador';
 const myNick=()=>{const u=me();if(!u)return '';const p=window.FCP&&FCP.get(u.uid);return p&&p.nk||''};
 const av=(uid,sz)=>window.FCP?FCP.av(uid,FCP.get(uid),sz):'';
@@ -9139,17 +9144,22 @@ const diasT=d=>{const L=(d||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7));return 
 const quando=m=>`${diasT(m.dias)} · ${hh(m.hi)}–${hh(m.hf)}`;
 const falta=m=>{const r=Math.max(0,prazo(m)-Date.now()),h=Math.floor(r/36e5),mi=Math.floor(r%36e5/6e4);return h?`${h}h ${String(mi).padStart(2,'0')}min`:`${mi}min`};
 const pend=(m,uid)=>m.st==='cf'&&isIn(m,uid)&&!(m.cf||[]).includes(uid);
+// anúncio aberto e sem nenhuma mudança há 30 dias sai da lista de mesas abertas; quem criou pode renovar
+const VENCE=30*H24,venc=m=>m.st==='ab'&&Date.now()-(m.u||m.c||Date.now())>VENCE,aberta=m=>m.st==='ab'&&!venc(m);
 // ---------- dados ----------
-async function load(tab,force){if(!force&&MS.data[tab])return;MS.st[tab]='load';paint();
+const PG=150;// quantas mesas vêm de cada vez
+async function load(tab,force,mais){if(!force&&!mais&&MS.data[tab])return;const ja=MS.data[tab]||[];if(mais){if(MS.maisL)return;MS.maisL=1}else MS.st[tab]='load';paint();
  try{const a=await api(),u=me();let L;
-  if(tab==='all')L=await a.mesaList(150);
+  // as mesas já fechadas vêm na mesma lista: continua lendo até juntar algumas abertas (no máximo 4 páginas de cada vez)
+  if(tab==='all'){L=mais?ja.slice():[];const tem=new Set(L.map(m=>m.id)),n0=L.filter(aberta).length;let k=0,m2=false;do{const P=await a.mesaList(PG,mais||k>0);m2=P.length>=PG;P.forEach(m=>{if(!tem.has(m.id)){tem.add(m.id);L.push(m)}})}while(m2&&++k<4&&L.filter(aberta).length-n0<12);
+   if(mais){MS.maisL=0;if(MS.data[tab]!==ja)return}MS.mais=m2}
   else if(tab==='mine'){if(!u){MS.data[tab]=[];MS.st[tab]='ok';paint();return}L=await a.mesaMine(u.uid)}
-  else if(tab==='den'){const D=await a.mesaDenAll();const ids=[...new Set(D.map(d=>d.item))];const all=MS.data.all||await a.mesaList(150);
-   L=ids.map(id=>{const m=all.find(x=>x.id===id);return m?Object.assign({},m,{den:D.filter(d=>d.item===id)}):{id,gone:1,den:D.filter(d=>d.item===id)}})}
+  else if(tab==='den'){const D=await a.mesaDenAll();const ids=[...new Set(D.map(d=>d.item))],G=await Promise.all(ids.map(id=>a.mesaGet(id)));
+   L=ids.map((id,i)=>{const m=G[i];return m?Object.assign({},m,{den:D.filter(d=>d.item===id)}):{id,gone:1,den:D.filter(d=>d.item===id)}})}
   MS.data[tab]=L;MS.st[tab]='ok';
   if(window.FCP)FCP.load([].concat(...L.map(m=>m.m||[]))).then(ch=>{if(ch)paint()});
   L.filter(late).slice(0,5).forEach(m=>expire(m).catch(()=>{}))}
- catch(e){MS.st[tab]='err';MS.err[tab]=String(e&&e.message)==='local'?'local':errTx(e)}paint()}
+ catch(e){if(mais){MS.maisL=0;toast(errTx(e))}else{MS.st[tab]='err';MS.err[tab]=String(e&&e.message)==='local'?'local':errTx(e)}}paint()}
 // atualiza a mesa nas listas depois de mexer nela
 function keep(m){['all','mine'].forEach(t=>{const L=MS.data[t];if(!L)return;const i=L.findIndex(x=>x.id===m.id);if(i>=0)L[i]=m});if(MS.cur&&MS.cur.id===m.id)MS.cur=m}
 function drop(id){['all','mine'].forEach(t=>{if(MS.data[t])MS.data[t]=MS.data[t].filter(x=>x.id!==id)});if(MS.cur&&MS.cur.id===id)MS.cur=null}
@@ -9158,17 +9168,25 @@ async function upd(m,v){const a=await api();await a.mesaUpd(m.id,Object.assign(v
 async function expire(m){const C2=new Set(m.cf||[]);const j=(m.j||[]).filter(x=>C2.has(x)),ms=C2.has(m.ms)?m.ms:'',mm=membros(ms,j);
  const a=await api();if(!mm.length){await a.mesaDel(m.id);drop(m.id);return null}
  const v={j,ms,m:mm,st:'ab',ft:null};if(!C2.has(m.dn))v.dn=mm[0];if(m.ms&&!C2.has(m.ms)){v.n='';v.d=''}const n=await upd(m,v);await grpSai(m.id,mm);return n}
-async function join(m,asGm,nd){const u=me();if(!u)return;
+// duas pessoas mexendo na mesma mesa ao mesmo tempo: o servidor recusa a segunda. A mesa é lida de novo e a mudança é refeita em cima dela
+const recusa=e=>/permission/i.test(String(e&&(e.code||e.message)||''));
+const igual=(a,b)=>['st','ms','dn','vg'].every(k=>a[k]===b[k])&&['j','m','cf'].every(k=>JSON.stringify(a[k]||[])===JSON.stringify(b[k]||[]));
+async function denovo(m,f){for(let i=0;;i++){try{return await f(m)}catch(e){if(i>3||!recusa(e))throw e;
+  const a=await api(),n=a.mesaGet?await a.mesaGet(m.id):null;if(!n)throw new Error('sumiu');if(igual(m,n))throw e;keep(n);m=n;await new Promise(r=>setTimeout(r,60+Math.random()*200*(i+1)))}}}
+const join=(m,asGm,nd)=>denovo(m,m=>join1(m,asGm,nd));
+async function join1(m,asGm,nd){const u=me();if(!u||isIn(m,u.uid))return m;if(asGm&&m.ms)throw new Error('mestre');if(m.st!=='ab'||(!asGm&&(m.j||[]).length>=m.vg))throw new Error('cheia');
  const j=asGm?(m.j||[]):(m.j||[]).concat(u.uid),ms=asGm?u.uid:m.ms,mm=membros(ms,j),cheia=!!ms&&j.length>=m.vg;
  const v=asGm?{ms,m:mm,st:cheia?'cf':'ab',ft:cheia?'$ts':null,n:nd?nd.n:m.n,d:nd?nd.d:m.d}:{j,m:mm,st:cheia?'cf':'ab',ft:cheia?'$ts':null};
  const n=await upd(m,v);if(window.fcChatKey)fcChatKey();return n}
-async function leave(m){const u=me();const j=(m.j||[]).filter(x=>x!==u.uid),ms=m.ms===u.uid?'':m.ms,mm=membros(ms,j);const a=await api();
+const leave=m=>denovo(m,leave1);
+async function leave1(m){const u=me();if(!isIn(m,u.uid))return m;const j=(m.j||[]).filter(x=>x!==u.uid),ms=m.ms===u.uid?'':m.ms,mm=membros(ms,j);const a=await api();
  if(!mm.length){await a.mesaDel(m.id);drop(m.id);return null}
  const v={j,ms,m:mm,cf:(m.cf||[]).filter(x=>x!==u.uid),st:'ab',ft:null};if(m.dn===u.uid)v.dn=mm[0];if(m.ms===u.uid){v.n='';v.d=''}const n=await upd(m,v);await grpSai(m.id,mm);return n}
 // quem saiu da mesa sai também do grupo dela no chat (mm: quem ficou)
 async function grpSai(id,mm){try{const a=await api();if(!a.grpTira)return;const g=await a.grpGet(id);if(!g||!Array.isArray(g.u))return;const u=g.u.filter(x=>mm.includes(x));if(u.length&&u.length<g.u.length)await a.grpTira(id,u)}catch(e){}}
-async function confirm(m){const u=me();const cf=(m.cf||[]).concat(u.uid);const all=new Set(m.m||[]);const ok=cf.length===all.size&&cf.every(x=>all.has(x));
- const n=await upd(m,{cf,st:ok?'ok':'cf'});if(window.fcChatKey)await fcChatKey();if(ok)await grp(n);return n}
+async function confirm(m){const u=me();
+ const n=await denovo(m,m=>{if((m.cf||[]).includes(u.uid))return m;if(m.st!=='cf'||!isIn(m,u.uid))throw new Error('reabriu');const cf=(m.cf||[]).concat(u.uid),all=new Set(m.m||[]);return upd(m,{cf,st:cf.length===all.size&&cf.every(x=>all.has(x))?'ok':'cf'})});
+ if(window.fcChatKey)await fcChatKey();if(n.st==='ok')await grp(n);return n}
 // grupo no chat: nasce (ou é atualizado) quando a mesa está com todos confirmados
 async function grp(m){const u=me();if(!m||m.st!=='ok'||!isIn(m,u&&u.uid))return;const a=await api();if(!a.grpGet)return;
  const g=await a.grpGet(m.id),nm=title(m).slice(0,80),same=g&&!g.nope&&Array.isArray(g.u)&&g.u.length===m.m.length&&m.m.every(x=>g.u.includes(x));
@@ -9200,6 +9218,7 @@ const dots=m=>{const n=(m.j||[]).length;let h=`<i class="gm${m.ms?' on':''}"></i
 const vagasT=m=>{const r=livresT(m);return r>0?`${r} ${r>1?'vagas abertas':'vaga aberta'}`:'Vagas completas'};
 function pill(m){const u=me();if(m.st==='ok')return `<span class="mspill ok">${IC.ok}Mesa confirmada</span>`;
  if(m.st==='cf')return `<span class="mspill cf">${IC.clk}${pend(m,u&&u.uid)?'Confirme em '+falta(m):'Confirmando · '+falta(m)}</span>`;
+ if(venc(m))return '<span class="mspill pm">Anúncio vencido</span>';
  return m.ms?`<span class="mspill ab">Vagas abertas</span>`:`<span class="mspill pm">Procurando mestre</span>`}
 const hdH=(m,big)=>{const s=SN[m.sis]||SN.out;return `<div class="mshd${big?' big':''}${s[2]?'':' noimg'}"${s[2]?` style="background-image:url('${E(s[2])}')"`:''}><span class="mssig">${IC.d20}${E(s[1])}</span><span class="ms18" title="Mesas só para maiores de 18 anos">+18</span></div>`};
 const gmRow=m=>m.ms?`<div class="msgm">${av(m.ms,34)}<span><b>${E(nick(m.ms))}</b><small>Mestre</small></span></div>`:`<div class="msgm none"><span class="msq" aria-hidden="true">?</span><span><b>Sem mestre ainda</b><small>Um mestre pode entrar e dar nome à campanha</small></span></div>`;
@@ -9217,11 +9236,12 @@ function itemsH(){const t=MS.tab,st=MS.st[t];
  if(t==='den'){const L=MS.data.den||[];if(!L.length)return '<p class="mut hbem">Nenhuma denúncia de mesa.</p>';
   return L.map(m=>`<div class="card msden"><div><b>${m.gone?'Mesa já removida':E(title(m))}</b>${m.den.map(d=>`<p class="mut">${E(nick(d.uid))}: ${E(d.w||'sem motivo')}</p>`).join('')}</div><div class="row">${m.gone?'':`<button type="button" class="btn" data-msu="open" data-id="${E(m.id)}">Ver</button><button type="button" class="btn hbdel" data-msu="admdel" data-id="${E(m.id)}">Remover mesa</button>`}<button type="button" class="btn" data-msu="denok" data-id="${E(m.id)}">Descartar denúncias</button></div></div>`).join('')}
  const u=me();let L=MS.data[t]||[];
- if(t==='all')L=L.filter(m=>m.st==='ab');
+ if(t==='all')L=L.filter(aberta);
  else L=L.slice().sort((a,b)=>(b.u||0)-(a.u||0));
  L=filt(L);
- if(!L.length)return `<p class="mut hbem">${t==='mine'?(u?'Você ainda não está em nenhuma mesa. Entre numa das abertas ou crie um anúncio.':'Entre com Google para ver as suas mesas.'):'Nenhuma mesa aberta com esses filtros. Que tal criar a primeira?'}</p>`;
- return `<div class="msgrid">${L.map(cardH).join('')}</div>`}
+ const mais=t==='all'&&MS.mais?`<div class="row" style="margin-top:12px"><button type="button" class="btn" data-msu="mais"${MS.maisL?' disabled':''}>${MS.maisL?'Carregando…':'Ver mesas mais antigas'}</button></div>`:'';
+ if(!L.length)return `<p class="mut hbem">${t==='mine'?(u?'Você ainda não está em nenhuma mesa. Entre numa das abertas ou crie um anúncio.':'Entre com Google para ver as suas mesas.'):'Nenhuma mesa aberta com esses filtros. Que tal criar a primeira?'}</p>`+mais;
+ return `<div class="msgrid">${L.map(cardH).join('')}</div>`+mais}
 function listH(){const u=me();
  const tabs=[['all','Abertas'],['mine','Minhas mesas']].concat(isAdm()?[['den','Denúncias']]:[]);
  if(!u)return `<div class="hbw"><div class="hbintro msintro"><b>Mesas gratuitas</b><p>Ache gente para jogar. Jogadores e mestres anunciam mesas com o sistema e o horário, as vagas vão enchendo e, quando todos confirmam, o grupo da mesa aparece no seu chat privado.</p><button type="button" class="btn r hbnew" data-msu="login">Entrar com Google</button></div>
@@ -9250,6 +9270,7 @@ function detH(){const m=MS.cur,u=me(),uid=u&&u.uid;
   :`<div class="msbox cf"><b>Mesa completa: esperando as confirmações</b><p>${inM?'Você já confirmou. ':''}Faltam ${(m.m||[]).length-(m.cf||[]).length} de ${(m.m||[]).length}. O prazo acaba em <b>${falta(m)}</b>. Avisamos todos por e-mail.</p></div>`;
  if(m.st==='ok')box=`<div class="msbox ok"><b>Mesa confirmada!</b><p>${inM?'Todos confirmaram. O grupo da mesa está nas suas conversas privadas, com criptografia de ponta a ponta.':'Esta mesa já fechou com todo mundo confirmado.'}</p>${inM?'<button type="button" class="btn r" data-msu="grp">Abrir o grupo no chat</button>':''}</div>`;
  const acts=[];
+ if(venc(m)){box=`<div class="msbox cf"><b>Anúncio vencido</b><p>Ele ficou 30 dias sem nenhuma mudança e saiu da lista de mesas abertas. ${m.dn===uid?'Renove para ele voltar a aparecer.':'Quem criou pode renovar.'}</p>${m.dn===uid?'<button type="button" class="btn r" data-msu="renova">Renovar anúncio</button>':''}</div>`}
  if(!u)acts.push('<button type="button" class="btn r" data-msu="login">Entrar com Google para participar</button>');
  else if(!inM&&m.st==='ab'){if(livres>0)acts.push('<button type="button" class="btn r" data-msu="joinp">Entrar como jogador</button>');if(!m.ms)acts.push(`<button type="button" class="btn${livres>0?'':' r'}" data-msu="joing">Entrar como mestre</button>`)}
  if(inM&&m.ms===uid)acts.push('<button type="button" class="btn" data-msu="gmed">Nome e detalhes da campanha</button>');
@@ -9296,7 +9317,7 @@ async function save(){readForm();const f=MS.f,u=me();if(!u||MS.busy)return;
    let n=await upd(m,{sis:f.sis,so:f.sis==='out'?f.so:'',dias:f.dias,hi:f.hi,hf:f.hf,fq:f.fq,on:f.on,vg:f.vg,ob:gm?m.ob:f.ob});
    if(gm&&(f.n!==m.n||f.d!==m.d))n=await upd(n,{n:f.n,d:f.d});
    toast('Anúncio atualizado');MS.busy=false;MS.f=null;MS.v='det';trans(()=>{render();watch(MS.id)},-1);return}
-  const mine=await a.mesaMine(u.uid).catch(()=>[]);if(mine.filter(m=>m.dn===u.uid&&m.st!=='ok').length>=MAXOWN){toast('Você já tem '+MAXOWN+' anúncios abertos. Apague um antes de criar outro.');MS.busy=false;render();return}
+  const mine=await a.mesaMine(u.uid).catch(()=>[]);if(mine.filter(m=>m.dn===u.uid&&m.st!=='ok'&&!venc(m)).length>=MAXOWN){toast('Você já tem '+MAXOWN+' anúncios abertos. Apague um antes de criar outro.');MS.busy=false;render();return}
   const v={dn:u.uid,cr:f.cr,sis:f.sis,so:f.sis==='out'?f.so:'',dias:f.dias,hi:f.hi,hf:f.hf,fq:f.fq,on:f.on,vg:f.vg,ms:f.cr==='mes'?u.uid:'',j:f.cr==='mes'?[]:[u.uid],m:[u.uid],
    n:f.cr==='mes'?f.n:'',d:f.cr==='mes'?f.d:'',ob:f.cr==='mes'?'':f.ob,st:'ab',ft:null,cf:[],c:'$ts',u:'$ts'};
   const id=await a.mesaNew(v);ok18();if(window.fcChatKey)fcChatKey();MS.data={};MS.busy=false;MS.f=null;toast('Anúncio publicado!');
@@ -9322,6 +9343,7 @@ document.addEventListener('click',async e=>{if(!onMesa())return;const b=e.target
  if(a==='tab'){MS.tab=b.dataset.v;render();load(MS.tab,true);return}
  if(a==='fs'||a==='fk'){MS[a]=MS[a]===b.dataset.v?'':b.dataset.v;if(a==='fs'&&!b.dataset.v)MS.fs='';render();return}
  if(a==='retry'){load(MS.tab,true);return}
+ if(a==='mais'){load('all',false,true);return}
  if(a==='open'){mesaOpen(b.dataset.id);return}
  if(a==='new'){nova();return}
  if(a==='edit'&&m){MS.f={id:m.id,gm:m.ms===(me()||{}).uid,sis:m.sis,so:m.so||'',dias:(m.dias||[]).slice(),hi:m.hi,hf:m.hf,fq:m.fq,on:m.on||'',vg:m.vg,n:m.n||'',d:m.d||'',ob:m.ob||''};MS.f0=JSON.stringify(MS.f);unwatch();MS.v='form';trans(()=>{render();window.scrollTo(0,0)},1);return}
@@ -9333,9 +9355,10 @@ document.addEventListener('click',async e=>{if(!onMesa())return;const b=e.target
  if(!m)return;
  if(a==='joinp'||a==='joing'){if(!await gate())return;
   if(a==='joing'){sheet('Entrar como mestre',`<p>Você vai narrar esta mesa. Dê um nome para a campanha e conte como ela vai ser (dá para mudar depois).</p><input id="msgn" class="msin" maxlength="80" placeholder="Nome da campanha" value="${E(m.n)}"><textarea id="msgd" class="msin" rows="4" maxlength="1000" placeholder="Detalhes: tom da história, nível, regras da casa…">${E(m.d)}</textarea>`,'Entrar como mestre',async w=>{const n=w.querySelector('#msgn').value.trim(),d=w.querySelector('#msgd').value.trim();if(!n){toast('Dê um nome para a campanha');return false}
-    const cur=MS.cur;if(!cur||cur.ms||cur.st!=='ab'){toast('Outra pessoa já entrou como mestre');return true}await join(cur,true,{n,d});toast(full(MS.cur||{})?'Você entrou! A mesa completou: confirme a presença':'Você é o mestre desta mesa!');render();window.scrollTo(0,0)});return}
-  b.disabled=true;try{const n=await join(m,false);toast(full(n)?'Você entrou! A mesa completou: confirme a presença':'Você entrou na mesa!');render();window.scrollTo(0,0)}catch(err){b.disabled=false;toast(/permission/i.test(String(err&&err.code))?'Não deu: a vaga pode ter sido ocupada. Veja a mesa de novo.':errTx(err))}return}
- if(a==='conf'){b.disabled=true;try{const n=await confirm(m);toast(n.st==='ok'?'Mesa confirmada! O grupo está no seu chat privado':'Presença confirmada');render();window.scrollTo(0,0)}catch(err){b.disabled=false;toast(errTx(err))}return}
+    const cur=MS.cur;if(!cur||cur.ms||cur.st!=='ab'){toast('Outra pessoa já entrou como mestre');return true}try{await join(cur,true,{n,d})}catch(err){toast(errTx(err));render();return true}toast(full(MS.cur||{})?'Você entrou! A mesa completou: confirme a presença':'Você é o mestre desta mesa!');render();window.scrollTo(0,0)});return}
+  b.disabled=true;try{const n=await join(m,false);toast(full(n)?'Você entrou! A mesa completou: confirme a presença':'Você entrou na mesa!');render();window.scrollTo(0,0)}catch(err){b.disabled=false;toast(errTx(err));render()}return}
+ if(a==='renova'){b.disabled=true;try{await upd(m,{});toast('Anúncio renovado: ele voltou para a lista de mesas abertas');render()}catch(err){b.disabled=false;toast(errTx(err))}return}
+ if(a==='conf'){b.disabled=true;try{const n=await confirm(m);toast(n.st==='ok'?'Mesa confirmada! O grupo está no seu chat privado':'Presença confirmada');render();window.scrollTo(0,0)}catch(err){b.disabled=false;toast(recusa(err)&&Date.now()>prazo(MS.cur||m)?'O prazo de 24 horas para confirmar acabou':errTx(err));render()}return}
  if(a==='grp'){unwatch();if(window.chatOpenGrp)chatOpenGrp(m.id);return}
  if(a==='gmed'){sheet('Campanha',`<input id="msgn" class="msin" maxlength="80" placeholder="Nome da campanha" value="${E(m.n)}"><textarea id="msgd" class="msin" rows="5" maxlength="1000" placeholder="Detalhes da campanha">${E(m.d)}</textarea>`,'Salvar',async w=>{const n=w.querySelector('#msgn').value.trim(),d=w.querySelector('#msgd').value.trim();if(!n){toast('Dê um nome para a campanha');return false}const x=await upd(MS.cur,{n,d});if(x.st==='ok')grp(x).catch(()=>{});toast('Campanha atualizada');render()});return}
  if(a==='leave'){sheet('Sair da mesa',`<p>${m.st==='ok'?'A mesa já estava confirmada. Se você sair, ela volta a procurar alguém para a sua vaga.':'A sua vaga volta a ficar aberta para outra pessoa.'}${m.dn===(me()||{}).uid&&(m.m||[]).length>1?' O anúncio passa para outra pessoa da mesa.':''}</p>`,'Sair da mesa',async()=>{await leave(MS.cur);toast('Você saiu da mesa');if(!MS.cur||!(MS.cur.m||[]).length){MS.v='list';render();load(MS.tab,true)}else render()});return}
@@ -12014,6 +12037,7 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
  const prov=()=>{const p=new Au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
  Au.getRedirectResult(auth).catch(()=>{});
  const col=uid=>F.collection(db_,'users',uid,'fichas');
+ const pgFim={};// último item lido em cada lista com páginas ("ver mais")
  const mesaMs=x=>x&&x.toMillis?x.toMillis():x==null?null:x;
  const mesaOf=d=>{const v=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id},v,{c:mesaMs(v.c),u:mesaMs(v.u),ft:mesaMs(v.ft),p:d.metadata.hasPendingWrites})};
  const mesaTs=v=>{const o={};Object.keys(v).forEach(k=>{o[k]=v[k]==='$ts'?F.serverTimestamp():v[k]});return o};
@@ -12043,7 +12067,8 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   xsetAdm:v=>F.setDoc(F.doc(db_,'xsys','admin'),v,{merge:true}),
   sugAdd:v=>F.addDoc(F.collection(db_,'sug'),v),
   // comunidade: qualquer um lê; só quem publicou altera; a contagem de downloads sobe 1 vez por conta
-  commList:async(o,n)=>{const q=await F.getDocs(F.query(F.collection(db_,'comunidade'),F.orderBy(o,'desc'),F.limit(n)));return q.docs.map(d=>Object.assign({id:d.id},d.data()))},
+  // mais: a página seguinte à última lida nesta ordem
+  commList:async(o,n,mais)=>{const q=await F.getDocs(F.query(F.collection(db_,'comunidade'),F.orderBy(o,'desc'),...(mais&&pgFim['c'+o]?[F.startAfter(pgFim['c'+o])]:[]),F.limit(n)));if(q.docs.length)pgFim['c'+o]=q.docs[q.docs.length-1];return q.docs.map(d=>Object.assign({id:d.id},d.data()))},
   commMine:async uid=>{const q=await F.getDocs(F.query(F.collection(db_,'comunidade'),F.where('uid','==',uid)));return q.docs.map(d=>Object.assign({id:d.id},d.data()))},
   commGet:async id=>{const d=await F.getDoc(F.doc(db_,'comunidade',id));return d.exists()?Object.assign({id:d.id},d.data()):null},
   commPut:(id,v)=>F.setDoc(F.doc(db_,'comunidade',id),v),
@@ -12066,7 +12091,8 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   dmOlder:async(cid,ts,n)=>{const s=await F.getDocs(F.query(F.collection(db_,'dm',cid,'m'),F.orderBy('t','desc'),F.startAfter(ts),F.limit(n)));return s.docs.map(d=>{const v=d.data();return Object.assign({id:d.id},v,{t:v.t&&v.t.toMillis?v.t.toMillis():0,ts:v.t})})},
   dmSend:async(cid,u,f,env,plain,nw,mid)=>{const b=F.writeBatch(db_);if(nw)b.set(F.doc(db_,'dm',cid),{u,t:F.serverTimestamp(),lu:f,st:'pend',by:f});else b.set(F.doc(db_,'dm',cid),{u,t:F.serverTimestamp(),lu:f},{merge:true});b.set(mid?F.doc(db_,'dm',cid,'m',mid):F.doc(F.collection(db_,'dm',cid,'m')),Object.assign({f,t:F.serverTimestamp()},env));await b.commit()},
   // mesas gratuitas (aba Mesas): ts() vira a hora do servidor; datas voltam em milissegundos
-  mesaList:async n=>{const s=await F.getDocs(F.query(F.collection(db_,'mesa'),F.orderBy('c','desc'),F.limit(n)));return s.docs.map(mesaOf)},
+  mesaList:async(n,mais)=>{const s=await F.getDocs(F.query(F.collection(db_,'mesa'),F.orderBy('c','desc'),...(mais&&pgFim.mesa?[F.startAfter(pgFim.mesa)]:[]),F.limit(n)));if(s.docs.length)pgFim.mesa=s.docs[s.docs.length-1];return s.docs.map(mesaOf)},
+  mesaGet:async id=>{const d=await F.getDoc(F.doc(db_,'mesa',id));return d.exists()?mesaOf(d):null},
   mesaMine:async uid=>{const s=await F.getDocs(F.query(F.collection(db_,'mesa'),F.where('m','array-contains',uid)));return s.docs.map(mesaOf)},
   mesaWatch:(id,cb,ecb)=>F.onSnapshot(F.doc(db_,'mesa',id),d=>cb(d.exists()?mesaOf(d):null),ecb),
   mesaMineWatch:(uid,cb,ecb)=>F.onSnapshot(F.query(F.collection(db_,'mesa'),F.where('m','array-contains',uid)),s=>cb(s.docs.map(mesaOf)),ecb),

@@ -2226,7 +2226,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'b995ee8aca',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'83daa64a35',ij:'76479d845c',op:'25da094ac8',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'b995ee8aca',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'83daa64a35',ij:'76479d845c',op:'25da094ac8',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'feadf28ead'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -5650,7 +5650,7 @@ const css=`#fcdice{--bg:rgba(18,16,22,.95);--bd:rgba(255,255,255,.1);--fill:#2c2
 #fcdice.done .fdn{opacity:1}
 #fcdice .fdg{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)}
 #fcdice .fdg .fdt{margin-bottom:4px}#fcdice .fdg .fdt i{font-style:normal;color:var(--acc);margin-left:6px}
-#fcdice .fdb{display:flex;justify-content:center;gap:8px;margin-top:10px;opacity:0;transition:opacity .2s}#fcdice.done .fdb{opacity:1}
+#fcdice .fdb{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;opacity:0;transition:opacity .2s}#fcdice.done .fdb{opacity:1}
 #fcdice .fdb button{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:999px;padding:5px 14px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;min-height:30px}
 #fcdice.crit .fdc{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,204,77,.3),0 14px 40px rgba(0,0,0,.45)}#fcdice.crit .fdn{color:var(--acc)}
 #fcdice.fail .fdn{color:#ff8f97}#fcdice.fail.done .fdc{animation:fdShake .38s}
@@ -5689,15 +5689,15 @@ window.fcRoll=o=>{try{
  const reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  el=document.createElement('div');el.id='fcdice';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.dataset.s=o.sys||sysNow()||'x';
  const A=grp(o,'fda'),G=o.dmg?grp(o.dmg,'fdg'):null;
- el.innerHTML=`<div class="fdc"><div class="fdt">${E(o.t||'Rolagem')}</div>${A.h}<div class="fdn">${E(o.note||'')}</div>${G?G.h:''}<div class="fdb">${o.rr&&o.rr.fn?`<button type="button" data-fdr>${window.fcInsp?fcInsp.STAR:''}${E(o.rr.l||'Rolar de novo')}</button>`:''}<button type="button" data-fdh>Histórico</button></div></div>`;
- document.body.append(el);el.addEventListener('click',e=>{if(e.target.closest('[data-fdr]')){e.stopPropagation();hide();try{o.rr.fn()}catch(x){}return}if(e.target.closest('[data-fdh]')){e.stopPropagation();hide();if(window.fcHist)fcHist();return}hide()});
+ el.innerHTML=`<div class="fdc"><div class="fdt">${E(o.t||'Rolagem')}</div>${A.h}<div class="fdn">${E(o.note||'')}</div>${G?G.h:''}<div class="fdb">${o.rr&&o.rr.fn?`<button type="button" data-fdr>${window.fcInsp?fcInsp.STAR:''}${E(o.rr.l||'Rolar de novo')}</button>`:''}${o.r2&&o.r2.fn?`<button type="button" data-fdr2>${E(o.r2.l)}</button>`:''}<button type="button" data-fdh>Histórico</button></div></div>`;
+ document.body.append(el);el.addEventListener('click',e=>{if(e.target.closest('[data-fdr]')){e.stopPropagation();hide();try{o.rr.fn()}catch(x){}return}if(e.target.closest('[data-fdr2]')){e.stopPropagation();hide();try{o.r2.fn()}catch(x){}return}if(e.target.closest('[data-fdh]')){e.stopPropagation();hide();if(window.fcHist)fcHist();return}hide()});
  const all=[...el.querySelectorAll('.fda .fdd')].map((n,i)=>[n,A.D[i],'a',i]).concat(G?[...el.querySelectorAll('.fdg .fdd')].map((n,i)=>[n,G.D[i],'g',i]):[]);
  const finish=()=>{all.forEach(([n,x,g,i])=>{n.classList.remove('spin');n.classList.add('land');n.querySelector('b').textContent=x.v;
    if(g==='a'){if((o.pick!=null&&o.pick!==i)||o.drop===i)n.classList.add('dim');if(x.f===20&&(o.pick==null||o.pick===i)){if(x.v===20)n.classList.add('c20');else if(x.v===1)n.classList.add('c1')}}
    else if(o.dmg.crit&&x.v===x.f)n.classList.add('mx')});
   el.classList.add('done');if(o.tone)el.classList.add(o.tone);
   try{if(navigator.vibrate&&o.tone==='crit')navigator.vibrate([30,40,60])}catch(e){}
-  tm.push(setTimeout(hide,(o.tone?4200:3200)+(G?2400:0)+(o.rr?3800:0)))};
+  tm.push(setTimeout(hide,(o.tone?4200:3200)+(G?2400:0)+(o.rr||o.r2?3800:0)))};
  if(reduce){finish();return}
  const iv=setInterval(()=>all.forEach(([n,x])=>{n.querySelector('b').textContent=rnd(x.f)}),55);tm.push(iv);
  tm.push(setTimeout(()=>{clearInterval(iv);finish()},640));
@@ -15963,6 +15963,7 @@ function efAddOpen(){Object.assign(EFD,{n:'',m:'c',r:3,c:1});
 // du? texto da duração, x? texto, w? id da arma, tp? PV temporários, fx?:{chave:valor}, dx?:[dados,tipo,alcance], mn?:{l,k,v} botão que
 // tira v da chave k}.
 // Registro: cur() ficha aberta, draw() redesenha, keys [[chave,nome,texto]], pm nome do custo, av(c) quanto tem, pay(c,n,motivo) gasta,
+// nt? 1 = continua depois do "Fim da cena" (ex.: até o fim da noite). Registro com ns:1 = o sistema não tem efeito sustentado.
 // uma chave com o 4º valor 1 é só uma marca (não aparece com número na lista),
 // uni:1 = magias não acumulam na mesma chave (vale a maior), turn(c) o que mais acontece no começo da vez (devolve um texto),
 // gone(c,efeito) o que se desfaz quando um efeito acaba (ex.: PV temporários).
@@ -16016,7 +16017,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.targe
  const a=b.dataset.efx,id=a.split(':')[1],x=id&&arr(c).find(y=>y.id===id);
  if(a==='add'){addOpen();return}
  if(a==='pass'){turn(c);draw(c);if(c.efp)show();else toast('Turno passado');return}
- if(a==='cena'){const n=rm(c,()=>true);c.ef=[];c.efp=null;save();draw(c);toast(n>1?'Efeitos encerrados':'Efeito encerrado');return}
+ if(a==='cena'){const n=rm(c,x=>!x.nt);c.efp=null;save();draw(c);toast(n>1?'Efeitos encerrados':n?'Efeito encerrado':'Nada na lista acaba com a cena');return}
  if(a==='ask'){const q=arr(c).filter(y=>y.q&&y.s).map(y=>y.id);if(q.length){c.efp={end:[],ask:q};show()}else draw(c);return}
  if(!x)return;
  if(a.startsWith('less:')){const v=(+x.fx[x.mn.k]||0)-x.mn.v;x.fx[x.mn.k]=v;if(v<=0){rm(c,y=>y===x);toast('Encerrado: '+x.n)}save();draw(c);return}
@@ -16024,7 +16025,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.targe
 // ---------- efeito escrito pela pessoa ----------
 const E={n:'',m:'c',r:3,c:1,v:{}};
 function addSync(c){const el=document.getElementById('efdy');if(!el)return;const pm=pmN(c);
- el.innerHTML=`<div class="gmchs">${[['c','Até o fim da cena'],['r','Por rodadas'],['s','Sustentado']].map(([k,l])=>`<button type="button" class="gmch${E.m===k?' on':''}" data-efp="m:${k}">${l}</button>`).join('')}</div>`+(E.m==='r'?efStep('rd',E.r,1,30,E.r===1?'rodada':'rodadas'):'')+(E.m==='s'?efStep('pc',E.c,0,20,pm+' por turno'):'')}
+ el.innerHTML=`<div class="gmchs">${[['c','Até o fim da cena'],['r','Por rodadas'],['s','Sustentado']].filter(z=>z[0]!=='s'||!ad(c).ns).map(([k,l])=>`<button type="button" class="gmch${E.m===k?' on':''}" data-efp="m:${k}">${l}</button>`).join('')}</div>`+(E.m==='r'?efStep('rd',E.r,1,30,E.r===1?'rodada':'rodadas'):'')+(E.m==='s'?efStep('pc',E.c,0,20,pm+' por turno'):'')}
 function addOpen(){let c=cur();if(!c)return;Object.assign(E,{n:'',m:'c',r:3,c:1,v:{}});
  efWin('Novo efeito',`<label for="efn">Nome</label><input id="efn" class="gmi" placeholder="Ex.: ajuda de um aliado" autocomplete="off" maxlength="40" enterkeyhint="done"><div class="mut" style="margin:2px 2px 6px">Como ele acaba?</div><div id="efdy"></div><div class="mut" style="margin:4px 2px 6px">O que ele soma na sua ficha? Deixe em branco o que não muda. Para tirar, use −.</div><div class="g3 efks">${ad(c).keys.map(([k,l])=>`<div><label for="efk-${k}">${esc(l)}</label><input id="efk-${k}" class="gmi" type="number" data-efk="${k}" placeholder="0" autocomplete="off"></div>`).join('')}</div><div class="bkbt"><button type="button" class="go" data-efp="ok">Adicionar</button></div>`,a=>{c=cur();
   if(!c||a==='x'){efClose();return}

@@ -378,8 +378,9 @@ function MOD(cfg){
  // grava um campo pela própria ficha (o mesmo que escolher na lista dela)
  const por=(key,v,tab)=>{aba(tab||'geral');const el=campo(key);if(!el)return false;
   semAnim(()=>{if(el.type==='checkbox')el.checked=!!v;else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});return true};
- const caixa=re=>q('#app .box, #fxfhd .box').filter(b=>{const l=b.querySelector('.lb');return l&&re.test(l.textContent.trim())});
- const pegar=sp=>{if(sp.box)return caixa(sp.box);if(sp.f){const L=q(`[data-${cfg.k}${sp.pre?'^':''}="${sp.f}"]`);return L.map(el=>el.closest(sp.w||'div')||el).filter((x,i,a)=>a.indexOf(x)===i)}if(sp.css)return q(sp.css).map(el=>sp.w?el.closest(sp.w)||el:el);return []};
+ // t: aba pedida. No PC há vários painéis abertos ao mesmo tempo, então só valem as caixas do painel dessa aba
+ const caixa=(re,t)=>q('#app .box, #fxfhd .box').filter(b=>{const l=b.querySelector('.lb'),w=b.closest('.pcw');return l&&re.test(l.textContent.trim())&&(!t||!w||w.dataset.pk===t)});
+ const pegar=sp=>{if(sp.box)return caixa(sp.box,sp.tab||'geral');if(sp.f){const L=q(`[data-${cfg.k}${sp.pre?'^':''}="${sp.f}"]`);return L.map(el=>el.closest(sp.w||'div')||el).filter((x,i,a)=>a.indexOf(x)===i)}if(sp.css)return q(sp.css).map(el=>sp.w?el.closest(sp.w)||el:el);return []};
  // H: ajudas para os passos
  const H={
   E,cfg,get PK(){return PK},val,por,aba,caixa,
@@ -543,6 +544,9 @@ const RN=MOD({id:'rn',titulo:'Runarcana',x:'rnx',k:'rnk',load:'rnLoad',dbg:'RNDB
 const FUA={dex:'Destreza',ins:'Astúcia',mig:'Vigor',wlp:'Vontade'};
 const fuPerf=c=>({'8,8,8,8':'Faz-tudo','10,8,8,6':'Mediano','10,10,6,6':'Especialista'})[Object.values(c.a||{}).map(Number).sort((a,b)=>b-a).join(',')]||'';
 const fuNv=c=>(c.cls||[]).reduce((a,x)=>a+(+x.nv||0),0);
+// caixas das classes do herói na aba Habilidades, e o que cada classe dá
+const fuCx=(c,H)=>new RegExp('^('+(c.cls||[]).map(x=>((H.data().cls||[]).find(k=>k.id===x.id)||{}).n).filter(Boolean).map(reEsc).join('|')+') \\d+$');
+const fuBe=b=>[['hp','PV'],['mp','PM'],['ip','PI']].filter(([a])=>b[a]).map(([a,l])=>'+'+b[a]+' '+l).concat(b.mart?'usa '+b.mart:'',b.rit?'faz Rituais':'',b.proj?'inicia Projetos':'').filter(Boolean).join(' · ');
 const FU=MOD({id:'fu',titulo:'Fabula Ultima',x:'ux',k:'uk',load:'fuLoad',dbg:'FUDBG',
  depoisTxt:'Depois de criar, escolha armas, armadura e itens na ficha (aba Combate).',
  passos:[
@@ -550,12 +554,12 @@ const FU=MOD({id:'fu',titulo:'Fabula Ultima',x:'ux',k:'uk',load:'fuLoad',dbg:'FU
  {id:'ide',n:'Identidade',t:'Identidade, Tema e Origem',d:'Três frases que contam quem é o herói. Identidade: o que ele é ("cavaleira caída em desgraça"). Tema: o sentimento que o move (Raiva, Esperança, Dever, Vingança...). Origem: de onde ele vem ("vila de pescadores do norte").',falta:'a identidade',
   corpo:(c,H)=>`<div class="cfw-f">${H.ph({f:'ident'})}${H.ph({f:'tema'})}${H.ph({f:'orig'})}</div>`,feito:c=>!!(c.ident&&c.tema&&c.orig)},
  {id:'cls',n:'Classes',t:'Escolha as classes',d:'O herói começa no nível 5, dividido em duas ou três classes (por exemplo, 3 em uma e 2 em outra). Toque nos cartões para escolher; depois ajuste os níveis abaixo.',falta:'as classes',
-  corpo:(c,H)=>{const D=H.data();const L=D.cls.map(k=>({v:k.id,n:k.n,d:k.d,k:Object.entries(k.fb||{}).map(([a,b])=>({hp:'PV',mp:'PM',ip:'PI'}[a]||a)+' +'+b).join(' · '),m:[(k.sk||[]).map(x=>x.n).join(', ')]}));
-   return H.cards(L,{key:'cls.0.id',passo:'cls',sels:(c.cls||[]).map(x=>x.id)})+(H.PK.cls?H.hint('Níveis somados: <b>'+fuNv(c)+' de 5</b>. '+((c.cls||[]).length<2?'Escolha pelo menos duas classes.':''),fuNv(c)!==5||(c.cls||[]).length<2)+H.ph({tab:'cls',box:/./}):'')},
+  corpo:(c,H)=>{const D=H.data();const L=D.cls.map(k=>({v:k.id,n:k.n,d:k.d,k:fuBe(k.fb||{}),m:[(k.sk||[]).map(x=>x.n).join(', ')]}));
+   return H.cards(L,{key:'cls.0.id',passo:'cls',sels:(c.cls||[]).map(x=>x.id)})+(H.PK.cls?H.hint('Níveis somados: <b>'+fuNv(c)+' de 5</b>. '+((c.cls||[]).length<2?'Escolha pelo menos duas classes.':''),fuNv(c)!==5||(c.cls||[]).length<2)+H.ph({tab:'cls',box:fuCx(c,H)})+H.ph({tab:'cls',css:'#app [data-ux="cadd"]',w:'.row'}):'')},
   por:(c,v,H)=>{H.PK.fuP=[...new Set([...(H.PK.fuP||[]),v])];if((c.cls||[]).some(x=>x.id===v))return;const n=(c.cls||[]).length||1;const i=H.PK.cls?((H.PK.fuS||0)%n):0;H.por('cls.'+i+'.id',v,'cls');H.PK.fuS=i+1},
-  feito:(c,H)=>{const P=H.PK.fuP||[];return !!H.PK.cls&&(c.cls||[]).length>=2&&fuNv(c)===5&&(c.cls||[]).every(x=>P.includes(x.id))}},
+  feito:(c,H)=>{const P=H.PK.fuP||[];return !!H.PK.cls&&(c.cls||[]).length>=2&&fuNv(c)===5&&(c.cls||[]).every((x,i)=>i>1||P.includes(x.id))}},
  {id:'hab',n:'Habilidades',t:'Habilidades de classe',d:'Cada nível de classe dá uma habilidade daquela classe. A soma dos níveis das habilidades tem de bater com o nível da classe, e cada habilidade tem um máximo.',
-  corpo:(c,H)=>{const L=(c.cls||[]).map(x=>{const n=Object.values(x.sk||{}).reduce((a,b)=>a+(+b||0),0);const k=((H.data()||{}).cls||[]).find(z=>z.id===x.id);return (k?k.n:x.id)+': <b>'+n+' de '+x.nv+'</b>'});return H.hint('Níveis de habilidade: '+L.join(' · '))+H.ph({tab:'cls',box:/./})},
+  corpo:(c,H)=>{const L=(c.cls||[]).map(x=>{const n=Object.values(x.sk||{}).reduce((a,b)=>a+(+b||0),0);const k=((H.data()||{}).cls||[]).find(z=>z.id===x.id);return (k?k.n:x.id)+': <b>'+n+' de '+x.nv+'</b>'});return H.hint('Níveis de habilidade: '+L.join(' · '))+H.ph({tab:'cls',box:fuCx(c,H)})+H.ph({tab:'cls',box:/^Arcanos/})},
   feito:c=>(c.cls||[]).length>0&&(c.cls||[]).every(x=>Object.values(x.sk||{}).reduce((a,b)=>a+(+b||0),0)===+x.nv)},
  {id:'atr',n:'Atributos',t:'Escolha os atributos',d:'Os atributos são dados. Escolha um perfil: Faz-tudo (d8, d8, d8, d8), Mediano (d10, d8, d8, d6) ou Especialista (d10, d10, d6, d6). Depois toque no dado de cada atributo.',falta:'os atributos',
   corpo:(c,H)=>{H.PK.atr=1;const ok=fuPerf(c);return H.hint(ok?'Perfil: <b>'+ok+'</b>.':'Os dados ainda não batem com nenhum perfil. Ajuste até ficar d8, d8, d8, d8; ou d10, d8, d8, d6; ou d10, d10, d6, d6.',!ok)+H.ph({box:/^Atributos/})},feito:(c,H)=>!!H.PK.atr&&!!fuPerf(c)},

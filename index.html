@@ -2016,6 +2016,8 @@ html.fu[data-theme="dark"] .btn.r,html.fu[data-theme="dark"] .yseg button.on{col
 .ulstr{font:800 18px var(--text);color:var(--red);min-width:28px;text-align:center}
 .g3u{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
 .ysl{font-size:11px;color:var(--red);font-weight:700}
+html.fu .ywr>.btn{flex:none}.ywp .uw4{grid-template-columns:repeat(4,minmax(0,1fr))}.uext{padding:2px 0 8px 10px;border-left:3px solid var(--red);margin:4px 0 8px}.ualq{display:grid;gap:6px}.ualq .btn{height:auto;min-height:38px;padding:7px 12px;text-align:left;justify-content:flex-start;white-space:normal;line-height:1.3;font-size:13.5px}.ualq .btn b{display:inline-block;min-width:26px;margin-right:4px}.ures{margin:12px 0 0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--red) 10%,transparent);font-size:14px}
+#ypk .upairs .btn{height:auto;min-height:36px;padding:6px 12px;white-space:normal}
 .gmsy.fu>.crest{background:linear-gradient(135deg,#3a2a6b,#7a3f5e);color:#fff3e2;box-shadow:inset 0 -3px 0 #f0a35e;font-size:14px}
 :root.hubm.gms-fu{--red:#c0622b;--redd:#9a4a1d;--gtx:#fff3e2;--hbhd:linear-gradient(120deg,#1b1840 0%,#3a2a6b 55%,#7a3f5e 100%);--hbic:#f0a35e}
 @media(prefers-color-scheme:dark){:root.hubm.gms-fu:not([data-theme="light"]){--red:#f0a35e;--redd:#ffc387}}
@@ -2224,7 +2226,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'b995ee8aca',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'28d2af0350',ij:'76479d845c',op:'25da094ac8',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'b995ee8aca',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'4c5d4c5a17',fu:'83daa64a35',ij:'76479d845c',op:'25da094ac8',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -13397,7 +13399,7 @@ const DND14_Z='';window.DND14_V='f4fc6d03fd';
 // (parte "D&D 5e" em m/dnd.js, baixada só quando usada)
 const IJ_Z='';window.IJ_V='6fc15b8a9d';
 // (parte "Império de Jade" em m/ij.js, baixada só quando usada)
-const FU_Z='';window.FU_V='e549d112a9';
+const FU_Z='';window.FU_V='bb16d37224';
 // (parte "Fabula Ultima" em m/fu.js, baixada só quando usada)
 // ===== Runarcana (início) =====
 const RN_Z='';window.RN_V='442ca602d0';
@@ -15961,6 +15963,7 @@ function efAddOpen(){Object.assign(EFD,{n:'',m:'c',r:3,c:1});
 // du? texto da duração, x? texto, w? id da arma, tp? PV temporários, fx?:{chave:valor}, dx?:[dados,tipo,alcance], mn?:{l,k,v} botão que
 // tira v da chave k}.
 // Registro: cur() ficha aberta, draw() redesenha, keys [[chave,nome,texto]], pm nome do custo, av(c) quanto tem, pay(c,n,motivo) gasta,
+// uma chave com o 4º valor 1 é só uma marca (não aparece com número na lista),
 // uni:1 = magias não acumulam na mesma chave (vale a maior), turn(c) o que mais acontece no começo da vez (devolve um texto),
 // gone(c,efeito) o que se desfaz quando um efeito acaba (ex.: PV temporários).
 window.FCEF=(()=>{
@@ -15971,7 +15974,7 @@ const sgn=v=>(v>0?'+':'−')+Math.abs(v);
 const sum=(c,k,f)=>{const u=(ad(c)||{}).uni;let s=0,mx=0,mn=0;arr(c).forEach(x=>{const v=x.fx?+x.fx[k]||0:0;if(!v||(f&&!f(x)))return;if(u&&x.a==='mg'){mx=Math.max(mx,v);mn=Math.min(mn,v)}else s+=v});return s+mx+mn};
 // tira da lista os efeitos escolhidos por f
 const rm=(c,f)=>{const L=arr(c),G=L.filter(f),a=ad(c);if(!G.length)return 0;c.ef=L.filter(x=>!G.includes(x));if(a&&a.gone)G.forEach(x=>{try{a.gone(c,x)}catch(e){}});return G.length};
-const tx=(c,x)=>{const a=ad(c),L=[];if(x.fx&&a)Object.keys(x.fx).forEach(k=>{const v=+x.fx[k],d=a.keys.concat(a.hid||[]).find(z=>z[0]===k);if(v)L.push(sgn(v)+' '+(d?d[2]||d[1]:k))});if(x.dx)L.push('+'+x.dx[0]+(x.dx[1]?' de '+x.dx[1]:'')+' no dano');if(x.tp)L.push(x.tp+' PV temporários');if(x.x)L.push(x.x);return L.join(' · ')};
+const tx=(c,x)=>{const a=ad(c),L=[];if(x.fx&&a)Object.keys(x.fx).forEach(k=>{const v=+x.fx[k],d=a.keys.concat(a.hid||[]).find(z=>z[0]===k);if(v&&!(d&&d[3]))L.push(sgn(v)+' '+(d?d[2]||d[1]:k))});if(x.dx)L.push('+'+x.dx[0]+(x.dx[1]?' de '+x.dx[1]:'')+' no dano');if(x.tp)L.push(x.tp+' PV temporários');if(x.x)L.push(x.x);return L.join(' · ')};
 const pmN=c=>(ad(c)||{}).pm||'PM';
 const meta=(c,x)=>x.s?'Sustentado · '+(x.c>0?x.c+' '+pmN(c)+' por turno':'sem custo'):x.r!=null?x.r+(x.r===1?' rodada restante':' rodadas restantes'):x.du||'Até o fim da cena';
 function add(c,o){if(!c||!ad(c)||!o||!o.n)return null;const L=efSet(c);let x=L.find(y=>y.n===o.n&&(y.a||'')===(o.a||'')&&(y.w||'')===(o.w||''));

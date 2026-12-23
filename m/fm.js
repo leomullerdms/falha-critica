@@ -665,7 +665,7 @@ function fNuc(c,R){const N=c.nuc;if(!R.nuc)return '';
    return `<div class="hb${x.x?' foff':''}"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b class="fatn">${esc(x.n||'Núcleo '+(i+1))}</b><span class="mut">${[i===N.p?'Primário':'',st].filter(Boolean).join(' · ')}</span></div>
    <div class="mut">${esc(SP(r.esp).n)} · PV ${act?R.cur.pv:Math.max(0,v)} de ${r.pv} · ${r.pe} PE no máximo${r.cut?' (limitado pelo núcleo primário)':''}</div>
    ${fIn('Nome','nuc.l.'+i+'.n',x.n)}
-   <div class="row" style="gap:8px 14px;margin-top:6px;flex-wrap:wrap;align-items:center">${act?'':`<button type="button" class="btn r" data-fx="nuc" data-i="${i}">Trocar para este</button>`}${i===N.p?'':`<button type="button" class="btn" data-fx="nucp" data-i="${i}">Tornar primário</button>`}${fChk('nuc.l.'+i+'.x',x.x,'Destruído')}</div></div>`}).join(''))}
+   <div class="row" style="gap:8px 14px;margin-top:6px;flex-wrap:wrap;align-items:center">${act?'':`<button type="button" class="btn r" data-fx="nuc" data-i="${i}">Trocar para este</button>`}${i===N.p?'':`<button type="button" class="btn" data-fx="nucp" data-i="${i}">Tornar primário</button>`}</div><div style="margin-top:8px">${fChk('nuc.l.'+i+'.x',x.x,'Destruído')}</div></div>`}).join(''))}
 function fGeral(c,R){let h=(window.mesaRow?mesaRow(c):'')+m81H(c,R);const P=SP(c.esp),O=ORI(c.origem),d=D(),g=GRAUS[grauOf(c.nv)];
  const espSel=`<div><label>Especialização</label>${fSel('esp',c.esp,spOpts(c),'Especialização')}</div>`;
  const mcOpts=Object.entries(d.sp).filter(([k])=>k!==c.esp&&k!=='res'&&!c.mc[k]&&!(k==='et'&&c.origem==='sem'));
@@ -721,7 +721,7 @@ function fCom(c,R){let h=m81H(c,R)+fResBox(c,R);const dp=R.defP;
   <div class="row" style="gap:6px 14px;margin-top:8px;flex-wrap:wrap">${fChk('aq.cac.t',c.aq.cac.t,'Treinado corpo a corpo')}${fChk('aq.dist.t',c.aq.dist.t,'Treinado a distância')}</div>
   <div class="g3">${ATQ.map(([k,n])=>fIn('Outros','aq.'+k+'.o',c.aq[k].o,{n:1})).join('')}</div>
   <div class="mut">Corpo a corpo usa FOR (DES com Fineza), a distância usa DES e o amaldiçoado usa o atributo da técnica (${AB[c.ap]}), sempre treinado.${R.furt?` Ataque furtivo: +${R.furt}.`:''}</div>`);
- h+=fBox('Ataques',`<div class="hb"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b class="fatn">Ataque desarmado</b><span class="row" style="gap:6px"><button type="button" class="btn" data-fx="atk" data-i="un" aria-label="Atacar desarmado: ataque e dano">${sg(R.un.b)}</button>${fDmgB('un',R.un)}</span></div><div class="mut" style="margin-top:2px">${esc(R.un.ds)}.</div></div>`+c.wp.map((w,i)=>fWpn(c,R,w,i)).join('')+`<div class="fbtns"><button class="btn r" data-fx="pk" data-k="arm">+ Arma do livro</button><button class="btn" data-fx="add" data-t="wp">+ Ataque em branco</button></div>`);
+ h+=fBox('Ataques',`<div class="hb"><div class="fatk"><b class="fatn">Ataque desarmado</b><span><button type="button" class="btn" data-fx="atk" data-i="un" aria-label="Atacar desarmado: ataque e dano">${sg(R.un.b)}</button>${fDmgB('un',R.un)}</span></div><div class="mut" style="margin-top:2px">${esc(R.un.ds)}.</div></div>`+c.wp.map((w,i)=>fWpn(c,R,w,i)).join('')+`<div class="fbtns"><button class="btn r" data-fx="pk" data-k="arm">+ Arma do livro</button><button class="btn" data-fx="add" data-t="wp">+ Ataque em branco</button></div>`);
  h+=fJogo(c,R);
  const CD=D().cond,grp=[...new Set(CD.map(x=>x.grp))];
  h+=fBox('Condições',grp.map(g=>`<label style="margin-top:8px">${esc(g)}</label><div class="chips">${CD.filter(x=>x.grp===g).map(x=>{const auto=!c.cond.includes(x.n)&&R.cond.includes(x.n);return `<button type="button" class="chip${R.cond.includes(x.n)?' on':''}${auto?' auto':''}" data-fx="cond" data-n="${esc(x.n)}"${auto?' title="pelo estado da alma"':''}>${esc(x.n)}</button>`}).join('')}</div>`).join('')+
@@ -734,11 +734,11 @@ function fWpn(c,R,w,i){const x=R.wp[i],I=x.I,ph=I.cat||{},H=R.has;
  if(I.v2)chk.push(fChk('wp.'+i+'.m2',w.m2,'Usando com as duas mãos'));
  if(H('Dedicação em Arma')&&I.t!=='ama')chk.push(fChk('wp.'+i+'.ded',w.ded,'Arma Dedicada'));
  if(H('Técnicas de Combate')&&I.t!=='ama')chk.push(fChk('wp.'+i+'.tc',w.tc,'Escolhida em Técnicas de Combate'));
- return `<div class="hb"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b class="fatn">${esc(w.n||'Arma sem nome')}</b><span class="row" style="gap:6px"><button type="button" class="btn" data-fx="atk" data-i="${i}" aria-label="Atacar com ${esc(w.n||'a arma')}: ataque e dano">${sg(x.b)}</button>${fDmgB(i,x)}</span></div>
+ return `<div class="hb"><div class="fatk"><b class="fatn">${esc(w.n||'Arma sem nome')}</b><span><button type="button" class="btn" data-fx="atk" data-i="${i}" aria-label="Atacar com ${esc(w.n||'a arma')}: ataque e dano">${sg(x.b)}</button>${fDmgB(i,x)}</span></div>
   <div class="mut" style="margin:2px 0 4px">${esc(x.ds)}.</div>
   <div class="g2">${fIn('Arma','wp.'+i+'.n',w.n)}<div><label>Tipo de ataque</label>${fSel('wp.'+i+'.k',w.k||'cac',[ATQ[0],ATQ[1],['arr','Arremesso'],ATQ[2]])}</div></div>
   <div class="g3">${fIn('Dano','wp.'+i+'.dn',w.dn,{ph:I.un||ph.dn==='des'?R.unarm:'1d8'})}${fIn('Crítico','wp.'+i+'.cr',w.cr,{ph:ph.cr||'20'})}${fIn('Bônus','wp.'+i+'.o',w.o,{n:1})}</div>
-  <div class="g3">${fIn('Tipo de dano','wp.'+i+'.ty',w.ty,{ph:ph.ty||'Cortante'})}${fIn('Alcance','wp.'+i+'.al',w.al,{ph:ph.al||'1,5 m'})}<div><label>Atributo</label>${fSel('wp.'+i+'.a',w.a||'',[['','Automático'],...AK.map(k=>[k,AB[k]])])}</div></div>
+  <div class="g3">${fIn('Tipo de dano','wp.'+i+'.ty',w.ty,{ph:ph.ty||'Cortante'})}${fIn('Alcance','wp.'+i+'.al',w.al,{ph:ph.al||'1,5 m'})}<div><label>Atributo</label>${fSel('wp.'+i+'.a',w.a||'',[['','Auto'],...AK.map(k=>[k,AB[k]])])}</div></div>
   ${fIn('Propriedades','wp.'+i+'.pr',w.pr,{ph:ph.pr||'ex.: Fineza, Leve'})}
   <div class="row" style="gap:6px 14px;margin-top:8px;flex-wrap:wrap">${chk.join('')}</div>
   <details class="fdet"${w.mt||w.md?' open':''}><summary>Grupo, treino e valores à mão</summary><div class="g3">${`<div><label>Grupo</label>${fSel('wp.'+i+'.g',w.g||'',[['',ph.g?ph.g+' (automático)':'—'],...WG.map(g=>[g,g])])}</div><div><label>Treino</label>${fSel('wp.'+i+'.tr',w.tr||'',[['','Automático'],['1','Treinado'],['0','Sem treino']])}</div>`}${fIn('Espaços','wp.'+i+'.e',w.e,{ph:'0'})}</div>

@@ -43,6 +43,7 @@ body{margin:0 auto;background-color:var(--bg);background-image:radial-gradient(e
 .top{position:relative;z-index:6;margin-bottom:-9px;background:var(--hdr);background-image:linear-gradient(100deg,rgba(0,0,0,.18),transparent 30%,rgba(255,255,255,.07) 55%,transparent 80%),var(--noise);color:#f8efe4;padding:14px 14px 34px;display:flex;align-items:center;gap:8px;clip-path:polygon(0 0,100% 0,100% 74%,97% 84%,93% 72%,88% 88%,83% 76%,77% 91%,71% 79%,64% 93%,57% 80%,50% 90%,43% 77%,36% 92%,29% 80%,21% 94%,14% 82%,8% 91%,3% 78%,0 86%)}
 .top h1{margin:0;font-size:30px;flex:1;font-family:var(--display);font-variant:small-caps;font-weight:400;letter-spacing:.07em;line-height:1.1;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
 html:not(.hubm) .top h1{min-width:0;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+@media(max-width:430px){html.t20 .top h1,html.fm .top h1{font-size:23px;letter-spacing:.03em}}
 .top button{background:none;border:0;color:#f8efe4;font-size:30px;line-height:1;width:40px;height:40px;margin-left:-8px;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
 main{padding:6px 14px 10px}
 .box,.ac,.card,.at{position:relative;isolation:isolate;filter:drop-shadow(3px 3px 0 var(--red))}
@@ -996,6 +997,7 @@ html.fm nav#nav button.on{color:var(--navon);box-shadow:inset 0 -3px 0 var(--top
 html.fm .g3{grid-template-columns:repeat(3,minmax(0,1fr))}html.fm .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 html.fm .g3 .at b,html.fm .g3 label,html.fm .g2 label{overflow-wrap:break-word;hyphens:auto}
 @media(max-width:430px){html.fm .g3{gap:8px}html.fm .g3 .at{padding:6px 2px 8px}html.fm .g3 .at b{font-size:14px;letter-spacing:.02em}}
+.fatk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}.fatk>b{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}.fatk>span{display:flex;gap:6px;flex:0 1 auto;margin-left:auto}.fatk .btn{white-space:nowrap;padding-left:12px;padding-right:12px}
 .at .big small{font-size:14px;color:var(--mut);font-weight:600}
 .fsa6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin:8px 0}
 .fsa6 label{display:flex;flex-direction:column;gap:2px;text-transform:none;letter-spacing:0;font-size:12px;margin:0}
@@ -2228,7 +2230,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'aa23c2f25f',fu:'28d2af0350',ij:'4832b74dbb',op:'768e3ebd46',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
+const FCM_V={bes:'925ce19e3f',besop:'5126e145a3',cl:'bd4b09be12',cs:'85781e406a',dnd:'17f2e5af7c',fm:'dce5ded462',fu:'28d2af0350',ij:'4832b74dbb',op:'768e3ebd46',opr:'cadb86181e',rn:'fde7f07c86',rup:'6acafd7286',tut:'b0d981f522',vm:'72ac5b5dfd'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)

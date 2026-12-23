@@ -382,7 +382,7 @@ function enhanceApp(){const sys=G('SYS');H.classList.toggle('fxapp',APPS.include
   const t=D.getElementById('ttl');if(t&&sys!=='com'&&!t.textContent.trim().startsWith('Comunidade')){const bt=t.querySelector('.fcbeta');t.textContent='Comunidade';if(bt)t.appendChild(bt)}}
  if(sys==='hb'&&!ap.querySelector(':scope>.fx-seg')){const sg=sysSeg(1);if(sg)ap.prepend(sg)}
  if(sys==='perfil'&&!ap.querySelector(':scope>.fx-xl')){const S=SYS(),x=D.createElement('section');x.className='fx-xl';const adm=S.find(s=>s.id==='adm'&&!(s.hid&&s.hid()));
-  x.innerHTML=`<b>Mais</b>${D.getElementById('fxap')?`<button type="button" class="fx-li app" data-fxx="app"><i aria-hidden="true">${IC.dl}</i><span><b>Baixar o app</b><small>Android e computador</small></span><em aria-hidden="true">›</em></button>`:''}${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace('class="fcdcode"','class="fx-code"'):''}`;
+  x.innerHTML=`<b>Mais</b>${D.getElementById('fxap')?`<button type="button" class="fx-li app" data-fxx="app"><i aria-hidden="true">${IC.dl}</i><span><b>Baixar o app</b><small>Android e computador</small></span><em aria-hidden="true">›</em></button>`:''}${S.some(s=>s.id==='tut')?`<button type="button" class="fx-li tut" data-fxo="tut"><i aria-hidden="true">${IC.play}</i><span><b>Tutorial</b><small>Vídeos ensinando a usar o app</small></span><em aria-hidden="true">›</em></button>`:''}${adm?`<button type="button" class="fx-li adm" data-fxo="adm"><i aria-hidden="true">${IC.shield}</i><span><b>${E(adm.nome)}</b><small>${E(adm.sub)}</small></span><em aria-hidden="true">›</em></button>`:''}${G('admCodeBtn')?G('admCodeBtn')().replace(/class="fcdcode"/g,'class="fx-code"'):''}`;
   x.addEventListener('click',e=>{const xx=e.target.closest('[data-fxx]');if(xx){if(xx.dataset.fxx==='doa')window.doaOpen&&window.doaOpen();else{const a=D.getElementById('fxap');if(a)a.click()}return}const o=e.target.closest('[data-fxo]');if(o&&G('openSys'))G('openSys')(o.dataset.fxo)});ap.appendChild(x)}
  if(sys==='adm')ownTools(ap)}
 
@@ -407,7 +407,7 @@ async function ownTools(ap){const hd=ap.querySelector('.hbw.adm>.admhd');if(!hd|
 
 // Perfil no topo da tela, no canto direito (saiu da barra de baixo para ela ter mais espaço).
 // Mostra a foto da conta (sem foto, fica o ícone) e aparece nas mesmas telas em que a barra aparece.
-// A Administração fica dentro do Perfil, na lista "Mais" (só neste aparelho com o código).
+// A Administração fica dentro do Perfil, na lista "Mais" (só para o dono e para quem ele aprovou).
 let lastPh=null;
 const PFS=['perfil','tut','doa'];
 const mkIc=()=>{const t=D.createElement('span');t.innerHTML=IC.user;return t.firstChild};

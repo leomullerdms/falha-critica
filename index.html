@@ -9220,48 +9220,46 @@ const st=document.createElement('style');st.textContent=`.shcode{font:800 30px/1
 })();
 // ===== ENVIAR PARA ALGUÉM (fim) =====
 // ===== ADMINISTRAÇÃO (início) =====
-// Item "Administração" no menu de três barrinhas. Só aparece depois de digitar o código de administrador
-// (o app guarda só o hash; o código em si fica nas regras do Firebase, que liberam o acesso no servidor).
+// Item "Administração" (no Perfil, lista "Mais"). Só aparece para o dono do site e para as contas que ele aprovou na aba
+// Moderação (adm/{uid} com ok:true, que só o dono consegue gravar). Não existe código de administrador.
 // Mostra: contas, ativos, visitas, fichas na nuvem, comunidade; revisão (Aprovar / Rejeitar), denúncias e moderação (autores, banir/desbanir).
 (()=>{
-const HK='6d3c7380b455f7cda8c3b7533bc2302ffffd36d7';
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=()=>window.FCCOMM||null;
 const me=()=>{try{return C()&&C().user()}catch(e){return null}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const norm=c=>String(c||'').trim().toUpperCase().replace(/\s+/g,'');
-const hash=async c=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fcadm|'+norm(c)));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)};
-// fc_admk = código digitado e ainda não registrado na conta (sai daqui assim que o registro dá certo)
-// fc_admr = conta que já é administradora no servidor (adm/{uid}); volta sozinha em qualquer novo acesso via admSync
+// fc_admr = conta que o servidor confirmou como administradora (conferida de novo a cada login, em admSync)
 // fc_admoff = conta que escolheu "Sair do modo administrador" neste aparelho
 const off=u=>!!(u&&LS('fc_admoff')===u.uid);
 window.fcAdmOn=()=>{const u=me();return !!(u&&!off(u)&&LS('fc_admr')===u.uid)};
-window.admUnlocked=()=>{if(LS('fc_admk'))return true;const u=me();if(!u||off(u))return false;try{return !!(C()&&C().adm())}catch(e){return false}};
+window.admUnlocked=()=>{const u=me();if(!u||off(u))return false;try{return !!(C()&&C().adm())}catch(e){return false}};
 const AS={tab:'geral',st:{},data:{},err:{},at:0,det:null,au:null,bf:null};
 const app=()=>document.getElementById('app');
 const nf=n=>n==null?'—':Number(n).toLocaleString('pt-BR');
 const ago=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4);return m<1?'agora':m<60?'há '+m+' min':m<1440?'há '+Math.round(m/60)+' h':'há '+Math.round(m/1440)+' d'};
 const N=()=>window.comNames||{SN:{},KN:{},ICON:{}};
-const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return /permission/i.test(c)?'O servidor recusou. Confira se as regras novas foram coladas no Firebase.':/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Tente de novo.':'Não deu certo agora. Tente de novo.'};
+const dono=()=>{try{return !!(C()&&C().dono())}catch(e){return false}};
+const errTx=e=>{const c=String(e&&(e.code||e.message)||e||'');return /permission/i.test(c)?(dono()?'O servidor recusou. Confira se as regras novas foram coladas no Firebase.':'O servidor recusou. Esta conta não tem permissão para isso.'):/offline|unavailable|network|Failed to fetch/i.test(c)?'Sem conexão. Tente de novo.':'Não deu certo agora. Tente de novo.'};
 // ---------- código no menu ----------
-window.admCodeBtn=()=>admUnlocked()?'':'<button type="button" class="fcdcode" data-admcode>Tenho um código de acesso</button>';
+window.admCodeBtn=()=>admUnlocked()?'':(off(me())?'<button type="button" class="fcdcode" data-admvolta>Voltar ao modo administrador</button>':'')+'<button type="button" class="fcdcode" data-admcode>Tenho um código de acesso</button>';
 function codeDlg(){let m=document.getElementById('admdlg');if(m)m.remove();m=document.createElement('div');m.id='admdlg';
  m.innerHTML=`<div class="admdp" role="dialog" aria-modal="true" aria-labelledby="admdt"><b id="admdt">Código de acesso</b><p class="mut">Digite o código que você recebeu.</p><input id="admci" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código"><div class="row"><button type="button" class="btn" data-admx>Cancelar</button><button type="button" class="btn r" data-admok>Confirmar</button></div></div>`;
  document.body.append(m);
  m.addEventListener('click',async e=>{const t=e.target;if(t===m||t.closest('[data-admx]')){m.remove();return}
   if(t.closest('[data-admok]')){const v=document.getElementById('admci').value;if(!norm(v)){toast('Digite o código');return}
-   if(await hash(v)===HK){LS('fc_admk',norm(v));LS('fc_admoff',null);m.remove();reg().catch(()=>{});toast('Administração liberada');if(typeof openSys==='function')setTimeout(()=>openSys('adm'),80);return}
    const ok=t.closest('[data-admok]');ok.disabled=true;const r=await sisTry(norm(v)).catch(()=>false);ok.disabled=false;if(r===true)m.remove();else if(r===false)toast('Código inválido')}});
  m.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='admci'){e.preventDefault();m.querySelector('[data-admok]').click()}if(e.key==='Escape')m.remove()})}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-admcode]'):null;if(!b)return;const d=document.getElementById('fcdr');if(d){d.classList.remove('on');document.body.style.overflow='';setTimeout(()=>d.remove(),200)}setTimeout(codeDlg,120)});
+// quem saiu do modo administrador neste aparelho volta por aqui
+document.addEventListener('click',async e=>{const b=e.target&&e.target.closest?e.target.closest('[data-admvolta]'):null;if(!b)return;b.disabled=true;
+ let ok=null;try{ok=await reg()}catch(err){}if(ok===null){b.disabled=false;toast('Sem conexão. Tente de novo.');return}
+ LS('fc_admoff',null);if(ok){toast('Modo administrador ligado');if(typeof openSys==='function')openSys('adm')}else{b.remove();toast('Esta conta não é mais administradora')}});
 // ---------- servidor ----------
 async function api(){const c=C();if(!c||!c.on())throw new Error('local');return c.api()}
-async function reg(){const u=me();if(!u)return false;if(LS('fc_admr')===u.uid){if(LS('fc_admk'))LS('fc_admk',null);return true}
- const a=await api();
- // a conta já é administradora no servidor? então só lembra neste aparelho
- if(a.admGet&&await a.admGet(u.uid).catch(()=>false)){LS('fc_admr',u.uid);LS('fc_admk',null);return true}
- const k=LS('fc_admk');if(!k)return false;
- await a.admReg(u.uid,{c:k,email:u.email||'',name:u.name||'',t:Date.now()});LS('fc_admr',u.uid);LS('fc_admk',null);return true}
+// esta conta é administradora? Sem internet dá erro e a marca deste aparelho fica como estava
+async function reg(){const u=me();if(!u)return false;if(dono())return true;const a=await api(),r=await a.admGet(u.uid);
+ if(r&&r.ok===true){LS('fc_admr',u.uid);return true}if(LS('fc_admr')===u.uid)LS('fc_admr',null);return false}
 // ---------- código de criador: mostra só os dados de um sistema ----------
 // sisc/{hash} = código que o administrador gerou para um sistema; sisv/{uid} = conta que ativou o código (fica salvo na conta).
 // fc_sisr = {u,s,h} neste aparelho; fc_sisk = código digitado antes de entrar com Google.
@@ -9287,15 +9285,16 @@ async function sisSync(){const u=me();if(!u)return false;const was=sisHas();let 
  if(k){try{const h=await shash(k);const d=await a.sisCodeGet(h);if(d&&d.s){await a.sisReg(u.uid,{h,s:d.s,n:u.name||'',t:Date.now()});sisSave(u,d.s,h)}LS('fc_sisk',null)}catch(e){}}
  else{try{const m=await a.sisMe(u.uid);const d=m&&m.h?await a.sisCodeGet(m.h):null;if(m&&d&&d.s===m.s)sisSave(u,m.s,m.h);else if(sisR())LS('fc_sisr',null)}catch(e){}}
  return was!==sisHas()}
-// chamado a cada login: registra um código pendente ou recupera a marca de administrador salva na conta
-window.admSync=async()=>{const u=me();if(!u)return;let ch=false;try{ch=await sisSync()}catch(e){}if(off(u))return ch;if(LS('fc_admr')&&LS('fc_admr')!==u.uid)LS('fc_admr',null);
- const was=LS('fc_admr')===u.uid;try{await reg()}catch(e){}return ch||(!was&&LS('fc_admr')===u.uid)};
+// chamado a cada login: registra um código de criador pendente e confere se a conta é (ou deixou de ser) administradora
+window.admSync=async()=>{const u=me();if(!u)return;let ch=false;try{ch=await sisSync()}catch(e){}LS('fc_admk',null);if(off(u))return ch;if(LS('fc_admr')&&LS('fc_admr')!==u.uid)LS('fc_admr',null);
+ const was=LS('fc_admr')===u.uid;try{await reg()}catch(e){}return ch||was!==(LS('fc_admr')===u.uid)};
 async function load(force){if(sisView()){if(!sisHas())await sisSync().catch(()=>{});const r=sisR();if(sisHas())sisLoad(r.s,force);else paint();return}
  if(AS.tab==='sis')sisAll(force);
  if(!force&&AS.at&&Date.now()-AS.at<6e4)return;AS.busy=true;paint();
- try{await reg().catch(()=>false);const a=await api();
-  const [st,all,den,ban]=await Promise.all([a.admStats().catch(e=>({e})),a.commAll().catch(e=>({e})),a.admDen().catch(()=>[]),a.banList().catch(()=>[])]);
-  if(all&&all.e)throw all.e;AS.data={st,all,den,ban};if(window.FCP&&Array.isArray(all))FCP.load(all.map(x=>x.uid)).then(ch=>{if(ch)paint()});if(AS.au)AS.au=auOf(AS.au.uid)||AS.au;AS.err.g='';AS.at=Date.now()}
+ try{const sou=await reg().catch(()=>null);if(sou===false&&me()){AS.busy=false;AS.data={};AS.at=0;toast('Esta conta não é mais administradora');if(SYS==='adm'&&typeof goHub==='function')goHub();return}
+  const a=await api();
+  const [st,all,den,ban,adms]=await Promise.all([a.admStats().catch(e=>({e})),a.commAll().catch(e=>({e})),a.admDen().catch(()=>[]),a.banList().catch(()=>[]),dono()?a.admList().catch(()=>null):null]);
+  if(all&&all.e)throw all.e;AS.data={st,all,den,ban,adms};if(window.FCP&&Array.isArray(all))FCP.load(all.map(x=>x.uid).concat((adms||[]).map(x=>x.uid))).then(ch=>{if(ch)paint()});if(AS.au)AS.au=auOf(AS.au.uid)||AS.au;AS.err.g='';AS.at=Date.now()}
  catch(e){AS.err.g=String(e&&e.message)==='local'?'local':errTx(e)}AS.busy=false;paint()}
 // ---------- telas ----------
 window.admHome=()=>{AS.det=null;AS.au=null;AS.sd=null;render();load()};
@@ -9404,7 +9403,18 @@ const avatar=n=>`<span class="admav" aria-hidden="true">${E(String(n||'?').trim(
 function modH(){const B=AS.data.ban||[],A=auL();
  return `<h3 class="admh">Banidos <small class="mut">${B.length}</small></h3>${B.length?B.map(b=>`<div class="card hbcard admau"><span class="admav ban" aria-hidden="true">⊘</span><div><div class="ct">${E(b.n||'Conta banida')}</div><div class="mut">${b.why?E(b.why)+' · ':''}${E(ago(b.t))}</div></div><button type="button" class="btn" data-adu="unban" data-uid="${E(b.uid)}">Desbanir</button></div>`).join(''):'<p class="mut admtx">Ninguém banido.</p>'}
  <h3 class="admh">Autores <small class="mut">${A.length}</small></h3><p class="mut admtx">Toque num autor para ver as publicações dele, remover tudo ou banir.</p>
- ${A.length?A.map(a=>`<div class="card hbcard admau" role="button" tabindex="0" data-adu="au" data-uid="${E(a.uid)}">${avatar(a.n)}<div><div class="ct">${E(a.n)}${a.ban?' <span class="cmst rej">Banido</span>':''}</div><div class="mut">${a.P.length} publicaç${a.P.length>1?'ões':'ão'} · ${nf(a.dl)} downloads${a.dn?` · <b class="admred">${a.dn} denúncia${a.dn>1?'s':''}</b>`:''}</div></div><span class="go" aria-hidden="true">›</span></div>`).join(''):'<p class="mut admtx">Ninguém publicou ainda.</p>'}`}
+ ${A.length?A.map(a=>`<div class="card hbcard admau" role="button" tabindex="0" data-adu="au" data-uid="${E(a.uid)}">${avatar(a.n)}<div><div class="ct">${E(a.n)}${a.ban?' <span class="cmst rej">Banido</span>':''}</div><div class="mut">${a.P.length} publicaç${a.P.length>1?'ões':'ão'} · ${nf(a.dl)} downloads${a.dn?` · <b class="admred">${a.dn} denúncia${a.dn>1?'s':''}</b>`:''}</div></div><span class="go" aria-hidden="true">›</span></div>`).join(''):'<p class="mut admtx">Ninguém publicou ainda.</p>'}${dono()?admsH():''}`}
+// administradores: só o dono vê esta lista e só ele consegue mudar (as regras do Firebase garantem)
+const admNm=x=>{const p=window.FCP&&FCP.get(x.uid);return p&&p.nk?'@'+p.nk:x.n||x.name||x.email||'Conta sem nome'};
+function admsH(){const u=me(),L=AS.data.adms;const hd=n=>`<h3 class="admh">Administradores${n==null?'':` <small class="mut">${n}</small>`}</h3>`;
+ if(!L)return hd()+'<p class="mut admtx">Não deu para ler a lista agora. Toque em atualizar, lá em cima.</p>';
+ const M=L.filter(x=>!u||x.uid!==u.uid),on=M.filter(x=>x.ok===true),old=M.filter(x=>x.ok!==true);
+ const li=(x,sm,bt)=>`<div class="card hbcard admau">${avatar(admNm(x).replace(/^@/,''))}<div><div class="ct">${E(admNm(x))}</div><div class="mut">${E(sm)}</div></div>${bt}</div>`;
+ const rm=(x,l)=>`<button type="button" class="btn hbdel" data-adu="admrm" data-uid="${E(x.uid)}">${l}</button>`;
+ return `${hd(on.length)}<p class="mut admtx">Só você vê esta parte. Um administrador pode aprovar, remover e banir na comunidade, apagar mensagens do chat público e ver os números do site. O banco de dados também deixa essa conta ler as fichas salvas na nuvem, então escolha só gente de confiança.</p>
+ ${on.length?on.map(x=>li(x,'Administrador'+(x.t?' · aprovado '+ago(x.t):''),rm(x,'Tirar'))).join(''):'<p class="mut admtx">Só você administra o site.</p>'}
+ ${old.length?`<p class="mut admtx" style="margin-top:14px"><b>Entraram com o código antigo</b> (${old.length}). O código não vale mais e estas contas já estão sem acesso. Aprove só quem você conhece.</p>${old.map(x=>li(x,[x.name&&admNm(x)!==x.name?x.name:'',x.email&&admNm(x)!==x.email?x.email:'',x.t?ago(x.t):''].filter(Boolean).join(' · '),`<div class="admab"><button type="button" class="btn" data-adu="admok" data-uid="${E(x.uid)}">Aprovar</button>${rm(x,'Apagar')}</div>`)).join('')}`:''}
+ <section class="box admgen"><b>Novo administrador</b><label for="admnk">Nickname da pessoa</label><input id="admnk" maxlength="21" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nickname"><button type="button" class="btn r" data-adu="admadd" style="width:100%;margin-top:10px">Adicionar</button></section>`}
 const WHY=['Spam','Conteúdo ofensivo','Cópia de material oficial','Publicações falsas ou quebradas'];
 function auH(){const a=AS.au,bf=AS.bf;
  const banBox=bf?`<section class="box admbf"><b>Banir ${E(a.n)} da comunidade</b><p class="mut">A pessoa continua usando o app e baixando, mas não consegue mais publicar.</p>
@@ -9433,7 +9443,7 @@ document.addEventListener('click',async e=>{if(typeof SYS==='undefined'||SYS!=='
  if(a==='sout'){if(d.arm!=='1'){const o=b.textContent;b.dataset.arm='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return}
   const u=me();b.disabled=true;try{const ap=await api();if(u)await ap.sisUnreg(u.uid)}catch(err){}LS('fc_sisr',null);LS('fc_sisk',null);toast('Código tirado desta conta');if(typeof goHub==='function')goHub();return}
  if(a==='login'){if(C())C().signIn();return}
- if(a==='out'){const u=me();LS('fc_admk',null);LS('fc_admr',null);if(u)LS('fc_admoff',u.uid);toast('Modo administrador desligado neste aparelho');if(typeof goHub==='function')goHub();return}
+ if(a==='out'){const u=me();LS('fc_admr',null);if(u)LS('fc_admoff',u.uid);toast('Modo administrador desligado neste aparelho');if(typeof goHub==='function')goHub();return}
  if(a==='open'){const x=find(d.id);if(x)trans(()=>{AS.det=x;render();window.scrollTo(0,0)},1);return}
  if(a==='au'){const v=auOf(d.uid);if(v)trans(()=>{AS.au=v;AS.det=null;AS.bf=null;render();window.scrollTo(0,0)},1);return}
  if(a==='bf'){AS.bf={why:'',rm:true};render();return}
@@ -9443,6 +9453,13 @@ document.addEventListener('click',async e=>{if(typeof SYS==='undefined'||SYS!=='
   if(!why){toast('Escolha ou escreva o motivo');return}const u=me();b.disabled=true;
   try{const ap=await api();const v={n:au.n,why:why.slice(0,200),t:Date.now(),by:u?u.uid:''};await ap.banSet(au.uid,v);AS.data.ban=(AS.data.ban||[]).filter(y=>y.uid!==au.uid).concat([Object.assign({uid:au.uid},v)]);
    if(rm)await rmPosts(ap,au.P);AS.bf=null;AS.au=auOf(au.uid);toast(au.n+' foi banido'+(rm?' e as publicações saíram':''));render()}catch(err){b.disabled=false;toast(errTx(err))}return}
+ if(a==='admadd'){if(!dono())return;const n=String((document.getElementById('admnk')||{}).value||'').trim().replace(/^@/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(n)){toast('Digite o nickname da pessoa (3 a 20 caracteres)');return}b.disabled=true;
+  try{const ap=await api(),o=await ap.nickGet(n),u=me();if(!o||!o.uid){b.disabled=false;toast('Não achei ninguém com @'+n);return}if(u&&o.uid===u.uid){b.disabled=false;toast('Você já é o dono do site');return}
+   const v={ok:true,n:'@'+n,t:Date.now()};await ap.admSet(o.uid,v);AS.data.adms=(AS.data.adms||[]).filter(x=>x.uid!==o.uid).concat([Object.assign({uid:o.uid},v)]);toast('@'+n+' agora é administrador. O painel aparece no Perfil quando a pessoa abrir o site.');render()}catch(err){b.disabled=false;toast(errTx(err))}return}
+ if(a==='admok'){if(!dono())return;const x=(AS.data.adms||[]).find(y=>y.uid===d.uid);if(!x)return;b.disabled=true;
+  try{const ap=await api(),v={ok:true,n:admNm(x).slice(0,60),t:Date.now()};await ap.admSet(x.uid,v);AS.data.adms=AS.data.adms.filter(y=>y.uid!==x.uid).concat([Object.assign({uid:x.uid},v)]);toast(v.n+' agora é administrador');render()}catch(err){b.disabled=false;toast(errTx(err))}return}
+ if(a==='admrm'){if(!dono())return;if(d.arm!=='1'){const o=b.textContent;b.dataset.arm='1';b.textContent='Toque de novo';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return}
+  const x=(AS.data.adms||[]).find(y=>y.uid===d.uid);b.disabled=true;try{const ap=await api();await ap.admDel(d.uid);AS.data.adms=(AS.data.adms||[]).filter(y=>y.uid!==d.uid);toast(x&&x.ok===true?admNm(x)+' não é mais administrador':'Registro apagado');render()}catch(err){b.disabled=false;toast(errTx(err))}return}
  if(a==='unban'){b.disabled=true;try{const ap=await api();await ap.banDel(d.uid);AS.data.ban=(AS.data.ban||[]).filter(y=>y.uid!==d.uid);if(AS.au)AS.au=auOf(AS.au.uid);toast('Desbanido: pode publicar de novo');render()}catch(err){b.disabled=false;toast(errTx(err))}return}
  if(a==='rmall'){if(d.arm!=='1'){const o=b.textContent;b.dataset.arm='1';b.textContent='Toque de novo para remover tudo';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return}
   b.disabled=true;try{const ap=await api();const n=AS.au.P.length;await rmPosts(ap,AS.au.P);AS.au=auOf(AS.au.uid)||Object.assign({},AS.au,{P:[],dl:0,dn:0});toast(n+' publicaç'+(n>1?'ões removidas':'ão removida'));render()}catch(err){b.disabled=false;toast(errTx(err))}return}
@@ -9492,6 +9509,7 @@ const st=document.createElement('style');st.textContent=`
 .admcdb{display:flex;gap:8px;width:100%}.admcdb .btn{flex:1;min-height:40px}
 .adm .cmtabs{overflow-x:auto;scrollbar-width:none}.adm .cmtabs::-webkit-scrollbar{display:none}.adm .cmtabs button{flex:1 0 auto}
 @media (max-width:440px){.adm .cmtabs{gap:4px}.adm .cmtabs button{font-size:12.5px;padding:0 6px}}
+.admab{flex:none;display:flex;flex-direction:column;gap:6px}.admab .btn{min-height:40px}
 .admgen label{display:block;font-weight:700;margin:10px 0 4px}.admgen select,.admgen input{width:100%}
 @media (prefers-reduced-motion:reduce){.admrf .spin{animation:none}}`;
 document.head.append(st);
@@ -11589,7 +11607,7 @@ const SYSTEMS=[
  {id:'gm',nome:'Mestre',sigla:'GM',ic:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9 12 6v19l-9 3z"/><path d="M12 6l8 3v19l-8-3"/><path d="M20 9l9-3v19l-9 3"/></g><path d="M16 12.2 19.3 18H12.7z" fill="currentColor"/></svg>',sub:'Campanhas, jogadores ao vivo e combate',img:'',cls:'gm',un:['campanha','campanhas'],conta:()=>window.gmData?gmData.count():0,abrir:()=>gmHome()}
 ];
 if(window.FC_ONLY){const k=SYSTEMS.filter(s=>window.FC_ONLY.includes(s.id));SYSTEMS.length=0;SYSTEMS.push(...k)}
-// FC_NO: sistemas que nunca aparecem nesta versão (nem com o código de administrador)
+// FC_NO: sistemas que nunca aparecem nesta versão (nem para administradores)
 if(Array.isArray(window.FC_NO)){const k=SYSTEMS.filter(s=>!window.FC_NO.includes(s.id));SYSTEMS.length=0;SYSTEMS.push(...k)}
 // sistemas que ainda vão chegar: aparecem na lista da tela inicial com "(Daqui a pouco)", sem abrir nada
 const SYS_SOON=[
@@ -11750,8 +11768,11 @@ const fb=()=>window.FC_FBMOCK?Promise.resolve(window.FC_FBMOCK):LP||(LP=(async()
   banDel:uid=>F.deleteDoc(F.doc(db_,'ban',uid)),
   banList:async()=>{const q=await F.getDocs(F.collection(db_,'ban'));return q.docs.map(d=>Object.assign({uid:d.id},d.data()))},
   commAll:async()=>{const q=await F.getDocs(F.collection(db_,'comunidade'));return q.docs.map(d=>Object.assign({id:d.id},d.data()))},
-  admReg:(uid,v)=>F.setDoc(F.doc(db_,'adm',uid),v),
-  admGet:async uid=>{const d=await F.getDoc(F.doc(db_,'adm',uid));return d.exists()},
+  // administradores: só o dono grava, lista e apaga; a pessoa lê o próprio registro
+  admGet:async uid=>{const d=await F.getDoc(F.doc(db_,'adm',uid));return d.exists()?d.data():null},
+  admList:async()=>{const q=await F.getDocs(F.collection(db_,'adm'));return q.docs.map(d=>Object.assign({uid:d.id},d.data()))},
+  admSet:(uid,v)=>F.setDoc(F.doc(db_,'adm',uid),v),
+  admDel:uid=>F.deleteDoc(F.doc(db_,'adm',uid)),
   admDen:async()=>{const s=await F.getDocs(F.collectionGroup(db_,'den'));return s.docs.map(d=>Object.assign({item:d.ref.parent.parent.id,uid:d.id},d.data()))},
   admDenDel:(item,uid)=>F.deleteDoc(F.doc(db_,'comunidade',item,'den',uid)),
   // dados por sistema: contadores anônimos (stats_sis/{sis}.dev e stats_sis/{sis}/dias/{dia}.n) e códigos de criador (sisc/{hash} e sisv/{uid})
@@ -11992,14 +12013,14 @@ function slowWait(api,alive){set('slow');let w=0;try{w=+sessionStorage.getItem('
  let n=0;const tick=async()=>{if(!alive())return;if(api.net)try{await api.net()}catch(e){}n++;setTimeout(tick,Math.min(300000,60000*n))};setTimeout(tick,60000)}
 function stop(){SGEN++;U=null;{const m=document.getElementById('cldt');if(m)m.remove()}if(S.on){S.on=0;sv()}if(unsubM)try{unsubM()}catch(e){}unsubM=null;if(xOn()&&XOUT){XOUT=false;try{localStorage.removeItem('fc_xsys');localStorage.removeItem('fc_xsys_u')}catch(e){}RLOAD(300)}if(unsub)try{unsub()}catch(e){}unsub=null;first=true;set('off');hubRefresh()}
 // ---------- LGPD: aviso e consentimento no primeiro login (e de novo quando a política mudar) ----------
-const LGV='2026-12-08';
-async function lgAsk(api,u){const k='fc_lgpd_'+u.uid;try{if(localStorage.getItem(k)===LGV)return}catch(e){}
- try{const r=api.getUser?await api.getUser(u.uid):null;if(r&&r.lg&&r.lg.v===LGV){localStorage.setItem(k,LGV);return}}catch(e){}
+const LGV='2026-12-23';
+async function lgAsk(api,u){const k='fc_lgpd_'+u.uid;let ja=false;try{const v=localStorage.getItem(k);if(v===LGV)return;ja=!!v}catch(e){}
+ try{const r=api.getUser?await api.getUser(u.uid):null;if(r&&r.lg&&r.lg.v===LGV){localStorage.setItem(k,LGV);return}if(r&&r.lg&&r.lg.v)ja=true}catch(e){}
  if(!U||U.uid!==u.uid||document.getElementById('lgok'))return;
  const m=document.createElement('div');m.className='gmw';m.id='lgok';
- m.innerHTML=`<div class="pgw" role="dialog" aria-modal="true" aria-labelledby="lgokt"><div class="pgh"><b id="lgokt">Antes de continuar</b></div><div class="gmb lg-b">
-<p>Com a conta, o Falha Crítica guarda seus dados no Firebase, do Google, em servidores fora do Brasil.</p>
-<ul class="lg-ok"><li><b>Só você vê</b> suas fichas, campanhas e anotações.</li><li><b>Fica visível para outras pessoas</b> o que você coloca no perfil (nickname, bio e, se você marcar, a foto), nas publicações da Comunidade, nas Mesas e no chat público.</li><li><b>As conversas privadas</b> são cifradas de ponta a ponta.</li><li><b>Você manda nos seus dados:</b> em Sua conta dá para baixar uma cópia ou apagar tudo.</li></ul>
+ m.innerHTML=`<div class="pgw" role="dialog" aria-modal="true" aria-labelledby="lgokt"><div class="pgh"><b id="lgokt">${ja?'A política de privacidade mudou':'Antes de continuar'}</b></div><div class="gmb lg-b">
+${ja?'<p><b>O que mudou:</b> agora está escrito o que o responsável pelo app e os administradores escolhidos por ele conseguem ver. Nada mudou nas suas fichas.</p>':''}<p>Com a conta, o Falha Crítica guarda seus dados no Firebase, do Google, em servidores fora do Brasil.</p>
+<ul class="lg-ok"><li><b>As outras pessoas do app não veem</b> suas fichas, campanhas e anotações, a não ser que você compartilhe.</li><li><b>Fica visível para outras pessoas</b> o que você coloca no perfil (nickname, bio e, se você marcar, a foto), nas publicações da Comunidade, nas Mesas e no chat público.</li><li><b>As conversas privadas</b> são cifradas de ponta a ponta.</li><li><b>Você manda nos seus dados:</b> em Sua conta dá para baixar uma cópia ou apagar tudo.</li></ul>
 <label class="lg-age"><input type="checkbox" id="lgage"> Tenho 18 anos ou mais, ou uso o app com autorização do meu pai, mãe ou responsável.</label>
 <p class="mut">Leia a <a href="#" data-lg="priv">Política de Privacidade</a> e os <a href="#" data-lg="termos">Termos de uso</a>.</p>
 <button type="button" class="btn r" data-lgk="ok" disabled style="width:100%">Concordo e quero continuar</button><button type="button" class="btn" data-lgk="no" style="width:100%;margin-top:8px">Agora não (sair da conta)</button></div></div>`;
@@ -12153,7 +12174,7 @@ if(ON()){
 window.FCCLOUD={state:()=>({U,ST,S,first}),scan,flush,volta:ja=>VOLTA&&VOLTA(ja),coube:()=>{if(svP)sv()}};
 // Controle do código e Sugestões recebidas ficam no painel de Administração (o tema.js põe os botões lá; só o dono vê)
 window.fcOwnerTools={on:()=>isAdm(),code:()=>xPanel(),sugs:()=>sugPanel()};
-window.FCCOMM={on:()=>ON(),api:()=>fb(),user:()=>U,signIn:()=>signIn(),adm:()=>isAdm()||!!(window.fcAdmOn&&fcAdmOn())};
+window.FCCOMM={on:()=>ON(),api:()=>fb(),user:()=>U,signIn:()=>signIn(),dono:()=>isAdm(),adm:()=>isAdm()||!!(window.fcAdmOn&&fcAdmOn())};
 // visitas: cada aparelho conta 1 vez por dia (stats_dias/{dia}.n) e 1 vez na vida (stats/geral.dev). Usa a API REST, sem baixar o Firebase.
 setTimeout(()=>{try{if(!ON())return;const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  if(localStorage.getItem('fc_vday')===day)return;const firstDev=!localStorage.getItem('fc_vdev');
@@ -13761,7 +13782,7 @@ window.campCompl=(c,done)=>compOpen({titulo:'Complementos da campanha',texto:'Ma
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-t20slim]');if(!b||typeof cur==='undefined'||!cur)return;cur.semlim=cur.semlim?0:1;save();sheet();toast(cur.semlim?'Sem limites ligado nesta ficha':'Limites das regras de volta')});
 // ===== PRIVACIDADE, TERMOS E SOBRE (LGPD) =====
 (()=>{
-const LG_NOME='Leonardo Müller',LG_MAIL='leonardomullerdomingos16@gmail.com',LG_DATA='08/12/2026';
+const LG_NOME='Leonardo Müller',LG_MAIL='leonardomullerdomingos16@gmail.com',LG_DATA='23/12/2026';
 const only=()=>Array.isArray(window.FC_ONLY)?window.FC_ONLY:null;
 const M=`<a href="mailto:${LG_MAIL}">${LG_MAIL}</a>`;
 const P=(t,b)=>`<p><b>${t}</b> ${b}</p>`;
@@ -13774,17 +13795,18 @@ ${P('Quem é o responsável.',`O Falha Crítica é um projeto pessoal e gratuito
 ${P('Sem login.','Tudo fica só no seu aparelho (no armazenamento do navegador) e nada vai para a nuvem, a não ser que você use a mesa online ou envie fichas para alguém (veja abaixo).')}
 <p><b>O que guardamos quando você entra com o Google</b></p>
 <table class="lg-t"><tr><th>Dado</th><th>Para que serve</th><th>Quem vê</th></tr>
-<tr><td>Nome, e-mail, link da foto e identificador da conta Google; data de criação e do último acesso</td><td>Identificar a sua conta, sincronizar e contar contas ativas</td><td>Você e o responsável</td></tr>
-<tr><td>Fichas, campanhas, anotações, homebrews e fotos de personagem</td><td>Salvar e sincronizar entre os seus aparelhos</td><td>Só você</td></tr>
+<tr><td>Nome, e-mail, link da foto e identificador da conta Google; data de criação e do último acesso</td><td>Identificar a sua conta, sincronizar e contar contas ativas</td><td>Você, o responsável e os administradores</td></tr>
+<tr><td>Fichas, campanhas, anotações, homebrews e fotos de personagem</td><td>Salvar e sincronizar entre os seus aparelhos</td><td>Só você no app. As fichas ficam num banco de dados em que o responsável e os administradores conseguem entrar para contar quantas existem e resolver problemas</td></tr>
 <tr><td>Perfil: nickname, bio, cor, como você joga, sistemas, desde quando usa o app e, só se você marcar, a foto do Google</td><td>Mostrar quem você é na Comunidade e no chat</td><td>Qualquer pessoa no app</td></tr>
 <tr><td>Publicações na Comunidade (nome, descrição, conteúdo, autor pelo @nickname, datas e downloads) e a marca de quais você baixou</td><td>Compartilhar criações</td><td>Publicações: qualquer pessoa. Marcas de download: só a contagem</td></tr>
 <tr><td>Chat público: @nickname, mensagem e horário</td><td>Conversar com quem usa o app</td><td>Todas as pessoas logadas</td></tr>
 <tr><td>Chat privado: mensagens cifradas, chaves públicas dos seus aparelhos, com quem você conversa e quando</td><td>Conversa entre duas pessoas e grupo de cada mesa confirmada</td><td>O conteúdo, só as pessoas da conversa; o servidor só guarda o texto cifrado</td></tr>
 <tr><td>Mesas: anúncios (sistema, dias e horário, onde jogam, vagas, nome e detalhes da campanha e recado), quem está em cada mesa pelo @nickname e quem confirmou presença</td><td>Achar gente para jogar e formar a mesa</td><td>Todas as pessoas logadas</td></tr>
 <tr><td>Sugestões e pedidos de TAG: a mensagem, o contato que você escrever, a versão do app, o navegador e o aparelho e, se você estiver logado, nome e e-mail da conta. No pedido de TAG, também o nome usado no Pix e o dia ou valor</td><td>Responder, corrigir problemas e conferir doações</td><td>Só o responsável</td></tr>
-<tr><td>Denúncias de publicações (motivo e conta que denunciou), banimentos (conta, nome, motivo e data) e registros do modo administrador</td><td>Moderação e segurança da comunidade</td><td>Só o responsável</td></tr>
+<tr><td>Denúncias de publicações (motivo e conta que denunciou), banimentos (conta, nome, motivo e data) e a lista de administradores</td><td>Moderação e segurança da comunidade</td><td>O responsável e os administradores (a lista de administradores, só o responsável)</td></tr>
 <tr><td>Código de acesso aos sistemas extras: nome, e-mail, código usado e data</td><td>Controlar quem tem acesso</td><td>Só o responsável</td></tr>
-<tr><td>Contador de visitas (uma por aparelho por dia, sem identificar a pessoa)</td><td>Saber quantas pessoas usam o app</td><td>Só o responsável</td></tr></table>
+<tr><td>Contador de visitas (uma por aparelho por dia, sem identificar a pessoa)</td><td>Saber quantas pessoas usam o app</td><td>O responsável, os administradores e, só os números do próprio sistema, quem criou o sistema</td></tr></table>
+<p>Administradores são pessoas que o responsável escolhe, uma por uma, para ajudar a cuidar do app e da Comunidade.</p>
 <p>Não pedimos CPF, telefone nem endereço. Não usamos cookies de rastreamento nem ferramentas de análise ou de anúncios. O navegador guarda no seu aparelho as fichas, as preferências e a chave privada do chat, que nunca sai dele.</p>
 ${P('Mesa online e envio de fichas.','Na mesa online, no “Enviar para alguém” e no “Passar fichas para outro aparelho”, os dados vão cifrados com o código da campanha ou do envio por servidores públicos de mensagens (MQTT: EMQX, HiveMQ e Eclipse Mosquitto), fora do Brasil. Sem o código, ninguém lê. Os envios são apagados quando o outro aparelho recebe ou quando o código vence; as mensagens da campanha podem ficar guardadas nesses servidores, sempre cifradas, até serem substituídas ou apagadas.')}
 ${P('Avisos das Mesas por e-mail.','Quando uma mesa em que você está completa, o app manda um e-mail para o endereço da sua conta Google avisando que você tem 24 horas para confirmar a presença, e um lembrete perto do fim do prazo. O envio é feito pelo Gmail do responsável, por um script do Google Apps Script que lê o endereço direto do login do Firebase. O e-mail é usado só para esses avisos e não aparece para ninguém da mesa.')}
@@ -13792,7 +13814,7 @@ ${P('Doações.','A doação por Pix acontece no app do seu banco: o Falha Crít
 ${P('Com quem compartilhamos.','Não vendemos nem cedemos seus dados. Eles passam por serviços que fazem o app funcionar: o Google (login, banco de dados Firebase, fontes de texto e o código do Firebase), o GitHub (hospedagem do site), os servidores MQTT da mesa online e as redes Cloudflare (cdnjs) e jsDelivr, de onde vem o modelo 3D. Esses serviços recebem pelo menos o seu endereço IP. As pessoas da sua campanha veem a ficha que você ligar a ela.')}
 ${P('Transferência internacional.','Esses serviços têm servidores nos Estados Unidos e em outros países. A transferência é necessária para prestar o serviço que você pediu (LGPD, art. 33, IX).')}
 ${P('Base legal.','Conta, fichas, perfil, Comunidade, chat, Mesas e os avisos das Mesas por e-mail: execução do serviço que você pediu ao criar a conta (art. 7º, V). Moderação, segurança, estatísticas e sugestões: legítimo interesse em manter o app seguro e funcionando (art. 7º, IX). Mostrar a foto do Google no perfil: o seu consentimento, que você retira desmarcando a opção (art. 7º, I).')}
-${P('Quanto tempo guardamos.','Enquanto a conta existir. As mensagens do chat público ficam até você ou o responsável apagar. Registros de banimento ficam enquanto forem necessários para a segurança da comunidade.')}
+${P('Quanto tempo guardamos.','Enquanto a conta existir. As mensagens do chat público ficam até você, o responsável ou um administrador apagar. Registros de banimento ficam enquanto forem necessários para a segurança da comunidade.')}
 ${P('Excluir a conta.','Em Sua conta › “Excluir conta e todos os dados”, o app apaga da nuvem as fichas e campanhas, o perfil e o nickname, as suas mensagens do chat público, do privado e dos grupos de mesa, as chaves do chat, tira você das mesas em que estava (o anúncio passa para outra pessoa da mesa ou some, se ficar vazio), as suas publicações, as sugestões que você mandou, o registro de código e o login. Se alguma parte não puder ser apagada na hora, o app envia um pedido automático e o responsável a apaga em até 15 dias. As fichas do seu aparelho continuam nele até você apagar. Conversas privadas que a outra pessoa recebeu continuam no aparelho e no chat dela.')}
 ${P('Seus direitos.',`Pela LGPD (art. 18), você pode confirmar se tratamos seus dados, acessá-los, corrigi-los, pedir anonimização, bloqueio ou eliminação, levar seus dados para outro serviço, saber com quem são compartilhados e retirar o consentimento. No app: em Sua conta › “Baixar meus dados” você recebe uma cópia em arquivo; o perfil se corrige na tela Perfil (nome e foto vêm da conta Google); e “Excluir conta e todos os dados” apaga tudo. Para qualquer outro pedido, escreva para ${M}; respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).`)}
 ${P('Crianças e adolescentes.','O app é feito para maiores de 18 anos. Adolescentes só podem usar com a autorização do pai, da mãe ou de um responsável, e crianças menores de 12 anos só com o consentimento específico de um deles (LGPD, art. 14). As Mesas, onde você combina de jogar com pessoas que não conhece, são só para maiores de 18 anos. Ao entrar, pedimos essa confirmação. Um responsável pode pedir a exclusão da conta de um menor pelo e-mail acima. Não compartilhe dados pessoais no chat.')}
@@ -13805,7 +13827,7 @@ ${P('Idade.','O app é para maiores de 18 anos. Menores só podem usar com a aut
 ${P('Sua conta.','Você entra com sua conta Google e responde pelo que acontece nela. Não compartilhe o acesso.')}
 ${P('Seu conteúdo.','Fichas, anotações e arquivos que você cria ou envia continuam seus. Você nos autoriza apenas a guardá-los e mostrá-los a você e a quem você escolher: as pessoas das suas campanhas, quem recebe um envio seu e, no caso do perfil, das publicações da Comunidade e do chat público, todas as pessoas do app.')}
 ${P('Conduta.','Na Comunidade, no chat e na mesa online, não envie conteúdo ilegal, ofensivo, discriminatório, sexual envolvendo menores, nem dados pessoais de outras pessoas, e não viole direitos de terceiros. As mesas anunciadas no app são sempre gratuitas: não cobre para jogar nem use o anúncio para vender algo. Não tente acessar dados de outras pessoas nem sobrecarregar o serviço.')}
-${P('Moderação.','O responsável pode apagar mensagens e publicações e suspender ou banir contas que violem estes termos. Você pode denunciar publicações na Comunidade e anúncios de mesas.')}
+${P('Moderação.','O responsável e os administradores escolhidos por ele podem apagar mensagens e publicações e suspender ou banir contas que violem estes termos. Você pode denunciar publicações na Comunidade e anúncios de mesas.')}
 ${P('Doações.','Doar é opcional e não libera nenhuma função do app. A TAG de apoiador é só um agradecimento.')}
 ${P('Sem garantia.','O app é oferecido como está, sem garantia de funcionamento contínuo. Faça backup das fichas importantes. Não respondemos por perdas de dados nem por decisões tomadas com base nos cálculos do app.')}
 ${P('Encerramento.','Você pode excluir sua conta e todos os dados quando quiser, em Sua conta. Podemos encerrar o serviço, avisando com pelo menos 30 dias para você baixar seus dados.')}

@@ -148,6 +148,8 @@ const dUp=(e,n)=>{const m=String(e||'').trim().match(/^(?:(\d*)d(\d+)|1(?!\d|d))
  i=Math.max(0,i+n);let s=i?q+'d'+FS[Math.min(7,i)]:String(q);
  for(i-=7;i>0;i-=5)s+='+1d'+FS[Math.min(7,2+i)];
  return s+r};
+// multiplica a quantidade de dados: 3 × 2d6 = 6d6
+const nVezes=(e,n)=>String(e).split('+').map(x=>x.replace(/^(\d*)d/,(m,q)=>(+(q||1))*n+'d')).join('+');
 const dAvg=e=>String(e||'').split('+').reduce((s,x)=>{const m=x.trim().match(/^(\d*)d(\d+)$/i);return s+(m?(+(m[1]||1))*(+m[2]+1)/2:+x||0)},0);
 const dMax=L=>L.filter(Boolean).reduce((a,b)=>dAvg(b)>dAvg(a)?b:a,'');
 const NATW=/^(chifres?|garras?|mordida|cauda|presas?|ferr[aã]o|chicote de espinhos)(?![a-zà-ú])/i;
@@ -415,8 +417,41 @@ function nFx(c,R){
   if(n==='Força Adamantina'){add('mana',nv,n);if(tg('adam','Força Adamantina ativa','2 rodadas parado: +'+h+' na CD, magias 1 nível acima e com dado maior, RD '+p+'. No fim, 2 de Exaustão',{...u,exa:2})){add('cd',h,n);rd(p,n,['fis','ele','ver'])}}
   if(n==='Escudo'&&tg('escrun','Runa Escudo ativa',(p+(I.syn?h:0))+' rodadas: +'+h+' na CA ou na salvaguarda, +10 pés e resistência ao tipo de dano que você recebeu',u)){F.resA='Runa Escudo';add('ca',h,'Runa Escudo');add('desl',10,'Runa Escudo');if(ef)rd(2,'Runa Escudo',['fis','ele','ver'])}
   if(n==='Temerário'){const q=h*(1+(I.syn?1:0)+ef);if(tg('teme','Temerário ativo','Até o seu próximo turno: imune a dano (menos o verdadeiro), +10 pés e +'+q+' no dano. No fim, 1 de Exaustão',{...u,exa:1})){F.imu=n;add('desl',10,n);W(A=>A.add(n,{d:q}))}}
-  if(n==='Aura Elemental'){const s=ch('aurael','Elemento da Runa Aura Elemental',TDE);if(s)rd(h,n,[s])}
-  if(n==='Restauração Estelar')rd(p,n,['necrótico']);
+  // dado de Pulso (a Maestria sobe a categoria em algumas), dado base e o que a Sinergia soma
+  const PD=R.pd[1],PM=dUp(PD,ef),PB='1'+R.pd[0],S=I.syn?1:0,PH=S*(p+h),cc=W=>!W.di,dist=W=>W.di,rod=2+ef+' rodadas';I.cd=8+p+R.half;
+  const el=(k2,L)=>ch(k2,'Elemento da Runa '+n,L||TDE);
+  // liga: soma nos ataques que passam em q; prox = só no próximo ataque
+  const la=(k2,sub,q,o,x)=>{const on=tg(k2,n,sub,{...u,...(x||{})});if(on)W((A,W,w)=>{if(q(W))A.add(n,o)});return on};
+  // rolagem ao ativar: e = dados, t = o que é, sv = salvaguarda do alvo, o = {cu: cura, tpv: vira PV temporários, per: rola de novo a cada rodada}
+  const ro=(e,t,sv,o)=>{if(on)I.rl=Object.assign({e,t,sv:sv||''},o||{})};
+  if(n==='Armamento Aprimorado'){const s=el('elarm');if(la('rarm',rod+': +'+h+' no acerto e +'+h+R.pd[0]+(S?'+'+p:'')+' de dano'+(s?' '+s:'')+' com arma corpo a corpo',W=>cc(W)&&!W.un&&!W.nat,{a:h,d:S*p,ex:h+R.pd[0]})&&S&&s)res(s,n)}
+  if(n==='Ataque Elemental'){const s=el('elata');if(la('rele','Próximo ataque: +'+soma(PM,PH)+' de dano'+(s?' '+s:'')+', e resistência a esse dano até o seu próximo turno',()=>1,{d:PH,ex:PM},{prox:1})&&s)res(s,n)}
+  if(n==='Atropelar')la('ratr','Depois de andar metade do deslocamento em linha reta, o próximo ataque corpo a corpo causa +'+soma(PM,PH)+'. O alvo faz salvaguarda de FOR ou cai',cc,{d:PH,ex:PM},{prox:1}),I.sv='FOR';
+  if(n==='Bênção do Ancião Carmesim')la('ranc','Até o fim do próximo turno: +'+PD+' necrótico corpo a corpo com arma marcial, e você ganha esse dano em PV temporários'+(S?'. A cada 5 de dano necrótico, recupera 1 PV':''),W=>cc(W)&&W.marc,{ex:PD});
+  if(n==='Disparo Energizado')la('rdis','Próximo ataque à distância: +'+soma(PM,PH)+' de dano',dist,{d:PH,ex:PM},{prox:1});
+  if(n==='Disparos Vorazes'){const s=el('elvor');la('rvor',rod+': +'+h+' no acerto e +'+PB+' de dano'+(s?' '+s:'')+' à distância. Quem está a '+(S?10:5)+' pés do alvo sofre metade'+(S?' +'+p:''),dist,{a:h,ex:PB});I.sv='DES'}
+  if(n==='Energizar Ataque')la('rene',(S?h+1+' turnos':'Até o começo do próximo turno')+': +'+soma(PM,S*h)+' de dano corpo a corpo',cc,{d:S*h,ex:PM});
+  if(n==='Roubar Vida')la('rrou','Próximo ataque corpo a corpo: +'+soma(PM,PH)+' necrótico, e você recupera metade disso'+(S?' +'+h:'')+' em PV',cc,{d:PH,ex:PM},{prox:1});
+  if(n==='Lança Luminar'){I.cd+=2*ef;I.sv='CON';la('rlan','Próximo ataque com arma à distância: +'+soma(nVezes(PD,3),S*p)+' radiante. Na falha o alvo fica Cego e você sofre 1d8 verdadeiro',dist,{d:S*p,ex:nVezes(PD,3)},{prox:1})}
+  if(n==='Trunfo do Crepúsculo')la('rtru',3+ef+' rodadas: aura de 15 pés e Invisibilidade. Um ataque causa +'+soma(PD,2*S*p)+' rúnico',()=>1,{d:2*S*p,ex:PD},{prox:1});
+  if(n==='Selo da Lua Minguante'){I.sv='CON';if(tg('rsel','Alvo com o Selo',rod+': vantagem nos ataques contra ele'+(S?' e multiplicador de crítico +1':'')+'. Ele causa metade do dano',u))W(A=>{A.vat.push(n);if(S)A.add(n,{mu:1})})}
+  if(n==='Pesadelo Vivo'){I.sv='SAB';if(S&&tg('rpes','Alvo amedrontado','Pesadelo Vivo: +'+p+' no dano contra ele'))W(A=>A.add(n,{d:p}))}
+  if(n==='Enlace Virente'){I.sv='DES';if(S&&tg('renl','Alvo preso no Enlace Virente','+'+PB+' no dano contra ele'))W(A=>A.add(n,{ex:PB}))}
+  if(n==='Barreira Rúnica')ro(soma(PM,S*(2*p+h)),'PV temporários por 1 minuto, com resistência a dano simples','',{tpv:1});
+  if(n==='Cura')ro(soma(PM,S*h),'PV de cura','',{cu:1});
+  if(n==='Bênção Estelar')ro(nVezes(PD,h),'PV de cura para cada um','',{cu:1});
+  if(n==='Restauração Estelar'){ro(soma(nVezes(PD,2),2*S*p),'PV de cura. Tira também 1d4 de Exaustão e uma condição','',{cu:1});rd(p,n,['necrótico'])}
+  if(n==='Partícula de Medo'){I.cd+=S*h;ro(soma(PM,PH),'psíquico e Amedrontado na falha','SAB')}
+  if(n==='Cegar')ro(soma(PM,PH),'psíquico e Cego na falha','CON');
+  if(n==='Sangrar')ro(soma(PB,PH),'necrótico na falha, e metade disso'+(S*h+ef?' +'+(S*h+ef):'')+' em Sangramento','CON');
+  if(n==='Desidratação'){I.cd+=2*ef;ro('1d4','de Exaustão no alvo, na falha','CON')}
+  if(n==='Elegia'){ro(PD,'necrótico e 1 de Exaustão na falha','CON',{per:1});if(S)res('necrótico',n)}
+  if(n==='Peçonha da Terra'){ro(PD,'venenoso e Intoxicado na falha','CON',{per:1});W((A,W,w)=>{if(/venenoso|letífero/i.test(w.ty||''))A.add(n,{cat:1})})}
+  if(n==='Relâmpago Perfurante')ro(PD,'elétrico e Incapacitado na falha','DES');
+  if(n==='Encorajar')ro(soma(PB,S*h+ef),'somado ao teste do aliado');
+  if(n==='Incitar')I.sv='CAR';if(n==='Vulnerabilizar a Elemento')I.sv='CON';
+  if(n==='Aura Elemental'){const s=el('aurael'),l=tg('raur','Aura Elemental ativa',rod+': RD '+p+' contra o elemento, e quem está a 5 pés sofre o dano da Runa',u);if(s)rd(l?p:h,n,[s]);ro(soma(PD,S*p),(s||'do elemento')+' (metade se passar)','CON',{per:1})}
+  if(n==='Ribombar Lancinante'){I.cd+=2*ef;ro(PD,'trovejante e Atordoado na falha','CON')}
   if(n==='Ribombar Lancinante'&&I.syn)W((A,W,w)=>{if((W.simp||W.marc)&&!W.man&&/contundente/i.test(w.ty||''))A.add(n,{cat:1})})});
  // tipos do Pulso: usa as escolhas novas; sem elas, lê o que estava escrito no campo antigo (c.pe)
  {const tx=norm(c.pe),tem=L=>L.filter(t=>tx.split(' ').includes(norm(t))),mag=nv>=11;
@@ -612,7 +647,7 @@ function nJogo(c,R){const F=R.fx;if(!F.on)return '';const jg=F.op.filter(o=>o.jo
  if(L)h+=`<div class="zres"><div><b>Lâminas Navori</b><small>Até ${L.max}. Cada duas em ataque dão +1 no acerto, cada duas em defesa dão +1 na CA. Cada lâmina além da primeira segura 1 Ki</small></div></div><div class="g2"><div><label>Em ataque</label>${nStep('lam.a',L.a,{dn:L.a<=0,up:L.a+L.d>=L.max,lb:'Lâminas em ataque'})}</div><div><label>Em defesa</label>${nStep('lam.d',L.d,{dn:L.d<=0,up:L.a+L.d>=L.max,lb:'Lâminas em defesa'})}</div></div>`;
  h+=F.tg.map(t=>`<div class="zres${t.on?' nlig':''}"><div><b>${esc(t.lb)}</b><small>${esc(t.sub)}${t.ki&&!/Ki/.test(t.sub)?' · '+t.ki+' Ki':''}${t.brav?' · '+t.brav+' de Bravura':''}</small></div><div class="zresr"><button type="button" class="btn${t.on?' r':''}" data-rnx="lig" data-k="${esc(t.k)}" aria-pressed="${t.on}">${t.on?'Ligado':'Ligar'}</button></div></div>`).join('');
  return h?nBox('Efeitos e escolhas em jogo',h+(F.tg.length?'<p class="ytip">Ligue quando o efeito estiver valendo: a ficha soma sozinha. O descanso longo e o pleno desligam todos.</p>':'')):''}
-(()=>{if(document.getElementById('rnfxcss'))return;const st=document.createElement('style');st.id='rnfxcss';st.textContent='html.rn .nops{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 10px;margin-bottom:6px}html.rn .nlog p{margin:4px 0;font-size:13.5px;line-height:1.45}html.rn .zres.nlig b{color:var(--red)}html.rn .nmk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}html.rn .nmk .chip{padding:4px 9px;font-size:13.5px}html.rn .ywd small.nob{color:var(--red)}html.rn .ndmg .fck{margin-top:7px}html.rn .ndmg .nprev{margin:10px 0 0;font-weight:700}';document.head.append(st)})();
+(()=>{if(document.getElementById('rnfxcss'))return;const st=document.createElement('style');st.id='rnfxcss';st.textContent='html.rn .nops{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 10px;margin-bottom:6px}html.rn .ywp .g4{grid-template-columns:repeat(4,minmax(0,1fr))}html.rn .nlog p{margin:4px 0;font-size:13.5px;line-height:1.45}html.rn .zres.nlig b{color:var(--red)}html.rn .nmk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}html.rn .nmk .chip{padding:4px 9px;font-size:13.5px}html.rn .ywd small.nob{color:var(--red)}html.rn .ndmg .fck{margin-top:7px}html.rn .ndmg .nprev{margin:10px 0 0;font-weight:700}';document.head.append(st)})();
 // ---------- telas ----------
 function rnHome(){SYS='rn';nTheme(true);nc=null;NL.solo=false;nPkClose();
  $('#ttl').textContent='Runarcana';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar aos sistemas');const n=$('#nav');n.hidden=true;n.classList.remove('ynav');
@@ -642,7 +677,7 @@ function nGeral(c,R){const d=D(),O=ORG(c.org);let h=window.mesaRow?mesaRow(c):''
   ${O&&O.vo.length?`<div><label>${esc(O.vt)}</label>${nSel('orv',c.orv,[['','— escolha —'],...O.vo.map(v=>[v,v])],O.vt)}</div>`:''}
   <div class="g2"><div><label>+2 em</label>${nSel('ob.0',c.ob[0],[['','— escolha —'],...AK.map(k=>[k,AN[k],k===c.ob[1]])],'+2 da origem')}</div><div><label>+1 em</label>${nSel('ob.1',c.ob[1],[['','— escolha —'],...AK.map(k=>[k,AN[k],k===c.ob[0]])],'+1 da origem')}</div></div>
   <div class="g2"><div><label>Tamanho</label>${nSel('op.tam',tamOf(c),TAMK.map(k=>[k,TAM[k][0]]),'Tamanho')}</div><div class="ytip" style="align-self:end;margin:0 0 6px">${(()=>{const T=TAM[tamOf(c)];return T[1]?sg(T[1])+' na CA e '+sg(T[2])+' em Furtividade'+(T[3]?', RD '+T[3]:'')+(R.fx.on?'':' (some à mão no modo manual)')+(T[1]>0&&!(c.org==='yor'&&c.orv==='Felpudo')?'. Armas pesadas atacam com desvantagem':''):'Médio não muda a CA'})()}.</div></div>
-  ${O?`<p class="ytip">${esc(O.n)}: ${O.her} ponto${O.her===1?'':'s'} de Herança de Origem (+1 nos níveis 5, 9, 13 e 17)${O.nt?'. '+esc(O.nt):''}.${c.am==='auto'?' Escolha as Heranças e as perícias na aba <b>Perícias</b>.':''} ${lnk('personagens/origens/'+O.sl+'/index.html','Origem completa')}</p>`:''}
+  ${O?`<p class="ytip">${esc(O.n)}: ${O.her} ponto${O.her===1?'':'s'} de Herança de Origem (+1 nos níveis 5, 9, 13 e 17)${O.nt?'. '+esc(O.nt.replace(/\.$/,'')):''}.${c.am==='auto'?' Escolha as Heranças e as perícias na aba <b>Perícias</b>.':''} ${lnk('personagens/origens/'+O.sl+'/index.html','Origem completa')}</p>`:''}
   <label style="margin-top:8px">Classe e nível</label>${clsRows}
   ${R.nv<20?`<button type="button" class="btn" data-rnx="cadd" style="margin-top:6px">+ Multiclasse</button>`:''}
   <div class="cla"><div class="cla-n"><b>Nível ${R.nv}</b><small>Proficiência ${sg(R.pb)}</small></div><div class="g2" style="flex:1;margin-left:12px">${nIn('Experiência','xp',c.xp,{n:1,ph:'0'})}<div><label>Próximo</label><input value="${R.xpNext==null?'Máximo':R.xpNext.toLocaleString('pt-BR')+' XP'}" readonly tabindex="-1"></div></div></div>`);
@@ -854,7 +889,8 @@ function nRun(c,R){const d=D();let h='';
   rh+=`<div class="nrun${X?' on':''}"><div class="ywh"><button type="button" class="btn${X?'':' r'}" data-rnx="runpk" data-i="${i}">${X?esc(X[0]):'Escolher Runa'}</button>${X?`<span class="nrp">${esc(X[2])}${I.syn?' · <b>Sinergia</b>':''}</span><button type="button" class="fsx" data-rnx="rundel" data-i="${i}" style="margin-left:auto" aria-label="Remover Runa" title="Remover Runa">✕</button>`:''}</div>
    ${X?`<p class="ytip">${esc(X[5])}</p><p class="ytip"><b>Sinergia:</b> ${esc(X[3])}</p>
    <div class="g2">${[0,1].map(j=>`<div><label>${j+1}ª Maestria</label>${nSel('runas.'+i+'.m.'+j,r.m[j],[['','— escolha —'],['ef',X[4]],['uso','+1 uso']],'Maestria')}</div>`).join('')}</div>
-   <div class="zres"><div><b>Usos</b><small>${I.max} por descanso pleno${!l&&ok?' · usa o Segredo Lunar':''}</small></div><div class="zresr">${T&&T.on?`<button type="button" class="btn" data-rnx="lig" data-k="${T.k}">Encerrar</button>`:`<button type="button" class="btn r" data-rnx="runuse" data-i="${i}"${ok?'':' disabled'}>Ativar</button>`}${pips(k,l,I.max,'Uso')}</div></div>
+   ${(()=>{const L=[I.rl?I.rl.e+' '+I.rl.t:'',(I.rl&&I.rl.sv)||I.sv?'salvaguarda de '+((I.rl&&I.rl.sv)||I.sv)+' CD '+I.cd:''].filter(Boolean);return L.length?`<p class="ytip"><b>Agora:</b> ${esc(L.join('. ').replace(/^salv/,'Salv').replace(/\. salv/,'. Salv'))}.</p>`:''})()}
+   <div class="zres"><div><b>Usos</b><small>${I.max} por descanso pleno${!l&&ok?' · usa o Segredo Lunar':''}</small></div><div class="zresr">${T&&T.on?`<button type="button" class="btn" data-rnx="lig" data-k="${T.k}">Encerrar</button>`:`<button type="button" class="btn r" data-rnx="runuse" data-i="${i}"${ok?'':' disabled'}>Ativar</button>`}${I.rl&&I.rl.per?`<button type="button" class="btn" data-rnx="runrl" data-i="${i}">Rolar</button>`:''}${pips(k,l,I.max,'Uso')}</div></div>
    ${lnk('personagens/personalizacao/runas/lista-de-runas/index.html','Texto completo da Runa')}`:''}</div>`}
  h+=nBox('Runas',`${rh}<p class="ytip">Maestrias: <b>${R.msUsed} de ${R.nMs}</b> escolhidas (níveis 3, 5, 10, 12, 17 e 19; cada Runa tem duas).${R.msUsed>R.nMs?' Você marcou Maestrias a mais.':''} Só uma Runa por rodada, salvo efeitos passivos ou duradouros.</p>`);
  return h}
@@ -992,6 +1028,11 @@ function nCuraJ(c,R){const F=R.fx,G=k=>document.getElementById(k),dia=c.pulso===
  i.addEventListener('input',prev);[...B.map((x,j)=>'ncu'+j),...(con?['ncm']:[])].forEach(k=>G(k).addEventListener('change',prev));setTimeout(()=>{try{i.focus()}catch(e){}},60);
  const go=()=>{const v=tot();nPkClose();if(v){setR(c,R,'pv',R.pv+v);c.ds={s:0,f:0};save();toast('+'+Math.min(v,R.pvMax-R.pv)+' PV')}nRender()};
  G('naskok').addEventListener('click',go);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})}
+// trocou ou tirou a Runa: desliga o efeito dela
+const nRunOff=(c,R,i)=>R.fx.tg.filter(t=>t.uso==='run'+i).forEach(t=>{delete c.lig[t.k];if(t.folg)delete c.lig.folgv});
+// rola os dados de uma Runa: cura soma o Pulso Diamante, e a Barreira Rúnica vira PV temporários na hora
+const nRunRl=(c,R,I,x)=>{let e=I.rl.e;const q=[I.rl.t];if(I.rl.cu){const D=c.pulso==='dia'&&c.pr?[[c.pr,'Pulso Diamante']]:[];[...D,...R.fx.cura.filter(y=>!/magias/.test(y[1]))].forEach(y=>{e+='+'+y[0];q.push(y[1]+' +'+y[0])})}
+ const v=nDmg(I.n,e,{note:[...q,I.rl.sv?'salvaguarda de '+I.rl.sv+' CD '+I.cd:'',x].filter(Boolean).join(' · ')});if(I.rl.tpv&&v)c.r.tpv=Math.max(c.r.tpv,v)};
 const rnBack=()=>{if(NPK){nPkClose();if(nc)nRender();return}
  if(NL.solo){trans(()=>{NL.solo=false;rnHome()},-1);return}
  if(nc){trans(()=>{nc=null;rnHome()},-1)}else goHub()};
@@ -1077,12 +1118,14 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
  if(a==='pulso'){c.pulso=c.pulso===d.k?'':d.k;c.pr=0;save();nRender();return}
  if(a==='pul'||a==='pulr'){const x=nDmg('Dado de Pulso',R.pd[1]);if(a==='pulr'&&x!=null){c.pr=x;save();nRender()}return}
  if(a==='saf'){if(c.pr>0){c.pr--;save();nRender();toast('1 ponto de Pulso gasto ('+sg(R.pb)+' no dano ou +1 na rolagem)')}return}
- if(a==='runpk'){const i=+d.i;const mine=c.runas.map(r=>r.n);const P=(D().pulso.find(p=>p[0]===c.pulso)||[])[1];nPk({t:'Escolher Runa',cats:['Esmeralda','Rubi','Diamante','Ametista','Safira'],note:'Runas do seu Pulso'+(P?' ('+P+')':'')+' ganham Sinergia. Runas de nível 8 e 15 pedem esse nível de personagem.',items:D().run.map(X=>({k:X[0],n:X[0],c:X[2],cs:X[2],r:X[1]?'nível '+X[1]:'',html:`<p>${esc(X[5])}</p><p><b>Sinergia:</b> ${esc(X[3])}</p><p><b>Maestria:</b> ${esc(X[4])} ou +1 uso.</p>`,dis:mine.includes(X[0])&&c.runas[i].n!==X[0]?'Já tem':X[1]>R.nv?'Nível '+X[1]:''})),on:k=>{while(c.runas.length<=i)c.runas.push({n:'',m:['','']});if(c.runas[i].n!==k)c.runas[i]={n:k,m:['','']};delete c.ru['run'+i];save();nPkClose();nRender()}});return}
- if(a==='rundel'){const i=+d.i,r=c.runas[i];if(!r||!r.n)return;const n=r.n;c.runas[i]={n:'',m:['','']};delete c.ru['run'+i];save();nRender();toast('Runa '+n+' removida');return}
+ if(a==='runpk'){const i=+d.i;const mine=c.runas.map(r=>r.n);const P=(D().pulso.find(p=>p[0]===c.pulso)||[])[1];nPk({t:'Escolher Runa',cats:['Esmeralda','Rubi','Diamante','Ametista','Safira'],note:'Runas do seu Pulso'+(P?' ('+P+')':'')+' ganham Sinergia. Runas de nível 8 e 15 pedem esse nível de personagem.',items:D().run.map(X=>({k:X[0],n:X[0],c:X[2],cs:X[2],r:X[1]?'nível '+X[1]:'',html:`<p>${esc(X[5])}</p><p><b>Sinergia:</b> ${esc(X[3])}</p><p><b>Maestria:</b> ${esc(X[4])} ou +1 uso.</p>`,dis:mine.includes(X[0])&&c.runas[i].n!==X[0]?'Já tem':X[1]>R.nv?'Nível '+X[1]:''})),on:k=>{while(c.runas.length<=i)c.runas.push({n:'',m:['','']});if(c.runas[i].n!==k)c.runas[i]={n:k,m:['','']};delete c.ru['run'+i];nRunOff(c,R,i);save();nPkClose();nRender()}});return}
+ if(a==='rundel'){const i=+d.i,r=c.runas[i];if(!r||!r.n)return;const n=r.n;c.runas[i]={n:'',m:['','']};delete c.ru['run'+i];nRunOff(c,R,i);save();nRender();toast('Runa '+n+' removida');return}
  if(a==='runuse'){const I=R.ru[+d.i];if(!I||!I.X)return;const k='run'+I.i,T=R.fx.tg.find(t=>t.uso===k&&!t.on),rs=()=>{const l=left(c,k,I.max);return l+' uso'+(l===1?' restante':'s restantes')};
   if(T){const g=nLiga(c,R,T);if(g==null)return;save();nRender();toast(I.X[0]+' ativada e somando na ficha · '+rs());return}
   if(!left(c,k,I.max)){const S=R.res.find(x=>x.k==='selo');if(!S||!left(c,'selo',S.max)||I.X[0]==='Selo da Lua Minguante'){toast('Sem usos');return}c.ru.selo=nn(c.ru.selo)+1}else c.ru[k]=nn(c.ru[k])+1;
-  save();nRender();toast(I.X[0]+' ativada · '+rs()+' · Dado de Pulso '+R.pd[1]);return}
+  if(I.rl){nRunRl(c,R,I,rs());save();nRender();return}
+  save();nRender();toast(I.X[0]+' ativada · '+rs()+(I.sv?' · CD '+I.cd:''));return}
+ if(a==='runrl'){const I=R.ru[+d.i];if(I&&I.rl)nRunRl(c,R,I,'');return}
  if(a==='spdel'){c.sp=c.sp.filter(n=>n!==d.n);delete c.spc[d.n];save();nRender();return}
  if(a==='spadd'){const mine=new Set(c.cls.map(x=>x.id));const NM={};D().cls.forEach(k=>NM[k.id]=k.n);
   nPk({t:'Aprender feitiço',cats:['Truque','1º','2º','3º','4º','5º','6º','7º','8º','9º'],note:(R.msp?'Você conjura até o '+ord(R.msp)+' nível. ':'')+'Feitiços com a sua classe aparecem primeiro. O Arcanista usa as listas de Mistérios.',

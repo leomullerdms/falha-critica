@@ -4378,7 +4378,7 @@ const fcHs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h
    const LD='fc_links_del',ld=localStorage.getItem(LD)||'';FC_METAS.forEach(k=>{const r=localStorage.getItem(k),h=S['m_'+k],lk=k==='fc_links';if(!r||h===undefined)return;tira.push(k);if(lk)tira.push(LD);if(h!==fcHs(r+(lk?ld:''))){m[k]=r;if(lk&&ld)m[LD]=ld}});
    const f=dela.filter(c=>(S.q||[]).includes(c.id)||base[c.id]!==fcHs(J(c))),K='fc_conta_'+S.uid;
    if(f.length||Object.keys(m).length||(S.dq||[]).length){const txt=J({uid:S.uid,t:Date.now(),f,s:S,m});if(!poe(K,txt)){localStorage.removeItem('t20fichas_snap');if(!poe(K,txt)){window.FC_CONTA_ERR=1;return}}}
-   poe('fc_troca',String(Date.now()));localStorage.setItem(KS,J(L.filter(c=>!(c&&ids.has(c.id)))));tira.forEach(k=>localStorage.removeItem(k))}
+   poe('fc_troca',String(Date.now()));localStorage.removeItem('fc_bj');localStorage.setItem(KS,J(L.filter(c=>!(c&&ids.has(c.id)))));tira.forEach(k=>localStorage.removeItem(k))}
   const N=S.uid===op.para?S:{uid:op.para,nm:op.nm||'',on:1};
   const K='fc_conta_'+op.para,g=rd(K,null);
   if(g&&Array.isArray(g.f)){const L=rd(KS,[]),tem=new Set(L.map(c=>c&&c.id)),s=g.s||{},vai=g.f.filter(c=>c&&c.id&&!tem.has(c.id));
@@ -4416,6 +4416,10 @@ function fcJunta(b,a,n,vence,cf){
  // lista que a ficha antiga ainda não tinha (itens, ataques...): junta o que os dois lados puseram
  if(b===undefined&&Array.isArray(a)&&Array.isArray(n)&&a.every(fcOb)&&n.every(fcOb))return fcJuntaL([],a,n,vence,cf);
  if(!fcOb(a)&&!fcOb(n)&&typeof a==='object'&&typeof n==='object'&&fcSemId(a)===fcSemId(n))return vence==='n'?n:a;
+ // lista de nomes que a ficha antiga ainda não tinha: ficam os dos dois lados
+ if(b===undefined&&Array.isArray(a)&&Array.isArray(n)&&a.concat(n).every(x=>typeof x==='string'))return [...new Set(a.concat(n))];
+ // um texto que só continua o outro: fica o mais completo
+ if(typeof a==='string'&&typeof n==='string'&&Math.min(a.length,n.length)>40){if(a.includes(n))return a;if(n.includes(a))return n}
  cf.push([a,n]);return vence==='n'?n:a}
 function fcJuntaL(b,a,n,vence,cf){
  const kb=b.map(fcChv),ka=a.map(fcChv),kn=n.map(fcChv);
@@ -12081,7 +12085,9 @@ const ON=()=>{try{return /(\.github\.io|\.web\.app|\.firebaseapp\.com|(^|\.)falh
 let S=(()=>{try{return JSON.parse(localStorage.getItem(K)||'null')||{}}catch(e){return {}}})();
 // sem espaço no aparelho (TAB.nova), a ficha gravada aqui é mais antiga que a que subiu: guardar agora o "já subiu" faria a versão antiga daqui
 // passar por cima da nuvem quando o site abrisse de novo. Espera a ficha caber.
-let svP=0;const sv=()=>{if(typeof TAB!=='undefined'&&TAB.nova){svP=1;return}svP=0;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let svP=0;const sv=()=>{if(typeof TAB!=='undefined'&&TAB.nova){svP=1;return}svP=0;const t=JSON.stringify(S);try{localStorage.setItem(K,t);return}catch(e){}
+ // aparelho cheio: sem estas anotações o site estranharia as próprias fichas ao reabrir. As cópias automáticas mais antigas dão lugar
+ for(const n of [2,1,0])try{bkPoda(n);localStorage.setItem(K,t);return}catch(e){}};
 // last: a versão de cada ficha já anotada aqui; mt: quando ela mudou; base: a última que este aparelho e a nuvem tinham igual; q e dq: o que falta
 // subir e apagar; big: fichas grandes demais para a nuvem; on: a conta estava ligada; nm: nome da conta. Das outras partes (campanhas, homebrews...):
 // m_<parte>: a versão deste aparelho que já subiu; r_<parte>: a última vista na nuvem; g_<parte>: grande demais para a nuvem
@@ -12089,6 +12095,11 @@ const S0=()=>({last:{},mt:{},q:[],dq:[],base:{},big:{}});
 S=Object.assign(S0(),S);
 // BJ: o texto da última versão igual aqui e na nuvem (só nesta visita). Com ele dá para juntar as mudanças dos dois aparelhos campo por campo
 const BJ={};
+// fc_bj: esse texto, só das fichas que mudaram e ainda não subiram, para continuar dando para juntar se a página fechar antes
+const bjLe=()=>{try{return JSON.parse(localStorage.getItem('fc_bj')||'{}')||{}}catch(e){return {}}};
+const bjPoe=o=>{try{if(Object.keys(o).length)localStorage.setItem('fc_bj',JSON.stringify(o));else localStorage.removeItem('fc_bj')}catch(e){}};
+const bjGuarda=id=>{const t=BJ[id];if(!t||t.length>300000||fcHs(t)!==S.base[id])return;const o=bjLe();if(o[id]===t)return;o[id]=t;bjPoe(o)};
+const bjTira=id=>{const o=bjLe();if(o[id]!==undefined){delete o[id];bjPoe(o)}};
 let unsubM=null;
 const devc=()=>{try{return localStorage.getItem('fc_dev')||''}catch(e){return ''}};
 // campanhas do mestre vindas de outro aparelho da mesma conta (se o módulo do mestre ainda não carregou, guarda para ele)
@@ -12101,6 +12112,9 @@ let SGEN=0,BOOTP=null;const PEND={};
 const envLe=()=>{try{return JSON.parse(localStorage.getItem('fc_env')||'{}')||{}}catch(e){return {}}};
 const envPoe=(id,h)=>{try{const o=envLe(),l=(o[id]||[]).filter(x=>x!==h);l.push(h);delete o[id];o[id]=l.slice(-12);const k=Object.keys(o);k.slice(0,Math.max(0,k.length-60)).forEach(x=>delete o[x]);localStorage.setItem('fc_env',JSON.stringify(o))}catch(e){}};
 const envMeu=(id,h)=>(envLe()[id]||[]).includes(h);
+// ao abrir: ficha que não mudou é igual à da nuvem; a que mudou usa o texto guardado
+{const o=bjLe();db.forEach(c=>{if(!c||!c.id||S.base[c.id]===undefined)return;const j=JSON.stringify(c),b=S.base[c.id];if(fcHs(j)===b)BJ[c.id]=j;else if(o[c.id]&&fcHs(o[c.id])===b)BJ[c.id]=o[c.id]});
+ const n=Object.keys(o);n.forEach(id=>{if(BJ[id]!==o[id]||!S.q.includes(id))delete o[id]});if(Object.keys(o).length<n.length)bjPoe(o)}
 let U=null,ST='off',LP=null,unsub=null,lastRaw=null,first=true,busy=false,flushT=null,err='',deferred={};
 const hsh=fcHs;
 const now=()=>fcAgora();
@@ -12288,7 +12302,7 @@ window.cloudHtml=()=>{if(!ON())return '';
  return `<div class="cld in" id="cld" data-st="in"><button type="button" class="cld-me" data-cld="menu" aria-label="Conta: ${esc(U.name||U.email)}">${U.photo?`<img src="${esc(U.photo)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc(ini)}</span>`}</button><div class="cld-t"><b>${esc(U.name||U.email)}</b><span class="cld-s ${ST}" id="cldst">${esc(stTxt())}</span></div><button type="button" class="btn" data-cld="menu">Conta</button></div>`};
 // ---------- sincronização ----------
 const raw=()=>{if(TAB.nova)return TAB.nova;try{return localStorage.getItem('t20fichas')||'[]'}catch(e){return '[]'}};
-const qAdd=id=>{if(!S.q.includes(id))S.q.push(id);S.dq=S.dq.filter(x=>x!==id)};
+const qAdd=id=>{if(!S.q.includes(id)){S.q.push(id);bjGuarda(id)}S.dq=S.dq.filter(x=>x!==id)};
 const dqAdd=id=>{if(!S.dq.includes(id))S.dq.push(id);S.q=S.q.filter(x=>x!==id)};
 function scan(){if(!U||S.uid!==U.uid)return;if(metaDirty())flushSoon();tabVe();const r=raw();if(r===lastRaw)return;lastRaw=r;let arr;try{arr=JSON.parse(r)}catch(e){return}
  const seen={};let ch=false;
@@ -12304,7 +12318,7 @@ async function flush(){if(!U||busy||first)return;if(!S.q.length&&!S.dq.length&&!
    if(d.length>950000){if(S.big[id]===undefined)toast('A ficha “'+(c.nome||'sem nome')+'” é grande demais para a nuvem. Ela continua salva neste aparelho: diminua as imagens para ela subir.');S.big[id]=1}
    else if(c){const h=hsh(d);PEND[id]=h;envPoe(id,h);await tmo(api.put(uid,id,{d,t:S.mt[id]||now(),n:(c.nome||'').slice(0,80),sis:c.sis||'t20'}),20000);S.base[id]=h;BJ[id]=d;delete S.big[id]}
    // se a ficha mudou enquanto subia, ela continua na fila
-   const c2=db.find(x=>x.id===id);if(c&&c2&&JSON.stringify(c2)!==d)S.mt[id]=now();else S.q=S.q.filter(x=>x!==id);sv()}
+   const c2=db.find(x=>x.id===id);if(c&&c2&&JSON.stringify(c2)!==d){S.mt[id]=now();bjGuarda(id)}else{S.q=S.q.filter(x=>x!==id);bjTira(id)}sv()}
   for(const id of S.dq.slice()){if(!U||U.uid!==uid)break;await tmo(api.put(uid,id,{del:true,t:S.mt[id]||now()}),20000);delete S.base[id];delete BJ[id];delete S.big[id];S.dq=S.dq.filter(x=>x!==id);sv()}
   await pushMeta(api,uid);
   ok=true;set('ok')}
@@ -12350,13 +12364,15 @@ async function metaChega(k,m){if(!m)return;const d=await metaTxt(m),del=m.del||n
 async function pullMeta(api,uid){for(const k of FC_METAS)try{const m=await tmo(api.getMeta(uid,k),8000);if(!U||U.uid!==uid)return;await metaChega(k,m)}catch(e){if(e&&e.code==='fc/timeout')throw e}}
 // conflito: a mesma ficha mudou aqui (ainda não subiu) e em outro aparelho. A versão que ia se perder vira uma cópia.
 const cpName=n=>(n||'Sem nome').replace(/ \(cópia( \d+)?\)$/,'')+' (cópia)';
-function keepCopy(c,why){if(!c)return;let k;try{k=JSON.parse(JSON.stringify(c))}catch(e){return}k.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);k.nome=cpName(k.nome);db.push(k);S.mt[k.id]=now();S.last[k.id]=hsh(JSON.stringify(k));qAdd(k.id);flushSoon(2000);
+function keepCopy(c,why){if(!c)return;let k;try{k=JSON.parse(JSON.stringify(c))}catch(e){return}// o id sai do conteúdo: se os dois aparelhos guardarem a mesma versão, é uma cópia só
+ k.id='c'+hsh(JSON.stringify(k)).replace(':','')+String(c.id).slice(-6);if(db.some(x=>x.id===k.id))return;k.nome=cpName(k.nome);db.push(k);S.mt[k.id]=now();S.last[k.id]=hsh(JSON.stringify(k));qAdd(k.id);flushSoon(2000);
  CPN.push(k.nome);clearTimeout(CPT);CPT=setTimeout(()=>{const L=CPN.splice(0);try{toast(L.length>1?L.length+' fichas foram editadas em dois aparelhos ao mesmo tempo. Nada se perdeu: as outras versões ficaram salvas como cópias.':'“'+L[0].replace(/ \(cópia\)$/,'')+'” foi editada em dois aparelhos ao mesmo tempo. Nada se perdeu: '+why.toLowerCase()+' ficou salva como “'+L[0]+'”.')}catch(e){}},300);return k}
 let CPN=[],CPT=0;
 // o que chegou da nuvem. A ficha que não mudou aqui recebe a versão nova na hora, mesmo aberta. Se ela mudou nos dois aparelhos, as mudanças
 // são juntadas campo por campo; quando não dá para juntar (o mesmo texto mudou dos dois lados, ou não se sabe o que as duas tinham em comum),
 // vale a mais nova e a outra fica guardada como cópia
-const cfCopia=cf=>cf.some(p=>p.some(x=>x&&typeof x==='object'||typeof x==='string'&&x.length>40));
+// apagado ou desligado de um lado e mudado do outro não precisa de cópia: vale a mudança mais nova
+const cfCopia=cf=>cf.some(p=>!p.some(fcVz)&&p.some(x=>x&&typeof x==='object'||typeof x==='string'&&x.length>40));
 function applyRemote(list){let touched=false,hubDirty=false;const abre=fcAberta(),pinta=[];
  if(!first)try{scan()}catch(e){}
  list.forEach(({id,v,mine})=>{if(mine||!v)return;const t=Math.min(+v.t||0,now()),lt=S.mt[id]||0,rh=v.del?'del':v.d?hsh(v.d):'';if(!rh)return;

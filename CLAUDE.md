@@ -39,6 +39,7 @@ Mesas (`mesa`), Chat, Criador de mapas (`mapa`), Tutorial (`tut`), Roadmap (`roa
 | `dnd.dat`, `ij.dat`, `fu.dat`, `rn.dat` | Dados dos sistemas compactados (base64 de gzip) |
 | `tema.css`, `tema.js` | Tema visual "Noite Esmeralda" por cima do site: tela inicial, barra inferior, aviso "Site atualizado" no app, ponte dos plugins do Android |
 | `doacoes.js` | Tela de Doações (Pix) e TAG de Apoiador (`xsys/config.apo`) |
+| `ficha.css`, `ficha.js` | Modelo único das fichas: resumo no alto (coluna à esquerda no PC) e visual das caixas, só com `html.fic-on` (ficha aberta). Cada sistema informa os dados em `window.<sis>Hud(c)` (T20 no `index.html`, os outros em `m/`): mudou vida, atributo ou número de jogo de um sistema, confira o `Hud` dele. Sistema novo precisa de um `Hud` |
 | `three3d.js` | three.js para dados 3D; `pdfjs.json`: PDF.js compactado (ver PDFs e exportar ficha) |
 | `img/`, `tut/`, `livros/` | Imagens (`img_<sis>.webp`), vídeos/capas do Tutorial, PDFs dos livros próprios (CL e A Ruptura) |
 | `sw.js` | Service worker só da versão com código |

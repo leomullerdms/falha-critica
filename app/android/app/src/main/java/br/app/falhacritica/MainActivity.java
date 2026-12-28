@@ -11,11 +11,9 @@ import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,13 +23,14 @@ import org.json.JSONObject;
 /**
  * Falha Crítica para Android.
  * A página roda em https://localhost (o Firebase já aceita), então a conta e os dados são os mesmos do site.
- * Cada arquivo vem primeiro do falhacritica.app.br (sempre a versão mais nova, com cache do próprio Android);
+ * Cada arquivo vem primeiro do falhacritica.app.br (sempre a versão mais nova; o que não mudou sai do cache do Android);
  * sem internet, usa o que ficou guardado e, por último, a cópia do site que vem dentro do app.
  */
 public class MainActivity extends BridgeActivity {
 
     private static final String REMOTO = "https://falhacritica.app.br";
     private JSONArray ajustes;
+    private final Baixador baixador = new Baixador(u -> (HttpURLConnection) u.openConnection());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,7 +43,7 @@ public class MainActivity extends BridgeActivity {
             HttpResponseCache.install(new File(getCacheDir(), "site"), 150L * 1024 * 1024);
         } catch (Exception ignored) {}
         try (InputStream in = getAssets().open("public/ajustes-app.json")) {
-            ajustes = new JSONObject(new String(ler(in), StandardCharsets.UTF_8)).getJSONArray("itens");
+            ajustes = new JSONObject(new String(Baixador.ler(in), StandardCharsets.UTF_8)).getJSONArray("itens");
         } catch (Exception e) {
             ajustes = new JSONArray();
         }
@@ -98,31 +97,10 @@ public class MainActivity extends BridgeActivity {
         if (p.equals("/") || p.isEmpty()) p = "/index.html";
         boolean ix = p.equals("/index.html");
         String alvo = REMOTO + p + (u.getQuery() != null ? "?" + u.getEncodedQuery() : "");
-        byte[] corpo = null;
-        String tipo = null;
-        // 1) internet (o cache do Android confere se mudou); 2) só o que ficou guardado
-        for (int tentativa = 0; tentativa < 2 && corpo == null; tentativa++) {
-            HttpURLConnection c = null;
-            try {
-                c = (HttpURLConnection) new URL(alvo).openConnection();
-                c.setUseCaches(true);
-                c.setConnectTimeout(ix ? 5000 : 10000);
-                c.setReadTimeout(20000);
-                c.setInstanceFollowRedirects(true);
-                if (tentativa == 0) c.addRequestProperty("Cache-Control", "no-cache");
-                else c.addRequestProperty("Cache-Control", "only-if-cached, max-stale=31536000");
-                if (c.getResponseCode() == 200) {
-                    try (InputStream in = c.getInputStream()) { corpo = ler(in); }
-                    tipo = c.getContentType();
-                } else if (c.getResponseCode() == 404) {
-                    break;
-                }
-            } catch (Exception ignored) {
-            } finally {
-                if (c != null) c.disconnect();
-            }
-        }
-        if (corpo == null) return null; // usa a cópia que vem no app
+        Baixador.Arquivo a = baixador.buscar(alvo, ix ? 5000 : 10000);
+        if (a == null) return null; // usa a cópia que vem no app
+        byte[] corpo = a.corpo;
+        String tipo = a.tipo;
         if (ix) corpo = ajustar(new String(corpo, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
         String mime = tipo != null ? tipo.split(";")[0].trim() : "application/octet-stream";
         String enc = tipo != null && tipo.toLowerCase().contains("charset=") ? tipo.substring(tipo.toLowerCase().indexOf("charset=") + 8).trim() : (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") ? "UTF-8" : null);
@@ -153,13 +131,5 @@ public class MainActivity extends BridgeActivity {
             if (fs != null) for (File x : fs) apagar(x);
             f.delete();
         } catch (Exception ignored) {}
-    }
-
-    private static byte[] ler(InputStream in) throws java.io.IOException {
-        ByteArrayOutputStream o = new ByteArrayOutputStream();
-        byte[] b = new byte[65536];
-        int n;
-        while ((n = in.read(b)) > 0) o.write(b, 0, n);
-        return o.toByteArray();
     }
 }

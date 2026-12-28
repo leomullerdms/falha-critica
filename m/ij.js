@@ -704,6 +704,7 @@ function castDo(c,j){const R=jCalc(c),C=CAST,T=jutTot(c,R,j,jUp(c,j));if(T>R.cur
  if(ef||(du&&!(E&&!ef))){const o=Object.assign({n:j.n,a:'mg'},du||{},ef||{x:[j.av&&!jSelf(j)?j.av:'',du&&du.x||''].filter(Boolean).join(' · ')});if(o.r==null)delete o.r;if(o.r&&ef&&ef.r)o.r=ef.r*(1+(C.tl['Jutsu Estendido']||0));if(o.tr){o.tp=tot;delete o.tr}if(o.fx&&!Object.keys(o.fx).length)delete o.fx;if(!o.x)delete o.x;efOn(c,o)}
  // cura: nos seus PV na hora, quando é só sua; senão, um botão. Drenar Forças dá PV temporários iguais às trevas
  if(roll&&j.n==='Drenar Forças')roll.rr={l:'Ganhar '+tot+' PV temporários',fn:()=>{efOn(c,{n:j.n,a:'mg',tp:tot});save();if(jc===c)jRender();toast('+'+tot+' PV temporários')}};
+ if(roll&&j.n==='Assimilação'){const v=Math.floor(tot/2);roll.rr={l:'Ganhar '+v+' PV temporários',fn:()=>{efOn(c,{n:j.n,a:'mg',tp:v});save();if(jc===c)jRender();toast('+'+v+' PV temporários')}}}
  if(X.k==='c'&&roll&&!/habilidade/.test(X.P[0].t)){if(jSelf(j)){const n=Math.min(R.pvMax,R.cur.pv+tot);c.r.pv=n;roll.note+=' · +'+(n-R.cur.pv)+' PV em você'}else roll.rr=jCurB(c,tot)}
  CAST=null;save();jPkClose();jRender();
  if(roll)fcRoll(roll);else toast(j.n+': '+nt);

@@ -193,6 +193,7 @@ const lvS=(c,id)=>srdSb(c,id)?lvOf(c,id):0;
 // t = o que muda (t14 = texto de 2014); e = só existe nesta versão; eu = só vale para quem conjura; lg = passa do descanso curto; mal = atrapalha quem tem;
 // op = variantes [chave, nome]; oq = pergunta da variante; ar = vale para uma arma (função que diz quais servem); uma = acaba depois de usar
 const EFX={
+ 'heroism':{t:'PV temporários no começo de cada turno'},
  'shield-of-faith':{t:'+2 na CA'},
  'mage-armor':{t:'CA 13 + DES sem armadura',lg:1},
  'shield':{t:'+5 na CA até o começo do seu próximo turno',eu:1},
@@ -490,6 +491,7 @@ function zRecs(c,R,S,op){const e14=R.e14,M=R.m,nv=id=>lvOf(c,id),ns=id=>lvS(c,id
   if(!e14&&nv('fei')>=5)add('rfeit','Restauração Feiticeira',1,'longo',{sub:'no descanso curto, recupera até '+Math.floor(nv('fei')/2)+' Pontos de Feitiçaria'});
   if(!e14&&ns('fei')>=14)add('asas','Asas de Dragão',1,'longo',{sub:'voo de 18 m por 1 hora'});if(!e14&&ns('fei')>=18)add('cdrac','Companheiro Dracônico',1,'longo',{sub:'Invocar Dragão sem gastar espaço'})}
  if((x=L('mag')))add('rec','Recuperação Arcana',1,'longo',{sub:'no descanso curto, recupera até '+meta('mag')+' círculo'+(meta('mag')>1?'s':'')+' de espaços'});
+ if(!e14&&nv('cle')>=14&&op('cle7')==='con')add('potvit','Conjuração Potente: vitalidade',99,'curto',{sub:'ao causar dano com um truque de Clérigo: '+Math.max(0,2*M.sab)+' PV temporários'});
  if((x=L('lad'))){R.furt=x.sa;if(nv('lad')>=20)add('golpes','Golpe de Sorte',1,'curto',{sub:e14?'um ataque que errou acerta, ou um teste de atributo que falhou vale 20 no d20':'um Teste de D20 que falhou vale 20 no d20'})}
  if((x=L('bru'))){R.invk=x.inv;const n=nv('bru');
   if(!e14&&n>=2)add('astu','Astúcia Mágica',1,'longo',{sub:n>=20?'recupera todos os espaços de pacto':'recupera metade dos espaços de pacto'});if(e14&&n>=20)add('mest','Mestre Místico',1,'longo',{sub:'recupera todos os espaços de pacto'});
@@ -695,12 +697,15 @@ function zEfLiga(c,k,o){const X=EFX[k]||{},n=efN(k),de=x=>zEfLiga(c,k,Object.ass
  if(o.man&&!o.l&&(k==='aid'||k==='magic-weapon')){zPerg(n,k==='aid'?'Em qual círculo a magia foi conjurada?':'Qual é o bônus da arma?',k==='aid'?[2,3,4,5,6,7,8,9].map(l=>[l,ord(l)+' (+'+5*(l-1)+' PV)','']):(E14()?[[2,'+1'],[4,'+2'],[6,'+3']]:[[2,'+1'],[3,'+2'],[6,'+3']]).map(x=>[x[0],x[1],'']),q=>de({l:+q}));return}
  if(op&&!op.some(x=>x[0]===o.o)){zPerg(n,X.oq||'',op.map(x=>[x[0],x[1],'']),q=>de({o:q}));return}
  if(X.ar&&!c.wp.some(w=>w.id===o.w)){const L=c.wp.filter(w=>X.ar(wBase(w),w));if(!L.length){zTok(n+': adicione a arma em Ataques, na aba Combate, e ligue o efeito de novo');return}if(L.length>1){zPerg(n,'Em qual arma?',L.map(w=>[w.id,w.n,'']),q=>de({w:q}));return}o=Object.assign({},o,{w:L[0].id})}
+ if(k==='heroism'&&o.v===undefined){if(o.m){const K=spCls(c,zCalc(c),ZD.SP[k]);o=Object.assign({},o,{v:Math.max(0,K?zCalc(c).m[K.ab]:0)})}else{zNum(n,'Cada começo de turno dá PV temporários iguais ao modificador de quem conjurou.','Modificador de quem conjurou',3,[['ok','Ligar']],v=>de({v:nn(v)}));return}}
  if(c.ef[k])delete c.ef[k];
  const x=c.ef[k]={l:nn(o.l)};if(o.m)x.m=1;if(o.o)x.o=o.o;if(o.w)x.w=o.w;let tx=efT(k);
+ if(k==='heroism'){x.v=o.v;tx='use “Começou meu turno” em Efeitos em jogo para receber '+x.v+' PV temporários'}
  // Auxílio e Banquete de Heróis também sobem os PV atuais
  if(k==='aid'){const q=5*Math.max(1,x.l-1);tx='+'+q+' PV máximos e atuais';if(c.r.pv!=null)c.r.pv=nn(c.r.pv)+q}
  if(k==='heroes-feast'){x.v=zRnd(10)+zRnd(10);tx='+'+x.v+' PV máximos e atuais';if(c.r.pv!=null)c.r.pv=nn(c.r.pv)+x.v}
  if(op||k==='magic-weapon')tx=efSub(c,k);
+ if(k==='enhance-ability'&&E14()&&x.o==='con')tx+=' · '+zPvt(c,zRnd(6)+zRnd(6))
  save();zRender();zTok(n+(X.eu&&k!=='shield'||X.ar?'':' em você')+': '+tx,o.tx)}
 // liga uma habilidade de classe ou raça e paga o que ela gasta
 function zTgLiga(c,R,k,w){const T=R.tg.find(x=>x.k===k);if(!T)return;
@@ -873,6 +878,7 @@ function zUsos(c,R,k){const e14=R.e14,M=R.m,nv=id=>lvOf(c,id),ns=id=>lvS(c,id),O
  sopro(){rola(e14?'Arma de Sopro':'Ataque de Sopro',R.sop,((D().drac.find(y=>y[0]===c.drac)||[])[1]||'').toLowerCase()+(c.drac?', s':'s')+'alvaguarda de '+AB[R.sosv]+' CD '+(8+R.pb+M.con)+', metade se passar',1)},
  pedra(){diz('Conhecimento de Pedras','Sentido Sísmico de 18 m por 10 minutos, tocando uma superfície de pedra',1)},
  anc(){const L=R.ln;if(!L)return;const n=L.n.replace(/ \(.*$/,'');({nuv:()=>diz(n,'teletransporte de até 9 m para um lugar que você veja',1),fog:()=>rola(n,'1d10','ígneo a mais no alvo que você acertou',1),gel:()=>rola(n,'1d6','gélido a mais, e −3 m no deslocamento do alvo até o seu próximo turno',1),col:()=>diz(n,'o alvo Grande ou menor que você acertou fica Caído',1),ped:()=>rola(n,'1d12'+sm(M.con),'tire do dano que você sofreu (reação)',1),tem:()=>rola(n,'1d8','trovejante em quem causou dano a você, a até 18 m (reação)',1)}[L.id]||(()=>{}))()},
+ potvit(){const v=Math.max(0,2*M.sab);tpv('Conjuração Potente',v,'ao causar dano com um truque: '+v+' PV temporários',1)},
  adren(){tpv('Pico de Adrenalina',R.pb,'Disparada como ação bônus e '+R.pb+' PV temporários',1)},
  impl(){const n=e14?'Resistência Implacável':'Vigor Implacável';add(n,'ao cair a 0 PV sem morrer na hora: fica com 1 PV',0,()=>{if(zCalc(c).cur.pv>0){zTok(n+': só quando você cai a 0 PV');return}if(!zGasta(c,'impl',1))return;zCuraEu(c,1);zTok(n+': você fica com 1 PV')})},
  sobrv(){const v=5+M.con;add('Sobrevivente','no começo do turno, com metade dos PV ou menos: +'+v+' PV',0,()=>{const Q=zCalc(c);if(!Q.cur.pv||Q.cur.pv>Q.pvMax/2){zTok('Sobrevivente: só com metade dos PV ou menos, e pelo menos 1');return}zTok('Sobrevivente: +'+zCuraEu(c,v)+' PV')})}};
@@ -1235,10 +1241,11 @@ const zLin=(n,s,bt,on)=>`<div class="zres${on?' zon':''}"><div><b>${esc(n)}</b><
 // texto de um efeito ligado, com a variante, a arma e os valores
 const efSub=(c,k)=>{const x=c.ef[k],L=efOp(k),o=L&&L.find(y=>y[0]===x.o),w=x.w&&c.wp.find(y=>y.id===x.w);if(k==='aid')return '+'+5*Math.max(1,x.l-1)+' PV máximos e atuais';
  if(o)return k==='enhance-ability'?'vantagem nos testes de '+o[1]:k==='guidance'?'+1d4 nos testes de '+skN(o[1]):k==='protection-from-energy'?'resistência a '+o[1].toLowerCase():o[1]+(k==='fire-shield'?', e quem acerta você corpo a corpo sofre 2d8':'');
+ if(k==='heroism')return '+'+nn(x.v)+' PV temporários no começo de cada turno seu';
  return [k==='heroes-feast'?efT(k).replace('2d10',x.v):k==='magic-weapon'?sg(zMagW(x.l))+' no ataque e no dano':efT(k),w?w.n:''].filter(Boolean).join(' · ')};
 function zJogo(c,R){const F=R.ops.filter(o=>!o.v&&o.opts.length);let h=F.length?`<p class="ytip zfal">Falta escolher na aba <b>Habilid.</b>: ${esc(F.map(o=>o.lb).join(', '))}.</p>`:'';const tb=(a,k,on)=>`<button type="button" class="btn${on?' r':''}" data-zx="${a}" data-k="${esc(k)}" aria-pressed="${!!on}">${on?'Ligado':'Ligar'}</button>`;
  if(c.conc)h+=zLin('Concentração: '+efN(c.conc.id)+(c.conc.l?' ('+ord(c.conc.l)+')':''),'acaba se você cair, falhar na salvaguarda ou conjurar outra magia de concentração','<button type="button" class="btn" data-zx="concx">Encerrar</button>',1);
- h+=Object.keys(c.ef).filter(k=>EFX[k]).map(k=>zLin(efN(k),efSub(c,k),`<button type="button" class="btn" data-zx="efx" data-k="${k}">Desligar</button>`,1)).join('');
+ h+=Object.keys(c.ef).filter(k=>EFX[k]).map(k=>zLin(efN(k),efSub(c,k),(k==='heroism'?`<button type="button" class="btn r" data-zx="heroi">Começou meu turno</button>`:'')+`<button type="button" class="btn" data-zx="efx" data-k="${k}">Desligar</button>`,1)).join('');
  h+=R.tg.map(T=>zLin(T.n,T.t+(T.on&&c.ef[T.k].w?' · '+((c.wp.find(w=>w.id===c.ef[T.k].w)||{}).n||''):T.ki?' · '+T.ki+' pontos':T.pt?' · '+T.pt+' ponto':''),tb('tg',T.k,T.on),T.on)).join('');
  h+=`<div class="row" style="margin-top:8px"><button type="button" class="btn" data-zx="efadd">+ Efeito de magia</button></div>`;
  if(R.lb.length)h+=`<p class="ytip"><b>Lembrete:</b> ${esc(R.lb.join(' · '))}.</p>`;
@@ -1283,6 +1290,7 @@ function zClick(e){if(typeof SYS==='undefined'||SYS!=='dnd')return;const t=e.tar
  if(a==='us'){zUsaPk(c,d.k);return}
  if(a==='tg'){zTgLiga(c,R,d.k);return}
  if(a==='efadd'){zEfPk(c);return}
+ if(a==='heroi'){const x=c.ef.heroism;if(x){const tx=zPvt(c,x.v);zTok(efN('heroism')+': '+tx)}return}
  if(a==='efx'){const n=efN(d.k);zEfOff(c,d.k);save();zRender();zTok(n+': desligado');return}
  if(a==='concx'){const n=zConcOff(c);save();zRender();zTok(n?'Concentração em '+n+' encerrada':'');return}
  if(a==='px'){if(c.px[d.k])delete c.px[d.k];else c.px[d.k]=1;save();zRender();return}

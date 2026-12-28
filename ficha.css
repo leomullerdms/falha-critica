@@ -38,7 +38,33 @@ html.fic-res #fxfhd :is(.fic-at,.fic-st){display:none}
 .fic-r-b span{font:600 12.5px var(--fx-sans)}
 .fic-r-b b{font:700 17px var(--fx-sans);font-variant-numeric:tabular-nums}
 .fic-r-b small{font-size:13px;font-weight:600;opacity:.85}
-.fic-r-b em{margin-left:7px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.38);font:700 12px var(--fx-sans)}
+/* atual, total e temporários são campos: tocar abre o teclado */
+.fic-r-b b{display:flex;align-items:baseline}
+#fxfhd .fic-r-b input{width:2ch;min-width:0;height:auto;min-height:0;margin:0;padding:3px 1px;border:0;border-bottom:1px dashed rgba(255,255,255,.4);border-radius:0;outline:0;background:none;box-shadow:none;color:#fff;font:inherit;text-align:center;text-shadow:inherit;box-sizing:content-box;cursor:text;-webkit-appearance:none;appearance:none}
+#fxfhd .fic-r-b b input{text-align:right}#fxfhd .fic-r-b small+input{text-align:left;font-size:13px;font-weight:600;opacity:.9}
+.fic-r-b small{margin:0 2px}
+#fxfhd .fic-r-b input:focus{border-bottom:1px solid #fff;background:rgba(0,0,0,.45);opacity:1;font-size:16px;text-align:center}
+#fxfhd .fic-r-b input[readonly]{border-bottom-color:transparent;cursor:default}
+#fxfhd .fic-tp{position:relative;display:inline-flex;align-items:center;gap:1px;margin:0;padding:0 7px;height:22px;border-radius:11px;background:rgba(0,0,0,.28);color:#fff;font:600 12px var(--fx-sans);letter-spacing:0;text-transform:none;cursor:text}
+#fxfhd .fic-tp u{text-decoration:none;opacity:.85}
+#fxfhd .fic-tp input{padding:0;border:0;text-align:left}#fxfhd .fic-tp input:focus{border:0;background:none;text-align:left}
+#fxfhd .fic-tp input::placeholder{color:#fff;opacity:.75}
+#fxfhd .fic-tp.on{background:#fff;color:#17202b;font-weight:700}#fxfhd .fic-tp.on input{color:#17202b;text-shadow:none}
+html.ro #fxfhd .fic-tp:not(.on){display:none}
+/* espaço curto (coluna do computador e celular pequeno): o nome vai em cima do número */
+html.pc .fic-r{height:48px}html.pc .fic-r button{width:28px}
+html.pc .fic-r-b{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:1px 7px}html.pc .fic-r-b span{grid-column:1/-1;text-align:center;font-size:11.5px;line-height:1.1}
+@media (max-width:389px){html:not(.pc) .fic-r{height:48px}html:not(.pc) .fic-r-b{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:1px 7px}html:not(.pc) .fic-r-b span{grid-column:1/-1;text-align:center;font-size:11.5px;line-height:1.1}}
+/* aviso e botão da janela de descanso */
+.fic-x{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:-4px}
+.fic-x strong{margin-right:auto;font:700 13px/1.2 var(--fx-sans);color:#ff7b7b}html.lt .fic-x strong{color:#b3202a}
+.fic-x button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 11px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:600 12.5px var(--fx-sans);cursor:pointer}.fic-x svg{width:14px;height:14px}
+#ficrec{position:fixed;inset:0;z-index:56;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,8,12,.6)}
+.fic-w{outline:0;width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.45)}
+html.pc #ficrec{align-items:center}html.pc .fic-w{border-bottom:1px solid var(--line);border-radius:16px}
+.fic-wh{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 10px 16px;border-bottom:1px solid var(--line)}.fic-wh b{font:700 17px var(--fx-sans)}
+.fic-wh button{width:40px;height:36px;border:0;background:none;color:var(--mut);font:400 26px/1 var(--fx-sans);cursor:pointer}
+.fic-wb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 /* atributos e números */
 .fic-at{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .fic-at[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}.fic-at[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}.fic-at[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}.fic-at[data-n="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}.fic-at[data-n="7"]{grid-template-columns:repeat(7,minmax(0,1fr))}.fic-at[data-n="9"]{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
@@ -63,61 +89,61 @@ html.fic-on.fic-on nav#nav button.on{color:var(--ink)!important;border-bottom-co
 html.fic-on.fic-on nav#nav::before,html.fic-on.fic-on nav#nav::after,html.fic-on.fic-on nav#nav button::before,html.fic-on.fic-on nav#nav button::after{display:none!important}
 
 /* ---------- 2) caixas, botões e campos ---------- */
-html.fic-on.fic-on :is(main#app,#cfw) :is(.box,.ac,.at,.card){filter:none!important;isolation:auto;transform:none}
-html.fic-on.fic-on :is(main#app,#cfw) :is(.box,.ac,.at,.card)::before,html.fic-on.fic-on :is(main#app,#cfw) :is(.box,.ac,.at,.card)::after{display:none!important}
-html.fic-on.fic-on :is(main#app,#cfw) .box{margin:12px 0;padding:14px;border:1px solid var(--line)!important;border-radius:var(--fr);background:var(--card);box-shadow:none;clip-path:none}
-html.fic-on.fic-on :is(main#app,#cfw) .box>.lb{position:static;display:block;margin:0 0 12px;padding:0 0 9px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;outline:0!important;background:none!important;clip-path:none!important;transform:none!important;box-shadow:none!important;color:var(--ink)!important;font:700 16px/1.2 var(--fx-sans)!important;font-variant:normal!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important}
-html.fic-on.fic-on :is(main#app,#cfw) .box>.lb::before,html.fic-on.fic-on :is(main#app,#cfw) .box>.lb::after{display:none!important}
-html.fic-on.fic-on :is(main#app,#cfw,.pgw) :is(.btn,.rbtn){border:1px solid var(--line);border-radius:9px;box-shadow:none!important;font:600 14px/1.15 var(--fx-sans);font-variant:normal;letter-spacing:0;text-transform:none}
-html.fic-on.fic-on :is(main#app,#cfw) .btn:not(.r){background:var(--fsoft);color:var(--ink)}
-html.fic-on.fic-on :is(main#app,#cfw) .btn.r{border-color:transparent}
-html.fic-on.fic-on :is(main#app,#cfw) .btn:active{transform:translateY(1px)}
-html.fic-on.fic-on :is(main#app,#cfw) .st button{border:1px solid var(--line);border-radius:9px;box-shadow:none!important;background:var(--fsoft)}
-html.fic-on.fic-on :is(main#app,#cfw) :is(label,.grp){letter-spacing:0}
-@media (hover:hover){html.fic-on.fic-on :is(#fxfhd,:is(main#app,#cfw)) :is(.btn,.rbtn,.st button,.fic-b button,.fic-a.fic-go,.fic-q.fic-go):not(:disabled):hover{border-color:var(--fac);filter:none}}
-html.fic-on :is(#fxfhd,#nav,:is(main#app,#cfw)) button:focus-visible{outline:2px solid var(--fac);outline-offset:2px}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.box,.ac,.at,.card){filter:none!important;isolation:auto;transform:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.box,.ac,.at,.card)::before,html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.box,.ac,.at,.card)::after{display:none!important}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .box{margin:12px 0;padding:14px;border:1px solid var(--line)!important;border-radius:var(--fr);background:var(--card);box-shadow:none;clip-path:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .box>.lb{position:static;display:block;margin:0 0 12px;padding:0 0 9px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;outline:0!important;background:none!important;clip-path:none!important;transform:none!important;box-shadow:none!important;color:var(--ink)!important;font:700 16px/1.2 var(--fx-sans)!important;font-variant:normal!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .box>.lb::before,html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .box>.lb::after{display:none!important}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec,.pgw) :is(.btn,.rbtn){border:1px solid var(--line);border-radius:9px;box-shadow:none!important;font:600 14px/1.15 var(--fx-sans);font-variant:normal;letter-spacing:0;text-transform:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .btn:not(.r){background:var(--fsoft);color:var(--ink)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .btn.r{border-color:transparent}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .btn:active{transform:translateY(1px)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .st button{border:1px solid var(--line);border-radius:9px;box-shadow:none!important;background:var(--fsoft)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(label,.grp){letter-spacing:0}
+@media (hover:hover){html.fic-on.fic-on :is(#fxfhd,:is(main#app,#cfw,#ficrec)) :is(.btn,.rbtn,.st button,.fic-b button,.fic-a.fic-go,.fic-q.fic-go):not(:disabled):hover{border-color:var(--fac);filter:none}}
+html.fic-on :is(#fxfhd,#nav,:is(main#app,#cfw,#ficrec)) button:focus-visible{outline:2px solid var(--fac);outline-offset:2px}
 
 /* ---------- 3) listas de cada aba ---------- */
 /* uma letra só dentro das abas (o nome do personagem, no resumo, continua com a letra do sistema) */
-html.fic-on.fic-on :is(main#app,#cfw) :not(.fcfp,.fcfp *){font-family:var(--fx-sans)!important;font-variant-caps:normal!important}
-html.fic-on.fic-on :is(main#app,#cfw) :is(.at,.ac,.big,.clbig,.grp,.eqgh,.ypgh,.zsubh,.ocg,.ct){letter-spacing:0;text-transform:none;text-shadow:none!important}
-html.fic-on.fic-on :is(main#app,#cfw) :is(.grp,.eqgh,.ypgh,.zsubh,.ocg){margin:16px 0 8px;padding:0 0 6px;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:700}
-html.fic-on.fic-on :is(main#app,#cfw) .grp span{font-weight:600;color:var(--mut)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :not(.fcfp,.fcfp *){font-family:var(--fx-sans)!important;font-variant-caps:normal!important}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.at,.ac,.big,.clbig,.grp,.eqgh,.ypgh,.zsubh,.ocg,.ct){letter-spacing:0;text-transform:none;text-shadow:none!important}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.grp,.eqgh,.ypgh,.zsubh,.ocg){margin:16px 0 8px;padding:0 0 6px;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:700}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .grp span{font-weight:600;color:var(--mut)}
 /* quadrinhos de número */
-html.fic-on.fic-on :is(main#app,#cfw) :is(.at,.ocst>*,.orsum>div,.onxi){border:1px solid var(--line)!important;border-radius:10px;background:var(--fsoft);padding:8px 6px;box-shadow:none;clip-path:none}
-html.fic-on.fic-on :is(main#app,#cfw) .at>b{font-size:12px;font-weight:500;color:var(--mut)}
-html.fic-on.fic-on :is(main#app,#cfw) :is(.at .big,.ocst b,.orsum b,.onxi b){font-size:18px;font-weight:700;line-height:1.2;color:var(--ink)}
-html.fic-on.fic-on :is(main#app,#cfw) :is(button,[data-roll],.dice,.go):is(.at,.ocst>*) :is(.big,b){color:var(--fac)}
-html.fic-on.fic-on :is(main#app,#cfw) .big{font-weight:700}
-html.fic-on.fic-on :is(main#app,#cfw) .clbig{font-size:26px;font-weight:700}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.at,.ocst>*,.orsum>div,.onxi){border:1px solid var(--line)!important;border-radius:10px;background:var(--fsoft);padding:8px 6px;box-shadow:none;clip-path:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .at>b{font-size:12px;font-weight:500;color:var(--mut)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.at .big,.ocst b,.orsum b,.onxi b){font-size:18px;font-weight:700;line-height:1.2;color:var(--ink)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(button,[data-roll],.dice,.go):is(.at,.ocst>*) :is(.big,b){color:var(--fac)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .big{font-weight:700}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .clbig{font-size:26px;font-weight:700}
 /* contornos brancos viram a linha normal */
-html.fic-on.fic-on :is(main#app,#cfw) :is(.sk .v,.sk input,.chip,.oescb,.osk,.oskg,.cltg):not(.on){border-color:var(--line)}
-html.fic-on.fic-on :is(main#app,#cfw) :is(.chip,.oescb){border-width:1px;border-radius:8px;box-shadow:none}
-html.fic-on.fic-on :is(main#app,#cfw) .cltg{border-width:1px;border-radius:6px}
-html.fic-on.fic-on :is(main#app,#cfw) label.fck>input:not(:checked){border-color:var(--mut)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.sk .v,.sk input,.chip,.oescb,.osk,.oskg,.cltg):not(.on){border-color:var(--line)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.chip,.oescb){border-width:1px;border-radius:8px;box-shadow:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .cltg{border-width:1px;border-radius:6px}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) label.fck>input:not(:checked){border-color:var(--mut)}
 /* fichas de poder, magia e item */
-html.fic-on.fic-on :is(main#app,#cfw) .hb{border:1px solid var(--line)!important;border-radius:10px;background:var(--fsoft);box-shadow:none;clip-path:none}
-html.fic-on.fic-on :is(main#app,#cfw) .hb:not(.slot,.pgr){margin:8px 0;padding:9px 12px}
-html.fic-on.fic-on :is(main#app,#cfw) .hb>b.ct{font-size:15px;font-weight:700}
-html.fic-on.fic-on :is(main#app,#cfw) .hb:empty{display:none}
-html.fic-on.fic-on :is(main#app,#cfw) .st input[type=number]{appearance:textfield;-moz-appearance:textfield}html.fic-on.fic-on :is(main#app,#cfw) .st input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-html.fic-on.fic-on :is(main#app,#cfw) .hb.vazio{border-style:dashed!important}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .hb{border:1px solid var(--line)!important;border-radius:10px;background:var(--fsoft);box-shadow:none;clip-path:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .hb:not(.slot,.pgr){margin:8px 0;padding:9px 12px}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .hb>b.ct{font-size:15px;font-weight:700}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .hb:empty{display:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .st input[type=number]{appearance:textfield;-moz-appearance:textfield}html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .st input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .hb.vazio{border-style:dashed!important}
 
-html.fic-on.fic-on :is(main#app,#cfw) .mgg{margin:14px 0 8px;padding:0 0 6px;border:0;border-bottom:1px solid var(--line);letter-spacing:0;text-transform:none;color:var(--ink);font-size:14px;font-weight:700}
-html.fic-on.fic-on :is(main#app,#cfw) :is(.mgc,.eqc,.ocab,.orc,.oit,.clit,.clab,.ytc){border-radius:10px;background:var(--fsoft);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:none;clip-path:none}
-html.fic-on.fic-on :is(main#app,#cfw) :is(.ocab,.oit){margin:8px 0;padding:9px 11px}
-html.fic-on.fic-on :is(main#app,#cfw) .at .big[style]{font-size:18px!important}
-html.fic-on.fic-on :is(main#app,#cfw) label.btn{display:inline-flex;align-items:center;justify-content:center}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .mgg{margin:14px 0 8px;padding:0 0 6px;border:0;border-bottom:1px solid var(--line);letter-spacing:0;text-transform:none;color:var(--ink);font-size:14px;font-weight:700}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.mgc,.eqc,.ocab,.orc,.oit,.clit,.clab,.ytc){border-radius:10px;background:var(--fsoft);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:none;clip-path:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.ocab,.oit){margin:8px 0;padding:9px 11px}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .at .big[style]{font-size:18px!important}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) label.btn{display:inline-flex;align-items:center;justify-content:center}
 /* atributos do Tormenta20 em cartões, como nos outros sistemas */
-html.fic-on.fic-on :is(main#app,#cfw) .ac{padding:10px 8px;border:1px solid var(--line);border-radius:var(--fr);background:var(--card);box-shadow:none}
-html.fic-on.fic-on :is(main#app,#cfw) .ac .an{margin:0;padding:0;background:none;clip-path:none;color:var(--mut);font-size:13px;font-weight:700}
-html.fic-on.fic-on :is(main#app,#cfw) .ac .tot{font-size:30px;line-height:1.25;font-weight:700;color:var(--fac)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .ac{padding:10px 8px;border:1px solid var(--line);border-radius:var(--fr);background:var(--card);box-shadow:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .ac .an{margin:0;padding:0;background:none;clip-path:none;color:var(--mut);font-size:13px;font-weight:700}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .ac .tot{font-size:30px;line-height:1.25;font-weight:700;color:var(--fac)}
 /* perícias */
-html.fic-on.fic-on :is(main#app,#cfw) :is(.sk .v,.sk .fv,.ysv2){border:1px solid var(--line);border-radius:8px;background:var(--fsoft)}
-html.fic-on.fic-on :is(main#app,#cfw) .clbd{border:1px solid var(--line);border-radius:8px;background:var(--fsoft);box-shadow:none;clip-path:none;color:var(--fac)}
-html.fic-on.fic-on :is(main#app,#cfw) .ysn b+small{margin-left:0;display:block}
-html.fic-on.fic-on :is(main#app,#cfw) .zh5{margin:14px 0 6px;padding:0 0 6px;border:0;border-bottom:1px solid var(--line);font-size:14px}
-html.fic-on.fic-on :is(main#app,#cfw) .mesar{border-radius:var(--fr);clip-path:none}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) :is(.sk .v,.sk .fv,.ysv2){border:1px solid var(--line);border-radius:8px;background:var(--fsoft)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .clbd{border:1px solid var(--line);border-radius:8px;background:var(--fsoft);box-shadow:none;clip-path:none;color:var(--fac)}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .ysn b+small{margin-left:0;display:block}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .zh5{margin:14px 0 6px;padding:0 0 6px;border:0;border-bottom:1px solid var(--line);font-size:14px}
+html.fic-on.fic-on :is(main#app,#cfw,#ficrec) .mesar{border-radius:var(--fr);clip-path:none}
 
 /* ---------- 4) computador: resumo à esquerda, abas e conteúdo à direita ---------- */
 html.fic-on.pc #fxfhd{position:fixed;left:0;width:300px;margin:0;padding:18px 16px;box-sizing:border-box;align-content:start;gap:16px;overflow:auto;scrollbar-width:thin;border:0;border-right:1px solid var(--line);border-radius:0;z-index:4}

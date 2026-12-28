@@ -395,18 +395,19 @@ function vGeral(c,R){let h=window.mesaRow?mesaRow(c):'';const C=R.C;
  h+=vBox('Experiência',`<div class="g2">${vIn('XP total','xp',c.xp||'',{n:1,ph:'0'})}${vIn('XP gasta','xpg',c.xpg||'',{n:1,ph:'0'})}</div><p class="ytip">Disponível: <b>${R.xpL}</b>. Os custos estão em Regras.</p>`);
  h+=fcEfeitosH(c,'data-vk');
  return h}
+// dano, cura, frenesi e ajustes, fora da aba (a janela é do ficha.js)
+window.vmRec=c=>{const R=vCalc(c);
+ const trk=(lb,t,max,at,k,deb)=>`<div class="vtr"><div class="vtrh"><b>${lb}</b><span class="mut">${at} de ${max}</span>${deb?`<span class="vbad">${k==='vt'&&R.torpor?'Torpor':'Debilitado'}</span>`:''}</div>${track(t,max,k,lb)}
+  <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn" data-vx="dmg" data-k="${k}">Sofrer dano</button><button type="button" class="btn" data-vx="cure" data-k="${k}">Curar</button>${k==='fv'?'<button type="button" class="btn" data-vx="rfv">Rolar</button>':''}</div></div>`;
+ return `${trk('Vitalidade',R.vt,R.vitMax,R.vitAt,'vt',R.debV)}${trk('Força de Vontade',R.fv,R.fvMax,R.fvAt,'fv',R.debF)}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px"><button type="button" class="btn r" data-vx="mend"${R.vt.s?'':' disabled'}>Curar com sangue (+${R.B[1]})</button><button type="button" class="btn" data-vx="agr"${R.vt.a&&!c.nag?'':' disabled'}>Curar agravado</button><button type="button" class="btn${inFrz(c)?' r':''}" data-vx="frz">${inFrz(c)?'Em frenesi':'Resistir ao frenesi'}</button><button type="button" class="btn" data-vx="sess">Nova sessão</button></div>
+  <p class="ytip">Barra = dano superficial, X = agravado. Vitalidade = Vigor + 3${fortiOn(c)?' + Resiliência':''}; Força de Vontade = Autocontrole + Determinação. ${R.degen?'Máculas demais: −2 dados em tudo.':'Debilitado: −2 dados em testes '+(R.debV?'físicos':'')+(R.debV&&R.debF?' e ':'')+(R.debF?'sociais e mentais':R.debV?'':'(físicos pela Vitalidade, sociais e mentais pela Força de Vontade)')+'.'} Curar agravado: uma vez por noite, com três Checagens de Sangue.${c.nag?' Você já curou nesta noite.':''}</p>
+  <details class="ytoc"><summary>Ajustes</summary><div class="g2">${vIn('Vitalidade extra','x.vit',c.x.vit,{n:1})}${vIn('Força de Vontade extra','x.fv',c.x.fv,{n:1})}</div></details>`};
 function vCom(c,R){let h='';const C=R.C;
  // Fome
  h+=vBox('Fome',`<div class="vhung" role="group" aria-label="Fome ${c.fome} de 5">${[1,2,3,4,5].map(i=>`<button type="button" class="vdrop${i<=c.fome?' on':''}" data-vx="fome" data-v="${i}" aria-label="Fome ${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7.4 5.5 11 5.5 15a6.5 6.5 0 0 0 13 0c0-4-3.5-7.6-6.5-12.5z"/></svg></button>`).join('')}<b class="vhn">${c.fome}</b></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px"><button type="button" class="btn r" data-vx="rouse">Checagem de Sangue</button><button type="button" class="btn" data-vx="blush">Rubor de Vida</button><button type="button" class="btn" data-vx="feed">Alimentar-se</button><button type="button" class="btn${VSURGE?' r':''}" data-vx="surge" aria-pressed="${VSURGE}">Surto de Sangue${VSURGE?' ligado':''}</button><button type="button" class="btn" data-vx="desp">Despertar</button></div>
   <p class="ytip">Cada ponto de Fome vira um dado vermelho nas rolagens. A Fome ganha numa Checagem só conta a partir da rolagem seguinte. ${VSURGE?'O Surto soma +'+R.B[0]+' na próxima rolagem de qualquer aba (a Checagem de Sangue é feita na hora).':'Surto de Sangue: Checagem de Sangue para somar +'+R.B[0]+' a uma rolagem.'}</p>`);
- // Vitalidade e Força de Vontade
- const trk=(lb,t,max,at,k,deb)=>`<div class="vtr"><div class="vtrh"><b>${lb}</b><span class="mut">${at} de ${max}</span>${deb?`<span class="vbad">${k==='vt'&&R.torpor?'Torpor':'Debilitado'}</span>`:''}</div>${track(t,max,k,lb)}
-  <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn" data-vx="dmg" data-k="${k}">Sofrer dano</button><button type="button" class="btn" data-vx="cure" data-k="${k}">Curar</button>${k==='fv'?'<button type="button" class="btn" data-vx="rfv">Rolar</button>':''}</div></div>`;
- h+=vBox('Vitalidade e Força de Vontade',`${trk('Vitalidade',R.vt,R.vitMax,R.vitAt,'vt',R.debV)}${trk('Força de Vontade',R.fv,R.fvMax,R.fvAt,'fv',R.debF)}
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px"><button type="button" class="btn r" data-vx="mend"${R.vt.s?'':' disabled'}>Curar com sangue (+${R.B[1]})</button><button type="button" class="btn" data-vx="agr"${R.vt.a&&!c.nag?'':' disabled'}>Curar agravado</button><button type="button" class="btn${inFrz(c)?' r':''}" data-vx="frz">${inFrz(c)?'Em frenesi':'Resistir ao frenesi'}</button><button type="button" class="btn" data-vx="sess">Nova sessão</button></div>
-  <p class="ytip">Barra = dano superficial, X = agravado. Vitalidade = Vigor + 3${fortiOn(c)?' + Resiliência':''}; Força de Vontade = Autocontrole + Determinação. ${R.degen?'Máculas demais: −2 dados em tudo.':'Debilitado: −2 dados em testes '+(R.debV?'físicos':'')+(R.debV&&R.debF?' e ':'')+(R.debF?'sociais e mentais':R.debV?'':'(físicos pela Vitalidade, sociais e mentais pela Força de Vontade)')+'.'} Curar agravado: uma vez por noite, com três Checagens de Sangue.${c.nag?' Você já curou nesta noite.':''}</p>
-  <details class="ytoc"><summary>Ajustes</summary><div class="g2">${vIn('Vitalidade extra','x.vit',c.x.vit,{n:1})}${vIn('Força de Vontade extra','x.fv',c.x.fv,{n:1})}</div></details>`);
  h+=vArm(c,R);
  if(window.FCEF)h+=vBox('Efeitos em andamento',FCEF.html(c));
  // Humanidade
@@ -691,8 +692,8 @@ window.vmHome=vmHome;window.vmBack=vmBack;window.vmSheetOpen=()=>!!vc||VL.solo;w
 window.vmView=(cp,keep)=>{vc=vFix(cp);if(!keep)VT='geral';VARM='';VL.solo=false;vRender()};
 window.VMDBG={get c(){return vc},calc:c=>vCalc(c||vc),fix:vFix,score,hurt,POW,CLA,D:{cla:CLA,pow:POW,pred:PRED,att:ATT,skl:SKL,grp:GRP,disn:DISN,disd:DISD,pool:poolTx}};
 // resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
-window.vmHud=c=>{const R=vCalc(c),b=(l,k,v,m,q)=>({l,k,v,m,t:0,um:1,dn:()=>`data-vx="dmg" data-k="${q}"`,up:()=>`data-vx="cure" data-k="${q}"`});
- return {at:ATT.map(([k,n])=>[n.slice(0,3),atr(c,R,k),'',n,'']),
+window.vmHud=c=>{const R=vCalc(c),ok=()=>{save();vRender()},b=(l,k,v,m,q)=>({l,k,v,m,t:0,um:1,set:n=>{const T=c[q],t=R[q];T.s=t.s;T.a=t.a;if(n<v)hurt(T,m,v-Math.max(0,n),false);else{const x=Math.min(n-v,T.s);T.s-=x;T.a=Math.max(0,T.a-(n-v-x))}ok()},sm:n=>{ficMx(n,()=>vCalc(c)[q==='vt'?'vitMax':'fvMax'],c.x,q==='vt'?'vit':'fv');ok()},dn:()=>`data-vx="dmg" data-k="${q}"`,up:()=>`data-vx="cure" data-k="${q}"`});
+ return {al:R.torpor?'Torpor':R.debV||R.debF?'Debilitado':'',at:ATT.map(([k,n])=>[n.slice(0,3),atr(c,R,k),'',n,'']),
  rs:[b('Vitalidade','pv',R.vitAt,R.vitMax,'vt'),b('Vontade','pm',R.fvAt,R.fvMax,'fv')],
  st:[['Fome',c.fome],['Humanidade',c.hum],['Potência',c.bp],['Geração',c.ger+'ª']]}};
 })();

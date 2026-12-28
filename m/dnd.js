@@ -978,6 +978,12 @@ function zPer(c,R){
  return h}
 // arma à distância? Pela lista de armas ou, nas livres, pela munição
 const zDist=w=>{const x=wBase(w);return x?/distância/i.test(x[1]):/muni[cç][aã]o/i.test(w.pr||'')};
+// dano, descanso, dados de vida e ajustes, fora da aba (a janela é do ficha.js)
+window.dndRec=c=>{const R=zCalc(c),e14=R.e14,F=Object.keys(R.dvs).map(Number).sort((x,y)=>y-x);return `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn r" data-zx="dano">Sofrer dano</button><button type="button" class="btn" data-zx="cura">Curar</button><button type="button" class="btn" data-zx="rdv">Gastar dado de vida</button></div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-zx="dcurto">Descanso curto</button><button type="button" class="btn" data-zx="dlongo">Descanso longo</button></div>
+  <div><label>Dados de Vida</label><div class="zdv">${F.map(f=>`<span>${R.dvs[f]}d${f}</span>`).join(' + ')}</div><small class="mut">${R.nv-c.r.dv} de ${R.nv} disponíveis${F.length>1?' ('+F.map(f=>(R.dvs[f]-R.dvu[f])+'d'+f).join(' + ')+')':''}</small></div>
+  <div class="g2" style="margin-top:10px">${zIn('PV extra','x.pv',c.x.pv,{n:1})}<div class="ywp-p">${zChk('insp',c.insp,e14?'Inspiração':'Inspiração Heroica')}</div></div>
+  <p class="ytip">A ficha usa o dado de vida máximo no 1º nível e ${R.hp.rol?'o valor rolado':'a média'} nos seguintes${c.raca==='anao'?(e14?', mais +1 por nível (Robustez Anã)':', mais +1 por nível (Tenacidade Anã)'):''}${R.drc?', mais +1 por nível de feiticeiro (Resiliência Dracônica)':''}${R.pvE?', mais +'+R.pvE+' de magias ligadas':''}${e14&&c.exa>=4?'. Exaustão 4 ou mais: PV máximo pela metade':''}.${R.hp.rol?' Com “Rolar no site”, os níveis rolados entram no lugar da média.':''}</p>${FCHP.box(c,R.hpL,'data-zx',{con:R.m.con})}`};
 function zCom(c,R){const e14=R.e14,nv=id=>lvOf(c,id);let h=zNovas(c,R);
  const wrow=(w,i)=>{const at=AK.includes(w.at)?w.at:'for',A=zArma(c,R,w),mk=(k,n)=>`<button type="button" class="chip${w[k]?' on':''}" data-zx="wmk" data-i="${i}" data-k="${k}" aria-pressed="${!!w[k]}">${esc(n)}</button>`;
   return `<div class="ywp"><div class="ywh"><input data-zk="wp.${i}.n" value="${esc(w.n)}" aria-label="Nome da arma"><button type="button" class="fsx" data-zx="wdel" data-i="${i}" aria-label="Remover arma">✕</button></div>
@@ -985,14 +991,7 @@ function zCom(c,R){const e14=R.e14,nv=id=>lvOf(c,id);let h=zNovas(c,R);
   <div class="g4"><div><label>Atributo</label>${zSel('wp.'+i+'.at',at,AK.map(k=>[k,AB[k]]),'Atributo')}</div><div><label>Dano</label><input data-zk="wp.${i}.dn" value="${esc(w.dn)}" aria-label="Dado de dano"></div><div><label>+ Ataque</label><input data-zk="wp.${i}.o" data-zn="1" type="number" inputmode="numeric" value="${w.o||''}" placeholder="+0" aria-label="Bônus no ataque"></div><div><label>+ Dano</label><input data-zk="wp.${i}.dmo" data-zn="1" type="number" inputmode="numeric" value="${w.dmo||''}" placeholder="+0" aria-label="Bônus no dano"></div></div>
   <div class="zmk">${mk('p','Proficiente')}${A.ver?mk('m2','Duas mãos ('+A.ver+')'):''}${A.leve||w.se?mk('se','Mão secundária'):''}${e14&&nv('bru')>=3&&!A.dist&&!A.un?mk('pac','Arma de pacto'):''}</div>
   ${A.n.length?`<div class="mut ywpr">Já somado: ${esc(A.n.join(' · '))}</div>`:''}${w.pr||(w.ms&&!e14)?`<div class="mut ywpr">${esc(w.pr||'')}${w.ms&&!e14?`${w.pr?' · ':''}Maestria: <b>${esc(w.ms)}</b>${R.ms?'':' (precisa de Maestria em Arma)'}`:''}</div>`:''}</div>`};
- const F=Object.keys(R.dvs).map(Number).sort((x,y)=>y-x);
- h+=zBox('Recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${zStep('res.pv',R.cur.pv,{dn:R.cur.pv<=0,up:R.cur.pv>=R.pvMax,lb:'Pontos de Vida'})}<div class="rbar pv"><i style="width:${Math.max(0,Math.min(100,R.cur.pv/R.pvMax*100))}%"></i></div><div class="ftmp"><span>Temporários</span>${zStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
-  <div><label>Dados de Vida</label><div class="zdv">${F.map(f=>`<span>${R.dvs[f]}d${f}</span>`).join(' + ')}</div><small class="mut">${R.nv-c.r.dv} de ${R.nv} disponíveis${F.length>1?' ('+F.map(f=>(R.dvs[f]-R.dvu[f])+'d'+f).join(' + ')+')':''}</small>
-  <div class="zds"><span>Contra a morte${zVi(R,['sv','morte'])}</span><div><small>Sucessos</small>${[1,2,3].map(i=>`<button type="button" class="zpip ok${c.ds.s>=i?' on':''}" data-zx="ds" data-k="s" data-v="${i}" aria-label="Sucesso ${i}"></button>`).join('')}</div><div><small>Falhas</small>${[1,2,3].map(i=>`<button type="button" class="zpip bad${c.ds.f>=i?' on':''}" data-zx="ds" data-k="f" data-v="${i}" aria-label="Falha ${i}"></button>`).join('')}</div><button type="button" class="btn" data-zx="dsr">Rolar</button></div></div></div>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn r" data-zx="dano">Sofrer dano</button><button type="button" class="btn" data-zx="cura">Curar</button><button type="button" class="btn" data-zx="rdv">Gastar dado de vida</button></div>
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-zx="dcurto">Descanso curto</button><button type="button" class="btn" data-zx="dlongo">Descanso longo</button></div>
-  <div class="g2" style="margin-top:10px">${zIn('PV extra','x.pv',c.x.pv,{n:1})}<div class="ywp-p">${zChk('insp',c.insp,e14?'Inspiração':'Inspiração Heroica')}</div></div>
-  <p class="ytip">A ficha usa o dado de vida máximo no 1º nível e ${R.hp.rol?'o valor rolado':'a média'} nos seguintes${c.raca==='anao'?(e14?', mais +1 por nível (Robustez Anã)':', mais +1 por nível (Tenacidade Anã)'):''}${R.drc?', mais +1 por nível de feiticeiro (Resiliência Dracônica)':''}${R.pvE?', mais +'+R.pvE+' de magias ligadas':''}${e14&&c.exa>=4?'. Exaustão 4 ou mais: PV máximo pela metade':''}.${R.hp.rol?' Com “Rolar no site”, os níveis rolados entram no lugar da média.':''}</p>${FCHP.box(c,R.hpL,'data-zx',{con:R.m.con})}`);
+ if(R.cur.pv<=0)h+=zBox('Caído',`<div class="zds"><span>Contra a morte${zVi(R,['sv','morte'])}</span><div><small>Sucessos</small>${[1,2,3].map(i=>`<button type="button" class="zpip ok${c.ds.s>=i?' on':''}" data-zx="ds" data-k="s" data-v="${i}" aria-label="Sucesso ${i}"></button>`).join('')}</div><div><small>Falhas</small>${[1,2,3].map(i=>`<button type="button" class="zpip bad${c.ds.f>=i?' on':''}" data-zx="ds" data-k="f" data-v="${i}" aria-label="Falha ${i}"></button>`).join('')}</div><button type="button" class="btn" data-zx="dsr">Rolar</button></div>`);
  h+=zBox('Em jogo',`<div class="ystat">
   <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
   <button type="button" data-zx="tst" data-k="ini"><small>Iniciativa</small><b>${sg(R.ini)}${zVi(R,['at','at:des','ini'])}</b></button>
@@ -1306,8 +1305,8 @@ function zClick(e){if(typeof SYS==='undefined'||SYS!=='dnd')return;const t=e.tar
  // Maestria de Magias: uma de 1º e uma de 2º círculo; Assinatura Mágica: duas de 3º
  if(a==='spmk'){const k=d.k,L=(c.op[k]||[]).filter(x=>x!==d.id),on=(c.op[k]||[]).includes(d.id),s=D().SP[d.id];if(!on){if(k==='ass'&&L.length>=2){zTok('Já são duas magias de assinatura: tire uma antes');return}c.op[k]=(k==='dom'?L.filter(x=>D().SP[x]&&D().SP[x].lv!==s.lv):L).concat(d.id)}else c.op[k]=L;save();zRender();return}
  if(a==='fxok'){c.fxv=1;save();zRender();return}
- if(a==='st'){const p=d.p,dv=+d.d;
-  if(p==='res.pv'){c.r.pv=cl(R.cur.pv+dv,0,R.pvMax);if(c.r.pv>0){c.ds.s=0;c.ds.f=0}}
+ if(a==='st'){const p=d.p;let dv=+d.d;
+  if(p==='res.pv'){if(dv<0){const t=Math.min(-dv,c.r.tpv);c.r.tpv-=t;dv+=t}c.r.pv=cl(R.cur.pv+dv,0,R.pvMax);if(c.r.pv>0){c.ds.s=0;c.ds.f=0}}
   else if(p==='tpv')c.r.tpv=Math.max(0,c.r.tpv+dv);
   else if(p==='exa')c.exa=cl(c.exa+dv,0,6);
   else if(/^cls\.\d+$/.test(p)){const x=c.cls[+p.split('.')[1]];if(dv>0&&R.nv>=20)return;x.nv=cl(x.nv+dv,1,20);c.r.dv=Math.min(c.r.dv,tot(c))}
@@ -1403,8 +1402,8 @@ window.dndView=(cp,keep)=>{zc=zFix(cp);if(!keep)ZT='geral';ZARM='';ZL.solo=false
 window.DNDDBG={get c(){return zc},calc:c=>zCalc(c||zc),fix:zFix,load:zLoad,get D(){return ZD},DS:ZDS,L:ZL,use:zUse};
 window.dndEd=c=>EDN[edOf(c)];
 // resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
-window.dndHud=c=>{zUse(edOf(c));if(!ZDS[edOf(c)])return null;const R=zCalc(c),b=(l,k,v,m,t,p)=>({l,k,v,m,t,dn:n=>`data-zx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-zx="st" data-p="${p}" data-d="${n}"`});
- return {at:AK.map(a=>[AB[a],sg(R.m[a]),R.a[a],AN[a],zRt('at:'+a)]),
+window.dndHud=c=>{zUse(edOf(c));if(!ZDS[edOf(c)])return null;const R=zCalc(c),ok=()=>{save();zRender()},b=(l,k,v,m,t,p)=>({l,k,v,m,t,set:n=>{c.r.pv=n>=m?null:cl(n,0,m);if(n>0){c.ds.s=0;c.ds.f=0}ok()},sm:n=>{if(v>=m)c.r.pv=null;ficMx(n,()=>zCalc(c).pvMax,c.x,'pv');ok()},tp:n=>{c.r.tpv=n;ok()},dn:n=>`data-zx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-zx="st" data-p="${p}" data-d="${n}"`});
+ return {al:R.cur.pv>0?'':c.ds.f>=3?'Morto':c.ds.s>=3?'Estabilizado':'Caído',at:AK.map(a=>[AB[a],sg(R.m[a]),R.a[a],AN[a],zRt('at:'+a)]),
  rs:[b('Vida','pv',R.cur.pv,R.pvMax,c.r.tpv,'res.pv')],
  st:[['CA',R.ca],['Iniciativa',sg(R.ini),zRt('ini')],['Desloc.',String(R.desl).replace('.',',')+' m'],['Profic.',sg(R.pb)],['Perc. pass.',R.pp]].concat(R.cast[0]&&R.cast[0].cd?[['CD magia',R.cast[0].cd]]:[])}};
 })();

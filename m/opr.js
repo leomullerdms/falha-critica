@@ -195,7 +195,6 @@ function yRender(){const c=yc;if(!c&&!YL.solo)return;SYS='opr';yTheme(true);
  if(window.pcWinOn&&pcWinOn()&&window.pcWinRender){pcWinRender();if(YPK)yPkDraw();return}
  $('#app').innerHTML=yBody(YT,c,R);
  window.scrollTo(0,y);if(YPK)yPkDraw()}
-const yRes=(c,R,r,lb,cls)=>{const m=r==='pv'?R.pvMax:R.ppMax,v=R.cur[r];return `<div><label>${lb} <b>máx ${m}</b></label>${yStep('res.'+r,v,{dn:r==='pv'?v<=-m:v<=0,up:v>=m,lb})}<div class="rbar ${cls}"><i style="width:${m?Math.max(0,Math.min(100,v/m*100)):0}%"></i></div>${r==='pv'?`<div class="ftmp"><span>Temporários</span>${yStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div>`:''}</div>`};
 function yGeral(c,R){const d=D(),E=est(c),S=ESP(c.esp),T=tset(c);let h=(window.mesaRow?mesaRow(c):'')+YAV;
  const vars=S&&S.var?S.var:[];
  const po=primOpts(c);
@@ -220,6 +219,11 @@ function yPer(c,R){
  const P=D().prof.find(p=>p.n===c.prof);
  h+=yBox('Passivas',`<div class="ystat"><div><small>Percepção passiva</small><b>${10+R.sk['Percepção'].b}</b></div><div><small>Intuição passiva</small><b>${10+R.sk['Intuição'].b}</b></div><div><small>Investigação passiva</small><b>${10+R.sk['Investigação'].b}</b></div></div>`);
  return h}
+// descanso, dado de vida e ajustes, fora da aba (a janela é do ficha.js)
+window.oprRec=c=>{const R=yCalc(c);return `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-yx="dlong">Descanso longo</button><button type="button" class="btn" data-yx="rdv">Gastar dado de vida</button></div>
+  <div class="mut" style="margin-top:6px">Dado de Vida <b>d${R.dv}</b> · ${c.nv-c.r.dv} de ${c.nv} disponíveis · PV base da espécie ${R.pvb}${hasHB(c,'Robusto')?' · Robusto +'+3*c.nv:''}</div>
+  <div class="g3" style="margin-top:10px">${yIn('PV extra','x.pv',c.x.pv,{n:1})}${yIn('PP extra','x.pp',c.x.pp,{n:1})}${yIn('PT extra','x.pt',c.x.pt,{n:1})}</div>
+  <p class="ytip">PV no 1º nível = d${R.dv} máximo + ${R.pvb} da espécie + CON. Nos níveis seguintes a ficha usa a média do dado (${Math.floor(R.dv/2)+1}) + CON; se você rolou, ajuste em “PV extra”.</p>`};
 function yCom(c,R){let h='';
  const wrow=(w,i)=>{const base=w.dn==='desarm'?R.desarm:w.dn==='mar'?R.marcial:w.dn;const at=AK.includes(w.at)?w.at:'for';const b=R.m[at]+(w.p?R.pb:0)+n0(w.o);const dm=base+(R.m[at]?(R.m[at]>0?'+':'')+R.m[at]:'');
   return `<div class="ywp"><div class="ywh"><input data-yk="wp.${i}.n" value="${esc(w.n)}" aria-label="Nome da arma"><button type="button" class="fsx" data-yx="wdel" data-i="${i}" aria-label="Remover arma">✕</button></div>
@@ -227,12 +231,7 @@ function yCom(c,R){let h='';
   <div class="g4"><div><label>Atributo</label>${ySel('wp.'+i+'.at',at,AK.map(k=>[k,AB[k]]),'Atributo')}</div><div><label>Dano</label><input data-yk="wp.${i}.dn" value="${esc(w.dn==='desarm'?'desarmado':w.dn==='mar'?'marcial':w.dn)}" aria-label="Dado de dano"></div><div><label>Bônus</label><input data-yk="wp.${i}.o" data-yn="1" type="number" inputmode="numeric" value="${w.o||''}" placeholder="+0"></div><div class="ywp-p">${yChk('wp.'+i+'.p',!!w.p,'Prof.')}</div></div>
   ${w.pr?`<div class="mut ywpr">${esc(w.pr)}</div>`:''}</div>`};
  const hc=hasHB(c,'Corpo de Guerreiro'),ho=hasHB(c,'Defesa Ofensiva');
- h+=yBox('Recursos',`<div class="rres">${yRes(c,R,'pv','Pontos de Vida','pv')}${yRes(c,R,'pp','Pontos de Poder','pm')}</div>
-  ${R.cur.pv<=0?`<div class="ydown ${R.cur.pv<=-R.pvMax?'dead':''}"><b>${R.cur.pv<=-R.pvMax?'Morto':'Inconsciente'}</b><small>${R.cur.pv<=-R.pvMax?'Os PV negativos chegaram ao máximo de PV.':'Com 0 PV o personagem fica inconsciente. Dano extra vira PV negativo; ao chegar a −'+R.pvMax+' ele morre.'}</small></div>`:''}
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-yx="dlong">Descanso longo</button><button type="button" class="btn" data-yx="rdv">Gastar dado de vida</button></div>
-  <div class="mut" style="margin-top:6px">Dado de Vida <b>d${R.dv}</b> · ${c.nv-c.r.dv} de ${c.nv} disponíveis · PV base da espécie ${R.pvb}${hasHB(c,'Robusto')?' · Robusto +'+3*c.nv:''}</div>
-  <div class="g3" style="margin-top:10px">${yIn('PV extra','x.pv',c.x.pv,{n:1})}${yIn('PP extra','x.pp',c.x.pp,{n:1})}${yIn('PT extra','x.pt',c.x.pt,{n:1})}</div>
-  <p class="ytip">PV no 1º nível = d${R.dv} máximo + ${R.pvb} da espécie + CON. Nos níveis seguintes a ficha usa a média do dado (${Math.floor(R.dv/2)+1}) + CON; se você rolou, ajuste em “PV extra”.</p>`);
+ if(R.cur.pv<=0)h+=yBox('Caído',`<div class="ydown ${R.cur.pv<=-R.pvMax?'dead':''}"><b>${R.cur.pv<=-R.pvMax?'Morto':'Inconsciente'}</b><small>${R.cur.pv<=-R.pvMax?'Os PV negativos chegaram ao máximo de PV.':'Com 0 PV o personagem fica inconsciente. Dano extra vira PV negativo; ao chegar a −'+R.pvMax+' ele morre.'}</small></div>`);
  h+=yBox('Em jogo',`<div class="ystat">
   <div><small>CR</small><b>${R.cr}</b></div>
   <button type="button" ${yRoll(R.ini-R.ex,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
@@ -377,8 +376,8 @@ function yClick(e){if(typeof SYS==='undefined'||SYS!=='opr')return;const t=e.tar
  if(a==='tab'){if(d.k===YT)return;const ks=YTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(YT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{YT=nt;YARM='';yRender();window.scrollTo(0,0)},dir,typeof TR_ABA!=='undefined'?TR_ABA:undefined);return}
  const R=yCalc(c);
  if(a==='roll'){const r=yRnd(),bn=Math.round(+d.b)||0;if(window.fcRoll20){fcRoll20(d.n,r,bn,c.exa?{note:'exaustão −'+2*c.exa+' incluída'}:undefined);return}toast(d.n+': d20 ('+r+') '+sg(bn)+' = '+(r+bn));return}
- if(a==='st'){const p=d.p,dv=+d.d;
-  if(p==='res.pv'){c.r.pv=cl(R.cur.pv+dv,-R.pvMax,R.pvMax)}
+ if(a==='st'){const p=d.p;let dv=+d.d;
+  if(p==='res.pv'){if(dv<0){const t=Math.min(-dv,c.r.tpv);c.r.tpv-=t;dv+=t}c.r.pv=cl(R.cur.pv+dv,-R.pvMax,R.pvMax)}
   else if(p==='res.pp'){c.r.pp=cl(R.cur.pp+dv,0,R.ppMax)}
   else if(p==='tpv'){c.r.tpv=Math.max(0,c.r.tpv+dv)}
   else if(p==='nv'){c.nv=cl(c.nv+dv,1,20);c.r.dv=Math.min(c.r.dv,c.nv)}
@@ -449,8 +448,8 @@ window.oprHome=oprHome;window.oprBack=oprBack;window.oprSheetOpen=()=>!!yc||YL.s
 window.oprView=(cp,keep)=>{yc=yFix(cp);if(!keep)YT='geral';YARM='';YL.solo=false;yRender()};
 window.OPRDBG={get c(){return yc},calc:c=>yCalc(c||yc),fix:yFix,load:yLoad,get D(){return D()},L:YL};
 // resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
-window.oprHud=c=>{if(!YD)return null;const R=yCalc(c),b=(l,k,v,m,t,p)=>({l,k,v,m,t,dn:n=>`data-yx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-yx="st" data-p="${p}" data-d="${n}"`});
- return {at:AK.map(a=>[AB[a],sg(R.m[a]),R.a?R.a[a]:c.a[a],AN[a],yRoll(R.m[a]-R.ex,'Teste de '+AN[a])]),
+window.oprHud=c=>{if(!YD)return null;const R=yCalc(c),ok=()=>{save();yRender()},b=(l,k,v,m,t,p,r=p.slice(4))=>({l,k,v,m,t,ng:r==='pv',set:n=>{c.r[r]=n>=m?null:cl(n,r==='pv'?-m:0,m);ok()},sm:n=>{if(v>=m)c.r[r]=null;ficMx(n,()=>yCalc(c)[r+'Max'],c.x,r);ok()},tp:r==='pv'&&(n=>{c.r.tpv=n;ok()}),dn:n=>`data-yx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-yx="st" data-p="${p}" data-d="${n}"`});
+ return {al:R.cur.pv>0?'':R.cur.pv<=-R.pvMax?'Morto':'Inconsciente',at:AK.map(a=>[AB[a],sg(R.m[a]),R.a?R.a[a]:c.a[a],AN[a],yRoll(R.m[a]-R.ex,'Teste de '+AN[a])]),
  rs:[b('Vida','pv',R.cur.pv,R.pvMax,c.r.tpv,'res.pv'),b('Poder','pm',R.cur.pp,R.ppMax,0,'res.pp')],
  st:[['CR',R.cr],['Iniciativa',sg(R.ini),yRoll(R.ini,'Iniciativa')],['Desloc.',String(R.desl).replace('.',',')+' m'],['Profic.',sg(R.pb)],['CD técnica',R.cd]]}};
 })();

@@ -142,7 +142,7 @@ const known=(S,extra)=>{const k=new Set(names(S).keys());(extra||[]).forEach(x=>
 
 // ---------- ficha: cálculo ----------
 const cNew=S=>{const c={id:uid(),sis:'cs',csid:S.id,nome:'',jogador:'',nv:S.lv.min||1,at:{},gr:{},pb:{},r:{},li:{},cd:[],tx:{},ky:{},notas:''};S.at.forEach(a=>{c.at[a.id]=num(a.d)});return c};
-const cFix=(c,S)=>{['at','gr','pb','r','li','tx','ky'].forEach(k=>{if(!c[k]||typeof c[k]!=='object'||Array.isArray(c[k]))c[k]={}});if(!Array.isArray(c.cd))c.cd=[];
+const cFix=(c,S)=>{['at','gr','pb','r','rx','rt','li','tx','ky'].forEach(k=>{if(!c[k]||typeof c[k]!=='object'||Array.isArray(c[k]))c[k]={}});if(!Array.isArray(c.cd))c.cd=[];
  if(S){S.at.forEach(a=>{if(c.at[a.id]==null)c.at[a.id]=num(a.d)});S.li.forEach(l=>{if(!Array.isArray(c.li[l.id]))c.li[l.id]=[]})}c.nv=Math.round(num(c.nv))||1;return c};
 // entrada da ficha: do catálogo (cid) ou própria; o catálogo é lido do sistema, então mudanças do autor chegam na ficha
 // peso de um item: o do sistema, ou o que a pessoa escreveu na ficha
@@ -164,7 +164,7 @@ function calc(c,S){const M=names(S),memo={},busy={},errs=[];
   else if(tp==='am'){const x=val('av',id),m=S.mod.tp;v=m==='dnd'?Math.floor((x-10)/2):m==='metade'?Math.floor(x/2):m==='f'?Math.floor(ev(S.mod.f,(n,r)=>n==='valor'?x:get(n,r))):x}
   else if(tp==='pe'){const p=S.pe.find(x=>x.id===id);if(p){const g=S.gr[Math.max(+c.gr[id]||0,TR[id]||0)]||S.gr[0];v=(p.a?val('am',p.a):0)+Math.floor(ev(g&&g.b))+Math.round(num(c.pb[id]))+fxSum('pe.'+id)}}
   else if(tp==='nu'){const x=S.nu.find(y=>y.id===id);if(x)v=Math.floor(ev(x.f))+fxSum('nu.'+id)}
-  else if(tp==='rc'){const x=S.rc.find(y=>y.id===id);if(x)v=Math.max(0,Math.floor(ev(x.max))+fxSum('rc.'+id))}
+  else if(tp==='rc'){const x=S.rc.find(y=>y.id===id);if(x)v=Math.max(0,Math.floor(ev(x.max))+fxSum('rc.'+id)+num((c.rx||{})[id]))}
   else if(tp==='ra'){const m=val('rc',id);v=c.r[id]==null?m:Math.round(num(c.r[id]))}
   delete busy[k];memo[k]=v;return v}
  const R={get,ev,val,FX,errs,fxSum,TR,
@@ -220,6 +220,13 @@ function render(){if(typeof SYS==='undefined'||SYS!=='cs')return;theme(true);
 window.csHome=()=>{SYS='cs';V.v='home';V.c=null;V.ed=null;ST=load();meus();render();window.scrollTo(0,0)};
 window.csReset=()=>{V.c=null;V.ed=null;V.v='home';theme(false);const n=$$('#nav');if(n)n.classList.remove('ynav')};
 window.csCur=()=>V.v==='ficha'?V.c:null;
+// resumo do alto da ficha (ficha.js): barras dos recursos, atributos e os primeiros números do sistema
+window.csRec=c=>{const S=sysGet(c.csid);if(!S)return '';const b=(k,n)=>`<button type="button" class="btn" data-cs="rest" data-k="${k}">${n}</button>`,h=(S.rc.some(r=>r.rec==='curto')?b('curto','Descanso curto'):'')+(S.rc.some(r=>r.rec)?b('longo','Descanso longo'):'');return h&&`<div class="clbt">${h}</div>`};
+window.csHud=c=>{const S=sysGet(c.csid);if(!S)return null;const R=calc(c,S),bt=(r,n)=>`data-cs="rc" data-id="${E(r.id)}" data-d="${n}"`;
+ return {sub:S.ky.map(k=>{const o=optOf(S,c,k);return o?o.n:''}).concat(S.lv.on?[S.lv.n+' '+c.nv]:[]),
+  at:S.at.map(a=>{const v=R.val('av',a.id),ig=S.mod.tp==='igual';return [a.s||a.n.slice(0,3),ig?v:sg(R.val('am',a.id)),ig?'':v,a.n,`data-cs="rat" data-id="${E(a.id)}"`]}),
+  rs:S.rc.slice(0,8).map(r=>{const m=R.val('rc',r.id);return {ng:r.neg,t:num((c.rt||{})[r.id]),set:n=>rcPor(c,S,R,r.id,n),sm:n=>{c.rx??={};if(R.val('ra',r.id)>=m)delete c.r[r.id];ficMx(n,()=>calc(c,S).val('rc',r.id),c.rx,r.id);const x=calc(c,S).val('rc',r.id);if(num(c.r[r.id])>x)c.r[r.id]=x;saveDb();render()},tp:n=>{(c.rt??={})[r.id]=n;saveDb();render()},l:r.n&&r.n.length<13?r.n:r.s||r.n,k:r.cor||'pv',v:R.val('ra',r.id),m,mn:r.neg?-m:0,dn:n=>bt(r,-n),up:n=>bt(r,n)}}),
+  st:S.nu.slice(0,6).map(n=>{const v=R.val('nu',n.id);return [n.n&&n.n.length<11?n.n:n.s||n.n,n.rl&&S.dd.tp!=='d100'&&S.dd.tp!=='pool'?sg(v):v,n.rl?`data-cs="rnu" data-id="${E(n.id)}"`:'']})}};
 window.csView=(c,keep)=>{SYS='cs';V.c=c;V.sid=c.csid;V.v='ficha';if(!keep)V.tab='ficha';render()};window.csRefresh=()=>render();
 // abre uma ficha direto (de "Minhas fichas", na tela inicial)
 window.csAbrir=id=>{const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===id);if(!c)return;if(!sysGet(c.csid)){toast('O sistema desta ficha não está mais neste aparelho. Baixe ou peça o sistema de novo para abrir.');return}csView(c);window.scrollTo(0,0)};
@@ -380,8 +387,7 @@ function blk(b,c,S,R){
  if(b==='gan'){const L=[];S.ky.forEach(k=>{const o=optOf(S,c,k);if(o)(o.nv||[]).forEach(g=>L.push({o,g}))});if(!S.ky.length)return '';
   L.sort((a,x)=>num(a.g.nv)-num(x.g.nv));return box('Ganhos por '+E(N(S.lv.n)===N('nível')?'nível':S.lv.n),L.length?`<ol class="csgan">${L.map(({o,g})=>{const ok=num(g.nv)<=c.nv;const ch=g.el?(c.li[g.el]||[]).filter(e=>e.from===g.id).map(e=>entOf(S,g.el,e).n):[];const need=g.el?num(g.eq)-ch.length:0;
    return `<li class="${ok?'on':''}"><span class="csgnv">${E(g.nv)}</span><div><b>${E(g.n||'Ganho')}</b> <small class="mut">${E(o.n)}</small>${g.d?`<p>${E(g.d)}</p>`:''}${(g.fx||[]).length?`<p class="mut csfxl">${g.fx.map(f=>E(fxTxt(S,f))).join(' · ')}</p>`:''}${ch.length?`<p class="csfxl">Escolheu: ${E(ch.join(', '))}</p>`:''}${ok&&need>0?`<button type="button" class="btn r csmini" data-cs="gpk" data-id="${E(g.id)}">Escolher ${need}</button>`:''}${!ok?'<small class="mut">Ainda não chegou neste '+E(N(S.lv.n))+'</small>':''}</div></li>`}).join('')}</ol>`:'<p class="mut">Escolha '+E(S.ky.map(k=>k.n).join(' e ').toLowerCase())+' para ver o que ganha em cada nível.</p>')}
- if(b==='rc'){if(!S.rc.length)return '';return box('Recursos',`<div class="rres">${S.rc.map(r=>{const m=R.val('rc',r.id),v=R.val('ra',r.id),mn=rcMin(r,m);return `<div><label>${E(r.n||r.s)} <b>máx ${m}</b></label>${fStep('rc',r.id,v,{lb:r.s,dn:v<=mn,up:v>=m,ed:1})}${bar(v,m,r.cor||'pv')}<div class="csq">${[-10,-5,5,10].map(n=>`<button type="button" class="btn csmini" data-cs="rc" data-id="${r.id}" data-d="${n}" aria-label="${n<0?'Diminuir':'Aumentar'} ${E(r.s)} em ${Math.abs(n)}"${(n<0?v<=mn:v>=m)?' disabled':''}>${n<0?'−':'+'}${Math.abs(n)}</button>`).join('')}</div></div>`}).join('')}</div>
-   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${S.rc.some(r=>r.rec==='curto')?'<button type="button" class="btn" data-cs="rest" data-k="curto">Descanso curto</button>':''}${S.rc.some(r=>r.rec)?'<button type="button" class="btn" data-cs="rest" data-k="longo">Descanso longo</button>':''}</div>`)}
+ if(b==='rc')return '';// os recursos ficam no resumo do alto; o descanso, na janela dele
  if(b==='at'){if(!S.at.length)return '';return box('Atributos',`<div class="csat">${S.at.map(a=>{const v=R.val('av',a.id),m=R.val('am',a.id),base=num(c.at[a.id]);return `<div class="csac"><small>${E(a.n)}</small><button type="button" class="csbig" data-cs="rat" data-id="${E(a.id)}" aria-label="Rolar ${E(a.n)}">${S.mod.tp==='igual'?v:sg(m)} ${DIEI}</button>${S.mod.tp!=='igual'||v!==base?`<small class="mut">${S.mod.tp!=='igual'?'valor '+v:'base '+base}</small>`:''}${fStep('at',a.id,base,{lb:a.n,dn:base<=num(a.min),up:base>=num(a.max)})}</div>`}).join('')}</div><p class="ytip">Toque no número para rolar. Os números já contam os efeitos ligados.</p>`)}
  if(b==='nu'){if(!S.nu.length)return '';return box('Números',`<div class="ystat">${S.nu.map(n=>{const v=R.val('nu',n.id);return n.rl?`<button type="button" class="csnum" data-cs="rnu" data-id="${E(n.id)}"><small>${E(n.n)}</small><b>${S.dd.tp==='d100'||S.dd.tp==='pool'?v:sg(v)} ${DIEI}</b></button>`:`<div><small>${E(n.n)}</small><b>${v}</b></div>`}).join('')}</div>`)}
  if(b==='act'){const atks=[];S.li.forEach(l=>(c.li[l.id]||[]).forEach((e0,i)=>{const e=entOf(S,l.id,e0);if((e.tt||e.dn)&&((e.md||'sempre')!=='equipar'||e0.eq))atks.push([l,e,i])}));const bt=criaBt(S);return atks.length||bt?box('Ações rápidas',atks.map(([l,e,i])=>actRow(S,R,l,e,i)).join('')+bt):''}
@@ -487,7 +493,7 @@ document.addEventListener('click',e=>{if(typeof SYS==='undefined'||SYS!=='cs')re
   (c.li[G.g.el]=c.li[G.g.el]||[]).push({id:uid(),cid:x.id,from:G.g.id,on:0,eq:0});saveDb();toast((x.n||'Opção')+' foi para a ficha');render();
   const left=num(G.g.eq)-(c.li[G.g.el]||[]).filter(e=>e.from===G.g.id).length;if(left>0){gainPk(c,S,G.g.id);return}const P=pend(c,S);if(P.length)gainPk(c,S,P[0].g.id);else pkClose();return}
  if(a==='at'){const A=S.at.find(x=>x.id===d.id);if(!A)return;c.at[A.id]=Math.max(num(A.min),Math.min(num(A.max),num(c.at[A.id])+(+d.d)));saveDb();render();return}
- if(a==='rc'){rcPor(c,S,R,d.id,R.val('ra',d.id)+(+d.d));return}
+ if(a==='rc'){let dl=+d.d;if(dl<0){const t=Math.min(-dl,num(c.rt[d.id]));if(t){c.rt[d.id]-=t;dl+=t}}rcPor(c,S,R,d.id,R.val('ra',d.id)+dl);return}
  if(a==='rest'){S.rc.forEach(r=>{if(r.rec==='curto'||(d.k==='longo'&&r.rec==='longo'))c.r[r.id]=R.val('rc',r.id)});saveDb();toast(d.k==='longo'?'Descanso longo: recursos de volta':'Descanso curto');render();return}
  if(a==='rat'){const A=S.at.find(x=>x.id===d.id);if(!A)return;const v=S.mod.tp==='igual'?R.val('av',A.id):R.val('am',A.id);rollTest(S,A.n,v+R.tst());return}
  if(a==='rpe'){const p=S.pe.find(x=>x.id===d.id);if(p)rollTest(S,p.n,R.val('pe',p.id)+R.tst());return}

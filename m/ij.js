@@ -420,16 +420,15 @@ const jMed=c=>{let t=0;Object.keys(MED).forEach(k=>{const l=lvOf(c,k),L=MED[k];i
 // "Mais opções" abertas continuam abertas quando a ficha redesenha
 const JO={};
 document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.jo;if(k)JO[k]=e.target.open?1:0},true);
-function jCom(c,R){let h='';
- const low=R.cur.pv<=0,dead=R.cur.pv<=R.dead,med=jMed(c);
- h+=jBox('Recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${jStep('res.pv',R.cur.pv,{up:R.cur.pv>=R.pvMax,lb:'Pontos de Vida'})}${bar(R.cur.pv,R.pvMax,'pv')}<div class="ftmp"><span>Temporários</span>${jStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
-  <div><label>Pontos de Magia <b>máx ${R.pmMax}</b></label>${jStep('res.pm',R.cur.pm,{dn:R.cur.pm<=0,up:R.cur.pm>=R.pmMax,lb:'Pontos de Magia'})}${bar(R.cur.pm,R.pmMax,'pm')}<div class="ftmp"><span>Limite de PM</span><b class="jlim">${R.lim}</b></div></div></div>
-  ${low?`<p class="ytip jwarn">${dead?'Morto: os PV chegaram a '+R.dead+' ou menos.':R.depe?'Com 0 PV ou menos, mas ainda de pé. Morre com '+R.dead+' PV.':'Inconsciente e sangrando. Morre com '+R.dead+' PV.'}</p>`:''}
-  ${R.pdm?`<p class="ytip"><b>Perto da morte:</b> +${R.pdm} em ataque e dano, já somado.</p>`:''}${R.salv?'<p class="ytip"><b>Poder salvador:</b> em perigo, jutsus e poderes custam 1 PM a menos.</p>':''}
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" style="flex:1 1 120px" data-jx="dano">Sofrer dano</button><button type="button" class="btn" style="flex:1 1 120px" data-jx="cura">Curar</button>${med?`<button type="button" class="btn" style="flex:1 1 120px" data-jx="med">Meditar (${med>=120?'2 horas':med>=60?'1 hora':'30 min'})</button>`:''}<button type="button" class="btn" style="flex:1 1 120px" data-jx="noite">Noite de descanso</button></div>
+// dano, descanso e ajustes, fora da aba (a janela é do ficha.js)
+window.ijRec=c=>{const R=jCalc(c),med=jMed(c);return `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" style="flex:1 1 120px" data-jx="dano">Sofrer dano</button><button type="button" class="btn" style="flex:1 1 120px" data-jx="cura">Curar</button>${med?`<button type="button" class="btn" style="flex:1 1 120px" data-jx="med">Meditar (${med>=120?'2 horas':med>=60?'1 hora':'30 min'})</button>`:''}<button type="button" class="btn" style="flex:1 1 120px" data-jx="noite">Noite de descanso</button></div>
   ${c.raca==='hanyo'?`<div class="ywp-p" style="margin-top:8px">${jChk('salv',c.salv,'Em perigo por outro motivo (poder salvador)')}</div>`:''}
   <details class="ytoc" data-jo="rec"${JO.rec?' open':''}><summary>Ajustes</summary><div class="g2">${jIn('PV extra','x.pv',c.x.pv,{n:1})}${jIn('PM extra','x.pm',c.x.pm,{n:1})}</div>${jIn('Limite de PM extra','x.lim',c.x.lim,{n:1})}</details>
-  <p class="ytip">PV: ${CLS(c.cls[0].id)?CLS(c.cls[0].id).pv.join(' no 1º nível, ')+' por nível seguinte':''} + Con por nível. PM da classe${R.chMod?' + '+R.chMod+' dos chacras':''}${R.pmb.length?' + '+R.pmb.map(x=>x[0]+' '+x[1]).join(', '):''}. Descansar 8 horas recupera ${R.nv} PV e todos os PM.</p>`);
+  <p class="ytip">PV: ${CLS(c.cls[0].id)?CLS(c.cls[0].id).pv.join(' no 1º nível, ')+' por nível seguinte':''} + Con por nível. PM da classe${R.chMod?' + '+R.chMod+' dos chacras':''}${R.pmb.length?' + '+R.pmb.map(x=>x[0]+' '+x[1]).join(', '):''}. Descansar 8 horas recupera ${R.nv} PV e todos os PM.</p>`};
+function jCom(c,R){let h='';
+ const low=R.cur.pv<=0,dead=R.cur.pv<=R.dead;
+ if(low||R.pdm||R.salv)h+=jBox(dead?'Morto':low&&!R.depe?'Caído':'Em perigo',`${low?`<p class="ytip jwarn">${dead?'Morto: os PV chegaram a '+R.dead+' ou menos.':R.depe?'Com 0 PV ou menos, mas ainda de pé. Morre com '+R.dead+' PV.':'Inconsciente e sangrando. Morre com '+R.dead+' PV.'}</p>`:''}
+  ${R.pdm?`<p class="ytip"><b>Perto da morte:</b> +${R.pdm} em ataque e dano, já somado.</p>`:''}${R.salv?'<p class="ytip"><b>Poder salvador:</b> em perigo, jutsus e poderes custam 1 PM a menos.</p>':''}`);
  h+=jBox('Em jogo',`<div class="ystat">
   <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
   <button type="button" ${jRoll(R.ini,'Iniciativa')}><small>Iniciativa</small><b>${sg(R.ini)}</b></button>
@@ -808,8 +807,8 @@ function jClick(e){if(typeof SYS==='undefined'||SYS!=='ij')return;const t=e.targ
  if(a==='tab'){if(d.k===JT)return;const ks=JTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(JT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{JT=nt;JARM='';jRender();window.scrollTo(0,0)},dir,typeof TR_ABA!=='undefined'?TR_ABA:undefined);return}
  const R=jCalc(c);
  if(a==='roll'){jTst(c,d.n,Math.round(+d.b)||0);return}
- if(a==='st'){const p=d.p,dv=+d.d;
-  if(p==='res.pv'){c.r.pv=cl(R.cur.pv+dv,-R.pvMax*2,R.pvMax)}
+ if(a==='st'){const p=d.p;let dv=+d.d;
+  if(p==='res.pv'){if(dv<0){const t=Math.min(-dv,c.r.tpv);c.r.tpv-=t;dv+=t}c.r.pv=cl(R.cur.pv+dv,-R.pvMax*2,R.pvMax)}
   else if(p==='res.pm')c.r.pm=cl(R.cur.pm+dv,0,R.pmMax);
   else if(p==='tpv')c.r.tpv=Math.max(0,c.r.tpv+dv);
   else if(p==='hd')c.hd+=dv;
@@ -914,6 +913,11 @@ window.ijHome=ijHome;window.ijBack=ijBack;window.ijSheetOpen=()=>!!jc||JL.solo;w
  row:h=>[h.n,{leve:'Leve',media:'Média',pesada:'Pesada'}[h.pt]||'Leve',0,n0(h.def),String(h.dmx??'').trim()===''?99:n0(h.dmx),-Math.abs(n0(h.pen))]};
 window.ijView=(cp,keep)=>{jc=jFix(cp);if(!keep)JT='geral';JARM='';JL.solo=false;jRender()};
 window.IJDBG={get c(){return jc},calc:c=>jCalc(c||jc),fix:jFix,load:jLoad,get D(){return JD}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.ijHud=c=>{if(!JD)return null;const R=jCalc(c),ok=()=>{save();jRender()},b=(l,k,v,m,t,p,r=p.slice(4))=>({l,k,v,m,t,ng:r==='pv',set:n=>{c.r[r]=n>=m?null:cl(n,r==='pv'?-m*2:0,m);ok()},sm:n=>{if(v>=m)c.r[r]=null;ficMx(n,()=>jCalc(c)[r+'Max'],c.x,r);ok()},tp:r==='pv'&&(n=>{c.r.tpv=n;ok()}),dn:n=>`data-jx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-jx="st" data-p="${p}" data-d="${n}"`});
+ return {al:R.cur.pv>0?'':R.cur.pv<=R.dead?'Morto':R.depe?'De pé, perto da morte':'Inconsciente e sangrando',at:AK7.map(a=>[AB[a],a==='hon'?R.a[a]:sg(R.m[a]),a==='hon'?'':R.a[a],AN[a],a==='hon'?'':jRoll(R.m[a],'Teste de '+AN[a])]),
+ rs:[b('Vida','pv',R.cur.pv,R.pvMax,c.r.tpv,'res.pv'),b('Magia','pm',R.cur.pm,R.pmMax,0,'res.pm')],
+ st:[['CA',R.ca],['Iniciativa',sg(R.ini),jRoll(R.ini,'Iniciativa')],['Desloc.',String(R.desl).replace('.',',')+' m'],['Fortitude',sg(R.fort),jRoll(R.fort,'Fortitude')],['Reflexos',sg(R.ref),jRoll(R.ref,'Reflexos')],['Vontade',sg(R.von),jRoll(R.von,'Vontade')]]}};
 })();
 // ===== Império de Jade (fim) =====
 ;FCM.ok('ij');

@@ -302,7 +302,7 @@ function fmCalc(c){const R={},has=n=>R.cond.includes(n);
  if(R.res){R.peN='Estamina';R.peMax=4*c.nv}
  else{R.peN='Energia';let pe=0;Object.entries(R.L).forEach(([k,lv])=>{pe+=lv*SP(k).pe});if(P.peA)pe+=M[c.ap];if(c.origem==='her'&&c.cla==='Clã Gojo')pe+=R.h;R.peMax=pe}
  R.pvMax+=window.fcHB?fcHB.v(c,'fm','rec','pv'):0;R.peMax=Math.max(0,R.peMax+E.pe+c.x.pe+(window.fcHB?fcHB.v(c,'fm','rec','pe'):0));
- nucMax(c,R);
+ nucMax(c,R);if(!c._nu)R.iaMax=Math.max(0,R.iaMax+n0(c.x.ia));
  if(window.fcHB&&!c._nu)fcHB.memo(c,R.pvMax-c.d.pv,R.pvMax);
  R.cur={pv:R.pvMax-c.d.pv,pe:Math.max(0,R.peMax-c.d.pe),ia:Math.max(0,R.iaMax-c.d.ia)};R.max={pv:R.pvMax,pe:R.peMax,ia:R.iaMax};
  const ip=R.iaMax?R.cur.ia/R.iaMax:1;R.al=ip>.75?0:ip>.5?1:ip>.25?2:3;R.alma=ALMA[R.al];R.morto=R.cur.ia<=0;
@@ -656,7 +656,6 @@ fcHBad.fm={calc:c=>fmCalc(c),cur:()=>typeof SYS!=='undefined'&&SYS==='fm'?fc:nul
  solto:(c,h)=>{c.wp.push(Object.assign(fcHBad.fm.mk(h),{o:n0(h.batk),bd:n0(h.bdan),at:true,e:''}))},
  addItem:(c,h)=>{if(h.ik==='arma'){c.wp=c.wp||[];c.wp.push(Object.assign(fcHBad.fm.mk(h),{o:0,at:true,hb:h.id}))}else{c.inv=c.inv||[];c.inv.push({n:h.n,q:1,e:String(h.esp??1),p:'',d:h.d||'',hb:h.id})}}};
 const fRoll=(b,n)=>`data-fx="roll" data-b="${b}" data-n="${esc(n)}"`;
-const fRes=(c,R,r,lb,cls,tmp)=>{const m=R.max[r],v=R.cur[r];return `<div><label>${lb} <b>máx ${m}</b></label>${fStep('res.'+r,v,{dn:r==='pv'?v<=-m:v<=0,up:v>=m,lb})}<div class="rbar ${cls}"><i style="width:${m?Math.max(0,Math.min(100,v/m*100)):0}%"></i></div>${tmp?`<div class="ftmp"><span>Temporários</span>${fStep('tmp.'+tmp,c.d[tmp],{dn:c.d[tmp]<=0,lb:lb+' temporários'})}</div>`:''}</div>`};
 let FSR=null; // descanso curto aberto: {pe: quanto de PE volta, pb: dados do Físico Abençoado já rolados}
 function fShort(c,R){const nb=Math.floor(R.bt/2),half=Math.floor(R.max.pe/2),cb=R.m.con?' '+sg(R.m.con):'';
  return `<div class="hb"><b class="ct">Descanso curto</b><p class="mut" style="margin:4px 0 8px">Gaste os dados de vida que quiser para recuperar PV e toque em terminar.</p>
@@ -664,16 +663,15 @@ function fShort(c,R){const nb=Math.floor(R.bt/2),half=Math.floor(R.max.pe/2),cb=
   ${R.res?`<div class="mut" style="margin-top:8px">Estamina: volta metade do máximo (${half}).</div>`:`<div style="margin-top:8px"><label>Quanto de PE volta</label><input id="fsrpe" type="number" inputmode="numeric" value="${esc(FSR.pe??half)}"></div>`}
   <div class="mut" style="margin-top:6px">Ao terminar${R.pp?', voltam metade dos pontos de preparo':''}${R.scu?(R.pp?' e':', voltam')+' as curas do Suporte em Combate':''}${R.pp||R.scu?',':''} voltam os usos marcados como “descanso curto” e o que estiver ligado em combate é desligado.</div>
   <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn r" data-fx="srok">Terminar descanso</button><button type="button" class="btn" data-fx="sr">Cancelar</button></div></div>`}
-function fResBox(c,R){let h='';const P=SP(c.esp),cam=!!R.nuc,fc0=R.mpv!==R.m.con?'atributo do Físico Controlado':'CON';
- h+=fBox('Recursos',`<div class="rres">${fRes(c,R,'pv','Vida (PV)','pv','tpv')}${fRes(c,R,'pe',R.peN+(R.res?'':' (PE)'),'pm','tpe')}</div>
-  <div class="rres" style="margin-top:10px">${fRes(c,R,'ia','Integridade da alma','san')}<div><label>Estado da alma</label><div class="falma a${R.al}"><b>${R.morto?'Destruída':R.alma[0]}</b><small>${R.morto?'Integridade 0: o personagem está morto':R.al?`${R.alma[1]} em testes e rolagens · custos +${R.alma[2]}${R.alma[3]?' · '+R.alma[3]:''}`:'sem prejuízos'}</small></div></div></div>
-  ${R.cur.pv<=0?fDeath(c):''}
+// descanso, estado da alma, dados de vida e ajustes, fora da aba (a janela é do ficha.js)
+window.fmRec=c=>{const R=fmCalc(c);let h='';const P=SP(c.esp),cam=!!R.nuc,fc0=R.mpv!==R.m.con?'atributo do Físico Controlado':'CON';
+ h+=`<div><label>Estado da alma</label><div class="falma a${R.al}"><b>${R.morto?'Destruída':R.alma[0]}</b><small>${R.morto?'Integridade 0: o personagem está morto':R.al?`${R.alma[1]} em testes e rolagens · custos +${R.alma[2]}${R.alma[3]?' · '+R.alma[3]:''}`:'sem prejuízos'}</small></div></div>
   ${FSR?fShort(c,R):`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-fx="full">Descanso longo</button><button type="button" class="btn" data-fx="sr">Descanso curto</button></div>`}
   <div class="mut" style="margin-top:6px">Dados de vida: ${R.dvL.map(x=>`<b>${x.t-x.u}</b> de ${x.t}d${x.f}`).join(' e ')} disponíveis. ${cam?'Integridade máxima = metade da soma dos PV dos três núcleos.':'Integridade máxima = PV máximos.'}</div>
   <div class="g3" style="margin-top:10px">${fIn('PV extra','x.pv',c.x.pv,{n:1})}${fIn(R.res?'Estamina extra':'PE extra','x.pe',c.x.pe,{n:1})}${fIn('RD extra','x.rd',c.x.rd,{n:1})}</div>
   <div class="mut">PV: ${P.pv1} + ${fc0} no 1º nível; ${P.pvf} + ${fc0} (ou ${P.dv} + ${fc0}) por nível seguinte. ${R.res?'Estamina: 4 por nível.':`PE: ${P.pe} por nível${P.peA?' + mod. do atributo da técnica':''}.`}</div>
-  ${FCHP.box(c,R.hpL,'data-fx',{con:R.mpv,kamo:kamo(c)})}`);
- return h}
+  ${FCHP.box(c,R.hpL,'data-fx',{con:R.mpv,kamo:kamo(c)})}`;
+ return h};
 // núcleos do Corpo Amaldiçoado Mutante
 function fNuc(c,R){const N=c.nuc;if(!R.nuc)return '';
  return fBox('Núcleos',`<p class="mut" style="margin:0 0 6px">Nível, perícias, técnica, armas e itens são os mesmos nos três núcleos, e um talento vale para todos. Especialização, distribuição dos atributos, habilidades, aptidões, estilos e Feitiços são de cada um: troque de núcleo para montar os outros. Em combate, trocar é uma ação bônus.</p>`+
@@ -725,7 +723,7 @@ function fPer(c,R){let h='';const P=SP(c.esp),pd=D().per;
  h+=fBox('Perícias',`<div class="mut" style="margin-bottom:4px">Treinadas: <b>${nt}</b>.</div>`+SKL.map(([n,a])=>fRow(n,AB[a],R.sk[n].b,fTM('pk.'+n,c.pk[n]),c.pk[n].o,'pk.'+n+'.o',R.sk[n].req,pd[n])).join(''));
  h+=fBox('Ofícios',`<p class="mut" style="margin:0 0 6px">${esc(pd['Ofício']||'Ofício usa Inteligência e exige treino.')}</p>`+c.of.map((o,i)=>`<div class="fsk"><button type="button" class="fsv" ${fRoll(R.of[i].b,'Ofício'+(o.n?' ('+o.n+')':''))}>${sg(R.of[i].b)}</button><div class="fsn"><input data-fk="of.${i}.n" value="${esc(o.n)}" placeholder="ex.: ferreiro" aria-label="Nome do ofício"><small>INT${R.of[i].req?' · <i>exige treino</i>':''} <button type="button" class="fsx" data-fx="rm" data-t="of" data-i="${i}" aria-label="Remover ofício">${FARM==='of:'+i?'Remover?':'✕'}</button></small></div>${fTM('of.'+i,o)}<input class="fso" data-fk="of.${i}.o" data-fn="1" type="number" inputmode="numeric" value="${o.o||''}" placeholder="0" aria-label="Outros bônus"></div>`).join('')+`<button class="btn" data-fx="add" data-t="of" style="margin-top:8px">+ Ofício</button>`);
  return h}
-function fCom(c,R){let h=m81H(c,R)+fResBox(c,R);const dp=R.defP;
+function fCom(c,R){let h=m81H(c,R)+(R.cur.pv<=0?fBox('Caído',fDeath(c)):'');const dp=R.defP;
  h+=`<div class="g3" style="margin-top:14px"><div class="at"><b>Defesa</b><div class="big">${R.def}</div></div><div class="at"><b>Atenção</b><div class="big">${R.aten}</div></div><div class="at" ${fRoll(R.ini,'Iniciativa')} role="button"><b>Iniciativa</b><div class="big">${sg(R.ini)}</div></div></div>
  <div class="g3" style="margin-top:10px"><div class="at"><b>Deslocamento</b><div class="big" style="font-size:24px">${String(R.desl).replace('.',',')} m</div></div><div class="at"><b>RD</b><div class="big">${R.rd}</div>${R.rdF>R.rd?`<small class="mut">${R.rdF} contra dano físico</small>`:''}</div><div class="at"><b>Treinamento</b><div class="big">+${R.bt}</div></div></div>`;
  h+=fBox('Defesa, RD e resistências',`<div class="mut">Defesa = 10 + ${AB[dp.at]} (${sg(dp.des)}) + metade do nível (${dp.h}) + equipamento (${dp.eq}) + outros (${dp.ou})${dp.hab?` + habilidades (${dp.hab})`:''}${dp.res?` + Restrito pelos Céus (${dp.res})`:''}${dp.esq?` + Esquiva Sobre-humana (${dp.esq})`:''}${R.ap?` ${R.ap} (alma)`:''}${R.desp?' −3 (desprevenido)':''}${R.sobre?' −5 (sobrecarregado)':''}.</div>
@@ -905,7 +903,7 @@ function fClick(e){if(SYS!=='fm')return;const b=e.target&&e.target.closest?e.tar
   else if(p[0]==='apl'){c.apl[p[1]]=cl(c.apl[p[1]]+dl,0,5)}
   else if(p[0]==='tmp'){c.d[p[1]]=Math.max(0,c.d[p[1]]+dl)}
   else if(p[0]==='res'){const R=fmCalc(c),r=p[1],mn=r==='pv'?-R.max.pv:0,tk=r==='pv'?'tpv':r==='pe'?'tpe':'';
-   if(dl<0&&tk&&c.d[tk]>0){c.d[tk]--}else{c.d[r]-=dl;const cv=R.max[r]-c.d[r];if(cv<mn)c.d[r]=R.max[r]-mn;if(cv>R.max[r])c.d[r]=0}
+   const tp=dl<0&&tk?Math.min(-dl,n0(c.d[tk])):0;if(tp)c.d[tk]-=tp;if(dl+tp){c.d[r]-=dl+tp;const cv=R.max[r]-c.d[r];if(cv<mn)c.d[r]=R.max[r]-mn;if(cv>R.max[r])c.d[r]=0}
    if(r==='pv'&&R.max.pv-c.d.pv>0)c.tm={s:0,f:0}}
   save();fRender();return}
  if(a==='mod'){const R=fmCalc(c),m=MODS(c,R).find(x=>x.k===d.k),i=+d.i;if(!m||!m.op[i-1])return;const cu=c.md[d.k];
@@ -968,6 +966,11 @@ window.fmPC={id:'fm',key:'fc_pcdock_fm',on:()=>typeof SYS!=='undefined'&&SYS==='
  body:k=>fc?fBody(k,fc,fmCalc(fc)):''};
 window.fmHome=fmHome;window.fmBack=fmBack;window.fmSheetOpen=()=>!!fc;window.fmReset=()=>{fc=null;FSR=null;fpkClose()};window.fmCur=()=>fc;window.fmView=(cp,keep)=>{fc=fmFix(cp);if(!keep)FT='geral';FARM='';FSR=null;fRender()};
 window.FMDBG={get c(){return fc},calc:c=>fmCalc(c||fc),fix:fmFix,prq:(r,n)=>prq(fc,fmCalc(fc),r,n)};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.fmHud=c=>{const R=fmCalc(c),ok=()=>{save();fRender()},b=(l,k,v,m,t,p,r=p.slice(4),q=r==='pv'?'tpv':r==='pe'?'tpe':'')=>({l,k,v,m,t,ng:r==='pv',set:n=>{c.d[r]=m-Math.max(r==='pv'?-m:0,n);if(r==='pv'&&n>0)c.tm={s:0,f:0};ok()},sm:n=>{ficMx(n,()=>fmCalc(c).max[r],c.x,r);ok()},tp:q&&(n=>{c.d[q]=n;ok()}),dn:n=>`data-fx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-fx="st" data-p="${p}" data-d="${n}"`});
+ return {al:R.morto?'Morto':R.cur.pv<=0?'Caído':'',at:AK.map(a=>[AB[a],sg(R.m[a]),R.a[a],AN[a],fRoll(R.m[a]+R.ap,AN[a])]),
+ rs:[b('Vida','pv',R.cur.pv,R.max.pv,n0(c.d.tpv),'res.pv'),b('Energia','pe',R.cur.pe,R.max.pe,n0(c.d.tpe),'res.pe'),b('Alma','san',R.cur.ia,R.max.ia,0,'res.ia')],
+ st:[['Defesa',R.def],['Iniciativa',sg(R.ini),fRoll(R.ini,'Iniciativa')],['Desloc.',String(R.desl).replace('.',',')+'m'],['Atenção',R.aten]].concat([['fort','Fortitude'],['refl','Reflexos'],['vont','Vontade']].filter(x=>R.tr[x[0]]).map(([k,n])=>[n,sg(R.tr[k].b),fRoll(R.tr[k].b,n)]),[['CD',R.cde]])}};
 })();
 // ===== FEITICEIROS & MALDIÇÕES (fim) =====
 ;FCM.ok('fm');

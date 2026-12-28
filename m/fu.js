@@ -43,7 +43,7 @@ const uFix=c=>{c.sis='fu';if(window.fcAtq)fcAtq.load(c);
  c.a??={};AK.forEach(k=>{c.a[k]=DIE.includes(+c.a[k])?+c.a[k]:8});
  if(!Array.isArray(c.cls)||!c.cls.length)c.cls=[{id:'mar',nv:5,sk:{}}];c.cls=c.cls.filter(x=>x&&x.id);c.cls.forEach(x=>{x.nv=cl(n0(x.nv)||1,1,10);if(!x.sk||typeof x.sk!=='object')x.sk={}});
  c.x??={};['hp','mp','ip','def','mdef','ini','pre','mag'].forEach(k=>{c.x[k]=n0(c.x[k])});
- c.r??={};['hp','mp','ip'].forEach(k=>{if(c.r[k]!==null&&c.r[k]!==undefined)c.r[k]=n0(c.r[k]);else c.r[k]=null});
+ c.r??={};c.r.tpv=nn(c.r.tpv);['hp','mp','ip'].forEach(k=>{if(c.r[k]!==null&&c.r[k]!==undefined)c.r[k]=n0(c.r[k]);else c.r[k]=null});
  c.fp=nn(c.fp??3);c.xp=nn(c.xp);c.zen=nn(c.zen??0);c.sorte=n0(c.sorte)||7;
  ['st','her','sp','arc','inv','lacos','wp'].forEach(k=>{if(!Array.isArray(c[k]))c[k]=[]});
  if(!c.wp.length)c.wp=[{id:uUid(),n:'Golpe desarmado',cat:'Briga',a1:'dex',a2:'mig',b:0,dm:0,tp:'físico',d:0,eq:1}];
@@ -231,16 +231,13 @@ const uUlt=c=>{const la=ULA&&ULA.id===c.id?ULA:null;if(!la)return '';const L=uAd
 const uShs=(d,k)=>d.sh.map(a=>[a[0],a[0]+(a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · marcial':'')]).concat(window.fcAtq?fcAtq.opts('fu','esc',k):[]);
 // aviso de itens marciais que nenhuma classe da ficha deixa usar
 const uMarc=(c,R)=>{const L=[];if(R.A[5]&&!R.pm.a)L.push(R.A[0]);[R.S,R.S2].forEach(s=>{if(s[4]&&!R.pm.e)L.push(s[0])});return L.length?`<p class="ytip jwarn">${esc(L.join(' e '))}: item marcial que as suas classes não deixam usar. Pela regra, ele não dá benefício nenhum.</p>`:''};
-function uCom(c,R){const d=D();let h='';
- const crise=R.inCrise?'<span class="ucrise">Em Crise</span>':'';
- h+=uBox('Recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.hpMax}</b> ${crise}</label>${uStep('r.hp',R.hp,{dn:R.hp<=0,up:R.hp>=R.hpMax,lb:'PV'})}${bar(R.hp,R.hpMax,'pv')}<small class="mut">Crise: ${R.crise} PV ou menos</small></div>
-  <div><label>Pontos de Mente <b>máx ${R.mpMax}</b></label>${uStep('r.mp',R.mp,{dn:R.mp<=0,up:R.mp>=R.mpMax,lb:'PM'})}${bar(R.mp,R.mpMax,'pm')}</div>
-  <div><label>Pontos de Inventário <b>máx ${R.ipMax}</b></label>${uStep('r.ip',R.ip,{dn:R.ip<=0,up:R.ip>=R.ipMax,lb:'PI'})}${bar(R.ip,R.ipMax,'pe')}</div>
-  <div><label>Pontos de Fabula</label>${uStep('fp',c.fp,{dn:c.fp<=0,lb:'Pontos de Fabula'})}<button type="button" class="btn" data-ux="fpuse" style="margin-top:6px"${c.fp?'':' disabled'}>Gastar 1 ponto</button></div></div>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-ux="dano">Sofrer dano</button><button type="button" class="btn" data-ux="cura">Curar</button><button type="button" class="btn" data-ux="desc">Descansar</button></div>
+// dano, descanso, Pontos de Fabula e ajustes, fora da aba (a janela é do ficha.js)
+window.fuRec=c=>{const R=uCalc(c);return `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-ux="dano">Sofrer dano</button><button type="button" class="btn" data-ux="cura">Curar</button><button type="button" class="btn" data-ux="desc">Descansar</button></div>
+  <div class="fic-fp"><div><label>Pontos de Fabula</label>${uStep('fp',c.fp,{dn:c.fp<=0,lb:'Pontos de Fabula'})}<button type="button" class="btn" data-ux="fpuse" style="margin-top:6px"${c.fp?'':' disabled'}>Gastar 1 ponto</button></div></div>
   <details class="ytoc" data-uo="aj"${UJO.aj?' open':''}><summary>Ajustes</summary><p class="ytip">Para itens raros, acessórios e outros bônus que valem sempre.</p><div class="g4" style="grid-template-columns:repeat(4,minmax(0,1fr))">${uIn('PV extra','x.hp',c.x.hp,{n:1})}${uIn('PM extra','x.mp',c.x.mp,{n:1})}${uIn('PI extra','x.ip',c.x.ip,{n:1})}${uIn('Iniciativa','x.ini',c.x.ini,{n:1})}</div><div class="g3" style="margin-top:6px">${uIn('Defesa','x.def',c.x.def,{n:1})}${uIn('Def. Mágica','x.mdef',c.x.mdef,{n:1})}${uIn('Precisão','x.pre',c.x.pre,{n:1})}</div><label class="fck" style="margin-top:8px!important"><input type="checkbox" data-uk="mpv" ${c.mpv?'checked':''}> Regra opcional “Mais PV”: +10 PV</label></details>
-  <p class="ytip">PV = nível + 5 × Vigor base + benefícios. PM = nível + 5 × Vontade base + benefícios. ${R.mdr?'Maestria Defensiva: todo dano recebido diminui '+R.mdr+' (já aplicado em “Sofrer dano”). ':''}Descansar recupera tudo e tira os status.</p>`);
- h+=uBox('Defesa',`<div class="ystat"><div><small>Defesa</small><b>${R.def}</b></div><div><small>Defesa Mágica</small><b>${R.mdef}</b></div><div><small>Iniciativa</small><b>${sg(R.ini)}</b></div><div><small>Crise</small><b>${R.crise}</b></div></div>
+  <p class="ytip">PV = nível + 5 × Vigor base + benefícios. PM = nível + 5 × Vontade base + benefícios. ${R.mdr?'Maestria Defensiva: todo dano recebido diminui '+R.mdr+' (já aplicado em “Sofrer dano”). ':''}Descansar recupera tudo e tira os status.</p>`};
+function uCom(c,R){const d=D();let h='';
+ h+=uBox('Defesa',`<div class="ystat"><div><small>Defesa</small><b>${R.def}</b></div><div><small>Defesa Mágica</small><b>${R.mdef}</b></div><div><small>Iniciativa</small><b>${sg(R.ini)}</b></div><div><small>Crise</small><b>${R.crise}</b>${R.inCrise?'<span class="ucrise">Em Crise</span>':''}</div></div>
   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn r" data-ux="ini">Rolar Iniciativa</button>${window.FCEF?`<button type="button" class="btn" data-ux="guard">Defender</button>`:''}</div>
   <p class="ytip">${esc(R.A[0])}${R.A[5]?' (marcial: Defesa fixa '+R.A[2]+')':''} · ${esc(R.S[0])}${R.S2[2]?' + '+esc(R.S2[0]):''}${R.esq?' · Esquiva +'+R.esq:''}${c.arcOn?' · fundido com '+esc(c.arcOn):''}.</p>`);
  h+=uBox('Armadura e escudo',`<div class="ycr"><b>${R.def}</b><div><label>Armadura</label>${uSel('arm',c.arm,d.ar.map(a=>[a[0],a[0]+(a[5]?' · marcial · Def '+a[2]:a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · Ini '+a[4]:'')]).concat(window.fcAtq?fcAtq.opts('fu','arm',c.arm):[]),'Armadura')}</div></div>
@@ -509,7 +506,7 @@ function danoAbre(c){let af=uE(c,'res')?1:0;const AF=['Normal','Resistência (me
   uPkClose();sofre(c,conta(v),v)});
  const i=document.getElementById('uaskv'),mostra=()=>{const v=nn(i.value),R=uCalc(c),p=document.getElementById('udtx');if(p)p.textContent=v?'Você perde '+conta(v)+' PV'+(R.mdr?' (Maestria Defensiva tira '+Math.min(v,R.mdr)+')':'')+'.':uE(c,'res')?'Você está defendendo: Resistência a todos os tipos.':''};
  i.addEventListener('input',mostra);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=nn(i.value);uPkClose();sofre(c,conta(v),v)}});mostra();setTimeout(()=>{try{i.focus()}catch(e){}},60)}
-function sofre(c,n,v,sem){const R=uCalc(c);let m=c.ef.find(x=>x.mis),hp=R.hp-n,ms='';
+function sofre(c,n,v,sem){const R=uCalc(c),tv=Math.min(c.r.tpv,n);c.r.tpv-=tv;n-=tv;let m=c.ef.find(x=>x.mis),hp=R.hp-n,ms=tv?' · '+tv+' nos temporários':'';
  if(hp<=0&&R.hp>0&&n){if(m){FCEF.end(c,x=>x===m);hp=1;ms=' · Misericórdia: ficou com 1 PV'}
   else if(!sem&&hasH(c,'Inquebrável')){uForm('Você ia cair a 0 PV',`<p>Inquebrável vale uma vez por cena: ficar com 1 PV?</p><div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap">${uBt('Cair a 0 PV','n')}${uBt('Ficar com 1 PV','s',1)}</div>`,a=>{uPkClose();if(a==='s'){const Q=uCalc(c);setR(c,Q,'hp',1);save();uRender();toast('Inquebrável: você ficou com 1 PV')}else sofre(c,n,v,1)});return}}
  setR(c,R,'hp',Math.max(0,hp));const ab=SL(c,'Absorver PM');if(ab&&n)ms+=' · Absorver PM: '+uRec(c,'mp',2*ab);
@@ -524,8 +521,8 @@ function uClick(e){if(typeof SYS==='undefined'||SYS!=='fu')return;const t=e.targ
  if(!c)return;
  if(a==='tab'){if(d.k===UT)return;const ks=UTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(UT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{UT=nt;UARM='';uRender();window.scrollTo(0,0)},dir,typeof TR_ABA!=='undefined'?TR_ABA:undefined);return}
  const R=uCalc(c);
- if(a==='st'){const p=d.p,dv=+d.d;
-  if(p==='r.hp'||p==='r.mp'||p==='r.ip'){const k=p.slice(2);setR(c,R,k,R[k]+dv)}
+ if(a==='st'){const p=d.p;let dv=+d.d;
+  if(p==='r.hp'||p==='r.mp'||p==='r.ip'){const k=p.slice(2);if(k==='hp'&&dv<0){const t=Math.min(-dv,c.r.tpv);c.r.tpv-=t;dv+=t}setR(c,R,k,R[k]+dv)}
   else if(p==='fp')c.fp=Math.max(0,c.fp+dv);
   else if(p==='sorte')c.sorte=cl(c.sorte+dv,1,20);
   else if(p==='comp.hp'){const mx=compMx(c,R),v=cl((c.comp.hp==null?mx:n0(c.comp.hp))+dv,0,mx);c.comp.hp=v===mx?null:v}
@@ -541,7 +538,7 @@ function uClick(e){if(typeof SYS==='undefined'||SYS!=='fu')return;const t=e.targ
  if(a==='fpuse'){if(!c.fp)return;c.fp--;save();uRender();toast('1 Ponto de Fabula gasto: role de novo ou some a força do Laço');if(SL(c,'Espírito Indomável'))indom(c,R);return}
  if(a==='dano'){danoAbre(c);return}
  if(a==='cura'){uAsk('Curar','Quantos PV?',0,v=>{if(!v)return;const t=uRec(c,'hp',v);save();uRender();toast(t)},{ok:'Curar'});return}
- if(a==='desc'){c.r.hp=null;c.r.mp=null;c.st=[];if(window.FCEF)FCEF.end(c,()=>true);c.ef=[];c.arcOn='';if(c.comp)c.comp.hp=null;ULA=null;save();uRender();toast('Descanso: PV e PM cheios, status e efeitos removidos');return}
+ if(a==='desc'){c.r.hp=null;c.r.mp=null;c.r.tpv=0;c.st=[];if(window.FCEF)FCEF.end(c,()=>true);c.ef=[];c.arcOn='';if(c.comp)c.comp.hp=null;ULA=null;save();uRender();toast('Descanso: PV e PM cheios, status e efeitos removidos');return}
  if(a==='sk'){const x=c.cls[+d.i];const K=CLS(x.id);const s=K&&K.sk.find(z=>z.n===d.n);if(!s)return;const v=cl(n0(x.sk[d.n])+(+d.d),0,s.mx);if(v)x.sk[d.n]=v;else delete x.sk[d.n];if(d.n==='Engenhocas'){if(!v)c.eng=null;else if(!c.eng)c.eng={alq:0,inf:0,mag:0}}save();uRender();return}
  if(a==='cadd'){const used=c.cls.map(x=>x.id);const f=D().cls.find(k=>!used.includes(k.id));if(f)c.cls.push({id:f.id,nv:1,sk:{}});save();uRender();return}
  if(a==='cdel'){if(c.cls.length<=1){toast('A ficha precisa de pelo menos uma classe');return}c.cls.splice(+d.i,1);save();uRender();return}
@@ -623,7 +620,7 @@ document.addEventListener('change',e=>{const t=e.target;if(typeof SYS==='undefin
  if(t.dataset.un){save();uRender()}});
 window.fuSum=c=>{c=uFix(c);let R=null;try{if(UD)R=uCalc(c)}catch(e){}const k=c._c||{};const hM=R?R.hpMax:k.hpMax||0,mM=R?R.mpMax:k.mpMax||0;
  const hp=c.r.hp==null?hM:n0(c.r.hp),mp=c.r.mp==null?mM:n0(c.r.mp);
- return {sis:'fu',n:c.nome||'',jg:c.jogador||'',r:c.ident||'',k:k.cn||'',nv:R?R.nv:k.nv||lvl(c),pv:[hp,hM,0],pm:[mp,mM,0],df:R?R.def:k.def||8,cd:(c.st||[]).map(n=>[n,'-']),gx:[['Def',String(R?R.def:k.def||8)],['DM',String(R?R.mdef:k.mdef||8)],['Inic',sg(R?R.ini:k.ini||0)],['PI',(c.r.ip==null?(R?R.ipMax:k.ipMax||6):c.r.ip)+'/'+(R?R.ipMax:k.ipMax||6)],['Fabula',String(c.fp||0)]]}};
+ return {sis:'fu',n:c.nome||'',jg:c.jogador||'',r:c.ident||'',k:k.cn||'',nv:R?R.nv:k.nv||lvl(c),pv:[hp,hM,c.r.tpv],pm:[mp,mM,0],df:R?R.def:k.def||8,cd:(c.st||[]).map(n=>[n,'-']),gx:[['Def',String(R?R.def:k.def||8)],['DM',String(R?R.mdef:k.mdef||8)],['Inic',sg(R?R.ini:k.ini||0)],['PI',(c.r.ip==null?(R?R.ipMax:k.ipMax||6):c.r.ip)+'/'+(R?R.ipMax:k.ipMax||6)],['Fabula',String(c.fp||0)]]}};
 // "Efeitos em andamento" (bloco FCEF do index.html). O quarto valor 1 diz que a chave é só uma marca, sem número na lista
 if(window.FCEF)FCEF.reg('fu',{cur:()=>uc,draw:()=>{if(uc)uRender()},pm:'PM',av:c=>uCalc(c).mp,pay:(c,n)=>{const R=uCalc(c);if(R.mp<n){toast('PM insuficientes');return false}setR(c,R,'mp',R.mp-n);save();return true},
  keys:[['t','Todos os testes','em todos os testes'],['pre','Precisão','em Testes de Precisão'],['mag','Magia','em Testes de Magia'],['dm','Dano','em todo dano que você causa'],['def','Defesa','na Defesa'],['mdef','Def. Mágica','na Defesa Mágica'],['ini','Iniciativa','na Iniciativa']].concat(AK.map(k=>[k,'Dado de '+AB[k],'tamanho no dado de '+AB[k]])),
@@ -640,6 +637,11 @@ window.fuHome=fuHome;window.fuBack=fuBack;window.fuSheetOpen=()=>!!uc||UL.solo;w
  row:h=>h.pt==='esc'?[h.n,0,n0(h.def),n0(h.dmg),0]:[h.n,0,n0(h.def),n0(h.dmg),n0(h.ini),h.pt==='mar'?1:0]};
 window.fuView=(cp,keep)=>{uc=uFix(cp);if(!keep)UT='geral';UARM='';UL.solo=false;uRender()};
 window.FUDBG={get c(){return uc},calc:c=>uCalc(c||uc),fix:uFix,load:uLoad,get D(){return UD}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.fuHud=c=>{if(!UD)return null;const R=uCalc(c),ok=()=>{save();uRender()},b=(l,k,v,m,t,p,r=p.slice(2))=>({l,k,v,m,t,set:n=>{setR(c,R,r,n);ok()},sm:n=>{ficMx(n,()=>uCalc(c)[r+'Max'],c.x,r);ok()},tp:r==='hp'&&(n=>{c.r.tpv=n;ok()}),dn:n=>`data-ux="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-ux="st" data-p="${p}" data-d="${n}"`});
+ return {al:R.hp<=0?'Caído':R.inCrise?'Em Crise':'',at:AK.map(a=>[AB[a],'d'+R.cur[a],'',AN[a],'']),
+ rs:[b('Vida','pv',R.hp,R.hpMax,c.r.tpv,'r.hp'),b('Mente','pm',R.mp,R.mpMax,0,'r.mp'),b('Inventário','pe',R.ip,R.ipMax,0,'r.ip')],
+ st:[['Defesa',R.def],['Def. mágica',R.mdef],['Iniciativa',sg(R.ini),'data-ux="ini"'],['Pts. Fabula',nn(c.fp),'data-fxe="rec"']]}};
 })();
 // ===== Fabula Ultima (fim) =====
 ;FCM.ok('fu');

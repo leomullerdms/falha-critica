@@ -14,7 +14,7 @@ for(const f of fs.readdirSync(M).filter(f=>f.endsWith('.js')).sort()){
  v[id]=crypto.createHash('sha1').update(t).digest('hex').slice(0,10)}
 const novo='const FCM_V='+JSON.stringify(v).replace(/"(\w+)":/g,'$1:').replace(/"/g,"'")+';';
 ix=ix.replace(re,()=>novo);
-for(const [f,as] of [['tema.css','style'],['tema.js','script'],['doacoes.js','script']]){
+for(const [f,as] of [['tema.css','style'],['tema.js','script'],['ficha.css','style'],['ficha.js','script'],['doacoes.js','script']]){
  const e=f.replace('.','\\.');
  const tags=[...ix.matchAll(new RegExp('(?:<link rel="stylesheet" href|<script src)="'+e+'\\?v=(\\w+)"','g'))];
  if(!tags.length)continue;const ver=tags[tags.length-1][1];

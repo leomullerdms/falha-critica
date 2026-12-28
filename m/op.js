@@ -418,13 +418,12 @@ let OESCO=false;document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.
 const ATINI=c=>n0(c.nex)<=1;
 function oHex(c,R){const pos={agi:'t',for:'l',int:'r',pre:'bl',vig:'br'};
  return `<div class="ohx">${AK.map(a=>{const x=AT[a],v=R.at[a],b=R.atb[a];return `<button type="button" class="ohc ${pos[a]}" data-ox="ratr" data-a="${a}" aria-label="Rolar teste de ${x.n} (${v})"><span class="ohn">${x.n}</span><b>${v}</b><span class="oha">${x.ab}</span>${v!==b?'<i class="ohp">+item</i>':''}</button>`}).join('')}<div class="ohm" aria-hidden="true"><span>Atributos</span></div></div>`}
-function oResBoxes(c,R){const k=R.k;let h='';
- if(k){const bar=(r,lb)=>{const m=R.max[r],v=R.cur[r];return `<div class="ores ${r}"><label><span>${lb}</span><b>máx ${m}</b></label><div class="st clst"><button type="button" data-ox="res" data-r="${r}" data-cld="-1" aria-label="Perder 1 de ${lb}">−</button><input type="number" inputmode="numeric" data-ores="${r}" value="${v}" aria-label="${lb} atual"><button type="button" data-ox="res" data-r="${r}" data-cld="1" aria-label="Recuperar 1 de ${lb}">+</button></div><div class="rbar ${r}"><i style="width:${m?Math.round(v/m*100):0}%"></i></div><div class="rtmp">Temporários: <b>${c.tmp[r]}</b><button type="button" class="btn" data-ox="tmp" data-r="${r}" data-cld="1" aria-label="Mais 1 temporário">+1</button>${c.tmp[r]?`<button type="button" class="btn" data-ox="tmp" data-r="${r}" data-cld="-1" aria-label="Menos 1 temporário">−1</button>`:''}</div></div>`};
-  h+=oBox('Recursos',`<div class="rres ores3">${bar('pv','Pontos de Vida')}${R.semsan?bar('pe','Determinação (PD)'):bar('pe','Pontos de Esforço')+bar('san','Sanidade')}</div>
-  <div class="clbt"><button type="button" class="btn" data-ox="pop" data-t="int">Interlúdio</button><button type="button" class="btn r" data-ox="full">Recuperar tudo</button></div>
+// descanso e ajustes, fora da aba (a janela é do ficha.js)
+window.opRec=c=>{const R=opCalc(c),k=R.k;return k?`<div class="clbt"><button type="button" class="btn" data-ox="pop" data-t="int">Interlúdio</button><button type="button" class="btn r" data-ox="full">Recuperar tudo</button></div>
   ${n0(c.cg)?`<div class="clbt"><button type="button" class="btn" data-ox="cg0">Zerar cargas (${n0(c.cg)}) de Antecipar Vitalidade</button></div>`:''}
   ${R.trans-R.transX?`<div class="mut clmt">Transcender ${R.trans-R.transX}×${R.niv?' (por nível)':''}: −${(R.trans-R.transX)*k.san[1]} de Sanidade máxima.</div>`:''}
-  <details class="rpgd"><summary>Ajustes</summary><div class="row">${[['pv','PV'],['pe','PE'],['san','SAN'],['lim','PE/rod.']].map(([id,ab])=>`<div><label>${ab}</label><input type="number" inputmode="numeric" data-ok="x.${id}" data-on="i" value="${c.x[id]}"></div>`).join('')}</div><div class="mut clmt">Soma (ou subtrai) do valor calculado.</div></details>`)}
+  <details class="rpgd"><summary>Ajustes</summary><div class="row">${[['pv','PV'],['pe','PE'],['san','SAN'],['lim','PE/rod.']].map(([id,ab])=>`<div><label>${ab}</label><input type="number" inputmode="numeric" data-ok="x.${id}" data-on="i" value="${c.x[id]}"></div>`).join('')}</div><div class="mut clmt">Soma (ou subtrai) do valor calculado.</div></details>`:''};
+function oResBoxes(c,R){const k=R.k;let h='';
  h+=oBox('Defesa',`<div class="cldf"><div><label>Defesa</label><div class="clbig">${R.df}</div><div class="mut clmt">${R.dfp.map(oDp).join(' · ')}</div></div><div><label>Proteção</label><div class="mut clmt">${R.prot.length?R.prot.map(p=>esc(p.n)).join(', '):'nenhuma vestida'}${R.rd?' · RD '+R.rd+' a balístico, corte, impacto e perfuração':''}</div>${R.protX.length?`<div class="mut clmt">Fora da conta: ${R.protX.map(p=>esc(p.n)).join(', ')} (vale uma armadura e um escudo).</div>`:''}${R.rdx.map(x=>`<div class="mut clmt">${esc(x)}</div>`).join('')}</div></div>
   <div class="row"><div><label>Resistências</label><input data-ok="res" value="${esc(c.res)}" placeholder="Ex.: Sangue 10, mental 3"></div></div>
   <details class="rpgd"><summary>Ajustes</summary><div class="row">${[['def','Defesa'],['desl','Desloc. (m)'],['carga','Carga']].map(([id,ab])=>`<div><label>${ab}</label><input type="number" inputmode="numeric" data-ok="x.${id}" data-on="i" value="${c.x[id]}"></div>`).join('')}</div></details>`);
@@ -1036,7 +1035,7 @@ function oClick(e){const b=e.target.closest&&e.target.closest('[data-ox]');if(!b
   else if(p[0]==='it'){const it=c.it[+p[1]];if(!it)return;it.q=Math.max(1,(n0(it.q)||1)+dl)}
   else if(p[0]==='gv'){const it=c.it[+p[1]];if(!it)return;it.semg=Math.max(0,Math.min(10,n0(it.semg)+dl))}
   save();oRender();return}
- if(a==='res'){const R=opCalc(c),r=d.r,dl=+d.cld;if(dl<0&&c.tmp[r]>0){c.tmp[r]--}else{c.d[r]=Math.max(0,Math.min(R.max[r],n0(c.d[r])-dl))}save();oRender();return}
+ if(a==='res'){const R=opCalc(c),r=d.r,dl=+d.cld;const tp=dl<0?Math.min(-dl,c.tmp[r]):0;c.tmp[r]-=tp;if(dl+tp)c.d[r]=Math.max(0,Math.min(R.max[r],n0(c.d[r])-dl-tp));save();oRender();return}
  if(a==='tmp'){const r=d.r;c.tmp[r]=Math.max(0,c.tmp[r]+(+d.cld));save();oRender();return}
  if(a==='full'){['pv','pe','san'].forEach(r=>{c.d[r]=0});save();oRender();toast('PV, PE e Sanidade no máximo');return}
  if(a==='pop'){oPopOpen(d.t,{i:d.i===undefined?-1:/^\d+$/.test(d.i)?+d.i:d.i,src:d.src||''});return}
@@ -1110,6 +1109,11 @@ window.opRefresh=()=>{if(oc)oRender()};
 window.opHome=opHome;window.opBack=opBack;window.opSheetOpen=()=>!!oc;window.opReset=()=>{oc=null;oPopClose()};window.opCur=()=>oc;
 window.OPDBG={get c(){return oc},get t(){return OT},calc:c=>opCalc(c||oc),fix:opFix,wInfo:(i,o)=>{const R=opCalc(oc);return wInfo(oc,R,oW(oc,R,i),o)},get D(){return D},
  on,get cfg(){return OCF},pick:(t,a,d,o)=>{OP=Object.assign({t,q:'',i:-1,src:'',g:'arma',draft:null},o||{});oPopAct(a,{dataset:d||{}})}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.opHud=c=>{const R=opCalc(c),ok=()=>{save();oRender()},b=(l,r)=>({l,k:r==='pe'?'pe':r,v:R.cur[r],m:R.max[r],t:n0(c.tmp[r]),set:n=>{c.d[r]=Math.max(0,R.max[r]-n);ok()},sm:n=>{ficMx(n,()=>opCalc(c).max[r],c.x,r);ok()},tp:n=>{c.tmp[r]=n;ok()},dn:n=>`data-ox="res" data-r="${r}" data-cld="-${n}"`,up:n=>`data-ox="res" data-r="${r}" data-cld="${n}"`}),s=(id,n)=>{const x=R.sk[id];return x?[n,diceTxt(x.dice)+(x.b?sg(x.b):''),`data-ox="rsk" data-s="${id}"`]:null};
+ return {al:R.k&&R.max.pv&&R.cur.pv<=0?'Morrendo':'',at:['for','agi','int','pre','vig'].map(a=>[AT[a].ab,R.at[a],'',AT[a].n,`data-ox="ratr" data-a="${a}"`]),
+ rs:R.k?[b('Vida','pv')].concat(R.semsan?[b('Determinação','pe')]:[b('Esforço','pe'),b('Sanidade','san')]):[],
+ st:[['Defesa',R.df],s('iniciativa','Inic.'),['Desloc.',oNum(R.desl)+'m'],s('fortitude','Fort.'),s('reflexos','Refl.'),s('vontade','Vont.')].filter(Boolean)}};
 })();
 // ===== ORDEM PARANORMAL (fim) =====
 ;FCM.ok('op');

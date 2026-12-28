@@ -37,7 +37,7 @@ const rupFix=c=>{c.sis='rup';c.nome??='';c.jogador??='';c.origem??='';c.prof??='
   // livro novo: Truque de Mágica foi para o Técnico e Analisar Terreno para o Combatente. Quem já tinha a habilidade na classe antiga fica com ela como habilidade extra.
   k.hab=k.hab.filter(n=>{const mv=(k.id==='comb'&&n==='Truque de Mágica')||(k.id==='tec'&&n==='Analisar Terreno');if(mv){c.ex??=[];const a=RUPD.classes.flatMap(x=>x.ab).find(x=>x.n===n);if(!c.ex.some(e=>e.n===n))c.ex.push({id:rUid(),n,d:a?a.d:'',c:a?a.c:0,ct:a?a.ct:'pe',u:a?a.u:''})}return !mv})});
  c.rol??={};c.rd??={};c.pt??={};RK.forEach(a=>{c.rol[a]=rn(c.rol[a]);c.pt[a]=rn(c.pt[a])});c.ptx??=0;c.fr??=0;
- c.ps??=[];c.pl??='';c.pm??=[];c.pb??={};c.x??={};c.d??={};RRES.forEach(([r])=>{c.x[r]=ri(c.x[r]);c.d[r]=rn(c.d[r])});
+ c.ps??=[];c.pl??='';c.pm??=[];c.pb??={};c.x??={};c.d??={};RRES.forEach(([r])=>{c.x[r]=ri(c.x[r]);c.d[r]=rn(c.d[r])});c.tv=rn(c.tv);
  c.df??=0;c.dfx??=0;c.cond??=[];c.ex??=[];c.mg??=[];c.it??=[];c.it.forEach(rItLib);c.moedas??=0;
  if(!c.trb){const T=rTrMap(c);Object.keys(T).forEach(s=>{if(ri(c.pb[s])>=RTRB)c.pb[s]=ri(c.pb[s])-RTRB});c.trb=1}c.notas??='';c.ent??='';c.entd??='';c.uso??={};c.oi??='';return c};
 // perícias treinadas: de onde vem cada treino. Perícia treinada recebe +2 (RTRB).
@@ -180,15 +180,12 @@ function rGeral(c,R){const o=ROR(c.origem);let h=window.mesaRow?mesaRow(c):'';
    <div class="rat-c"><span><span class="l">Rolagem</span>${rStep('rol.'+a,rn(c.rol[a]),{dn:rn(c.rol[a])<=0,lb:'Rolagem de '+x.n})}</span><span><span class="l">Pontos</span>${rStep('pt.'+a,rn(c.pt[a]),{dn:rn(c.pt[a])<=0,up:L<=0&&!c.semlim,lb:'Pontos em '+x.n})}</span></div></div>`}).join(''));
  h+=fcEfeitosH(c,'data-rk');
  return h}
-// ----- combate (Recursos, Defesa, Ataques e o resto, na mesma ordem das outras fichas) -----
-function rCom(c,R){let h='';
- // recursos
- if(R.ks.length){
-  h+=rBox('Recursos',`<div class="rres">${RRES.map(([id,nm,ab])=>`<div><label><span>${nm}</span><b>máx ${R.max[id]}</b></label><div class="st clst"><button type="button" data-rx="res" data-r="${id}" data-cld="1" aria-label="Perder 1 de ${nm}">−</button><input type="number" inputmode="numeric" data-rres="${id}" value="${R.cur[id]}" aria-label="${nm} atual"><button type="button" data-rx="res" data-r="${id}" data-cld="-1" aria-label="Recuperar 1 de ${nm}">+</button></div><div class="rbar ${id}"><i style="width:${R.max[id]?Math.round(R.cur[id]/R.max[id]*100):0}%"></i></div><div class="mut">${esc(R.fm[id])}</div></div>`).join('')}</div>
-  <div class="clbt"><button type="button" class="btn" data-rx="rest" data-k="cena">Fim da cena</button><button type="button" class="btn" data-rx="rest" data-k="descanso">Descanso</button><button type="button" class="btn" data-rx="rest" data-k="sessao">Nova sessão</button><button type="button" class="btn r" data-rx="full">Recuperar tudo</button></div>
+// ----- combate (Defesa, Ataques e o resto, na mesma ordem das outras fichas) -----
+// descanso e ajustes, fora da aba (a janela é do ficha.js)
+window.rupRec=c=>{const R=rupCalc(c);if(!R.ks.length)return '';return `<div class="clbt"><button type="button" class="btn" data-rx="rest" data-k="cena">Fim da cena</button><button type="button" class="btn" data-rx="rest" data-k="descanso">Descanso</button><button type="button" class="btn" data-rx="rest" data-k="sessao">Nova sessão</button><button type="button" class="btn r" data-rx="full">Recuperar tudo</button></div>
   <div class="mut clmt fold">Os botões de cena, descanso e sessão recarregam o uso das habilidades marcadas “1×/cena”, “1×/descanso” e “1×/sessão”. As regras enviadas não dizem quanto cada descanso recupera, então os recursos você ajusta à mão (ou toca em “Recuperar tudo”).</div>
-  <details class="rpgd"><summary>Ajustes de máximo</summary><div class="row">${RRES.map(([id,nm,ab])=>`<div><label>${ab}</label><input type="number" inputmode="numeric" data-rk="x.${id}" data-rn="i" value="${ri(c.x[id])}"></div>`).join('')}</div><div class="mut clmt">Soma (ou subtrai) do máximo calculado: use para bônus que o PDF não define.</div></details>`);
- }
+  <details class="rpgd"><summary>Ajustes de máximo</summary><div class="row">${RRES.map(([id,nm,ab])=>`<div><label>${ab}</label><input type="number" inputmode="numeric" data-rk="x.${id}" data-rn="i" value="${ri(c.x[id])}"></div>`).join('')}</div><div class="mut clmt">Soma (ou subtrai) do máximo calculado: use para bônus que o PDF não define.</div></details><div class="mut clmt">${RRES.map(([id,nm])=>nm+': '+esc(R.fm[id])).join(' · ')}</div>`};
+function rCom(c,R){let h='';
  if(!R.ks.length)h+=`<div class="mut clmt fold" style="margin:14px 4px 0">Escolha uma classe na aba Geral para calcular vida, sanidade, mana e esforço.</div>`;
  h+=rBox('Defesa',`<div class="cldf"><div><label>Defesa</label><div class="clbig">${R.df}</div><div class="mut clmt">${R.dfp.map(rDp).join(' · ')}</div></div><div><label>Como é calculada</label><div class="mut clmt"><b>10 + Velocidade + Outros.</b> Itens equipados com bônus de Defesa (armaduras, escudos e outros) e habilidades que dão Defesa somam sozinhos. Outros bônus vão no campo abaixo.</div></div></div>
  <div class="row"><div><label>Bônus de terceiros</label><input type="number" inputmode="numeric" data-rk="dfx" data-rn="i" value="${c.dfx||0}"></div></div>${(RUPD.turnos||[]).length?`<details class="rpgd"><summary>Ações do turno e reações</summary>${RUPD.turnos.map(([n,d])=>`<div class="mut clmt"><b>${esc(n)}:</b> ${esc(d)}</div>`).join('')}</details>`:''}`);
@@ -473,7 +470,7 @@ function rClick(e){if(SYS!=='rup')return;const b=e.target&&e.target.closest?e.ta
   save();rRender();return}
  if(a==='roll'){const r=rRoll(c,d.a);save();rRender();if(window.fcRoll){fcRoll({t:RAT[d.a].ab,d:r.dd.map(v=>({f:6,v})),drop:r.lo,tot:r.sum,sub:'fica o maior'});return}toast(RAT[d.a].ab+': '+r.dd.join(' · ')+' → fica o maior = '+r.sum);return}
  if(a==='rollall'){if(RK.some(x=>rn(c.rol[x])>0)&&RARM!=='rollall'){RARM='rollall';rRender();setTimeout(()=>{if(RARM==='rollall'){RARM='';if(rc===c&&RT==='geral')rRender()}},3000);return}RARM='';RK.forEach(x=>rRoll(c,x));save();rRender();toast('Atributos rolados (2d6, fica o maior)');return}
- if(a==='res'){const R=rupCalc(c),r=d.r;c.d[r]=Math.max(0,Math.min(R.max[r],rn(c.d[r])+(+d.cld)));save();rRender();return}
+ if(a==='res'){const R=rupCalc(c),r=d.r;let dl=+d.cld;if(r==='pv'&&dl>0){const t=Math.min(dl,c.tv);c.tv-=t;dl-=t}c.d[r]=Math.max(0,Math.min(R.max[r],rn(c.d[r])+dl));save();rRender();return}
  if(a==='rest'){rRest(c,d.k);return}
  if(a==='full'){RRES.forEach(([r])=>c.d[r]=0);save();rRender();toast('Vida, sanidade, mana e esforço no máximo');return}
  if(a==='pop'){rPopOpen(d.t,{ki:d.ki===undefined?-1:+d.ki,i:d.i===undefined?-1:+d.i,j:+d.j||0,src:d.src||'x'});return}
@@ -509,10 +506,15 @@ window.rupPC={id:'rup',key:'fc_pcdock_rup',on:()=>typeof SYS!=='undefined'&&SYS=
  names:{geral:'Geral',per:'Perícias',com:'Combate',hab:'Habilidades',mag:'Rituais',itn:'Itens',not:'Notas'},
  body:k=>rc?rBody(k,rc,rupCalc(rc)):''};
 window.rupView=(cp,keep)=>{rc=rupFix(cp);if(!keep)RT='geral';RARM='';rRender()};
-window.rupSum=c=>{c=rupFix(c);const R=rupCalc(c);return {sis:'rup',n:c.nome||'',jg:c.jogador||'',r:c.origem||'',k:rKn(c).join(' / '),nv:rupLv(c),pv:[R.cur.pv,R.max.pv,0],pm:[R.cur.pm,R.max.pm,0],df:R.df,san:[R.cur.san,R.max.san],pe:[R.cur.pe,R.max.pe],cd:(c.cond||[]).map(n=>[n,'-']),gx:(()=>{const t=k=>R.sk[k]?(R.sk[k].t>=0?'+':'−')+Math.abs(R.sk[k].t):'—';return [['Fort',t('fortitude')],['Ref',t('reflexos')],['Von',t('vontade')],['Perc',t('percepcao')],['Inic',t('iniciativa')]]})()}};
+window.rupSum=c=>{c=rupFix(c);const R=rupCalc(c);return {sis:'rup',n:c.nome||'',jg:c.jogador||'',r:c.origem||'',k:rKn(c).join(' / '),nv:rupLv(c),pv:[R.cur.pv,R.max.pv,c.tv],pm:[R.cur.pm,R.max.pm,0],df:R.df,san:[R.cur.san,R.max.san],pe:[R.cur.pe,R.max.pe],cd:(c.cond||[]).map(n=>[n,'-']),gx:(()=>{const t=k=>R.sk[k]?(R.sk[k].t>=0?'+':'−')+Math.abs(R.sk[k].t):'—';return [['Fort',t('fortitude')],['Ref',t('reflexos')],['Von',t('vontade')],['Perc',t('percepcao')],['Inic',t('iniciativa')]]})()}};
 window.rupHome=rupHome;window.rupBack=rupBack;window.rupSheetOpen=()=>!!rc;window.rupReset=()=>{rc=null};window.rupCur=()=>rc;
 window.RUPDBG={get c(){return rc},get t(){return RT},calc:c=>rupCalc(c||rc),fix:rupFix,get D(){return RUPD},
  pick:(t,a,d,o)=>{RP=Object.assign({t,q:'',ki:-1,i:-1,j:0,src:'x',kind:'',draft:null},o||{});rPopAct(a,{dataset:d||{}})}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.rupHud=c=>{const R=rupCalc(c),ok=()=>{save();rRender()},s=(id,n)=>R.sk[id]?[n,rsg(R.sk[id].t)]:null;
+ return {al:R.max.pv&&R.cur.pv<=0?'Caído':'',at:RK.map(a=>[RAT[a].ab,R.tot[a],'',RAT[a].n,`data-rx="ratr" data-a="${a}"`]),
+ rs:[['Vida','pv'],['Sanidade','san'],['Mana','pm'],['Esforço','pe']].map(([l,r])=>({l,k:r,v:R.cur[r],m:R.max[r],t:r==='pv'?rn(c.tv):0,set:n=>{c.d[r]=Math.max(0,R.max[r]-n);ok()},sm:n=>{ficMx(n,()=>rupCalc(c).max[r],c.x,r);ok()},tp:r==='pv'&&(n=>{c.tv=n;ok()}),dn:n=>`data-rx="res" data-r="${r}" data-cld="${n}"`,up:n=>`data-rx="res" data-r="${r}" data-cld="-${n}"`})),
+ st:[['Defesa',R.df],s('iniciativa','Iniciativa'),s('fortitude','Fortitude'),s('reflexos','Reflexos'),s('vontade','Vontade'),s('percepcao','Percepção')].filter(Boolean)}};
 })();
 // ===== A RUPTURA (fim) =====
 ;FCM.ok('rup');

@@ -823,6 +823,14 @@ function nLiga(c,R,T,pago){const g=[],usa=(k,q)=>{c.ru[k]=nn(c.ru[k])+q};let pr=
  if(T.folg){const x=nDmg('Fôlego de Guerra: Pulso',R.pd[1],{note:'PV máximos e atuais sobem o dobro'})||0,e=Math.min(c.exa,nRnd(4));c.lig.folgv=2*x;c.exa-=e;const n=nCalc(c);setR(c,n,'pv',(c.r.pv==null?n.pvMax:n.pv)+2*x);g.push('+'+2*x+' PV');if(e)g.push('−'+e+' de Exaustão')}
  return g.join(', ')}
 function nDesl(c,T){c.lig[T.k]=0;let t='';if(T.exa){c.exa=cl(c.exa+T.exa,0,11);t='+'+T.exa+' de Exaustão'}if(T.folg)delete c.lig.folgv;return t}
+// dano, descanso, dados de vida e ajustes, fora da aba (a janela é do ficha.js)
+window.rnRec=c=>{const R=nCalc(c);return `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dano">Sofrer dano</button><button type="button" class="btn" data-rnx="cura">Curar</button>${R.fx.ame||(R.fx.on&&c.pulso==='ame')?'<button type="button" class="btn" data-rnx="abati">Abati um inimigo</button>':''}<button type="button" class="btn" data-rnx="rdv">Gastar dado de vida</button></div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dcurto">Descanso curto</button><button type="button" class="btn" data-rnx="dlongo">Descanso longo</button><button type="button" class="btn${c.lg>=2?' r':''}" data-rnx="dpleno">Descanso pleno</button></div>
+  <div><label>Dados de Vida</label><div class="zdv">${Object.keys(R.dvs).map(f=>`<span>${R.dvs[f]}d${f}</span>`).join(' + ')}</div><small class="mut">${R.nv-c.r.dv} de ${R.nv} disponíveis${Object.keys(R.dvs).length>1?' ('+Object.keys(R.dvs).map(f=>(R.dvs[f]-nn(c.r.dvf[f]))+'d'+f).join(' + ')+')':''}</small></div>
+  ${R.manaMax?`<p class="mut">Mana: volta toda no descanso pleno${R.manaL?' e +'+R.manaL+' no longo':''}.${R.kiMax?' Ki: volta no descanso longo.':''}</p>`:R.kiMax?'<p class="mut">Ki: volta no descanso longo.</p>':''}
+  <p class="ytip">Descansos longos desde o último pleno: <b>${c.lg} de 2</b>. O pleno (o terceiro) devolve todos os PV, metade dos Dados de Vida, a Mana e os usos das Runas, e zera a Exaustão. Sofrer dano já desconta a RD e a resistência que a ficha conhece.</p>
+  ${FCHP.box(c,R.hpL,'data-rnx',{con:R.cpv})}
+  <details class="ytoc"><summary>Ajustes</summary><div class="g4">${nIn('PV extra','x.pv',c.x.pv,{n:1})}${nIn('Mana extra','x.mana',c.x.mana,{n:1})}${nIn('Ki extra','x.ki',c.x.ki,{n:1})}<div class="ywp-p">${nChk('insp',c.insp,'Inspiração')}</div></div></details>`};
 function nCom(c,R){let h='';
  const wrow=(w,i)=>{const A=nAtq(c,R,w),W=A.W,at=AK.includes(w.at)?w.at:'for',mk=R.fx.mk.filter(m=>m.f(W)||w[m.k]);
   return `<div class="ywp"><div class="ywh"><input data-rnk="wp.${i}.n" value="${esc(w.n)}" aria-label="Nome da arma"><button type="button" class="fsx" data-rnx="wdel" data-i="${i}" aria-label="Remover arma">✕</button></div>
@@ -835,16 +843,7 @@ function nCom(c,R){let h='';
  const pip=r=>{const l=left(c,r.k,r.max),bt=r.roll||r.tpv?`<button type="button" class="btn r" data-rnx="ruse" data-k="${r.k}"${l?'':' disabled'}>Usar</button>`:'';if(r.max>=99)return `<div class="zres"><div><b>${esc(r.n)}</b><small>${esc(r.sub||'')}${r.sub?' · ':''}ilimitado</small></div>${bt?`<div class="zresr">${bt}</div>`:''}</div>`;
   return `<div class="zres"><div><b>${esc(r.n)}</b><small>${esc(r.sub||'')}${r.sub?' · ':''}${r.rec==='nunca'?'não volta nos descansos':'volta no descanso '+r.rec}</small></div><div class="zresr">${bt}${pips(r.k,l,r.max,r.n)}${r.own!=null?`<button type="button" class="fsx" data-rnx="rxdel" data-i="${r.own}" aria-label="Apagar recurso">✕</button>`:''}</div></div>`};
  h+=nNovas(c,R);
- h+=nBox('Recursos',`<div class="rres"><div><label>Pontos de Vida <b>máx ${R.pvMax}</b></label>${nStep('r.pv',R.pv,{dn:R.pv<=0,up:R.pv>=R.pvMax,lb:'Pontos de Vida'})}${bar(R.pv,R.pvMax,'pv')}<div class="ftmp"><span>Temporários</span>${nStep('tpv',c.r.tpv,{dn:c.r.tpv<=0,lb:'PV temporários'})}</div></div>
-  ${R.manaMax?`<div><label>Mana <b>máx ${R.manaMax}</b></label>${nStep('r.mana',R.mana,{dn:R.mana<=0,up:R.mana>=R.manaMax,lb:'Mana'})}${bar(R.mana,R.manaMax,'pm')}<small class="mut">Volta toda no descanso pleno${R.manaL?' e +'+R.manaL+' no longo':''}</small></div>`:''}
-  ${R.kiMax?`<div><label>Ki <b>máx ${R.kiMax}</b></label>${nStep('r.ki',R.ki,{dn:R.ki<=0,up:R.ki>=R.kiMax,lb:'Ki'})}${bar(R.ki,R.kiMax,'pe')}<small class="mut">Volta no descanso longo</small></div>`:''}
-  <div><label>Dados de Vida</label><div class="zdv">${Object.keys(R.dvs).map(f=>`<span>${R.dvs[f]}d${f}</span>`).join(' + ')}</div><small class="mut">${R.nv-c.r.dv} de ${R.nv} disponíveis${Object.keys(R.dvs).length>1?' ('+Object.keys(R.dvs).map(f=>(R.dvs[f]-nn(c.r.dvf[f]))+'d'+f).join(' + ')+')':''}</small>
-  <div class="zds"><span>Contra a morte</span><div><small>Sucessos</small>${[1,2,3].map(i=>`<button type="button" class="zpip ok${c.ds.s>=i?' on':''}" data-rnx="ds" data-k="s" data-v="${i}" aria-label="Sucesso ${i}"></button>`).join('')}</div><div><small>Falhas</small>${[1,2,3].map(i=>`<button type="button" class="zpip bad${c.ds.f>=i?' on':''}" data-rnx="ds" data-k="f" data-v="${i}" aria-label="Falha ${i}"></button>`).join('')}</div><button type="button" class="btn" data-rnx="dsr">Rolar</button></div></div></div>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dano">Sofrer dano</button><button type="button" class="btn" data-rnx="cura">Curar</button>${R.fx.ame||(R.fx.on&&c.pulso==='ame')?'<button type="button" class="btn" data-rnx="abati">Abati um inimigo</button>':''}<button type="button" class="btn" data-rnx="rdv">Gastar dado de vida</button></div>
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="dcurto">Descanso curto</button><button type="button" class="btn" data-rnx="dlongo">Descanso longo</button><button type="button" class="btn${c.lg>=2?' r':''}" data-rnx="dpleno">Descanso pleno</button></div>
-  <p class="ytip">Descansos longos desde o último pleno: <b>${c.lg} de 2</b>. O pleno (o terceiro) devolve todos os PV, metade dos Dados de Vida, a Mana e os usos das Runas, e zera a Exaustão. Sofrer dano já desconta a RD e a resistência que a ficha conhece.</p>
-  ${FCHP.box(c,R.hpL,'data-rnx',{con:R.cpv})}
-  <details class="ytoc"><summary>Ajustes</summary><div class="g4">${nIn('PV extra','x.pv',c.x.pv,{n:1})}${nIn('Mana extra','x.mana',c.x.mana,{n:1})}${nIn('Ki extra','x.ki',c.x.ki,{n:1})}<div class="ywp-p">${nChk('insp',c.insp,'Inspiração')}</div></div></details>`);
+ if(R.pv<=0)h+=nBox('Caído',`<div class="zds"><span>Contra a morte</span><div><small>Sucessos</small>${[1,2,3].map(i=>`<button type="button" class="zpip ok${c.ds.s>=i?' on':''}" data-rnx="ds" data-k="s" data-v="${i}" aria-label="Sucesso ${i}"></button>`).join('')}</div><div><small>Falhas</small>${[1,2,3].map(i=>`<button type="button" class="zpip bad${c.ds.f>=i?' on':''}" data-rnx="ds" data-k="f" data-v="${i}" aria-label="Falha ${i}"></button>`).join('')}</div><button type="button" class="btn" data-rnx="dsr">Rolar</button></div>`);
  h+=nBox('Em jogo',`<div class="ystat">
   <div><small>Classe de Armadura</small><b>${R.ca}</b></div>
   <button type="button" ${nRoll(R.ini,'Iniciativa','ini|des')}><small>Iniciativa${(v=>v?' ('+v+')':'')(nVt(R,'ini|des'))}</small><b>${sg(R.ini)}</b></button>
@@ -1050,8 +1049,8 @@ function nClick(e){if(typeof SYS==='undefined'||SYS!=='rn')return;const t=e.targ
  if(a==='tab'){if(d.k===NT)return;const ks=NTABS.map(x=>x[0]),dir=ks.indexOf(d.k)>ks.indexOf(NT)?1:-1,nt=d.k;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===nt));trans(()=>{NT=nt;NARM='';nRender();window.scrollTo(0,0)},dir,typeof TR_ABA!=='undefined'?TR_ABA:undefined);return}
  const R=nCalc(c);
  if(a==='roll'){nTeste(d.n,Math.round(+d.b)||0,d.vt?d.vt.split('|'):[],R);return}
- if(a==='st'){const p=d.p,dv=+d.d;
-  if(p==='r.pv'||p==='r.mana'||p==='r.ki'){const k=p.slice(2);setR(c,R,k,R[k]+dv)}
+ if(a==='st'){const p=d.p;let dv=+d.d;
+  if(p==='r.pv'||p==='r.mana'||p==='r.ki'){const k=p.slice(2);if(k==='pv'&&dv<0){const t=Math.min(-dv,c.r.tpv);c.r.tpv-=t;dv+=t}setR(c,R,k,R[k]+dv)}
   else if(p==='tpv')c.r.tpv=Math.max(0,c.r.tpv+dv);
   else if(p==='exa')c.exa=cl(c.exa+dv,0,11);
   else if(p==='lam.a'||p==='lam.d'){const L=R.lam;if(!L)return;const k=p.slice(4),n=cl(L[k]+dv,0,L.max-(k==='a'?L.d:L.a));if(n===L[k])return;
@@ -1170,6 +1169,11 @@ window.rnHome=rnHome;window.rnBack=rnBack;window.rnSheetOpen=()=>!!nc||NL.solo;w
  row:h=>h.pt==='escudo'?[h.n,n0(h.def)]:[h.n,{leve:'Leve',media:'Média',pesada:'Pesada'}[h.pt]||'Leve',n0(h.def),{media:2,pesada:0}[h.pt]??99,nn(h.rd)||'',nn(h.fmin),h.dfu==='1'?1:0]};
 window.rnView=(cp,keep)=>{nc=nFix(cp);if(!keep)NT='geral';NARM='';NL.solo=false;nRender()};
 window.RNDBG={get c(){return nc},calc:c=>nCalc(c||nc),fix:nFix,load:nLoad,get D(){return ND}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.rnHud=c=>{if(!ND)return null;const R=nCalc(c),ok=()=>{save();nRender()},b=(l,k,v,m,t,p,r=p.slice(2))=>({l,k,v,m,t,set:n=>{setR(c,R,r,n);ok()},sm:n=>{ficMx(n,()=>nCalc(c)[r+'Max'],c.x,r);ok()},tp:r==='pv'&&(n=>{c.r.tpv=n;ok()}),dn:n=>`data-rnx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-rnx="st" data-p="${p}" data-d="${n}"`});
+ return {al:R.pv>0?'':c.ds.f>=3?'Morto':c.ds.s>=3?'Estabilizado':'Caído',at:AK.map(a=>[AB[a],sg(R.m[a]),R.a[a],AN[a],nRoll(R.m[a]-R.ex,'Teste de '+AN[a],a)]),
+ rs:[b('Vida','pv',R.pv,R.pvMax,c.r.tpv,'r.pv')].concat(R.manaMax?[b('Mana','pm',R.mana,R.manaMax,0,'r.mana')]:[],R.kiMax?[b('Ki','pe',R.ki,R.kiMax,0,'r.ki')]:[]),
+ st:[['CA',R.ca],['Iniciativa',sg(R.ini),nRoll(R.ini,'Iniciativa','ini|des')],['Desl.',String(R.desl).replace('.',',')+' pés'],['Profic.',sg(R.pb)],['Perc. pass.',R.pp],['CD runas',R.rcd]]}};
 })();
 // ===== Runarcana (fim) =====
 ;FCM.ok('rn');

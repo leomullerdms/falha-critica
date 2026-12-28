@@ -120,7 +120,7 @@ const CSS=`
 #cfw .cfw-more summary{cursor:pointer;color:var(--red);font-weight:700;font-size:14px}
 #cfw .box{margin-top:14px}
 /* botões de usar em jogo (gastar PM, ligar habilidade) não servem na criação: só as escolhas aparecem */
-#cfw[data-sis="t20"] .box button.btn:not([data-pgo]):not([data-ogo]):not([data-dvo]):not([data-add]):not([data-rm]):not([data-atgr]){display:none}
+#cfw[data-sis="t20"] .box button.btn:not([data-pgo]):not([data-ogo]):not([data-dvo]):not([data-add]):not([data-rm]):not([data-atgr]):not([data-vp]){display:none}
 /* chaves de livros e regras (Ordem Paranormal) */
 #cfw .cfw-tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin:0 0 6px}
 #cfw .cfw-sw{display:flex;gap:12px;align-items:center;text-align:left;padding:13px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s}
@@ -279,7 +279,7 @@ const T20=(()=>{
   {id:'ori',n:'Origem',t:'Escolha a origem',d:'A origem é o que o personagem fazia antes de ser aventureiro. Ela dá itens e você escolhe dois benefícios: perícias treinadas ou poderes.'},
   {id:'div',n:'Divindade',t:'Escolha uma divindade (opcional)',d:'Ser devoto de um deus dá um poder concedido, mas traz obrigações e restrições. Clérigos, druidas e paladinos precisam ter uma divindade. As que não aceitam a sua raça ou classe aparecem apagadas.'},
   {id:'rev',n:'Revisão',t:'Tudo pronto?',d:'Confira o resumo. Você pode voltar a qualquer passo tocando nele na barra de cima. Ao criar, a ficha abre já preenchida.'}];
- const R0=()=>(C&&RACE[C.raca])||null;
+ const R0=()=>{const o=(C&&RACE[C.raca])||null;return o&&W.t20VampR?(ativar(),t20VampR(o)):o};
  // regra adicional "Geração de atributos": 5 ou 15 pontos no lugar de 10, ou valores para repartir (t20AtgH)
  const totP=()=>{try{return atgTot()}catch(e){return 10}};
  const livro=src=>!src||!W.t20Livro||t20Livro(src);
@@ -289,10 +289,10 @@ const T20=(()=>{
  const cls1=()=>(C&&C.cls&&C.cls[0]&&C.cls[0].n)||'';
  // escolhas que ainda faltam numa caixa da ficha: contadores "(0/2)" que não chegaram ao fim
  const faltas=h=>{const r=[];String(h).replace(/>([^<>]{2,160}?)\s*\((\d+)\/(\d+)\)\s*</g,(m,lb,a,b)=>{if(+a<+b)r.push(lb.replace(/:.*$/,'').trim());return m});return r};
- const caixaRaca=()=>{const r=R0();if(!r)return '';let h=`<p class="mut">${E(r.attr)} · Deslocamento ${E(r.desloc)} · ${E(r.tam)}</p>`;
+ const caixaRaca=()=>{const r=R0();if(!r)return '';let h=`<p class="mut">${E(r.attr)} · Deslocamento ${E((r.dsF&&r.dsF())||r.desloc)} · ${E((r.tmF&&r.tmF())||r.tam)}</p>`;
   h+=(r.ch||[]).map(c=>{try{return chHtml0(c)}catch(e){return ''}}).join('');
   try{if(W.t20RabH)h+=t20RabH()}catch(e){}
-  h+=(r.hab||[]).map(([t,d])=>`<div class="hb"><b class="ct">${E(t)}.</b> ${d}</div>`).join('');return box('Raça: '+E(C.raca),h)};
+  h+=(r.hab||[]).map(([t,d])=>`<div class="hb"><b class="ct">${E(t)}.</b> ${d}</div>`).join('');return box('Raça: '+E(W.t20VampNome?t20VampNome(C):C.raca),(W.t20VampBtn?t20VampBtn():'')+h)};
  const caixaClasse=()=>{if(!cls1())return '';let h='';const F=['arcH','barH','bardH','buH','czH','kvH','clH','drH','guH','inH','laH','luH','noH','paH'];
   for(const f of F){try{const fn=Function('return typeof '+f+'==="function"?'+f+':null')();if(fn)h+=fn()}catch(e){}}
   try{if(W.T20X_BOX)h+=T20X_BOX()}catch(e){}return h};
@@ -353,8 +353,8 @@ const T20=(()=>{
  const depois=id=>{try{calc()}catch(e){}};
  const acao=(a,b)=>{ativar();const v=b.dataset.v;
   if(a==='livros'){P.hidden=true;try{t20Cfg(()=>{setTimeout(()=>{if(P){P.hidden=false;render(false)}},450)},{titulo:'Livros e regras',botao:'Voltar ao passo a passo',onX:()=>setTimeout(()=>{if(P){P.hidden=false;render(false)}},450)})}catch(e){P.hidden=false}return}
-  if(a==='raca'){if(C.raca!==v){const o=RACE[C.raca];(o&&o.ch||[]).forEach(c=>{delete C.ch[c.id];if(C.ex)delete C.ex[c.id]});if(o&&(o.ch||[]).some(c=>c.type==='pw'))C.rp=[];delete C.rab;
-    C.raca=v;const r=RACE[v];C.desloc=r.desloc+(RX[v]&&RX[v].dx?' · '+RX[v].dx:'');C.tamanho=r.tam;save()}render(false);const d=P.querySelector('#cfrd');if(d)try{d.scrollIntoView({block:'start'})}catch(e){}return}
+  if(a==='raca'){if(C.raca!==v){if(C.vamp&&C.vamp.m==='livro'&&W.t20VampTira)t20VampTira();const o=RACE[C.raca];(o&&o.ch||[]).forEach(c=>{delete C.ch[c.id];if(C.ex)delete C.ex[c.id]});if(o&&(o.ch||[]).some(c=>c.type==='pw'))C.rp=[];delete C.rab;
+    C.raca=v;const r=RACE[v];C.desloc=r.desloc+(RX[v]&&RX[v].dx?' · '+RX[v].dx:'');C.tamanho=r.tam;if(C.vamp){const z=rcDT();C.desloc=z[0];C.tamanho=z[1]}save()}render(false);const d=P.querySelector('#cfrd');if(d)try{d.scrollIntoView({block:'start'})}catch(e){}return}
   if(a==='cls'){if(cls1()!==v){C.cls=[{n:v,l:1}];try{syncLv()}catch(e){}save()}render(false);const d=P.querySelector('#cfrd');if(d)try{d.scrollIntoView({block:'start'})}catch(e){}return}
   if(a==='ori'){if(!(C.og&&C.og.n===v)){if(C.og)try{ogRemove()}catch(e){}C.origem=v;save()}render(false);try{ogOpen(v)}catch(e){}return}
   if(a==='div'){if(!v){C.divindade='';C.dv=null;save();render(false);return}if(!(C.dv&&C.dv.n===v)){C.dv=null;C.divindade=v;save()}render(false);try{dvOpen(v)}catch(e){}return}};

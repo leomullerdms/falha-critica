@@ -220,6 +220,12 @@ function render(){if(typeof SYS==='undefined'||SYS!=='cs')return;theme(true);
 window.csHome=()=>{SYS='cs';V.v='home';V.c=null;V.ed=null;ST=load();meus();render();window.scrollTo(0,0)};
 window.csReset=()=>{V.c=null;V.ed=null;V.v='home';theme(false);const n=$$('#nav');if(n)n.classList.remove('ynav')};
 window.csCur=()=>V.v==='ficha'?V.c:null;
+// resumo do alto da ficha (ficha.js): barras dos recursos, atributos e os primeiros números do sistema
+window.csHud=c=>{const S=sysGet(c.csid);if(!S)return null;const R=calc(c,S),bt=(r,n)=>`data-cs="rc" data-id="${E(r.id)}" data-d="${n}"`;
+ return {sub:S.ky.map(k=>{const o=optOf(S,c,k);return o?o.n:''}).concat(S.lv.on?[S.lv.n+' '+c.nv]:[]),
+  at:S.at.map(a=>{const v=R.val('av',a.id),ig=S.mod.tp==='igual';return [a.s||a.n.slice(0,3),ig?v:sg(R.val('am',a.id)),ig?'':v,a.n,`data-cs="rat" data-id="${E(a.id)}"`]}),
+  rs:S.rc.slice(0,4).map(r=>{const m=R.val('rc',r.id);return {l:r.n&&r.n.length<13?r.n:r.s||r.n,k:r.cor||'pv',v:R.val('ra',r.id),m,mn:r.neg?-m:0,dn:n=>bt(r,-n),up:n=>bt(r,n)}}),
+  st:S.nu.slice(0,6).map(n=>{const v=R.val('nu',n.id);return [n.n&&n.n.length<11?n.n:n.s||n.n,n.rl&&S.dd.tp!=='d100'&&S.dd.tp!=='pool'?sg(v):v,n.rl?`data-cs="rnu" data-id="${E(n.id)}"`:'']})}};
 window.csView=(c,keep)=>{SYS='cs';V.c=c;V.sid=c.csid;V.v='ficha';if(!keep)V.tab='ficha';render()};window.csRefresh=()=>render();
 // abre uma ficha direto (de "Minhas fichas", na tela inicial)
 window.csAbrir=id=>{const c=(typeof db!=='undefined'?db:[]).find(x=>x.id===id);if(!c)return;if(!sysGet(c.csid)){toast('O sistema desta ficha não está mais neste aparelho. Baixe ou peça o sistema de novo para abrir.');return}csView(c);window.scrollTo(0,0)};

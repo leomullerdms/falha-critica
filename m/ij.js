@@ -909,6 +909,11 @@ window.ijPC={id:'ij',key:'fc_pcdock_ij',on:()=>typeof SYS!=='undefined'&&SYS==='
 window.ijHome=ijHome;window.ijBack=ijBack;window.ijSheetOpen=()=>!!jc||JL.solo;window.ijReset=()=>{jc=null;JL.solo=false;jPkClose();document.documentElement.classList.remove('ij');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.ijCur=()=>jc;
 window.ijView=(cp,keep)=>{jc=jFix(cp);if(!keep)JT='geral';JARM='';JL.solo=false;jRender()};
 window.IJDBG={get c(){return jc},calc:c=>jCalc(c||jc),fix:jFix,load:jLoad,get D(){return JD}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.ijHud=c=>{if(!JD)return null;const R=jCalc(c),b=(l,k,v,m,t,p)=>({l,k,v,m,t,dn:n=>`data-jx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-jx="st" data-p="${p}" data-d="${n}"`});
+ return {at:AK7.map(a=>[AB[a],a==='hon'?R.a[a]:sg(R.m[a]),a==='hon'?'':R.a[a],AN[a],a==='hon'?'':jRoll(R.m[a],'Teste de '+AN[a])]),
+ rs:[b('Vida','pv',R.cur.pv,R.pvMax,c.r.tpv,'res.pv'),b('Magia','pm',R.cur.pm,R.pmMax,0,'res.pm')],
+ st:[['CA',R.ca],['Iniciativa',sg(R.ini),jRoll(R.ini,'Iniciativa')],['Desloc.',String(R.desl).replace('.',',')+' m'],['Fortitude',sg(R.fort),jRoll(R.fort,'Fortitude')],['Reflexos',sg(R.ref),jRoll(R.ref,'Reflexos')],['Vontade',sg(R.von),jRoll(R.von,'Vontade')]]}};
 })();
 // ===== Império de Jade (fim) =====
 ;FCM.ok('ij');

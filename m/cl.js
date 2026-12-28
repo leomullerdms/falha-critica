@@ -697,7 +697,7 @@ function clClick(e){if(SYS!=='cl')return;const b=e.target&&e.target.closest?e.ta
   else if(p[0]==='it'){const it=c.it[+p[1]];if(!it)return;it.q=Math.max(1,(cl0(it.q)||1)+dl)}
   save();clRender();return}
  if(a==='slim'){c.semlim=c.semlim?0:1;save();clRender();toast(c.semlim?'Sem limites ligado nesta ficha':'Limites das regras de volta');return}
- if(a==='hp'){const R=clCalc(c),r=d.r,dl=+d.cld,q=r==='hpD'?'tv':'tm';if(dl>0&&cl0(c[q])){c[q]=cl0(c[q])-1;save();clRender();return}c[r]=Math.max(0,Math.min(r==='hpD'?R.hp-R.hpMin:R.mp,cl0(c[r])+dl));save();clRender();return}
+ if(a==='hp'){const R=clCalc(c),r=d.r,dl=+d.cld,q=r==='hpD'?'tv':'tm';const tp=dl>0?Math.min(dl,cl0(c[q])):0;c[q]=cl0(c[q])-tp;c[r]=Math.max(0,Math.min(r==='hpD'?R.hp-R.hpMin:R.mp,cl0(c[r])+dl-tp));save();clRender();return}
  if(a==='rest'){clRest(c,d.k);return}
  if(a==='pop'){clPopOpen(d.t,d.i);return}
  if(a==='skinfo'){CLARM=CLARM==='sk:'+d.id?'':'sk:'+d.id;clRender();return}
@@ -752,6 +752,11 @@ window.clHome=clHome;window.clBack=clBack;
 window.clSheetOpen=()=>!!clc;window.clReset=()=>{clc=null};window.clCur=()=>clc;
 window.CLDBG={get c(){return clc},get t(){return CLT},calc:c=>clCalc(c||clc),get D(){return CLD},
  pick:(t,a,d,o)=>{CLP={t,i:o&&o.i!=null?+o.i:-1,q:'',tab:''};clPopAct(a,{dataset:d||{}})}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.clHud=c=>{const R=clCalc(c),k=R.k,b=(l,k2,v,m,t,r)=>({l,k:k2,v,m,t,dn:n=>`data-clx="hp" data-r="${r}" data-cld="${n}"`,up:n=>`data-clx="hp" data-r="${r}" data-cld="-${n}"`}),s=(id,n)=>R.sk&&R.sk[id]?[n,clSg(R.sk[id].t)]:null;
+ return {at:CLK.map(a=>[CLAN[a].slice(0,3),clA(c,a),'',CLAN[a],`data-clx="ratr" data-id="${a}"`]),
+ rs:k?[b('Vida','pv',R.hpA,R.hp,cl0(c.tv),'hpD'),b('Mana','pm',R.mpA,R.mp,cl0(c.tm),'mpU')]:[],
+ st:[['Defesa',R.df],k&&['Esquiva',R.esq],k&&['Bloqueio',R.blq],s('percepcao','Percep.'),s('resistencia','Resist.'),s('coragem','Coragem')].filter(Boolean)}};
 })();
 // ===== CLARISSIMA LUCEAT (fim) =====
 ;FCM.ok('cl');

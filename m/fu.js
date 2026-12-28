@@ -636,6 +636,11 @@ window.fuPC={id:'fu',key:'fc_pcdock_fu',on:()=>typeof SYS!=='undefined'&&SYS==='
 window.fuHome=fuHome;window.fuBack=fuBack;window.fuSheetOpen=()=>!!uc||UL.solo;window.fuReset=()=>{uc=null;UL.solo=false;uPkClose();document.documentElement.classList.remove('fu');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.fuCur=()=>uc;
 window.fuView=(cp,keep)=>{uc=uFix(cp);if(!keep)UT='geral';UARM='';UL.solo=false;uRender()};
 window.FUDBG={get c(){return uc},calc:c=>uCalc(c||uc),fix:uFix,load:uLoad,get D(){return UD}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.fuHud=c=>{if(!UD)return null;const R=uCalc(c),b=(l,k,v,m,t,p)=>({l,k,v,m,t,dn:n=>`data-ux="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-ux="st" data-p="${p}" data-d="${n}"`});
+ return {at:AK.map(a=>[AB[a],'d'+R.cur[a],'',AN[a],'']),
+ rs:[b('Vida','pv',R.hp,R.hpMax,0,'r.hp'),b('Mente','pm',R.mp,R.mpMax,0,'r.mp'),b('Inventário','pe',R.ip,R.ipMax,0,'r.ip')],
+ st:[['Defesa',R.def],['Def. mágica',R.mdef],['Iniciativa',sg(R.ini),'data-ux="ini"'],['Pts. Fabula',nn(c.fp)]]}};
 })();
 // ===== Fabula Ultima (fim) =====
 ;FCM.ok('fu');

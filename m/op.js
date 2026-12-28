@@ -1030,7 +1030,7 @@ function oClick(e){const b=e.target.closest&&e.target.closest('[data-ox]');if(!b
   else if(p[0]==='it'){const it=c.it[+p[1]];if(!it)return;it.q=Math.max(1,(n0(it.q)||1)+dl)}
   else if(p[0]==='gv'){const it=c.it[+p[1]];if(!it)return;it.semg=Math.max(0,Math.min(10,n0(it.semg)+dl))}
   save();oRender();return}
- if(a==='res'){const R=opCalc(c),r=d.r,dl=+d.cld;if(dl<0&&c.tmp[r]>0){c.tmp[r]--}else{c.d[r]=Math.max(0,Math.min(R.max[r],n0(c.d[r])-dl))}save();oRender();return}
+ if(a==='res'){const R=opCalc(c),r=d.r,dl=+d.cld;const tp=dl<0?Math.min(-dl,c.tmp[r]):0;c.tmp[r]-=tp;if(dl+tp)c.d[r]=Math.max(0,Math.min(R.max[r],n0(c.d[r])-dl-tp));save();oRender();return}
  if(a==='tmp'){const r=d.r;c.tmp[r]=Math.max(0,c.tmp[r]+(+d.cld));save();oRender();return}
  if(a==='full'){['pv','pe','san'].forEach(r=>{c.d[r]=0});save();oRender();toast('PV, PE e Sanidade no máximo');return}
  if(a==='pop'){oPopOpen(d.t,{i:d.i===undefined?-1:/^\d+$/.test(d.i)?+d.i:d.i,src:d.src||''});return}
@@ -1104,6 +1104,11 @@ window.opRefresh=()=>{if(oc)oRender()};
 window.opHome=opHome;window.opBack=opBack;window.opSheetOpen=()=>!!oc;window.opReset=()=>{oc=null;oPopClose()};window.opCur=()=>oc;
 window.OPDBG={get c(){return oc},get t(){return OT},calc:c=>opCalc(c||oc),fix:opFix,wInfo:(i,o)=>{const R=opCalc(oc);return wInfo(oc,R,oW(oc,R,i),o)},get D(){return D},
  on,get cfg(){return OCF},pick:(t,a,d,o)=>{OP=Object.assign({t,q:'',i:-1,src:'',g:'arma',draft:null},o||{});oPopAct(a,{dataset:d||{}})}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.opHud=c=>{const R=opCalc(c),b=(l,r)=>({l,k:r==='pe'?'pe':r,v:R.cur[r],m:R.max[r],t:n0(c.tmp[r]),dn:n=>`data-ox="res" data-r="${r}" data-cld="-${n}"`,up:n=>`data-ox="res" data-r="${r}" data-cld="${n}"`}),s=(id,n)=>{const x=R.sk[id];return x?[n,diceTxt(x.dice)+(x.b?sg(x.b):''),`data-ox="rsk" data-s="${id}"`]:null};
+ return {at:['for','agi','int','pre','vig'].map(a=>[AT[a].ab,R.at[a],'',AT[a].n,`data-ox="ratr" data-a="${a}"`]),
+ rs:R.k?[b('Vida','pv')].concat(R.semsan?[b('Determinação','pe')]:[b('Esforço','pe'),b('Sanidade','san')]):[],
+ st:[['Defesa',R.df],s('iniciativa','Inic.'),['Desloc.',oNum(R.desl)+'m'],s('fortitude','Fort.'),s('reflexos','Refl.'),s('vontade','Vont.')].filter(Boolean)}};
 })();
 // ===== ORDEM PARANORMAL (fim) =====
 ;FCM.ok('op');

@@ -505,6 +505,11 @@ window.rupSum=c=>{c=rupFix(c);const R=rupCalc(c);return {sis:'rup',n:c.nome||'',
 window.rupHome=rupHome;window.rupBack=rupBack;window.rupSheetOpen=()=>!!rc;window.rupReset=()=>{rc=null};window.rupCur=()=>rc;
 window.RUPDBG={get c(){return rc},get t(){return RT},calc:c=>rupCalc(c||rc),fix:rupFix,get D(){return RUPD},
  pick:(t,a,d,o)=>{RP=Object.assign({t,q:'',ki:-1,i:-1,j:0,src:'x',kind:'',draft:null},o||{});rPopAct(a,{dataset:d||{}})}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.rupHud=c=>{const R=rupCalc(c),s=(id,n)=>R.sk[id]?[n,rsg(R.sk[id].t)]:null;
+ return {at:RK.map(a=>[RAT[a].ab,R.tot[a],'',RAT[a].n,`data-rx="ratr" data-a="${a}"`]),
+ rs:[['Vida','pv'],['Sanidade','san'],['Mana','pm'],['Esforço','pe']].map(([l,r])=>({l,k:r,v:R.cur[r],m:R.max[r],t:0,dn:n=>`data-rx="res" data-r="${r}" data-cld="${n}"`,up:n=>`data-rx="res" data-r="${r}" data-cld="-${n}"`})),
+ st:[['Defesa',R.df],s('iniciativa','Iniciativa'),s('fortitude','Fortitude'),s('reflexos','Reflexos'),s('vontade','Vontade'),s('percepcao','Percepção')].filter(Boolean)}};
 })();
 // ===== A RUPTURA (fim) =====
 ;FCM.ok('rup');

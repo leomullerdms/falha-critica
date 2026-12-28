@@ -889,7 +889,7 @@ function fClick(e){if(SYS!=='fm')return;const b=e.target&&e.target.closest?e.tar
   else if(p[0]==='apl'){c.apl[p[1]]=cl(c.apl[p[1]]+dl,0,5)}
   else if(p[0]==='tmp'){c.d[p[1]]=Math.max(0,c.d[p[1]]+dl)}
   else if(p[0]==='res'){const R=fmCalc(c),r=p[1],mn=r==='pv'?-R.max.pv:0,tk=r==='pv'?'tpv':r==='pe'?'tpe':'';
-   if(dl<0&&tk&&c.d[tk]>0){c.d[tk]--}else{c.d[r]-=dl;const cv=R.max[r]-c.d[r];if(cv<mn)c.d[r]=R.max[r]-mn;if(cv>R.max[r])c.d[r]=0}
+   const tp=dl<0&&tk?Math.min(-dl,n0(c.d[tk])):0;if(tp)c.d[tk]-=tp;if(dl+tp){c.d[r]-=dl+tp;const cv=R.max[r]-c.d[r];if(cv<mn)c.d[r]=R.max[r]-mn;if(cv>R.max[r])c.d[r]=0}
    if(r==='pv'&&R.max.pv-c.d.pv>0)c.tm={s:0,f:0}}
   save();fRender();return}
  if(a==='mod'){const R=fmCalc(c),m=MODS(c,R).find(x=>x.k===d.k),i=+d.i;if(!m||!m.op[i-1])return;const cu=c.md[d.k];
@@ -950,6 +950,11 @@ window.fmPC={id:'fm',key:'fc_pcdock_fm',on:()=>typeof SYS!=='undefined'&&SYS==='
  body:k=>fc?fBody(k,fc,fmCalc(fc)):''};
 window.fmHome=fmHome;window.fmBack=fmBack;window.fmSheetOpen=()=>!!fc;window.fmReset=()=>{fc=null;FSR=null;fpkClose()};window.fmCur=()=>fc;window.fmView=(cp,keep)=>{fc=fmFix(cp);if(!keep)FT='geral';FARM='';FSR=null;fRender()};
 window.FMDBG={get c(){return fc},calc:c=>fmCalc(c||fc),fix:fmFix,prq:(r,n)=>prq(fc,fmCalc(fc),r,n)};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.fmHud=c=>{const R=fmCalc(c),b=(l,k,v,m,t,p)=>({l,k,v,m,t,dn:n=>`data-fx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-fx="st" data-p="${p}" data-d="${n}"`});
+ return {at:AK.map(a=>[AB[a],sg(R.m[a]),R.a[a],AN[a],fRoll(R.m[a]+R.ap,AN[a])]),
+ rs:[b('Vida','pv',R.cur.pv,R.max.pv,n0(c.d.tpv),'res.pv'),b('Energia','pe',R.cur.pe,R.max.pe,n0(c.d.tpe),'res.pe'),b('Alma','san',R.cur.ia,R.max.ia,0,'res.ia')],
+ st:[['Defesa',R.def],['Iniciativa',sg(R.ini),fRoll(R.ini,'Iniciativa')],['Desloc.',String(R.desl).replace('.',',')+'m'],['Atenção',R.aten]].concat([['fort','Fortitude'],['refl','Reflexos'],['vont','Vontade']].filter(x=>R.tr[x[0]]).map(([k,n])=>[n,sg(R.tr[k].b),fRoll(R.tr[k].b,n)]),[['CD',R.cde]])}};
 })();
 // ===== FEITICEIROS & MALDIÇÕES (fim) =====
 ;FCM.ok('fm');

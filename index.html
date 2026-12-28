@@ -11,7 +11,7 @@ var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
 function hx(s){var a=new Uint8Array(s.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(s.substr(i*2,2),16);return a}
 function get(){return fetch(U,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;var c=r.clone();try{caches.open('fcx').then(function(k){k.put('fcx.bin',c)})}catch(e){}return r.arrayBuffer()}).catch(function(){return caches.open('fcx').then(function(k){return k.match('fcx.bin')}).then(function(r){if(!r)throw 0;return r.arrayBuffer()})})}
 // tema visual novo (tema.css/tema.js) também na versão do código
-function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=29"><script src="tema.js?v=41"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
+function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=30"><script src="tema.js?v=42"><\/script><link rel="stylesheet" href="ficha.css?v=1"><script src="ficha.js?v=1"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
 function fail(){try{sessionStorage.setItem('fc_pub','1')}catch(e){}location.reload()}
 function dw(t){window.FC_ONLY=null;document.open();document.write(t);document.close();setTimeout(function(){try{['icon','apple-touch-icon'].forEach(function(r){var l=document.querySelector('link[rel="'+r+'"]');if(l){var c=l.cloneNode();l.parentNode.removeChild(l);document.head.appendChild(c)}})}catch(e){}},60)}
 function viaSW(t){try{sessionStorage.setItem('fc_swt',String(tries+1))}catch(e){}
@@ -2212,7 +2212,7 @@ nav:has(button:nth-child(7)) button{flex:1 0 auto;font-size:12.5px;letter-spacin
 .eqcu .eqcd{flex-basis:100%;margin-top:4px}
 .eqcu .eqcd>summary{font-size:13px;color:var(--mut);cursor:pointer;overflow-wrap:anywhere}
 .eqcu .eqcd textarea{width:100%;margin-top:6px}
-</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="tema.css?v=29" as="style"><link rel="preload" href="tema.js?v=41" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
+</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="ficha.css?v=1" as="style"><link rel="preload" href="ficha.js?v=1" as="script"><link rel="preload" href="tema.css?v=30" as="style"><link rel="preload" href="tema.js?v=42" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
 <style>
 #fcsp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 80% at 50% 42%,#2a1858 0%,#140a2e 55%,#07040f 100%);overflow:hidden;cursor:pointer;transition:opacity .45s ease,visibility .45s}
 #fcsp.out{opacity:0;visibility:hidden}
@@ -2244,7 +2244,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'7c68773492',cl:'41f06b0355',cs:'4f959f8c3e',dnd:'bda1d871b5',fm:'006f1c3e85',fu:'83daa64a35',ij:'bfa7a90520',op:'a18ffabe16',opr:'6bacec72b3',rn:'64153d54cb',rup:'6acafd7286',tut:'5e72cc06e9',vm:'feadf28ead'};
+const FCM_V={bes:'925ce19e3f',besop:'7c68773492',cl:'69f51c57a6',cs:'8d7d4e3e31',dnd:'89397ec610',fm:'1d7667e654',fu:'27461e71ab',ij:'636ba0dfde',op:'c62a47278f',opr:'084df08864',rn:'c778011f4e',rup:'87b675cd4e',tut:'5e72cc06e9',vm:'24fd5df365'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -4707,7 +4707,7 @@ document.addEventListener('input',e=>{const t=e.target,p=t.dataset.k;if(!p||!cur
  if(p==='raca')delete cur.rab;
  if(p==='raca'&&RACE[t.value]){{const z=rcDT();cur.desloc=z[0];cur.tamanho=z[1]}save();const a=document.querySelector('input[data-k="desloc"]'),b=document.querySelector('input[data-k="tamanho"]');if(a)a.value=cur.desloc;if(b)b.value=cur.tamanho}});
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-open],[data-rollsk]');if(!t)return;const d=t.dataset;if(d.pgo){const q=d.pgo.split('.');pgOpen(q[0],+q[1]);return}if(d.ogo){const m=ogMatch(cur.origem);if(m)ogOpen(m);return}
- if(d.st){const dd=+d.d;if(d.st.startsWith('atr.')&&window.t20AtgOn&&t20AtgOn()){toast('Nesta mesa os atributos vêm dos valores do quadro “Geração de atributos”. Para escrever à mão, ligue “Sem limites”');return}if(d.st.startsWith('atr.')&&!cur.semlim){const v=num(d.st)+dd;if(v>4||v<-1||(dd>0&&pontos()-(CST(v)-CST(v-1))<0))return}const i=document.querySelector(`input[data-k="${d.st}"]`);const v=num(d.st)+ +d.d;set(d.st,v);i.value=v;if(d.st==='pv.at'){cur.pvAuto=v>=pvT();cur.pvD=Math.max(0,pvT()-v)}if(d.st==='pm.at'){cur.pmAuto=v>=pmT();cur.pmD=Math.max(0,pmT()-v)}save();calc();if(d.st==='pv.at'||d.st==='pm.at')toast((d.st==='pv.at'?'PV':'PM')+': '+(dd>0?'+':'−')+Math.abs(dd)+' · atual '+v+(d.st==='pv.at'&&v<=0?(v<=dlim()?' · MORTO':' · INCONSCIENTE'):''));if(d.st==='pv.at'&&(v<=0||v-dd<=0))sheet();return}
+ if(d.st){const dd=+d.d;if(d.st.startsWith('atr.')&&window.t20AtgOn&&t20AtgOn()){toast('Nesta mesa os atributos vêm dos valores do quadro “Geração de atributos”. Para escrever à mão, ligue “Sem limites”');return}if(d.st.startsWith('atr.')&&!cur.semlim){const v=num(d.st)+dd;if(v>4||v<-1||(dd>0&&pontos()-(CST(v)-CST(v-1))<0))return}const i=document.querySelector(`input[data-k="${d.st}"]`);const v=num(d.st)+ +d.d;set(d.st,v);if(i)i.value=v;if(d.st==='pv.at'){cur.pvAuto=v>=pvT();cur.pvD=Math.max(0,pvT()-v)}if(d.st==='pm.at'){cur.pmAuto=v>=pmT();cur.pmD=Math.max(0,pmT()-v)}save();calc();if(d.st==='pv.at'||d.st==='pm.at')toast((d.st==='pv.at'?'PV':'PM')+': '+(dd>0?'+':'−')+Math.abs(dd)+' · atual '+v+(d.st==='pv.at'&&v<=0?(v<=dlim()?' · MORTO':' · INCONSCIENTE'):''));if(d.st==='pv.at'&&(v<=0||v-dd<=0))sheet();return}
  if(d.ch){const[id,k]=d.ch.split(':');const c=(R().ch||[]).concat([CH_CAM,CH_SK,CH_LI,CH_DT,CH_BSK,CH_BDSK,CH_ESC,CH_BCL,CH_BCSK,CH_ZCL,CH_ZSK,CH_ZAJ,CH_KSK,CH_KCM,CH_CLSK,CH_CLEN,CH_DRSK,CH_DRESC,CH_GUCL,CH_GUSK,CH_INOF,CH_INSK,CH_INMP,CH_LASK,CH_LAESP,CH_LUSK,CH_NOCL,CH_NOSK,CH_NOED,CH_PASK,...(window.T20X_CH||[])]).find(x=>x.id===id);const z=rcDT(),a=(cur.ch[id]??=[]);const i=a.indexOf(k);if(i>=0)a.splice(i,1);else if(a.length<c.n)a.push(k);else if(c.n===1)a[0]=k;rcSy([[z[0]],[z[1]]]);save();chAfter(t,c,a);sheet();return}
  if(d.ab){const a=AB[d.ab];if(a.tg&&cur.tg[a.tg]){cur.tg[a.tg]=false;toast(d.ab+' desativada')}else{if(a.cena&&cur.used?.[d.ab]){toast('Já usada nesta cena');return}if(!spend(a.bd&&bdL()>=20&&cur.tg.insp?Math.max(1,Math.floor(a.pm/2)):a.pm,d.ab))return;if(a.tg)cur.tg[a.tg]=true;if(a.cena){cur.used??={};cur.used[d.ab]=true}}save();sheet();return}
  if(d.cast){if(cur.ex.fon&&drL()&&!hasDr('Magia Natural')){toast('Em Forma Selvagem você não pode lançar magias');return}const[k,v]=d.cast.split(':');let c=0,nm='';if(k==='mg'){const m=cur.mg[+v];nm=m.n||'magia';c=mgCost(m);if(arcL()&&cam()==='Mago'&&mgOO(m).cls==='arc'&&!m.me){toast('Mago só lança magias memorizadas');return}}else{const s=rSp()[+v];nm=s.n;c=rcCost(s.n)}c=spPost(c);if(c<=0){toast('Defina o custo em PM');return}if(!spend(c,'Lançada: '+nm))return;try{efQuick(k,v)}catch(x){}sheet();return}
@@ -6233,10 +6233,10 @@ const ATNM={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência'
 const on=()=>{try{return typeof SYS!=='undefined'&&SYS==='t20'&&typeof cur!=='undefined'&&!!cur}catch(e){return false}};
 const crit=x=>{const t=String(critEff(x)||'');const m=t.match(/(?:(\d+)\s*\/\s*)?x\s*(\d+)/i);return m?{mg:+(m[1]||20),mu:+m[2]}:{mg:20,mu:2}};
 document.addEventListener('click',e=>{if(!on()||!window.fcRoll)return;const t=e.target;if(!t||!t.closest)return;
- const sk=t.closest('.sk .v[data-c^="sk:"]');
- if(sk){const id=sk.dataset.c.slice(3),s=SK.find(z=>z[0]===id);if(!s)return;const v=fcRnd(20);fcRoll20(s[1],v,skTot(s),window.inspX?inspX(s[1],()=>skTot(s),v):undefined);return}
- const at=t.closest('.ac .tot[data-c^="tot:"]');
- if(at){const a=at.dataset.c.slice(4);const v=fcRnd(20),tt=()=>atrT(a)+(window.cdTa?cdTa(a):0);fcRoll20(ATNM[a]||a.toUpperCase(),v,tt(),window.inspX?inspX(ATNM[a]||a.toUpperCase(),tt,v):undefined);return}
+ const sk=t.closest('.sk .v[data-c^="sk:"],[data-hsk]');
+ if(sk){const id=sk.dataset.hsk||sk.dataset.c.slice(3),s=SK.find(z=>z[0]===id);if(!s)return;const v=fcRnd(20);fcRoll20(s[1],v,skTot(s),window.inspX?inspX(s[1],()=>skTot(s),v):undefined);return}
+ const at=t.closest('.ac .tot[data-c^="tot:"],[data-hat]');
+ if(at){const a=at.dataset.hat||at.dataset.c.slice(4);const v=fcRnd(20),tt=()=>atrT(a)+(window.cdTa?cdTa(a):0);fcRoll20(ATNM[a]||a.toUpperCase(),v,tt(),window.inspX?inspX(ATNM[a]||a.toUpperCase(),tt,v):undefined);return}
  const ak=t.closest('.atk-r [data-c^="ak:"],.atk-r [data-c^="ad:"],.atk-r [data-c^="nk:"],.atk-r [data-c^="nd:"]');
  if(ak){const [k0,i]=ak.dataset.c.split(':'),x=k0[0]==='n'?natAt(i):(cur.at||[])[+i],k=k0==='nd'?'ad':k0;if(!x)return;const nm=x.n||'Ataque',dm=String(dano(x)||'');
   if(k==='ad'){const r=fcEx(dm);if(!r.ok){toast('Defina o dado de dano (ex.: 1d8)');return}fcRoll({t:nm+' · dano',d:r.d,b:r.b,tot:Math.max(0,r.tot),sub:r.sub});return}
@@ -14852,6 +14852,11 @@ const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}c
 const withCur=(c,fn)=>{const k=cur;cur=c;try{return fn()}finally{cur=k}};
 const _sg=v=>(v>=0?'+':'−')+Math.abs(v);
 const sumT20=c=>withCur(fix(c),()=>({sis:'t20',n:c.nome||'',jg:c.jogador||'',r:c.raca||'',k:c.classe||'',nv:+c.nivel||1,pv:[num('pv.at'),pvT(),n0(c.tpv)],pm:[num('pm.at'),pmT(),n0(c.tpm)],df:calcDef(),cd:window.cdSh?cdSh():[],gx:(()=>{const sk=k=>{const s=SK.find(z=>z[0]===k);return s?_sg(skTot(s)):'—'};let cd=null;try{cd=typeof cdBase==='function'?cdBase():null}catch(e){}return [['CD magia',cd==null?'—':String(cd)],['Fort',sk('fortitude')],['Ref',sk('reflexos')],['Von',sk('vontade')],['Perc',sk('percepcao')],['Inic',sk('iniciativa')]]})()}));
+// resumo do alto da ficha do Tormenta20 (ficha.js); os outros sistemas têm o seu xxHud na pasta m/
+window.t20Hud=c=>withCur(c,()=>{const b=(l,k,v,m,t)=>({l,k,v,m,t,dn:n=>`data-st="${k}.at" data-d="-${n}"`,up:n=>`data-st="${k}.at" data-d="${n}"`}),s=(k,n)=>{const z=SK.find(x=>x[0]===k);return [n,_sg(skTot(z)),`data-hsk="${k}"`]},ds=(spdH().match(/<b>([^<]*)<\/b>/)||[])[1];
+ return {at:ATR.map(a=>{const v=atrT(a);return [a.toUpperCase(),v>0?'+'+v:String(v).replace('-','−'),'',{for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma'}[a],`data-hat="${a}"`]}),
+ rs:[b('Vida','pv',num('pv.at'),pvT(),n0(c.tpv)),b('Mana','pm',num('pm.at'),pmT(),n0(c.tpm))],
+ st:[['Defesa',calcDef()],s('iniciativa','Iniciativa'),['Desloc.',ds||c.desloc||'—'],s('fortitude','Fortitude'),s('reflexos','Reflexos'),s('vontade','Vontade')]}});
 const summary=c=>c.sis==='cl'?window.clSum(c):c.sis==='rup'?window.rupSum(c):c.sis==='op'?window.opSum(c):c.sis==='fm'?window.fmSum(c):c.sis==='opr'&&window.oprSum?window.oprSum(c):c.sis==='dnd'&&window.dndSum?window.dndSum(c):c.sis==='ij'&&window.ijSum?window.ijSum(c):c.sis==='fu'&&window.fuSum?window.fuSum(c):c.sis==='rn'&&window.rnSum?window.rnSum(c):c.sis==='vm'&&window.vmSum?window.vmSum(c):sumT20(c);
 const PRVI='<svg class="gmprv" viewBox="0 0 24 24" width="13" height="13" role="img" aria-label="Ficha privada"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.2" fill="currentColor"/></svg>';
 const smOf=pl=>{if(pl.sm)return pl.sm;const s=pl.s||{};return {sis:sisId(s),n:s.nome||'',jg:s.jogador||'',r:'',k:'',nv:s.nivel||1,pv:[0,0,0],pm:[0,0,0],df:0}};
@@ -18302,6 +18307,8 @@ upd();window.fcPC=()=>R.classList.contains('pc');
 // ficam em colunas, dividindo o espaço. Arraste o título de um painel para encaixar em outro lugar
 // (à esquerda, à direita, em cima, embaixo ou trocar de lugar), arraste as divisórias para mudar o tamanho,
 // feche no ✕ e reabra pela barra de abas. A arrumação fica salva neste aparelho.
+// Nas fichas, o padrão é o modo simples: as perícias ficam fixas à esquerda e a barra troca a aba da direita.
+// O botão "Painéis livres" liga a arrumação à mão (fc_pclay='livre'), que continua guardada. O Mestre usa sempre os painéis.
 (()=>{
 // Cada sistema entra com um "adaptador": abas, conteúdo de cada aba e onde salvar a arrumação.
 const T20A={id:'t20',key:'fc_pcdock2',on:()=>typeof SYS!=='undefined'&&SYS==='t20'&&typeof cur!=='undefined'&&!!cur,
@@ -18313,22 +18320,29 @@ const DEF=()=>{const a=AD();if(a&&a.def)return a.def();return {cols:[{w:1.6,it:[
 let S=null,SK='';
 const KEY_=()=>{const a=AD();return a?a.key:'fc_pcdock2'};
 const valid=s=>s&&Array.isArray(s.cols)&&s.cols.every(c=>c&&Array.isArray(c.it));
-const load=()=>{const K=KEY_();if(S&&SK===K)return S;SK=K;S=null;try{S=JSON.parse(localStorage.getItem(K)||'null')}catch(e){S=null}if(!valid(S))S=DEF();return S};
-const save=()=>{try{localStorage.setItem(SK||KEY_(),JSON.stringify(S))}catch(e){}};
+const load=()=>{if(simp())return sLoad();const K=KEY_();if(S&&SK===K)return S;SK=K;S=null;try{S=JSON.parse(localStorage.getItem(K)||'null')}catch(e){S=null}if(!valid(S))S=DEF();return S};
+const save=()=>{if(simp())return;try{localStorage.setItem(SK||KEY_(),JSON.stringify(S))}catch(e){}};
+let LAY='';try{LAY=localStorage.getItem('fc_pclay')||''}catch(e){}
+const simp=()=>{const a=AD();return !!a&&a.id!=='gm'&&LAY!=='livre'};
+// aba da direita de cada ficha (só enquanto o site está aberto); a coluna fixa é a de perícias, se couber
+const SA={},sCur=()=>{try{const a=AD();return (a.id==='t20'?cur:window[a.id+'Cur']())||{}}catch(e){return {}}},sKey=()=>AD().id+'#'+(sCur().id||'');
+const sFix=()=>{if(window.innerWidth<1180)return '';const T=tabs().map(x=>x[0]);return ['per','att'].find(k=>T.includes(k))||''};
+const sAct=()=>{const T=tabs().map(x=>x[0]),k=SA[sKey()];if(k&&k!==sFix()&&T.includes(k))return k;return String(sCur().nome||'').trim()&&T.includes('com')?'com':T[0]};
+const sLoad=()=>{const f=sFix();return {cols:(f?[{w:1,it:[{k:f,h:1}]}]:[]).concat({w:1.5,it:[{k:sAct(),h:1}]})}};
 const tabs=()=>{const a=AD();return a?a.tabs():[]};
 const NOME0={geral:'Geral',per:'Perícias',com:'Combate',hab:'Habilidades',mag:'Magias',not:'Notas',cri:'Criação'};
 const NOMEP=new Proxy({},{get:(o,k)=>{const a=AD();return (a&&a.names&&a.names[k])||NOME0[k]}});const NOME=NOMEP;
 const body=k=>{const a=AD();return a?a.body(k):''};
 const where=k=>{const s=load();for(let i=0;i<s.cols.length;i++){const j=s.cols[i].it.findIndex(x=>x.k===k);if(j>=0)return [i,j]}return null};
 const clean=()=>{const s=load(),keys=tabs().map(x=>x[0]);s.cols.forEach(c=>{c.it=c.it.filter(x=>keys.includes(x.k))});s.cols=s.cols.filter(c=>c.it.length)};
-const remove=k=>{const p=where(k);if(!p)return null;const s=load(),it=s.cols[p[0]].it.splice(p[1],1)[0];if(!s.cols[p[0]].it.length)s.cols.splice(p[0],1);return it};
-const openK=k=>{if(where(k))return;const s=load();if(s.cols.length<3){s.cols.push({w:1,it:[{k,h:1}]});return}
+const remove=k=>{if(simp())return null;const p=where(k);if(!p)return null;const s=load(),it=s.cols[p[0]].it.splice(p[1],1)[0];if(!s.cols[p[0]].it.length)s.cols.splice(p[0],1);return it};
+const openK=k=>{if(where(k))return;if(simp()){SA[sKey()]=k;return}const s=load();if(s.cols.length<3){s.cols.push({w:1,it:[{k,h:1}]});return}
  let best=s.cols[0];s.cols.forEach(c=>{if(c.it.length<best.it.length)best=c});best.it.push({k,h:1})};
 window.pcWinOn=()=>!!(window.fcPC&&fcPC()&&AD());
 window.pcHas=k=>!!where(k);window.pcOpenPanel=k=>{if(!where(k)){openK(k);save()}pcWinRender();const el=document.querySelector(`.pcw[data-pk="${k}"]`);if(el)el.classList.add('pcw-new')};
-function nav(){const n=document.getElementById('nav');if(!n)return;n.hidden=false;n.classList.add('pcwnav');
- n.innerHTML=(window.fvWrap||(h=>h))(tabs().map(([k,l])=>{const on=!!where(k);return `<button type="button" data-pcw="${k}" class="${on?'on':''}" aria-pressed="${on}" title="${on?'Fechar painel':'Abrir painel'}">${l}</button>`}).join('')+`<button type="button" data-pcw-org="1" class="pcw-org" title="Voltar a arrumação padrão">Organizar</button>`)}
-window.pcWinRender=()=>{const app=document.getElementById('app');if(!app)return;clean();const s=load(),T=tabs();
+function nav(){const n=document.getElementById('nav');if(!n)return;n.hidden=false;n.classList.add('pcwnav');const sp=simp(),fx=sp?sFix():'';
+ n.innerHTML=(window.fvWrap||(h=>h))(tabs().map(([k,l])=>{const on=!!where(k);return `<button type="button" data-pcw="${k}" class="${on?'on':''}" ${k===fx?'hidden ':''}aria-pressed="${on}"${sp?'':` title="${on?'Fechar painel':'Abrir painel'}"`}>${l}</button>`}).join('')+(sp?'':`<button type="button" data-pcw-org="1" class="pcw-org" title="Voltar a arrumação padrão">Organizar</button>`)+((AD()||{}).id==='gm'?'':`<button type="button" data-pcw-lay="1" class="pcw-org" title="${sp?'Abrir várias abas ao mesmo tempo e arrumar do seu jeito':'Perícias fixas e uma aba por vez'}">${sp?'Painéis livres':'Modo simples'}</button>`))}
+window.pcWinRender=()=>{const app=document.getElementById('app');if(!app)return;clean();const s=load(),T=tabs();app.classList.toggle('pcsim',simp());
  const scr={};app.querySelectorAll('.pcw').forEach(w=>{const b=w.querySelector('.pcwb');if(b)scr[w.dataset.pk]=b.scrollTop});
  let h='';
  s.cols.forEach((c,i)=>{if(i)h+=`<div class="pcsp pcsv" data-sv="${i}" role="separator" aria-orientation="vertical" title="Arraste para mudar a largura"></div>`;
@@ -18344,12 +18358,13 @@ window.pcWinRender=()=>{const app=document.getElementById('app');if(!app)return;
  app.querySelectorAll('.pcw').forEach(w=>{const b=w.querySelector('.pcwb');if(b&&scr[w.dataset.pk])b.scrollTop=scr[w.dataset.pk]});
  nav()};
 function size(){const app=document.getElementById('app');if(!app||!app.classList.contains('pcws'))return;const r=app.getBoundingClientRect();app.style.height=Math.max(520,window.innerHeight-Math.max(0,r.top+window.scrollY)-12)+'px'}
-window.addEventListener('resize',()=>{if(pcWinOn())size()});
+let sW=window.innerWidth;window.addEventListener('resize',()=>{if(!pcWinOn())return;const w=window.innerWidth,m=(w<1180)!==(sW<1180);sW=w;if(m&&simp()&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))pcWinRender();else size()});
 // barra de abas e botões
-document.addEventListener('click',e=>{if(!pcWinOn())return;const t=e.target.closest&&e.target.closest('[data-pcw],[data-pcw-org],[data-pcwc]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+document.addEventListener('click',e=>{if(!pcWinOn())return;const t=e.target.closest&&e.target.closest('[data-pcw],[data-pcw-org],[data-pcwc],[data-pcw-lay]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+ if(t.dataset.pcwLay){LAY=simp()?'livre':'simples';try{localStorage.setItem('fc_pclay',LAY)}catch(x){}pcWinRender();return}
  if(t.dataset.pcwOrg){S=DEF();save();pcWinRender();toast('Painéis organizados');return}
  if(t.dataset.pcwc){remove(t.dataset.pcwc);save();pcWinRender();return}
- const k=t.dataset.pcw;if(where(k))remove(k);else openK(k);save();pcWinRender();
+ const k=t.dataset.pcw;if(simp()){if(where(k))return;openK(k);pcWinRender();return}if(where(k))remove(k);else openK(k);save();pcWinRender();
  const el=document.querySelector(`.pcw[data-pk="${k}"]`);if(el){el.classList.add('pcw-new');el.scrollIntoView({block:'nearest'})}},true);
 // divisórias e encaixe
 let D=null;
@@ -18581,4 +18596,4 @@ if(WANT==='vazio'){
 })();
 // ===== MIGRAÇÃO DO ENDEREÇO ANTIGO (fim) =====
 hub();
-</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=29"><script src="tema.js?v=41"></script><script src="doacoes.js?v=7"></script></body></html>
+</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=30"><script src="tema.js?v=42"></script><link rel="stylesheet" href="ficha.css?v=1"><script src="ficha.js?v=1"></script><script src="doacoes.js?v=7"></script></body></html>

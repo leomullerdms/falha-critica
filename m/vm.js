@@ -690,6 +690,11 @@ if(window.FCEF)FCEF.reg('vm',{cur:()=>vc,draw:()=>{if(vc)vRender()},ns:1,pm:'For
 window.vmHome=vmHome;window.vmBack=vmBack;window.vmSheetOpen=()=>!!vc||VL.solo;window.vmReset=()=>{vc=null;VL.solo=false;VSURGE=false;vPkClose();document.documentElement.classList.remove('vm');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.vmCur=()=>vc;
 window.vmView=(cp,keep)=>{vc=vFix(cp);if(!keep)VT='geral';VARM='';VL.solo=false;vRender()};
 window.VMDBG={get c(){return vc},calc:c=>vCalc(c||vc),fix:vFix,score,hurt,POW,CLA,D:{cla:CLA,pow:POW,pred:PRED,att:ATT,skl:SKL,grp:GRP,disn:DISN,disd:DISD,pool:poolTx}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.vmHud=c=>{const R=vCalc(c),b=(l,k,v,m,q)=>({l,k,v,m,t:0,um:1,dn:()=>`data-vx="dmg" data-k="${q}"`,up:()=>`data-vx="cure" data-k="${q}"`});
+ return {at:ATT.map(([k,n])=>[n.slice(0,3),atr(c,R,k),'',n,'']),
+ rs:[b('Vitalidade','pv',R.vitAt,R.vitMax,'vt'),b('Vontade','pm',R.fvAt,R.fvMax,'fv')],
+ st:[['Fome',c.fome],['Humanidade',c.hum],['Potência',c.bp],['Geração',c.ger+'ª']]}};
 })();
 // ===== Vampiro: A Máscara (fim) =====
 ;FCM.ok('vm');

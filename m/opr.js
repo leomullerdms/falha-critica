@@ -448,6 +448,11 @@ window.oprPC={id:'opr',key:'fc_pcdock_opr',on:()=>typeof SYS!=='undefined'&&SYS=
 window.oprHome=oprHome;window.oprBack=oprBack;window.oprSheetOpen=()=>!!yc||YL.solo;window.oprReset=()=>{yc=null;YL.solo=false;yPkClose();const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.oprCur=()=>yc;
 window.oprView=(cp,keep)=>{yc=yFix(cp);if(!keep)YT='geral';YARM='';YL.solo=false;yRender()};
 window.OPRDBG={get c(){return yc},calc:c=>yCalc(c||yc),fix:yFix,load:yLoad,get D(){return D()},L:YL};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.oprHud=c=>{if(!YD)return null;const R=yCalc(c),b=(l,k,v,m,t,p)=>({l,k,v,m,t,dn:n=>`data-yx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-yx="st" data-p="${p}" data-d="${n}"`});
+ return {at:AK.map(a=>[AB[a],sg(R.m[a]),R.a?R.a[a]:c.a[a],AN[a],yRoll(R.m[a]-R.ex,'Teste de '+AN[a])]),
+ rs:[b('Vida','pv',R.cur.pv,R.pvMax,c.r.tpv,'res.pv'),b('Poder','pm',R.cur.pp,R.ppMax,0,'res.pp')],
+ st:[['CR',R.cr],['Iniciativa',sg(R.ini),yRoll(R.ini,'Iniciativa')],['Desloc.',String(R.desl).replace('.',',')+' m'],['Profic.',sg(R.pb)],['CD técnica',R.cd]]}};
 })();
 // ===== OP RPG (fim) =====
 ;FCM.ok('opr');

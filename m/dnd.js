@@ -1394,6 +1394,11 @@ window.dndHome=dndHome;window.dndBack=dndBack;window.dndSheetOpen=()=>!!zc||ZL.s
 window.dndView=(cp,keep)=>{zc=zFix(cp);if(!keep)ZT='geral';ZARM='';ZL.solo=false;zRender()};
 window.DNDDBG={get c(){return zc},calc:c=>zCalc(c||zc),fix:zFix,load:zLoad,get D(){return ZD},DS:ZDS,L:ZL,use:zUse};
 window.dndEd=c=>EDN[edOf(c)];
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.dndHud=c=>{zUse(edOf(c));if(!ZDS[edOf(c)])return null;const R=zCalc(c),b=(l,k,v,m,t,p)=>({l,k,v,m,t,dn:n=>`data-zx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-zx="st" data-p="${p}" data-d="${n}"`});
+ return {at:AK.map(a=>[AB[a],sg(R.m[a]),R.a[a],AN[a],zRt('at:'+a)]),
+ rs:[b('Vida','pv',R.cur.pv,R.pvMax,c.r.tpv,'res.pv')],
+ st:[['CA',R.ca],['Iniciativa',sg(R.ini),zRt('ini')],['Desloc.',String(R.desl).replace('.',',')+' m'],['Profic.',sg(R.pb)],['Perc. pass.',R.pp]].concat(R.cast[0]&&R.cast[0].cd?[['CD magia',R.cast[0].cd]]:[])}};
 })();
 // ===== D&D 5e (fim) =====
 ;FCM.ok('dnd');

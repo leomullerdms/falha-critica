@@ -1166,6 +1166,11 @@ window.rnPC={id:'rn',key:'fc_pcdock_rn',on:()=>typeof SYS!=='undefined'&&SYS==='
 window.rnHome=rnHome;window.rnBack=rnBack;window.rnSheetOpen=()=>!!nc||NL.solo;window.rnReset=()=>{nc=null;NL.solo=false;nPkClose();document.documentElement.classList.remove('rn');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.rnCur=()=>nc;
 window.rnView=(cp,keep)=>{nc=nFix(cp);if(!keep)NT='geral';NARM='';NL.solo=false;nRender()};
 window.RNDBG={get c(){return nc},calc:c=>nCalc(c||nc),fix:nFix,load:nLoad,get D(){return ND}};
+// resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
+window.rnHud=c=>{if(!ND)return null;const R=nCalc(c),b=(l,k,v,m,t,p)=>({l,k,v,m,t,dn:n=>`data-rnx="st" data-p="${p}" data-d="-${n}"`,up:n=>`data-rnx="st" data-p="${p}" data-d="${n}"`});
+ return {at:AK.map(a=>[AB[a],sg(R.m[a]),R.a[a],AN[a],nRoll(R.m[a]-R.ex,'Teste de '+AN[a],a)]),
+ rs:[b('Vida','pv',R.pv,R.pvMax,c.r.tpv,'r.pv')].concat(R.manaMax?[b('Mana','pm',R.mana,R.manaMax,0,'r.mana')]:[],R.kiMax?[b('Ki','pe',R.ki,R.kiMax,0,'r.ki')]:[]),
+ st:[['CA',R.ca],['Iniciativa',sg(R.ini),nRoll(R.ini,'Iniciativa','ini|des')],['Desl.',String(R.desl).replace('.',',')+' pés'],['Profic.',sg(R.pb)],['Perc. pass.',R.pp],['CD runas',R.rcd]]}};
 })();
 // ===== Runarcana (fim) =====
 ;FCM.ok('rn');

@@ -38,7 +38,7 @@ const TPS=['físico','ar','raio','sombrio','terra','fogo','gelo','luz','veneno']
 const RENS={'Golpe Sombrio':'Golpe das Sombras','Lampejo de Percepção':'Lampejo de Saber'},RENF={'Labareda':'Clarão'};
 // ---------- ficha ----------
 const uNovo=()=>({id:uUid(),sis:'fu',v:1,nome:'',jogador:'',a:{dex:8,ins:8,mig:8,wlp:8},cls:[{id:'mar',nv:3,sk:{}},{id:'gua',nv:2,sk:{}}],fp:3});
-const uFix=c=>{c.sis='fu';
+const uFix=c=>{c.sis='fu';if(window.fcAtq)fcAtq.load(c);
  ['nome','jogador','ident','tema','orig','notas','apar','pron','arcOn'].forEach(k=>{c[k]??=''});
  c.a??={};AK.forEach(k=>{c.a[k]=DIE.includes(+c.a[k])?+c.a[k]:8});
  if(!Array.isArray(c.cls)||!c.cls.length)c.cls=[{id:'mar',nv:5,sk:{}}];c.cls=c.cls.filter(x=>x&&x.id);c.cls.forEach(x=>{x.nv=cl(n0(x.nv)||1,1,10);if(!x.sk||typeof x.sk!=='object')x.sk={}});
@@ -76,7 +76,7 @@ function uCalc(c){const R={},d=UD;
  R.crise=Math.floor(R.hpMax/2);
  R.hp=c.r.hp==null?R.hpMax:cl(c.r.hp,0,R.hpMax);R.mp=c.r.mp==null?R.mpMax:cl(c.r.mp,0,R.mpMax);R.ip=c.r.ip==null?R.ipMax:cl(c.r.ip,0,R.ipMax);
  R.inCrise=R.hp<=R.crise&&R.hp>0;
- const A=d.ar.find(a=>a[0]===c.arm)||d.ar[0],S=d.sh.find(a=>a[0]===c.esc)||d.sh[0],S2=has(c,'Dois Escudos')&&d.sh.find(a=>a[0]===c.esc2)||d.sh[0];R.A=A;R.S=S;R.S2=S2;
+ const HR=k=>window.fcAtq?fcAtq.row('fu',k):null,A=HR(c.arm)||d.ar.find(a=>a[0]===c.arm)||d.ar[0],S=HR(c.esc)||d.sh.find(a=>a[0]===c.esc)||d.sh[0],S2=has(c,'Dois Escudos')&&(HR(c.esc2)||d.sh.find(a=>a[0]===c.esc2))||d.sh[0];R.A=A;R.S=S;R.S2=S2;
  const nS=(S[2]?1:0)+(S2[2]?1:0);R.twin=nS===2;
  R.def=(A[5]?A[2]:R.cur.dex+A[2])+S[2]+S2[2]+c.x.def+uE(c,'def');
  R.esq=!A[5]&&!nS?SL(c,'Esquiva'):0;R.def+=R.esq;
@@ -228,7 +228,7 @@ const uAdd=(c,la)=>{const L=[],R=uCalc(c),f=n=>la.ad.includes(n);
  return L};
 const uUlt=c=>{const la=ULA&&ULA.id===c.id?ULA:null;if(!la)return '';const L=uAdd(c,la);if(!L.length&&!la.ad.length)return '';
  return uBox('Último ataque',`<div class="zres"><div><b>${esc(la.n)}: ${la.dm} de dano${la.tp?' ('+esc(la.tp)+')':''}</b><small>${la.tx?esc(la.tx):'Acertou? Some aqui o que vale depois do acerto.'}</small></div></div>${L.length?`<div class="upairs" style="margin-top:8px">${L.map(([k,l,d])=>`<button type="button" class="btn" data-ux="pos" data-k="${k}"${d?' disabled':''}>${esc(l)}</button>`).join('')}</div>`:''}`)};
-const uShs=d=>d.sh.map(a=>[a[0],a[0]+(a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · marcial':'')]);
+const uShs=(d,k)=>d.sh.map(a=>[a[0],a[0]+(a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · marcial':'')]).concat(window.fcAtq?fcAtq.opts('fu','esc',k):[]);
 // aviso de itens marciais que nenhuma classe da ficha deixa usar
 const uMarc=(c,R)=>{const L=[];if(R.A[5]&&!R.pm.a)L.push(R.A[0]);[R.S,R.S2].forEach(s=>{if(s[4]&&!R.pm.e)L.push(s[0])});return L.length?`<p class="ytip jwarn">${esc(L.join(' e '))}: item marcial que as suas classes não deixam usar. Pela regra, ele não dá benefício nenhum.</p>`:''};
 function uCom(c,R){const d=D();let h='';
@@ -243,8 +243,8 @@ function uCom(c,R){const d=D();let h='';
  h+=uBox('Defesa',`<div class="ystat"><div><small>Defesa</small><b>${R.def}</b></div><div><small>Defesa Mágica</small><b>${R.mdef}</b></div><div><small>Iniciativa</small><b>${sg(R.ini)}</b></div><div><small>Crise</small><b>${R.crise}</b></div></div>
   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn r" data-ux="ini">Rolar Iniciativa</button>${window.FCEF?`<button type="button" class="btn" data-ux="guard">Defender</button>`:''}</div>
   <p class="ytip">${esc(R.A[0])}${R.A[5]?' (marcial: Defesa fixa '+R.A[2]+')':''} · ${esc(R.S[0])}${R.S2[2]?' + '+esc(R.S2[0]):''}${R.esq?' · Esquiva +'+R.esq:''}${c.arcOn?' · fundido com '+esc(c.arcOn):''}.</p>`);
- h+=uBox('Armadura e escudo',`<div class="ycr"><b>${R.def}</b><div><label>Armadura</label>${uSel('arm',c.arm,d.ar.map(a=>[a[0],a[0]+(a[5]?' · marcial · Def '+a[2]:a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · Ini '+a[4]:'')]),'Armadura')}</div></div>
-  <div style="margin-top:8px"><label>Escudo</label>${uSel('esc',c.esc,uShs(d),'Escudo')}</div>${has(c,'Dois Escudos')?`<div style="margin-top:8px"><label>Segundo escudo (Dois Escudos)</label>${uSel('esc2',c.esc2,uShs(d),'Segundo escudo')}</div>`:''}${uMarc(c,R)}`);
+ h+=uBox('Armadura e escudo',`<div class="ycr"><b>${R.def}</b><div><label>Armadura</label>${uSel('arm',c.arm,d.ar.map(a=>[a[0],a[0]+(a[5]?' · marcial · Def '+a[2]:a[2]?' · Def +'+a[2]:'')+(a[3]?' · DM +'+a[3]:'')+(a[4]?' · Ini '+a[4]:'')]).concat(window.fcAtq?fcAtq.opts('fu','arm',c.arm):[]),'Armadura')}</div></div>
+  <div style="margin-top:8px"><label>Escudo</label>${uSel('esc',c.esc,uShs(d,c.esc),'Escudo')}</div>${has(c,'Dois Escudos')?`<div style="margin-top:8px"><label>Segundo escudo (Dois Escudos)</label>${uSel('esc2',c.esc2,uShs(d,c.esc2),'Segundo escudo')}</div>`:''}${uMarc(c,R)}`);
  if(window.FCEF)h+=uBox('Efeitos em andamento',FCEF.html(c));
  // armas
  const wrow=(w,i)=>{const x=uDx(c,R,'atk',w),b=uPre(c,w)+R.adv+uE(c,'t'),dmx=n0(w.dm)+x.v,k='w'+w.id,no=uMar(w)&&!R.pm[w.dist?'d':'c'];
@@ -255,7 +255,7 @@ function uCom(c,R){const d=D();let h='';
   <div class="g2" style="margin-top:6px"><div><label>Tipo de dano</label>${uSel('wp.'+i+'.tp',w.tp||'físico',TPS,'Tipo')}</div><div class="ywp-p"><label class="fck"><input type="checkbox" data-uk="wp.${i}.eq" ${w.eq?'checked':''}> Equipada</label></div></div>
   <details class="ytoc" data-uo="${k}"${UJO[k]?' open':''}><summary>Categoria, alcance e mãos</summary><div class="g3u"><div><label>Categoria</label>${uSel('wp.'+i+'.cat',w.cat||'',[['','Escolha']].concat(CATS.map(x=>[x,x])),'Categoria')}</div><div><label>Alcance</label>${uSel('wp.'+i+'.dist',w.dist?1:0,[[0,'Corpo a corpo'],[1,'À distância']],'Alcance',1)}</div><div><label>Mãos</label>${uSel('wp.'+i+'.mao',uMao(w),[[1,'Uma mão'],[2,'Duas mãos']],'Mãos',1)}</div></div><label class="fck" style="margin-top:8px!important"><input type="checkbox" data-uk="wp.${i}.mar" ${uMar(w)?'checked':''}> Arma marcial</label></details></div>`};
  const pares=uPares(c,R),gem=R.twin?uGem(c):null;
- h+=uBox('Ataques',`${gem?`<div class="ywp"><div class="ywr"><button type="button" class="btn r" data-ux="atk" data-i="g">Atacar</button><span class="ywd">Escudos gêmeos 【VIG + VIG】${uPre(c,gem)+R.adv+uE(c,'t')?sg(uPre(c,gem)+R.adv+uE(c,'t')):''} · RA + ${gem.dm+uDx(c,R,'atk',gem).v} <small>físico · Briga · duas mãos</small></span></div></div>`:''}${c.wp.map(wrow).join('')}<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${pares.length?'<button type="button" class="btn r" data-ux="duas">Atacar com as duas armas</button>':''}<button type="button" class="btn" data-ux="wadd">+ Arma da lista</button><button type="button" class="btn" data-ux="wnew">+ Arma própria</button></div>
+ h+=uBox('Ataques',`${gem?`<div class="ywp"><div class="ywr"><button type="button" class="btn r" data-ux="atk" data-i="g">Atacar</button><span class="ywd">Escudos gêmeos 【VIG + VIG】${uPre(c,gem)+R.adv+uE(c,'t')?sg(uPre(c,gem)+R.adv+uE(c,'t')):''} · RA + ${gem.dm+uDx(c,R,'atk',gem).v} <small>físico · Briga · duas mãos</small></span></div></div>`:''}${c.wp.map(wrow).join('')}<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${pares.length?'<button type="button" class="btn r" data-ux="duas">Atacar com as duas armas</button>':''}<button type="button" class="btn" data-ux="wadd">+ Arma da lista</button></div>${window.fcAtq?fcAtq.bar('fu'):''}
   <p class="ytip">O Teste de Precisão rola os dois atributos da arma; o dano é o maior dado (RA) + o valor da arma. Crítico com dois dados iguais (6 ou mais)${has(c,'Frenesi')?'; com Frenesi, qualquer par vale em briga, adaga, mangual e arremesso':''}.${R.mart.length?' Você pode usar '+R.mart.join('; ')+'.':''}${pares.length?' Com as duas armas são dois ataques, e a RA conta como 0 no dano.':''}${uDx(c,R,'it').v-SL(c,'Fórmula Secreta')?' Em todo dano que você causa, a ficha já soma '+uDx(c,R,'it').t.replace(/(, )?Fórmula Secreta \+\d+/,'')+'.':''}</p>`);
  h+=uUlt(c);
  // ações de habilidades
@@ -634,6 +634,10 @@ window.fuPC={id:'fu',key:'fc_pcdock_fu',on:()=>typeof SYS!=='undefined'&&SYS==='
  names:{cls:'Habilidades'},
  body:k=>uc?uBody(k,uc,uCalc(uc)):''};
 window.fuHome=fuHome;window.fuBack=fuBack;window.fuSheetOpen=()=>!!uc||UL.solo;window.fuReset=()=>{uc=null;UL.solo=false;uPkClose();document.documentElement.classList.remove('fu');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.fuCur=()=>uc;
+// criar ataque e equipar homebrew (fcAtq, no index.html)
+(window.fcHBad=window.fcHBad||{}).fu={cur:()=>typeof SYS!=='undefined'&&SYS==='fu'?uc:null,lv:c=>lvl(c),render:()=>uRender(),atr:()=>AK.map(k=>[k,AN[k]]),
+ mk:h=>({n:h.n,cat:h.ctg||'',a1:h.a1||'dex',a2:h.a2||'mig',b:n0(h.batk),dm:n0(h.dmf),tp:TPS.includes(h.tdano)?h.tdano:'físico',dist:h.w==='dist'?1:0,mao:+h.mao||1,mar:0,eq:1}),
+ row:h=>h.pt==='esc'?[h.n,0,n0(h.def),n0(h.dmg),0]:[h.n,0,n0(h.def),n0(h.dmg),n0(h.ini),h.pt==='mar'?1:0]};
 window.fuView=(cp,keep)=>{uc=uFix(cp);if(!keep)UT='geral';UARM='';UL.solo=false;uRender()};
 window.FUDBG={get c(){return uc},calc:c=>uCalc(c||uc),fix:uFix,load:uLoad,get D(){return UD}};
 })();

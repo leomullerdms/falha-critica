@@ -101,8 +101,9 @@ const WCM={};
 const wCat=n=>{const k=norm(n);if(!k)return null;if(k in WCM)return WCM[k];let b=null;WL.forEach(w=>{const x=norm(w.n);if((' '+k+' ').includes(' '+x+' ')&&(!b||x.length>norm(b.n).length))b=w});return WCM[k]=b};
 const wNew=w=>({n:w.n,k:w.k,dn:w.dn==='des'?'':w.dn,cr:w.cr,o:0,ty:w.ty,al:w.al,a:'',pr:w.pr,g:w.g,e:w.e,at:true});
 // uniforme: [nome, Defesa, penalidade em DES, espaços]; escudo: [nome, RD, penalidade em DES, dado do ataque]
-const UNI={leve:['Revestimento Leve',2,0,0],medio:['Revestimento Médio',4,2,2],robusto:['Revestimento Robusto',6,4,4],medida:['Sob Medida',1,0,0]};
-const ESC={pequeno:['Escudo Pequeno',2,0,'1d3'],leve:['Escudo Leve',2,1,'1d4'],medio:['Escudo Médio',4,2,'1d6'],pesado:['Escudo Pesado',6,4,'1d8']};
+const HBP=o=>window.fcAtq?fcAtq.px('fm',o):o;
+const UNI=HBP({leve:['Revestimento Leve',2,0,0],medio:['Revestimento Médio',4,2,2],robusto:['Revestimento Robusto',6,4,4],medida:['Sob Medida',1,0,0]});
+const ESC=HBP({pequeno:['Escudo Pequeno',2,0,'1d3'],leve:['Escudo Leve',2,1,'1d4'],medio:['Escudo Médio',4,2,'1d6'],pesado:['Escudo Pesado',6,4,'1d8']});
 // espaços do uniforme e do escudo: o valor do livro, ou o que a pessoa escreveu
 const pesoM=(v,p)=>String(v??'').trim()===''?p:Math.max(0,+String(v).replace(',','.')||0);
 const uniE=c=>UNI[c.uni]?pesoM(c.unie,UNI[c.uni][3]):0,escE=c=>ESC[c.esc]?pesoM(c.esce,2):0;
@@ -122,7 +123,7 @@ const dParse=s=>{const t=String(s||'').replace(/−/g,'-').replace(/\s+/g,'').to
  const L=[];let b=0;(t.match(/[+-]?[^+-]+/g)||[]).forEach(x=>{const g=x[0]==='-'?-1:1,u=x.replace(/^[+-]/,''),m=u.match(/^(\d*)d(\d+)$/);if(m){if(g>0)L.push([+m[1]||1,+m[2]])}else b+=g*u});return {L,b}};
 // ---------- dados da ficha ----------
 const MDK=['brut','misto','esp','pd','surto','caca','foco','comb','dev','inv','inp'];
-const fmFix=c=>{c.sis='fm';
+const fmFix=c=>{c.sis='fm';if(window.fcAtq)fcAtq.load(c);
  if(c.v!==2){// ficha da prévia antiga: aproveita o que dá
   const o=Object.assign({},c),ab=o.ab||{},ax=o.ax||{},cv=k=>cl(10+2*(n0(ab[k])+n0(ax[k])),1,30);
   const nc={id:o.id,sis:'fm',v:2,nome:o.nome||'',jogador:o.jogador||'',notas:[o.notas,o.lig&&('Ligações: '+o.lig),o.obj&&('Objetivos: '+o.obj),o.tec&&o.tec.tem].filter(Boolean).join('\n\n'),
@@ -266,7 +267,7 @@ function fmWp(c,R,w){const E=R.E,M=R.m,I=wInf(c,R,w),t=I.t,H=window.fcHB,fix=AK.
  let nd=bSum(E.stp,I,'v')+(I.cat&&I.cat.n==='Manoplas'&&src===R.unarm?Math.max(0,Math.floor(M.for/2)):0);const da=bSum(E.die,I,'v');
  const flat=!!P&&P.b!==0,som=w.at===undefined||w.at===null||w.at===''?t!=='ama'&&!flat:!!w.at;
  const xd=E.xd.filter(x=>x.f(I)).map(x=>x.e).concat(H?fcHB.dice(c,'fm',{w:hw,hb:w.hb}):[]);
- let db=(E.dmg[t]||0)+bSum(E.bon,I,'d')+(H?fcHB.vEsta(c,'fm','dmg',w.hb):0)+(som&&!E.noAt&&src?M[at]:0);
+ let db=(E.dmg[t]||0)+bSum(E.bon,I,'d')+(H?fcHB.vEsta(c,'fm','dmg',w.hb):0)+n0(w.bd)+(som&&!E.noAt&&src?M[at]:0);
  const sm=(e,n)=>{const v=(P?P.b:0)+n;return e+(v?(v>0?'+':'')+v:'')},xt=xd.length?'+'+xd.join('+'):'';
  let dn='',dc='';
  if(P&&P.L.length){let L=dlStep(P.L,nd);L=dlAdd(L,da);dn=sm(dlTx(L)+xt,db);
@@ -640,8 +641,12 @@ function fDraw(c){SYS='fm';fTheme(true);
 window.fcHBad=window.fcHBad||{};
 fcHBad.fm={calc:c=>fmCalc(c),cur:()=>typeof SYS!=='undefined'&&SYS==='fm'?fc:null,lv:c=>n0(c.nv),spend:(c,r,v)=>{const R=fmCalc(c);if(r==='pe'){if(!pay(c,R,v)){toast((R.peN||'PE')+' insuficiente');return false}return true}if(r==='pv'){c.d.pv=n0(c.d.pv)+v;return true}return true},render:()=>fRender(),
  sk:()=>SKL.map(([n])=>[n,n]).concat(TRS.map(([k,n])=>['tr:'+k,'Teste de resistência: '+n])),atr:()=>AK.map(a=>[a,AN[a]||a]),rec:()=>[['pv','PV'],['pe','PE / Energia']],
- items:c=>(c.wp||[]).filter(w=>w.hb).concat((c.inv||[]).filter(i=>i.hb)),
- addItem:(c,h)=>{if(h.ik==='arma'){c.wp=c.wp||[];c.wp.push({n:h.n,dn:h.dano||'1d6',k:h.w==='dist'?'dist':'cac',cr:h.cr||'',ty:h.tdano||'',al:h.al||'',pr:'',o:0,at:true,hb:h.id})}else{c.inv=c.inv||[];c.inv.push({n:h.n,q:1,e:String(h.esp??1),p:'',d:h.d||'',hb:h.id})}}};
+ items:c=>{if(window.fcAtq)fcAtq.copia(c,'fm');return (c.wp||[]).filter(w=>w.hb).concat((c.inv||[]).filter(i=>i.hb&&i.eq!==false),Object.values(c.hbq||{}))},
+ mk:h=>({n:h.n,dn:h.dano||'1d6',k:h.w==='dist'?'dist':h.w==='ama'?'ama':'cac',cr:h.cr||'',ty:h.tdano||'',al:h.al||'',pr:h.pr||'',a:h.at||'',e:String(h.esp??1)}),
+ // uniforme: [nome, Defesa, penalidade, espaços]; escudo: [nome, RD, penalidade, dado do ataque]
+ row:h=>h.pt==='esc'?[h.n,n0(h.def),Math.abs(n0(h.pen)),'1d4']:[h.n,n0(h.def),Math.abs(n0(h.pen)),+String(h.esp??1).replace(',','.')||0],
+ solto:(c,h)=>{c.wp.push(Object.assign(fcHBad.fm.mk(h),{o:n0(h.batk),bd:n0(h.bdan),at:true,e:''}))},
+ addItem:(c,h)=>{if(h.ik==='arma'){c.wp=c.wp||[];c.wp.push(Object.assign(fcHBad.fm.mk(h),{o:0,at:true,hb:h.id}))}else{c.inv=c.inv||[];c.inv.push({n:h.n,q:1,e:String(h.esp??1),p:'',d:h.d||'',hb:h.id})}}};
 const fRoll=(b,n)=>`data-fx="roll" data-b="${b}" data-n="${esc(n)}"`;
 const fRes=(c,R,r,lb,cls,tmp)=>{const m=R.max[r],v=R.cur[r];return `<div><label>${lb} <b>máx ${m}</b></label>${fStep('res.'+r,v,{dn:r==='pv'?v<=-m:v<=0,up:v>=m,lb})}<div class="rbar ${cls}"><i style="width:${m?Math.max(0,Math.min(100,v/m*100)):0}%"></i></div>${tmp?`<div class="ftmp"><span>Temporários</span>${fStep('tmp.'+tmp,c.d[tmp],{dn:c.d[tmp]<=0,lb:lb+' temporários'})}</div>`:''}</div>`};
 let FSR=null; // descanso curto aberto: {pe: quanto de PE volta, pb: dados do Físico Abençoado já rolados}
@@ -716,7 +721,7 @@ function fCom(c,R){let h=m81H(c,R)+fResBox(c,R);const dp=R.defP;
  h+=`<div class="g3" style="margin-top:14px"><div class="at"><b>Defesa</b><div class="big">${R.def}</div></div><div class="at"><b>Atenção</b><div class="big">${R.aten}</div></div><div class="at" ${fRoll(R.ini,'Iniciativa')} role="button"><b>Iniciativa</b><div class="big">${sg(R.ini)}</div></div></div>
  <div class="g3" style="margin-top:10px"><div class="at"><b>Deslocamento</b><div class="big" style="font-size:24px">${String(R.desl).replace('.',',')} m</div></div><div class="at"><b>RD</b><div class="big">${R.rd}</div>${R.rdF>R.rd?`<small class="mut">${R.rdF} contra dano físico</small>`:''}</div><div class="at"><b>Treinamento</b><div class="big">+${R.bt}</div></div></div>`;
  h+=fBox('Defesa, RD e resistências',`<div class="mut">Defesa = 10 + ${AB[dp.at]} (${sg(dp.des)}) + metade do nível (${dp.h}) + equipamento (${dp.eq}) + outros (${dp.ou})${dp.hab?` + habilidades (${dp.hab})`:''}${dp.res?` + Restrito pelos Céus (${dp.res})`:''}${dp.esq?` + Esquiva Sobre-humana (${dp.esq})`:''}${R.ap?` ${R.ap} (alma)`:''}${R.desp?' −3 (desprevenido)':''}${R.sobre?' −5 (sobrecarregado)':''}.</div>
-  <div class="g2" style="margin-top:8px"><div><label>Uniforme</label>${fSel('uni',c.uni,[['','Comum'],...Object.entries(UNI).map(([k,u])=>[k,`${u[0]} (+${u[1]} Defesa)`])],'Uniforme')}</div><div><label>Escudo</label>${fSel('esc',c.esc,[['','Nenhum'],...Object.entries(ESC).map(([k,u])=>[k,`${u[0]} (RD ${u[1]})`])],'Escudo')}</div></div>${UNI[c.uni]||ESC[c.esc]?`<div class="g2">${UNI[c.uni]?fIn('Espaços do uniforme','unie',c.unie,{ph:UNI[c.uni][3]}):'<div></div>'}${ESC[c.esc]?fIn('Espaços do escudo','esce',c.esce,{ph:2}):'<div></div>'}</div>`:''}${UNI[c.uni]&&c.x.eq?`<div class="mut fwarn">O campo Equipamento (${sg(c.x.eq)}) soma junto com o uniforme. Se ele já era do uniforme, apague.</div>`:''}${ESC[c.esc]?`<div class="mut">Atacar com o escudo: ${ESC[c.esc][3]} de impacto.</div>`:''}
+  <div class="g2" style="margin-top:8px"><div><label>Uniforme</label>${fSel('uni',c.uni,[['','Comum'],...Object.entries(UNI).map(([k,u])=>[k,`${u[0]} (+${u[1]} Defesa)`]),...(window.fcAtq?fcAtq.opts('fm','arm',c.uni):[])],'Uniforme')}</div><div><label>Escudo</label>${fSel('esc',c.esc,[['','Nenhum'],...Object.entries(ESC).map(([k,u])=>[k,`${u[0]} (RD ${u[1]})`]),...(window.fcAtq?fcAtq.opts('fm','esc',c.esc):[])],'Escudo')}</div></div>${UNI[c.uni]||ESC[c.esc]?`<div class="g2">${UNI[c.uni]?fIn('Espaços do uniforme','unie',c.unie,{ph:UNI[c.uni][3]}):'<div></div>'}${ESC[c.esc]?fIn('Espaços do escudo','esce',c.esce,{ph:2}):'<div></div>'}</div>`:''}${UNI[c.uni]&&c.x.eq?`<div class="mut fwarn">O campo Equipamento (${sg(c.x.eq)}) soma junto com o uniforme. Se ele já era do uniforme, apague.</div>`:''}${ESC[c.esc]?`<div class="mut">Atacar com o escudo: ${ESC[c.esc][3]} de impacto.</div>`:''}
   <div class="g3" style="margin-top:8px">${fIn('Equipamento','x.eq',c.x.eq,{n:1})}${fIn('Outros na Defesa','x.def',c.x.def,{n:1})}${fIn('Deslocamento','x.desl',c.x.desl,{n:1})}</div><div class="g2">${fIn('Iniciativa','x.ini',c.x.ini,{n:1})}${fIn('Atenção','x.aten',c.x.aten,{n:1})}</div>
   ${c.esp==='res'?`<div><label>Restrito pelos Céus: somar na Defesa</label>${fSel('rdef',c.rdef,[['','Nada'],['for','Força'],['con','Constituição']],'Somar na Defesa')}</div>`:''}
   <div class="mut">Atenção = 10 + Percepção. Iniciativa = DES. Deslocamento padrão de 9 m.${R.rdA?` RD das habilidades: ${R.rdA}.`:''}</div>`+`<div class="dfsep">RD, resistências e características</div>`+fTx('RD e resistências','rdt',c.rdt,'ex.: resistência a dano congelante',2)+fTx('Características','car',c.car,'Tamanho, sentidos, imunidades…',2)+fTx('Treinamentos','trt',c.trt,SP(c.esp).tr,2));
@@ -724,7 +729,7 @@ function fCom(c,R){let h=m81H(c,R)+fResBox(c,R);const dp=R.defP;
   <div class="row" style="gap:6px 14px;margin-top:8px;flex-wrap:wrap">${fChk('aq.cac.t',c.aq.cac.t,'Treinado corpo a corpo')}${fChk('aq.dist.t',c.aq.dist.t,'Treinado a distância')}</div>
   <div class="g3">${ATQ.map(([k,n])=>fIn('Outros','aq.'+k+'.o',c.aq[k].o,{n:1})).join('')}</div>
   <div class="mut">Corpo a corpo usa FOR (DES com Fineza), a distância usa DES e o amaldiçoado usa o atributo da técnica (${AB[c.ap]}), sempre treinado.${R.furt?` Ataque furtivo: +${R.furt}.`:''}</div>`);
- h+=fBox('Ataques',`<div class="hb"><div class="fatk"><b class="fatn">Ataque desarmado</b><span><button type="button" class="btn" data-fx="atk" data-i="un" aria-label="Atacar desarmado: ataque e dano">${sg(R.un.b)}</button>${fDmgB('un',R.un)}</span></div><div class="mut" style="margin-top:2px">${esc(R.un.ds)}.</div></div>`+c.wp.map((w,i)=>fWpn(c,R,w,i)).join('')+`<div class="fbtns"><button class="btn r" data-fx="pk" data-k="arm">+ Arma do livro</button><button class="btn" data-fx="add" data-t="wp">+ Ataque em branco</button></div>`);
+ h+=fBox('Ataques',`<div class="hb"><div class="fatk"><b class="fatn">Ataque desarmado</b><span><button type="button" class="btn" data-fx="atk" data-i="un" aria-label="Atacar desarmado: ataque e dano">${sg(R.un.b)}</button>${fDmgB('un',R.un)}</span></div><div class="mut" style="margin-top:2px">${esc(R.un.ds)}.</div></div>`+c.wp.map((w,i)=>fWpn(c,R,w,i)).join('')+`<div class="row" style="margin-top:10px"><button class="btn r" data-fx="pk" data-k="arm">+ Arma do livro</button></div>${window.fcAtq?fcAtq.bar('fm'):''}`);
  h+=fJogo(c,R);
  const CD=D().cond,grp=[...new Set(CD.map(x=>x.grp))];
  h+=fBox('Condições',grp.map(g=>`<label style="margin-top:8px">${esc(g)}</label><div class="chips">${CD.filter(x=>x.grp===g).map(x=>{const auto=!c.cond.includes(x.n)&&R.cond.includes(x.n);return `<button type="button" class="chip${R.cond.includes(x.n)?' on':''}${auto?' auto':''}" data-fx="cond" data-n="${esc(x.n)}"${auto?' title="pelo estado da alma"':''}>${esc(x.n)}</button>`}).join('')}</div>`).join('')+

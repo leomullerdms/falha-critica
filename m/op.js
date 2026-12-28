@@ -352,9 +352,13 @@ window.fcHBad=window.fcHBad||{};
 fcHBad.op={cur:()=>typeof SYS!=='undefined'&&SYS==='op'?oc:null,lv:c=>isSob(c)?n0(c.nex):nexOf(c),lvn:c=>n0(c.nex),spend:(c,r,v)=>oSpend(c,r,v),render:()=>oRender(),
  sk:()=>D.sk.map(s=>[s.id,s.n]),atr:()=>AK.map(a=>[a,AT[a].n]),rec:()=>[['pv','PV'],['pe',OCF.semsan?'PD':'PE'],['san','Sanidade']],
  items:c=>(c.it||[]).filter(i=>i.hb&&(i.eq||!['arma','prot'].includes(i.k))),
- addItem:(c,h)=>{const b={id:oUid(),q:1,eq:false,mods:[],mal:[],hb:h.id,n:h.n,cat:n0(h.cat),esp:oMeio(h.esp),x:h.d||''};
-  if(h.ik==='arma')Object.assign(b,{k:'arma',d:h.dano||'1d6',cr:h.cr||'x2',al:h.al||'',t:h.tdano||'',g:h.w==='dist'?'disp':'cc',p:''});
-  else if(h.ik==='prot')Object.assign(b,{k:'prot',def:n0(h.def),pk:'leve'});else Object.assign(b,{k:'ger',g:'Homebrew'});c.it.push(b)}};
+ mk:h=>Object.assign({n:h.n,cat:n0(h.cat),esp:oMeio(h.esp),x:h.d||''},h.ik==='arma'?{k:'arma',d:h.dano||'1d6',cr:h.cr||'x2',al:h.al||'',t:h.tdano||'',g:h.w==='dist'?'disp':h.w==='fogo'?'fogo':'cc',p:''}:h.ik==='prot'?{k:'prot',def:n0(h.def),pk:h.pt||'leve'}:{k:'ger',g:'Homebrew'}),
+ li:'it',slot:i=>i.k==='prot'?oProtT(i):'',
+ addItem:(c,h)=>{c.it.push(Object.assign({id:oUid(),q:1,eq:false,mods:[],mal:[],hb:h.id},fcHBad.op.mk(h)))},
+ // ataque criado direto na ficha: ba e bd são os bônus dele
+ // ataque criado na ficha (cria): i é o item quando está editando; volta() leva o item para os campos da janela
+ solto:(c,h,i)=>{if(i)Object.assign(i,fcHBad.op.mk(h),{cat:i.cat,esp:i.esp,x:i.x,p:i.p});else{fcHBad.op.addItem(c,h);i=c.it[c.it.length-1];delete i.hb;i.eq=true;i.esp=0;i.cria=1}i.ba=n0(h.batk);i.bd=n0(h.bdan)},
+ volta:i=>({n:i.n,w:i.g==='disp'?'dist':i.g==='fogo'?'fogo':'cc',dano:i.d,cr:i.cr,batk:i.ba||'',bdan:i.bd||'',tdano:i.t,al:i.al})};
 const ROM=['0','I','II','III','IV','V','VI','VII'];
 // ---------- dados ----------
 const oRnd=f=>window.fcRnd?fcRnd(f):1+Math.floor(Math.random()*f);
@@ -603,7 +607,7 @@ function oCom(c,R){const k=R.k;let h='';
  h+=oResBoxes(c,R);
  // ataques sem arma ficam por último, menos para quem tem Artista Marcial
  const ws=c.it.map((it,i)=>[it,i]).filter(([it])=>it.k==='arma'),ax=oArmX(c,R).map(w=>oAtkRow(c,R,w,w.u)),am=hasPw(c,'Artista Marcial'),mx=oEspMx(c,R);
- h+=oBox('Ataques',(am?ax.join(''):'')+ws.map(([it,i])=>oAtkRow(c,R,it,i)).join('')+(am?'':ax.slice(1).join('')+ax[0])+(ws.length?'':'<div class="mut clmt">As armas da aba Itens aparecem aqui.</div>')+(mx?`<div class="mut clmt">Ataque Especial agora: <b>${esc(k.esp[mx-1][1])}</b>. Toque em Especial… na arma para usar.</div>`:''));
+ h+=oBox('Ataques',(am?ax.join(''):'')+ws.map(([it,i])=>oAtkRow(c,R,it,i)).join('')+(am?'':ax.slice(1).join('')+ax[0])+(ws.length?'':'<div class="mut clmt">As armas da aba Itens aparecem aqui.</div>')+(window.fcAtq?fcAtq.bar('op'):'')+(mx?`<div class="mut clmt">Ataque Especial agora: <b>${esc(k.esp[mx-1][1])}</b>. Toque em Especial… na arma para usar.</div>`:''));
  h+=oCondBox(c,R);
  const fo=sk('fortitude'),re=sk('reflexos'),esq=R.df+re.b+(R.uso.some(it=>oBase(it)==='Bastão policial')?1:0),cg=R.tn('Casca Grossa'),cp=hasPw(c,'Campo Protetor');
  h+=oBox('Reações',`<div class="ocre"><div><b>Esquiva</b><span>${re.g?`Defesa ${esq} contra um ataque${cp?` (${esq+5} com Campo Protetor)`:''}`:'Precisa de treino em Reflexos'}</span></div><div><b>Bloqueio</b><span>${fo.g?`RD ${Math.max(0,fo.b+R.blk+(cg?R.at.vig:0))} contra um ataque corpo a corpo${cg?' (com Vigor)':''}`:'Precisa de treino em Fortitude'}</span></div><div><b>Contra-ataque</b><span>${sk('luta').g?'Quando um inimigo errar um ataque corpo a corpo contra você, ataque ele de volta':'Precisa de treino em Luta'}</span></div></div><div class="mut clmt fold">Esquiva soma Reflexos na Defesa e Bloqueio dá RD igual a Fortitude, contra um ataque. Cada uma gasta sua reação.</div>`);
@@ -628,8 +632,8 @@ function oUsos(c,R,it){const L=[],tx=it.x||'',bn=oBase(it),cc=it.g==='cc',dv=Str
 const oSeg=(lb,at,val,opts)=>`<div class="oagl" role="group" aria-label="${esc(lb)}"><span>${esc(lb)}</span>${opts.map(([v,t])=>`<button type="button" class="${val===v?'on':''}" ${at} data-v="${v}" aria-pressed="${val===v}">${esc(t)}</button>`).join('')}</div>`;
 const oDanoTx=w=>'Dano '+w.dmg+(w.extra.length?' + '+w.extra.map(x=>x.x).join(' + '):'');
 const oAtkRow=(c,R,it,i)=>{const w=wInfo(c,R,it),T=oArremessa(it)?wInfo(c,R,it,{arr:1}):null,lm=R.tn('Lâmina Maldita')&&it.g==='cc'&&!it.u?wInfo(c,R,it,{sk:'ocultismo'}):null,ag=it.g==='cc'&&/Ágil/.test(it.x||'');
- return `<div class="oatk${it.eq||it.u?' eq':''}"><div class="oath"><b>${esc(it.n)}</b><span class="cltg">${esc(it.t||'')}${it.al?' · '+esc(it.al):''}</span>${it.fav&&R.tn('A Favorita')?'<span class="cltg ofav">favorita</span>':''}</div>
-  <div class="oatr" style="justify-content:flex-start"><button type="button" class="rbtn" data-ox="atk" data-i="${i}">Ataque ${diceTxt(w.dice)} ${sg(w.atk)}</button>${T?`<button type="button" class="rbtn" data-ox="atk" data-i="${i}" data-arr="1" title="Dano ${esc(oDanoTx(T).slice(5))}">Arremessar ${diceTxt(T.dice)} ${sg(T.atk)}</button>`:''}${lm?`<button type="button" class="rbtn" data-ox="atk" data-i="${i}" data-sk="ocultismo" title="Lâmina Maldita: com a arma amaldiçoada">Ocultismo ${diceTxt(lm.dice)} ${sg(lm.atk)}</button>`:''}${oTemDano(w)?`<button type="button" class="rbtn" data-ox="dmg" data-i="${i}">${esc(oDanoTx(w))}</button>`:''}${oEspMx(c,R)||oEspL(c,R,it).length?`<button type="button" class="rbtn" data-ox="pop" data-t="esp" data-i="${i}">Especial…</button>`:''}<span class="ocr">crítico ${w.mg<20?w.mg+'/':''}x${w.mu}</span>${w.man?'<span class="cltg">manual</span>':''}</div>${ag?oSeg('Usar',`data-ox="watr" data-i="${i}"`,w.agi?'agi':'for',[['agi','Agilidade '+R.at.agi],['for','Força '+R.at.for]]):''}${oUsos(c,R,it).map(([k,lb,op])=>oSeg(lb,`data-ox="wst" data-i="${i}" data-k="${k}"`,op.some(x=>x[0]===String(it[k]||''))?String(it[k]||''):op[0][0],op)).join('')}${w.prof?'':'<div class="rwarn">Sem proficiência: −5 no ataque</div>'}${it.ar&&!R.gr.artes?'<div class="rwarn">Precisa de treino em Artes.</div>':''}</div>`};
+ return `<div class="oatk${it.eq||it.u?' eq':''}"><div class="oath"><b>${esc(it.n)}</b>${it.t||it.al?`<span class="cltg">${esc([it.t,it.al].filter(Boolean).join(' · '))}</span>`:''}${it.fav&&R.tn('A Favorita')?'<span class="cltg ofav">favorita</span>':''}</div>
+  <div class="oatr" style="justify-content:flex-start"><button type="button" class="rbtn" data-ox="atk" data-i="${i}">Ataque ${diceTxt(w.dice)} ${sg(w.atk)}</button>${T?`<button type="button" class="rbtn" data-ox="atk" data-i="${i}" data-arr="1" title="Dano ${esc(oDanoTx(T).slice(5))}">Arremessar ${diceTxt(T.dice)} ${sg(T.atk)}</button>`:''}${lm?`<button type="button" class="rbtn" data-ox="atk" data-i="${i}" data-sk="ocultismo" title="Lâmina Maldita: com a arma amaldiçoada">Ocultismo ${diceTxt(lm.dice)} ${sg(lm.atk)}</button>`:''}${oTemDano(w)?`<button type="button" class="rbtn" data-ox="dmg" data-i="${i}">${esc(oDanoTx(w))}</button>`:''}${oEspMx(c,R)||oEspL(c,R,it).length?`<button type="button" class="rbtn" data-ox="pop" data-t="esp" data-i="${i}">Especial…</button>`:''}<span class="ocr">crítico ${w.mg<20?w.mg+'/':''}x${w.mu}</span>${window.fcAtq?fcAtq.ed(it,i):''}${w.man?'<span class="cltg">manual</span>':''}</div>${ag?oSeg('Usar',`data-ox="watr" data-i="${i}"`,w.agi?'agi':'for',[['agi','Agilidade '+R.at.agi],['for','Força '+R.at.for]]):''}${oUsos(c,R,it).map(([k,lb,op])=>oSeg(lb,`data-ox="wst" data-i="${i}" data-k="${k}"`,op.some(x=>x[0]===String(it[k]||''))?String(it[k]||''):op[0][0],op)).join('')}${w.prof?'':'<div class="rwarn">Sem proficiência: −5 no ataque</div>'}${it.ar&&!R.gr.artes?'<div class="rwarn">Precisa de treino em Artes.</div>':''}</div>`};
 // ---------- ataque especial: o que gasta PE na hora de atacar ----------
 // Ataque Especial do Combatente: quantos +5 dá para comprar (1 a 4)
 const oEspMx=(c,R)=>R.k&&R.k.id==='comb'&&R.k.esp?R.k.esp.filter(e=>R.nexp>=e[0]).length:0;
@@ -790,12 +794,12 @@ function wInfo(c,R,it,o){o=o||{};const e=o.esp||{},tc=c.tc||{},arr=!!o.arr,tx=it
  const oper=R.og('Ferramenta de Trabalho')&&!!tc.oopr&&tc.oopr===bn;
  const prof=!it.p||oper||R.pf.has(it.p)||(it.p==='taticas'&&R.pf.has(it.g==='fogo'?'taticas_fogo':'taticas_cc'))||(it.g==='fogo'&&/balas longas/i.test(tx)&&R.tn('Mira de Elite'));
  const HW={w:cc?'cc':'dist',hb:it.hb},pot=cc&&R.tn('Potência Máxima')?2:1,larva=cc&&R.uso.some(x=>(OITX[oBase(x)]||{}).cc)?4:0;
- let atk=sk.b+(window.fcHB?fcHB.v(c,'op','atk',HW):0)+(oper?1:0)+larva;mods.forEach(m=>{const d=D.modw.find(x=>x.n===m);if(d&&d.f.atk)atk+=d.f.atk});if(!prof)atk-=5;
+ let atk=sk.b+n0(it.ba)+(window.fcHB?fcHB.v(c,'op','atk',HW):0)+(oper?1:0)+larva;mods.forEach(m=>{const d=D.modw.find(x=>x.n===m);if(d&&d.f.atk)atk+=d.f.atk});if(!prof)atk-=5;
  if(bn==='Metralhadora'&&R.at.for<4&&!it.trip)atk-=5;if(R.tog.gaud)atk+=2;
  // dano
  const dv=String(it.d||'').split('/'),dd0=canos?'6d6':dv[1]&&duas?dv[1]:dv[0],m=dd0.match(/^(\d+)d(\d+)$/);let nd=m?+m[1]:0;const fd=m?+m[2]:0;
  if(cc&&hasPw(c,'Golpe Pesado'))nd++;if(mods.includes('Calibre grosso'))nd++;if(raj)nd++;if(arr&&mal.includes('Empuxo'))nd++;if(imp&&eai)nd++;
- let bon=(oper?1:0)+larva;if(it.ar)bon+=R.at.pre;else if(it.g==='cc'||bn==='Arco composto'||bn==='Estilingue')bon+=ag?R.at.agi:R.at.for;
+ let bon=(oper?1:0)+larva+n0(it.bd);if(it.ar)bon+=R.at.pre;else if(it.g==='cc'||bn==='Arco composto'||bn==='Estilingue')bon+=ag?R.at.agi:R.at.for;
  if(cc)bon+=R.dmgcc+(it.u==='u'&&usa('Soqueira')?1:0);if(arr||it.g==='disp'&&!it.ar)bon+=R.dmgds;if(fogo)bon+=R.dmgfg;if(it.g==='fogo'&&R.tn('Close Quarters Battle'))bon+=R.sk.tatica.b;
  if((it.g==='disp'||it.g==='fogo')&&!it.ar&&hasPw(c,'Tiro Certeiro'))bon+=R.at.agi;if(it.g==='fogo'&&R.tn('Mira de Elite')&&/balas longas/i.test(tx))bon+=R.at.int;
  mods.forEach(q=>{const d=D.modw.find(x=>x.n===q);if(d&&d.f.dmg)bon+=d.f.dmg});if(window.fcHB)bon+=fcHB.v(c,'op','dmg',HW);

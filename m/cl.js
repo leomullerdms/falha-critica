@@ -209,10 +209,10 @@ function clCom(c,R){const k=R.k;let h=k?'':clBox('Recursos','<div class="mut clm
  <div class="row"><div><label>Bônus extra DEF Fís.</label><input type="number" inputmode="numeric" data-clk="dfx" data-cln="i" value="${c.dfx||0}"></div><div><label>Bônus extra contra magias</label><input type="number" inputmode="numeric" data-clk="dmx" data-cln="i" value="${c.dmx||0}"></div></div>`);
  }
  if(k&&window.FCEF)h+=clBox('Efeitos em andamento',FCEF.html(c));
- const bts=(i,x)=>`<div class="clatkb">${clAtkOpts(c,R,i).map((o,j)=>`<button type="button" class="rbtn rl" data-clx="catk" data-i="${x}" data-o="${j}">Atacar${o.lb?' ('+o.lb+')':''}</button>`).join('')}<button type="button" class="rbtn rl" data-clx="cdmg" data-i="${x}">Só o dano</button></div>`;
+ const bts=(i,x)=>`<div class="clatkb">${clAtkOpts(c,R,i).map((o,j)=>`<button type="button" class="rbtn rl" data-clx="catk" data-i="${x}" data-o="${j}">Atacar${o.lb?' ('+o.lb+')':''}</button>`).join('')}<button type="button" class="rbtn rl" data-clx="cdmg" data-i="${x}">Só o dano</button>${window.fcAtq?fcAtq.ed(i,x):''}</div>`;
  const un=k?`<div class="clit"><div class="clabh"><b>Ataque desarmado</b></div><div class="clatk">${clWInfo(c,R,clUna(c))}</div>${bts(clUna(c),'u')}${k.id==='monge'?'':'<div class="mut clmt fold">O livro só dá o dado de 1d6 ao Monge. Nas outras classes, o golpe usa Atletismo e causa a sua Vitalidade.</div>'}</div>`:'';
  {const W=c.it.map((i,x)=>[i,x]).filter(([i])=>i.k==='arma'&&i.eq);
- h+=clBox('Ataques',(k&&k.id==='monge'?un:'')+(W.map(([i,x])=>`<div class="clit eq"><div class="clabh"><b>${esc(i.n)}</b></div><div class="clatk">${clWInfo(c,R,i)}</div>${bts(i,x)}</div>`).join('')||(k&&k.id==='monge'?'':'<div class="mut clmt">Nenhuma arma equipada. Adicione e equipe na aba Itens.</div>'))+(k&&k.id==='monge'?'':un))}
+ h+=clBox('Ataques',(k&&k.id==='monge'?un:'')+(W.map(([i,x])=>`<div class="clit eq"><div class="clabh"><b>${esc(i.n)}</b></div><div class="clatk">${clWInfo(c,R,i)}</div>${bts(i,x)}</div>`).join('')||(k&&k.id==='monge'?'':'<div class="mut clmt">Nenhuma arma equipada. Adicione e equipe na aba Itens.</div>'))+(k&&k.id==='monge'?'':un)+(window.fcAtq?fcAtq.bar('cl'):''))}
  // condições
  const ac=c.cond.map(id=>CLD.conds.find(x=>x.id===id)).filter(Boolean);
  h+=clBox('Condições',(ac.length?ac.map(x=>`<div class="clcn ${x.k==='+'?'pos':'neg'}"><div><b>${esc(x.n)}</b><button type="button" data-clx="rm" data-t="cond" data-id="${x.id}" aria-label="Remover ${esc(x.n)}">✕</button></div><div class="mut">${esc(x.d)}</div></div>`).join(''):'<div class="mut clmt">Nenhuma condição ativa.</div>')+`<div class="row"><button type="button" class="btn" data-clx="pop" data-t="cond">+ Condição</button>${window.FCEF&&c.cond.some(x=>CLTRN.includes(x))?'<button type="button" class="btn" data-clx="cturn">Começar turno</button>':''}</div>`);
@@ -296,7 +296,13 @@ window.fcHBad=window.fcHBad||{};
 fcHBad.cl={calc:c=>clCalc(c),cur:()=>typeof SYS!=='undefined'&&SYS==='cl'?clc:null,lv:c=>clNv(c),render:()=>clRender(),sk:()=>CLSK.map(s=>[s.id,s.n]),atr:()=>CLK.map(a=>[a,CLAN[a]]),rec:()=>[['hp','HP'],['mp','MP']],
  spend:(c,r,v)=>{const R=clCalc(c);if(r==='mp'){if(R.mpA<v){toast('MP insuficiente ('+R.mpA+' de '+v+')');return false}c.mpU=cl0(c.mpU)+v;return true}if(r==='hp'){c.hpD=cl0(c.hpD)+v;return true}return true},
  items:c=>(c.it||[]).filter(i=>i.hb&&(i.eq||!['arma','arm','esc','veste'].includes(i.k))),
- addItem:(c,h)=>{c.it.push(h.ik==='arma'?{n:h.n,k:'arma',q:1,sl:cl0(h.esp),dd:h.dano||'1d6',at:h.w==='dist'?'ref':'vit',dist:h.w==='dist'?1:0,e:h.d||'',hb:h.id}:h.ik==='prot'?{n:h.n,k:'arm',q:1,sl:cl0(h.esp),t:'l',df:cl0(h.def),dm:0,e:h.d||'',hb:h.id}:{n:h.n,k:'item',q:1,sl:cl0(h.esp),e:h.d||'',hb:h.id})}};
+ mk:h=>Object.assign({n:h.n,sl:cl0(h.esp),e:h.d||''},h.ik==='arma'?{k:'arma',dd:h.dano||'1d6',at:h.at||(h.w==='dist'?'ref':'vit'),dist:h.w==='dist'?1:0}:h.ik==='prot'?{k:h.pt==='esc'?'esc':'arm',t:h.pt==='esc'?'':h.pt||'l',df:cl0(h.def),dm:0}:{k:'item'}),
+ li:'it',nao:(c,h)=>h.ik==='prot'&&h.pt==='esc'&&clArmas(c).some(w=>w.m2)?'Armas de duas mãos impedem o uso de escudo':'',
+ addItem:(c,h)=>{c.it.push(Object.assign({q:1,hb:h.id},fcHBad.cl.mk(h)))},
+ // ataque criado direto na ficha: ba e bd são os bônus dele
+ // ataque criado na ficha (cria): i é o item quando está editando; volta() leva o item para os campos da janela
+ solto:(c,h,i)=>{const o=Object.assign(fcHBad.cl.mk(h),{ba:cl0(h.batk),bd:cl0(h.bdan)});if(i)Object.assign(i,o,{sl:i.sl,e:i.e});else c.it.push(Object.assign({q:1},o,{sl:0,eq:true,cria:1}))},
+ volta:i=>({n:i.n,w:i.dist?'dist':'cc',at:i.at,dano:i.dd,batk:i.ba||'',bdan:i.bd||''})};
 // 3d8 + bônus. Todo 8 é rolado de novo e somado (1 explosão por dado; o dano não explode).
 // Dois 8 naturais = Crítico Menor (dados de dano ×2); três = Crítico Supremo (×3); três 1 = Falha Crítica.
 // o: nt avisos, hf dano pela metade, mm multiplica os dados de dano, dis/adv motivo da desvantagem/vantagem, w20 dano extra se os 3d8
@@ -329,7 +335,7 @@ const clWB=(c,R,i)=>{const W=R.wb||{a:0,ac:0,d:0,dd:[],un:''};const o={a:W.a+(cl
 const clExp=(dd,L,n)=>([dd,...L].filter(Boolean).join('+')+(n?(n>0?'+':'')+n:'')).replace(/^\+/,'')||'0';
 function clAtkOpts(c,R,i){const ma=String(i.mat??'').trim(),md=String(i.mdm??'').trim(),dist=clDist(i),pen=(clHas(c,'cego')?3:0)+(dist&&clHas(c,'amedrontado')?2:0),fo=clHas(c,'fortalecido')?3:0;
  const HW={w:dist?'dist':'cc',hb:i.hb},H=t=>window.fcHB?fcHB.v(c,'cl',t,HW):0,wb=clWB(c,R,i),hd=(window.fcHB?fcHB.dice(c,'cl',HW):[]).concat(wb.dd);
- const mk=(lb,at,sk)=>{const dm=clA(c,at)+fo+H('dmg')+wb.d;return {lb,at,b:R.sk[sk].t-pen+H('atk')+wb.a,dmg:clExp(i.dd,hd,dm),base:clExp(i.dd,[],clA(c,at)+fo),hf:clHas(c,'enfraquecido')?1:0,zero:clA(c,at)<=0}};
+ const mk=(lb,at,sk)=>{const dm=clA(c,at)+fo+H('dmg')+wb.d+cl0(i.bd);return {lb,at,b:R.sk[sk].t-pen+H('atk')+wb.a+cl0(i.ba),dmg:clExp(i.dd,hd,dm),base:clExp(i.dd,[],clA(c,at)+fo),hf:clHas(c,'enfraquecido')?1:0,zero:clA(c,at)<=0}};
  let L=i.at==='ref/vit'?[mk('ágil','ref','acrobacia'),mk('brutal','vit','atletismo')]:[mk('',i.at,i.at==='vit'?'atletismo':'acrobacia')];
  if(ma){const m=ma.replace(/−/g,'-').match(/([+-]\s*\d+)\s*$/);L=L.slice(0,1).map(o=>({...o,lb:'',ma,b:m?parseInt(m[1].replace(/\s/g,'')):0}))}
  if(md)L=L.map(o=>({...o,dmg:md,base:md}));return L}

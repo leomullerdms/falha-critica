@@ -209,11 +209,13 @@ const FEED=[['h1','Humano: alguns goles',1,'h','Sem risco para a pessoa.'],['h2'
  ['ap','Animal médio ou vários pequenos',1,'a','Um cachorro, três ou quatro gatos, uma dúzia de ratos.'],['ag','Animal grande',2,'a','Um cavalo ou uma vaca.'],['fa','O seu famulus',4,'a','Suculência Animal: 4 de Fome.'],['bo','Bolsa de sangue',1,'b','Sem Ressonância.'],['va','Outro vampiro',1,'v','A Fome sai de você e entra nele. Cuidado com o Laço de Sangue.'],['x','Outra quantidade',1,'x','']];
 // Potência do Sangue que cada geração aceita
 const BPL=g=>({4:[5,10],5:[4,9],6:[3,8],7:[3,7],8:[2,6],9:[2,5],10:[1,4],11:[1,4],12:[1,3],13:[1,3]})[g]||[0,0];
+// linha da armadura em uso, do livro ou homebrew
+const vArmd=k=>(window.fcAtq&&fcAtq.row('vm',k))||ARM.find(x=>x[0]===k)||null;
 const ALQ={fix:['Fixatio: num laboratório','int'],ath:['Athanor Corporis: no seu corpo','vig'],cal:['Calcinatio: no corpo de um humano','man']};
 const VTABS=[['geral','Geral'],['att','Perícias'],['com','Combate'],['dis','Disciplinas'],['van','Vantagens'],['itn','Itens'],['pers','Notas']];
 // ---------- ficha ----------
 const vNovo=()=>({id:vUid(),sis:'vm',v:1,nome:'',jogador:'',cla:'bru',ger:'13',bp:1,hum:7,fome:1,a:{for:1,des:1,vig:1,car:1,man:1,aut:1,int:1,rac:1,det:1}});
-const vFix=c=>{c.sis='vm';
+const vFix=c=>{c.sis='vm';if(window.fcAtq)fcAtq.load(c);
  ['nome','jogador','cronica','conceito','senhor','ambicao','desejo','pred','seita','idade','morte','notas','apar','pron','hist','esp'].forEach(k=>{c[k]??=''});
  if(!CL(c.cla))c.cla='bru';c.ger=String(c.ger||'13');
  c.a??={};ATT.forEach(([k])=>{c.a[k]=cl(n0(c.a[k]??1)||1,1,5)});
@@ -226,8 +228,8 @@ const vFix=c=>{c.sis='vm';
  if(VREN[c.pred])c.pred=VREN[c.pred];
  if(!Array.isArray(c.dis))c.dis=[];c.dis=c.dis.filter(x=>x&&DISN[x.id]).map(x=>({id:x.id,nv:cl(n0(x.nv),0,5),p:Array.isArray(x.p)?x.p.map(n=>VREN[n]||String(n)):[],px:Array.isArray(x.px)?x.px.filter(Boolean).map(y=>({n:String(y.n||''),lv:cl(n0(y.lv)||1,1,5),t:String(y.t||'')})):[]}));
  ['van','def','ant','conv','pedra','cond','inv','rit','ef','arm'].forEach(k=>{if(!Array.isArray(c[k]))c[k]=[]});
- c.arm=c.arm.filter(x=>x&&typeof x==='object').map(x=>({id:x.id||vUid(),n:String(x.n||''),t:WTP[x.t]?x.t:'a1',v:cl(n0(x.v),0,20),d:WDN[x.d]?x.d:'cor',a:AN[x.a]?x.a:''}));
- if(!ARM.some(x=>x[0]===c.prot))c.prot='';if(!ALQ[c.alqm])c.alqm='fix';if(!GRP[c.mt])c.mt='';c.nag=c.nag?1:0;c.mdg=nn(c.mdg);
+ c.arm=c.arm.filter(x=>x&&typeof x==='object').map(x=>({id:x.id||vUid(),n:String(x.n||''),t:WTP[x.t]?x.t:'a1',v:cl(n0(x.v),0,20),d:WDN[x.d]?x.d:'cor',a:AN[x.a]?x.a:'',...(x.hb?{hb:x.hb}:{})}));
+ if(!vArmd(c.prot))c.prot='';if(!ALQ[c.alqm])c.alqm='fix';if(!GRP[c.mt])c.mt='';c.nag=c.nag?1:0;c.mdg=nn(c.mdg);
  return c};
 const dLv=(c,id)=>{const x=c.dis.find(y=>y.id===id);return x?x.nv:0};
 const fortiOn=c=>{const x=c.dis.find(y=>y.id==='for');return x&&x.p.includes('Resiliência')?x.nv:0};
@@ -426,9 +428,9 @@ function vArm(c,R){const o=(k,l)=>`<button type="button" class="ychip${VA[k]?' o
  return vBox('Ataques',`${atks(c).map(w=>{const z=vAtk(c,R,w),nx=w.id[0]==='_',ic=w.d==='mor'?'2 de dano agravado'+(z.me?', −1 sucesso':''):'dano: margem'+(z.v?' + '+z.v:'')+' · '+(w.d==='gar'?'não divide por 2':WDN[w.d]);
   return `<div class="vwp"><div class="vwpn">${nx?`<b>${esc(w.n)}</b>`:`<button type="button" class="vnm" data-vx="wed" data-id="${w.id}"><b>${esc(w.n||'Arma')}</b></button>`}<small>${esc(z.tx)} · ${ic}</small></div><button type="button" class="btn r" data-vx="atk" data-id="${w.id}">Atacar · ${z.n+(VSURGE?R.B[0]:0)}</button></div>`}).join('')}
   <div class="ychips" style="margin-top:10px"><button type="button" class="ychip${VSURGE?' on':''}" data-vx="surge" aria-pressed="${VSURGE}">Surto +${R.B[0]}</button>${o('e','Especialização +1')}${o('l','Golpe localizado (−2 sucessos)')}</div>
-  <div class="g2" style="margin-top:8px"><div><label>Dados extras no ataque</label><input id="vax" type="number" inputmode="numeric" value="${VA.x||''}" placeholder="0" aria-label="Dados extras no ataque"></div><div><label>Armadura</label>${vSel('prot',c.prot,ARM.map(x=>[x[0],x[1]]),'Armadura')}</div></div>
+  <div class="g2" style="margin-top:8px"><div><label>Dados extras no ataque</label><input id="vax" type="number" inputmode="numeric" value="${VA.x||''}" placeholder="0" aria-label="Dados extras no ataque"></div><div><label>Armadura</label>${vSel('prot',c.prot,ARM.map(x=>[x[0],x[1]]).concat(window.fcAtq?fcAtq.opts('vm','arm',c.prot):[]),'Armadura')}</div></div>
   ${VD?`<div class="vdn"><div class="vdnh"><b>${esc(VD.n)}: ${VD.s} sucesso${VD.s===1?'':'s'}</b><button type="button" class="fsx" data-vx="vdx" aria-label="Fechar o último ataque">✕</button></div><label class="vdnl">Sucessos do alvo<input id="vdal" type="number" inputmode="numeric" min="0" value="${esc(VD.alvo)}"></label><p class="vdnr">${esc(vDanoTx(c,VD))}</p></div>`:''}
-  <button type="button" class="btn" data-vx="wadd" style="margin-top:10px">+ Arma</button>
+  <button type="button" class="btn" data-vx="wadd" style="margin-top:10px">+ Arma da lista</button>${window.fcAtq?fcAtq.bar('vm'):''}
   <p class="ytip">Quem ataca vence no empate. A armadura só ajuda mortais e Sangues-Ralos: para vampiros, lâminas e tiros já são dano superficial.</p>`)}
 function vAtt(c,R){let h='';
  const dl=c.dis.filter(x=>x.nv>0);
@@ -499,7 +501,7 @@ function vDano(c,k){const S={v:1,t:'s',h:1,ten:1,mar:null,des:1,fo:'lam'},vt=k==
  const conta=()=>{const T=[],mar=vt&&efOn(c,'Pele de Mármore'),te=vt&&efOn(c,'Tenacidade'),de=vt&&efOn(c,'Desafio à Perdição');let s=0,a=0,q=0;if(S.mar==null)S.mar=mar&&!mar.u?1:0;
   if(!S.v)return {s,a,q,T,mar};if(mar&&S.mar)return {s,a,q,T:['Pele de Mármore ignora este dano'],mar,ig:1};
   if(S.t==='s'){s=S.v;if(te&&S.ten){const y=Math.max(1,s-F);if(y<s)T.push('Tenacidade −'+(s-y));s=y}if(S.h&&s>1){s=Math.ceil(s/2);T.push('metade')}}
-  else{a=S.v;const ar=vt&&c.prot&&S.fo!=='fogo'&&!(c.prot==='cou'&&S.fo==='tiro')?ARM.find(x=>x[0]===c.prot)[2]:0;if(ar){const z=Math.min(a,ar);a-=z;s=Math.ceil(z/2);T.push('a armadura segura '+z)}
+  else{a=S.v;const ar=vt&&c.prot&&S.fo!=='fogo'&&!(c.prot==='cou'&&S.fo==='tiro')?(vArmd(c.prot)||ARM[0])[2]:0;if(ar){const z=Math.min(a,ar);a-=z;s=Math.ceil(z/2);T.push('a armadura segura '+z)}
    if(de&&S.des&&a){q=Math.min(a,+de.fx.desa||0);a-=q;s+=q;if(q)T.push('Desafio à Perdição muda '+q)}}
   return {s,a,q,T,mar}};
  const tx=()=>{const x=conta(),L=[x.a?x.a+' agravado':'',x.s?x.s+' superficial':''].filter(Boolean).join(' e ');return (L?'Entra: '+L:'Não entra dano')+(x.T.length?' ('+x.T.join(', ')+')':'')+'.'};
@@ -689,6 +691,9 @@ if(window.FCEF)FCEF.reg('vm',{cur:()=>vc,draw:()=>{if(vc)vRender()},ns:1,pm:'For
 .vdn{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--red) 9%,transparent)}.vdnh{display:flex;align-items:center;justify-content:space-between;gap:8px}.vdn .vdnl{display:flex!important;align-items:center;gap:10px;margin:8px 0 0}.vdnl input{width:84px;flex:none}.vdnr{margin:8px 0 0;font-size:14px;line-height:1.45}
 .vup{color:var(--red);font-size:14px;margin:0 6px 0 auto}.yinv.vrit{grid-template-columns:1fr 60px auto auto}.vprev{margin:12px 0 0}`;document.head.append(s)}
 window.vmHome=vmHome;window.vmBack=vmBack;window.vmSheetOpen=()=>!!vc||VL.solo;window.vmReset=()=>{vc=null;VL.solo=false;VSURGE=false;vPkClose();document.documentElement.classList.remove('vm');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.vmCur=()=>vc;
+// criar ataque e equipar homebrew (fcAtq, no index.html)
+(window.fcHBad=window.fcHBad||{}).vm={cur:()=>typeof SYS!=='undefined'&&SYS==='vm'?vc:null,lv:()=>1,li:'arm',render:()=>vRender(),atr:()=>ATT.map(([k,n])=>[k,n]),
+ mk:h=>({n:h.n,t:WTP[h.vt]?h.vt:'a1',v:cl(n0(h.bdan),0,20),d:WDN[h.vd]?h.vd:'cor',a:AN[h.at]?h.at:''}),row:h=>['hb',h.n,nn(h.def)]};
 window.vmView=(cp,keep)=>{vc=vFix(cp);if(!keep)VT='geral';VARM='';VL.solo=false;vRender()};
 window.VMDBG={get c(){return vc},calc:c=>vCalc(c||vc),fix:vFix,score,hurt,POW,CLA,D:{cla:CLA,pow:POW,pred:PRED,att:ATT,skl:SKL,grp:GRP,disn:DISN,disd:DISD,pool:poolTx}};
 // resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo

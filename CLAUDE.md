@@ -102,6 +102,12 @@ da lista `i` da versão atual; só crie versão nova quando o leonardo pedir. A 
   site normal (hoje: Ordem Paranormal e bestiário de T20), essa parte fica dentro do html dela e o `FCM` não baixa.
   Então mudança em `m/op.js` precisa ser repetida na OP embutida da versão com código.
 
+## Criar ataque e equipar homebrew (todas as fichas)
+- `window.fcAtq` (`index.html`, "ATAQUES E EQUIPAR HOMEBREW"): `fcAtq.bar('<sis>')` desenha os dois botões na caixa Ataques.
+  Os campos de cada sistema estão em `W` (armas) e `P` (proteções).
+- Cada sistema registra o seu adaptador `fcHBad.<sis>` (`mk`, `row`, `li`, `solto`…), no arquivo dele. Sistema novo precisa de um.
+- Ataque criado na ficha não é homebrew: fica só naquela ficha.
+
 ## Testar
 - Servidor local na raiz (`python3 -m http.server`) e Playwright (já instalado: `require('playwright')`).
   Sem a nuvem ligada, o site roda só com `localStorage`; use `FC_FBMOCK` para testar conta, chat e comunidade.
@@ -119,7 +125,7 @@ Detalhes em `app/LEIA-ME.md`. Resumo:
 - **Mudou só o site:** não precisa de APK nem de mexer em `baixar/versao-android.json`.
 - **Mudou algo nativo:** subir `versionCode`/`versionName` em `app/android/app/build.gradle` e `version` em `app/package.json`,
   gerar o APK, trocar `baixar/FalhaCritica.apk`, atualizar `baixar/versao-android.json` e, se o site depender disso,
-  subir `apkMinimo`. Hoje: 1.0.4 (versionCode 5).
+  subir `apkMinimo`. Hoje: 1.0.5 (versionCode 6).
 - **Gerar APK de teste:** precisa de Node 24+ (o contêiner vem com 22: baixe de nodejs.org), JDK 21 (já instalado), Android SDK
   (cmdline-tools de dl.google.com, `platforms;android-37` e `build-tools`, ver `app/android/variables.gradle`) e os arquivos de assinatura
   em `/mnt/project-files/apps-nativos/assinatura-android/` (`google-services.json` → `app/android/app/`,

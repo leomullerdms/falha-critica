@@ -108,7 +108,7 @@ const ORG=id=>ND&&ND.org.find(x=>x.id===id)||null;
 const lnk=(p,t)=>`<a class="nlk" href="${WIKI+p}" target="_blank" rel="noopener">${t||'Ler na wiki do Runarcana'} ↗</a>`;
 // ---------- ficha ----------
 const nNovo=()=>({id:nUid(),sis:'rn',v:1,nome:'',jogador:'',org:'hum',cls:[{id:'com',nv:1,sub:''}],a:{for:8,des:8,con:8,int:8,sab:8,car:8},ob:['',''],pulso:'',runas:[{n:'',m:['','']}],fxv:1});
-const nFix=c=>{c.sis='rn';
+const nFix=c=>{c.sis='rn';if(window.fcAtq)fcAtq.load(c);
  ['nome','jogador','campanha','xp','org','orv','reg','pas','her','pe','idi','prof','notas','apar','pulso','svc','tend'].forEach(k=>{c[k]??=''});
  if(!Array.isArray(c.cls)||!c.cls.length)c.cls=[{id:'com',nv:1,sub:''}];c.cls=c.cls.filter(x=>x&&x.id);if(!c.cls.length)c.cls=[{id:'com',nv:1,sub:''}];c.cls.forEach(x=>{x.nv=cl(n0(x.nv)||1,1,20);x.sub??=''});
  c.a??={};AK.forEach(k=>{c.a[k]=cl(n0(c.a[k]??8)||8,1,c.semlim?99:30)});c.ax??={};AK.forEach(k=>{c.ax[k]=n0(c.ax[k])});
@@ -537,7 +537,7 @@ function nCalc(c){const R={},d=ND;
  const C0=CLS(c.cls[0].id);R.C0=C0;
  const svs=C0?[...C0.sv,...(C0.svc&&C0.svc.includes(c.svc)?[c.svc]:[])]:[];if(lvOf(c,'mer')>=15)svs.push('sab');
  const AU=R.au=c.am==='auto'?nAuto(c,R):null;if(AU)AU.sv.forEach(k=>{if(!svs.includes(k))svs.push(k)});
- R.A=d.arm.find(x=>x[0]===c.arm)||d.arm[0];R.S=d.esc.find(x=>x[0]===c.esc)||d.esc[0];R.hpL=hpL(c);
+ R.A=(window.fcAtq&&fcAtq.row('rn',c.arm))||d.arm.find(x=>x[0]===c.arm)||d.arm[0];R.S=(window.fcAtq&&fcAtq.row('rn',c.esc))||d.esc.find(x=>x[0]===c.esc)||d.esc[0];R.hpL=hpL(c);
  // runas
  R.half=Math.max(1,Math.floor(R.nv/2));R.pd=d.pd[R.pb]||d.pd[2];
  R.nRun=RUNLV.filter(l=>R.nv>=l).length;R.nMs=MSLV.filter(l=>R.nv>=l).length;
@@ -855,12 +855,12 @@ function nCom(c,R){let h='';
   <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa>10?'Morte: passou de 10':c.exa?'−'+R.ex+' em toda jogada de d20 e na CD de magias':'Sem exaustão'}</small></div>${nStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>10,lb:'Exaustão'})}</div>
   ${R.cds.length?`<p class="ytip"><b>CDs das suas habilidades:</b> ${R.cds.map(x=>esc(x[0])+' <b>'+x[1]+'</b> ('+x[2]+')').join(' · ')}</p>`:''}${nLog(c,R)}`);
  h+=nJogo(c,R);
- h+=nBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${nSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + '+(/^(Couraça Peitoral|Placas Parcial)$/.test(a[0])?'DES ou FOR':'DES')+' (máx. 2)':'')+(a[4]?' · RD '+a[4]:''):'')]),'Armadura')}</div></div>
-  <div class="g2" style="margin-top:8px"><div><label>Escudo</label>${nSel('esc',c.esc,D().esc.map(s=>[s[0],s[0]+(s[1]?' (+'+s[1]+')':'')]),'Escudo')}</div>${nIn('Outros bônus na CA','x.ca',c.x.ca,{n:1})}</div>
+ h+=nBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${nSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + '+(/^(Couraça Peitoral|Placas Parcial)$/.test(a[0])?'DES ou FOR':'DES')+' (máx. 2)':'')+(a[4]?' · RD '+a[4]:''):'')]).concat(window.fcAtq?fcAtq.opts('rn','arm',c.arm):[]),'Armadura')}</div></div>
+  <div class="g2" style="margin-top:8px"><div><label>Escudo</label>${nSel('esc',c.esc,D().esc.map(s=>[s[0],s[0]+(s[1]?' (+'+s[1]+')':'')]).concat(window.fcAtq?fcAtq.opts('rn','esc',c.esc):[]),'Escudo')}</div>${nIn('Outros bônus na CA','x.ca',c.x.ca,{n:1})}</div>
   <div class="g2">${nIn('RD extra','x.rd',c.x.rd,{n:1})}<div></div></div>
   <p class="ytip">${esc(R.caD)}.${R.A[6]?' Esta armadura dá desvantagem em Furtividade.':''}${R.forOk?'':' Força abaixo do mínimo da armadura ou do escudo: −10 pés de deslocamento.'}${R.sPes?' Este escudo tira 5 pés de deslocamento'+(R.S[0]==='Escudo de Torre'?' e dá desvantagem em testes e salvaguardas de DES':'')+'.':''}${R.S[0]==='Broquel'?' Broquel: reação para +1 na CA contra um ataque.':''}${R.rd?' RD '+esc(R.rd)+': tira esse valor do dano físico e elemental.':''}</p>`);
  h+=nBox('Ataques',`${c.wp.map(wrow).join('')||'<p class="mut">Nenhum ataque.</p>'}
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="wadd">+ Arma da lista</button><button type="button" class="btn" data-rnx="wnew">+ Ataque livre</button>${R.fx.nat.filter(n=>!c.wp.some(w=>w.nk===n.k)).map(n=>`<button type="button" class="btn" data-rnx="wnat" data-k="${n.k}">+ ${esc(n.n)}</button>`).join('')}</div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-rnx="wadd">+ Arma da lista</button>${R.fx.nat.filter(n=>!c.wp.some(w=>w.nk===n.k)).map(n=>`<button type="button" class="btn" data-rnx="wnat" data-k="${n.k}">+ ${esc(n.n)}</button>`).join('')}</div>${window.fcAtq?fcAtq.bar('rn'):''}
   <p class="ytip">Corpo a corpo usa FOR; à distância e Acuidade podem usar DES. O crítico usa a margem e o multiplicador da arma (ex.: “19 x3”).${R.atks>1?' Você ataca '+R.atks+' vezes com a ação Atacar.':''}${R.furt?' Ataque Furtivo: '+R.furt+'.':''}</p>`+(R.furt?`<button type="button" class="btn" data-rnx="dmg" data-e="${R.furt}" data-n="Ataque Furtivo" style="margin-top:6px">Rolar Ataque Furtivo (${R.furt})</button>`:''));
  h+=nBox('Recursos de classe',(R.res.map(pip).join('')||'<p class="mut">Sem recursos de classe neste nível.</p>')+
   (R.fd?`<div class="zres"><div><b>Em Fúria</b><small>${R.pes?'Não funciona com armadura pesada':'+'+R.fd+' no dano corpo a corpo com FOR, vantagem em testes de FOR e resistência a dano físico'}</small></div><div class="zresr"><button type="button" class="btn${c.furia?' r':''}" data-rnx="furia">${c.furia?'Sair da Fúria':'Entrar em Fúria'}</button></div></div>`:'')+
@@ -1163,6 +1163,10 @@ window.rnPC={id:'rn',key:'fc_pcdock_rn',on:()=>typeof SYS!=='undefined'&&SYS==='
  names:{cls:'Habilidades'},
  body:k=>nc?nBody(k,nc,nCalc(nc)):''};
 window.rnHome=rnHome;window.rnBack=rnBack;window.rnSheetOpen=()=>!!nc||NL.solo;window.rnReset=()=>{nc=null;NL.solo=false;nPkClose();document.documentElement.classList.remove('rn');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.rnCur=()=>nc;
+// criar ataque e equipar homebrew (fcAtq, no index.html)
+(window.fcHBad=window.fcHBad||{}).rn={cur:()=>typeof SYS!=='undefined'&&SYS==='rn'?nc:null,lv:c=>(c.cls||[]).reduce((s,x)=>s+n0(x.nv),0),render:()=>nRender(),atr:()=>AK.map(k=>[k,AN[k]]),
+ mk:h=>({n:h.n,dn:h.dano||'1d6',ty:h.tdano||'',cr:String(h.cr||'x2').trim().replace(/^(\d+)$/,'$1 x2').replace('/',' '),pr:h.pr||'',at:h.at||(h.w==='dist'?'des':'for'),p:h.prof!=='0',o:n0(h.batk),dmo:n0(h.bdan),di:h.w==='dist'?1:0}),
+ row:h=>h.pt==='escudo'?[h.n,n0(h.def)]:[h.n,{leve:'Leve',media:'Média',pesada:'Pesada'}[h.pt]||'Leve',n0(h.def),{media:2,pesada:0}[h.pt]??99,nn(h.rd)||'',nn(h.fmin),h.dfu==='1'?1:0]};
 window.rnView=(cp,keep)=>{nc=nFix(cp);if(!keep)NT='geral';NARM='';NL.solo=false;nRender()};
 window.RNDBG={get c(){return nc},calc:c=>nCalc(c||nc),fix:nFix,load:nLoad,get D(){return ND}};
 // resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo

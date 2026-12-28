@@ -87,7 +87,7 @@ const dice=s=>{const m=String(s||'').replace(/\s/g,'').match(/\d*d\d+(?:[+-]\d+)
 // ---------- ficha ----------
 const yNovo=()=>({id:yUid(),sis:'opr',v:1,nome:'',jogador:'',campanha:'',nv:1,xp:'',esp:'hum',var:'',mes:['',''],rara:'',est:'',set:0,ap:'',af:'',prof:'',ant:'',
  a:{for:10,des:10,con:10,sab:10,pre:10,von:10}});
-const yFix=c=>{c.sis='opr';c.v=1;
+const yFix=c=>{c.sis='opr';if(window.fcAtq)fcAtq.load(c);c.v=1;
  ['nome','jogador','campanha','xp','esp','var','rara','est','ap','af','prof','ant','alc','sonho','cam','trip','cargo','alt','peso','idade','cod','notas','apar','pers','bel'].forEach(k=>{c[k]??=''});
  c.nv=cl(n0(c.nv)||1,1,20);c.set=nn(c.set);if(!Array.isArray(c.mes))c.mes=['',''];
  c.a??={};AK.forEach(k=>{c.a[k]=cl(n0(c.a[k]??10)||10,1,30)});
@@ -123,11 +123,12 @@ function yCalc(c){const R={},E=est(c),S=ESP(c.esp),T=tset(c);
  R.ppMax=Math.max(0,4*c.nv+c.x.pp);
  R.cur={pv:c.r.pv==null?R.pvMax:cl(n0(c.r.pv),-R.pvMax,R.pvMax),pp:c.r.pp==null?R.ppMax:cl(n0(c.r.pp),0,R.ppMax)};
  // CR
- const crm=c.cr.m==='cg'&&hasHB(c,'Corpo de Guerreiro')?'cg':c.cr.m==='do'&&hasHB(c,'Defesa Ofensiva')?'do':'pad';R.crm=crm;
+ const HA=window.fcAtq?fcAtq.ar(c):null,HS=window.fcAtq?fcAtq.sh(c,'opr'):null;R.ha=HA;R.hs=HS;
+ const crm=c.cr.m==='cg'&&!HA&&hasHB(c,'Corpo de Guerreiro')?'cg':c.cr.m==='do'&&hasHB(c,'Defesa Ofensiva')?'do':'pad';R.crm=crm;
  let cr=10+M.des;
  if(crm==='cg')cr=10+Math.max(1,M[R.ap])+Math.min(M.con,c.nv===1?1:Math.floor(c.nv/2));
  if(crm==='do')cr=10+M[R.ap]+Math.floor(R.pb/2)+(c.nv>=13?2:c.nv>=5?1:0);
- R.cr=cr+(c.cr.esc?1:0)+c.cr.o;
+ R.cr=cr+(c.cr.esc?(HS?n0(HS.def):1):0)+(HA?n0(HA.def):0)+c.cr.o;
  R.ini=M.des+c.x.ini;
  let ds=mDesl(S&&S.desl);if(c.esp==='mes'){const a=ESP(c.mes[0]),b=ESP(c.mes[1]);ds=Math.max(mDesl(a&&a.desl),mDesl(b&&b.desl),9)}
  R.desl=Math.max(0,(ds||9)+c.x.desl-1.5*c.exa);R.nado=mDesl(S&&S.nado);
@@ -242,10 +243,10 @@ function yCom(c,R){let h='';
   <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa?(c.exa>=6?'Desmaio':'−'+R.ex+' em testes de d20 · −'+String(1.5*c.exa).replace('.',',')+' m de deslocamento'):'Sem exaustão'}</small></div>${yStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>=6,lb:'Exaustão'})}</div>
   ${R.nado?`<p class="ytip">Nado ${String(R.nado).replace('.',',')} m · Carga ${R.carga} kg</p>`:`<p class="ytip">Carga ${R.carga} kg</p>`}`);
  h+=yBox('Defesa',`<div class="ycr"><b>${R.cr}</b><div><label>Cálculo</label>${ySel('cr.m',R.crm,[['pad','Padrão: 10 + DES'],['cg','Corpo de Guerreiro',!hc],['do','Defesa Ofensiva',!ho]],'Cálculo da CR')}</div></div>
-  <div class="g2" style="margin-top:8px"><div class="ywp-p">${yChk('cr.esc',c.cr.esc,'Escudo (+1)')}</div>${yIn('Outros bônus','cr.o',c.cr.o,{n:1})}</div>
+  <div class="g2" style="margin-top:8px"><div class="ywp-p">${yChk('cr.esc',c.cr.esc,R.hs?esc(R.hs.n)+' ('+sg(n0(R.hs.def))+')':'Escudo (+1)')}</div>${yIn('Outros bônus','cr.o',c.cr.o,{n:1})}</div>${R.ha?`<p class="ytip">Armadura: <b>${esc(R.ha.n)}</b> (${sg(n0(R.ha.def))}, já somado).</p>`:''}
   <p class="ytip">${R.crm==='cg'?'Corpo de Guerreiro: 10 + '+AN[R.ap]+' (mín. +1) + CON, limitado à metade do nível. Só sem armadura.':R.crm==='do'?'Defesa Ofensiva: 10 + '+AN[R.ap]+' + metade da proficiência'+(c.nv>=5?' + Guarda Aprimorada':'')+'. Precisa empunhar a Arma Favorita.':'Escolha Corpo de Guerreiro ou Defesa Ofensiva nas Habilidades Básicas (aba Habilid.) para outro cálculo.'}</p>`);
  h+=yBox('Ataques',`${c.wp.map(wrow).join('')||'<p class="mut">Nenhum ataque.</p>'}
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-yx="wadd">+ Arma da lista</button><button type="button" class="btn" data-yx="wnew">+ Ataque livre</button></div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-yx="wadd">+ Arma da lista</button></div>${window.fcAtq?fcAtq.bar('opr'):''}
   <p class="ytip">Corpo a corpo usa FOR; à distância, DES. Acuidade deixa usar DES; com a Arma Favorita você pode trocar pelo atributo primário (${AN[R.ap]}). Desarmado: ${R.desarm}${hasHB(c,'Corpo de Guerreiro')?' (Corpo de Guerreiro)':''}; arma marcial: ${R.marcial}.${c.af?' Arma Favorita: '+esc(c.af)+'.':''}</p>`);
  h+=yBox('Condições',`<div class="ychips">${c.cond.map((n,i)=>`<button type="button" class="ychip" data-yx="cinfo" data-n="${esc(n)}">${esc(n)}<i data-yx="cdel" data-i="${i}" aria-label="Remover ${esc(n)}">✕</i></button>`).join('')||'<span class="mut">Nenhuma condição.</span>'}</div>
   <button type="button" class="btn" style="margin-top:8px" data-yx="cadd">+ Condição</button>`);
@@ -445,6 +446,9 @@ window.oprPC={id:'opr',key:'fc_pcdock_opr',on:()=>typeof SYS!=='undefined'&&SYS=
  names:{est:'Habilidades'},
  body:k=>yc?yBody(k,yc,yCalc(yc)):''};
 window.oprHome=oprHome;window.oprBack=oprBack;window.oprSheetOpen=()=>!!yc||YL.solo;window.oprReset=()=>{yc=null;YL.solo=false;yPkClose();const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.oprCur=()=>yc;
+// criar ataque e equipar homebrew (fcAtq, no index.html)
+(window.fcHBad=window.fcHBad||{}).opr={cur:()=>typeof SYS!=='undefined'&&SYS==='opr'?yc:null,lv:c=>n0(c.nv),render:()=>yRender(),atr:()=>AK.map(k=>[k,AN[k]]),
+ mk:h=>{const b=n0(h.bdan);return {n:h.n,dn:(h.dano||'1d6')+(b?(b>0?'+':'')+b:''),ty:h.tdano||'',pr:h.pr||'',at:h.at||(h.w==='dist'?'des':'for'),p:h.prof!=='0',o:n0(h.batk)}},row:h=>[h.n]};
 window.oprView=(cp,keep)=>{yc=yFix(cp);if(!keep)YT='geral';YARM='';YL.solo=false;yRender()};
 window.OPRDBG={get c(){return yc},calc:c=>yCalc(c||yc),fix:yFix,load:yLoad,get D(){return D()},L:YL};
 // resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo

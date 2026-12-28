@@ -260,7 +260,7 @@ const INVM={'Armadura de Sombras':'mage-armor','Fala Bestial':'speak-with-animal
 const INVU={'Ladrão dos Cinco Destinos':'bane','Atolar a Mente':'slow','Sinal de Mau Agouro':'bestow-curse','Sussurros Sedutores':'compulsion','Palavra Terrível':'confusion','Escultor de Carne':'polymorph','Lacaios do Caos':'conjure-elemental','Presente das Profundezas':'water-breathing'};
 // ---------- ficha ----------
 const zNovo=ed=>Object.assign({id:zUid(),sis:'dnd',v:1,nome:'',jogador:'',campanha:'',raca:'hum',lin:'',cls:[{id:'gue',nv:1}],bg:'Acólito',bgm:'111',bgb:['','',''],a:{for:10,des:10,con:10,int:10,sab:10,car:10},fxv:1},ed==='14'?{ed:'2014',v:2}:{});
-const zFix=c=>{c.sis='dnd';
+const zFix=c=>{c.sis='dnd';if(window.fcAtq)fcAtq.load(c);
  ['nome','jogador','campanha','xp','raca','lin','bg','bgx','tend','idi','prof','tp','ide','vin','def','notas','apar','drac','dv0'].forEach(k=>{c[k]??=''});
  // fichas de 2014 (escolhidas ao criar) guardam ed:'2014'; as fichas antigas sem versão, de antes da escolha, passam para as regras de 2024
  if(c.ed!=='2014')delete c.ed;const e14=c.ed==='2014';if(!Array.isArray(c.rb14))c.rb14=['',''];
@@ -311,7 +311,7 @@ function zCalc(c){zUse(edOf(c));const e14=E14();const R={e14},S=RAC(c.raca);
  if(nv('bar')>=20)cap(['for','con'],'Campeão Primitivo');if(!e14&&nv('mon')>=20)cap(['des','sab'],'Corpo e Mente');
  R.m={};AK.forEach(k=>R.m[k]=md(R.a[k]));const M=R.m;
  const C0=CLS(c.cls[0].id);R.ex=e14?0:2*c.exa;const LN=S&&S.ln&&S.ln.op.find(o=>o.id===c.lin)||null;R.ln=LN;
- const A=ARM.find(x=>x[0]===c.arm)||ARM[0],noArm=A[0]==='Sem armadura';R.arm=A;R.forOk=!(A[4]&&R.a.for<A[4]);
+ const A=(window.fcAtq&&fcAtq.row('dnd',c.arm))||ARM.find(x=>x[0]===c.arm)||ARM[0],HS=window.fcAtq?fcAtq.sh(c,'dnd'):null;R.hs=HS;const noArm=A[0]==='Sem armadura';R.arm=A;R.forOk=!(A[4]&&R.a.for<A[4]);
  // escolhas de classe, raça e talento que mudam números (caixa "Escolhas" na aba Habilid.)
  R.ops=zOps(c,R,S,B);const op=k=>{const o=R.ops.find(x=>x.k===k);return o?o.v:''};
  // efeitos ligados e condições. R.vt[tipo] = {v: de onde vem a vantagem, d: a desvantagem}; R.dd[tipo] = dados a mais [sinal, faces, nome, efeito que acaba ao usar]
@@ -375,7 +375,7 @@ function zCalc(c){zUse(edOf(c));const e14=E14();const R={e14},S=RAC(c.raca);
  else base(A[2]+(A[3]===99?M.des:A[3]?Math.min(A[3],M.des):0),A[0]+(A[3]?' com DES':''));
  R.cat=[[cb,ca]];const mais=(v,n)=>{if(v){ca+=v;R.cat.push([n,v])}};
  if(!noArm&&(hasF('Defensivo')||hasF('Defesa'))){mais(1,'Estilo Defensivo');R.auto.push('Estilo Defensivo: +1 na CA com armadura')}
- mais(c.esc?2:0,'Escudo');mais(on('shield-of-faith')?2:0,efN('shield-of-faith'));mais(on('haste')?2:0,efN('haste'));mais(on('shield')?5:0,efN('shield'));mais(vp,efN('warding-bond'));mais(on('slow')?-2:0,efN('slow'));mais(c.x.ca,'Outros bônus');
+ mais(c.esc?(HS?n0(HS.def):2):0,HS?HS.n:'Escudo');mais(on('shield-of-faith')?2:0,efN('shield-of-faith'));mais(on('haste')?2:0,efN('haste'));mais(on('shield')?5:0,efN('shield'));mais(vp,efN('warding-bond'));mais(on('slow')?-2:0,efN('slow'));mais(c.x.ca,'Outros bônus');
  const pc=e14?16:17;if(on('barkskin')&&ca<pc){ca=pc;R.cat=[[efN('barkskin'),pc]]}
  R.ca=ca;
  R.alerta=(B&&B.ft&&/^Alerta/.test(B.ft))||c.tal.some(t=>/^Alerta\b/.test(t.n||''));
@@ -977,7 +977,7 @@ function zPer(c,R){
  h+=zBox('Proficiências e idiomas',`${K?`<p class="ytip">${esc((K.info['PROFICIÊNCIAS']||'').replace(/\s+/g,' '))}</p>`:''}${BG(c.bg)?(R.e14?`<p class="ytip">${esc(c.bg)}: ${esc(BG(c.bg).per.join(' e '))}${BG(c.bg).idi?', '+esc(BG(c.bg).idi):''}. A sua raça diz quais idiomas você fala.</p>`:`<p class="ytip">${esc(c.bg)}: ${esc(BG(c.bg).per.join(' e '))}, mais ${esc(BG(c.bg).fer)}. Toda espécie fala Comum e mais dois idiomas à escolha.</p>`):''}${zTx('Armas, armaduras e ferramentas','prof',c.prof,'Ex.: armas simples e marciais, armaduras leves, ferramentas de ladrão',2)}${zTx('Idiomas','idi',c.idi,'Comum e…',2)}`);
  return h}
 // arma à distância? Pela lista de armas ou, nas livres, pela munição
-const zDist=w=>{const x=wBase(w);return x?/distância/i.test(x[1]):/muni[cç][aã]o/i.test(w.pr||'')};
+const zDist=w=>{if(w.di!=null)return !!w.di;const x=wBase(w);return x?/distância/i.test(x[1]):/muni[cç][aã]o/i.test(w.pr||'')};
 // dano, descanso, dados de vida e ajustes, fora da aba (a janela é do ficha.js)
 window.dndRec=c=>{const R=zCalc(c),e14=R.e14,F=Object.keys(R.dvs).map(Number).sort((x,y)=>y-x);return `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn r" data-zx="dano">Sofrer dano</button><button type="button" class="btn" data-zx="cura">Curar</button><button type="button" class="btn" data-zx="rdv">Gastar dado de vida</button></div>
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-zx="dcurto">Descanso curto</button><button type="button" class="btn" data-zx="dlongo">Descanso longo</button></div>
@@ -1001,14 +1001,14 @@ function zCom(c,R){const e14=R.e14,nv=id=>lvOf(c,id);let h=zNovas(c,R);
   <div><small>${R.cast[0]?'CD de magia':'Nível'}</small><b>${R.cast[0]?R.cast[0].cd:R.nv}</b></div></div>
   <div class="yexa"><div><b>Exaustão ${c.exa}</b><small>${c.exa>=6?'Morte':!c.exa?'Sem exaustão':e14?EXA14.slice(0,c.exa).join('; '):'−'+(2*c.exa)+' nos testes de D20 e −'+String(1.5*c.exa).replace('.',',')+' m de deslocamento'}</small></div>${zStep('exa',c.exa,{dn:c.exa<=0,up:c.exa>=6,lb:'Exaustão'})}</div>${zLog(c,R)}`);
  h+=zJogo(c,R);
- h+=zBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${zSel('arm',c.arm,ARM.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + DES (máx. 2)':''):'')]),'Armadura')}</div></div>
-  <div class="g2" style="margin-top:8px"><div class="ywp-p">${zChk('esc',c.esc,'Escudo (+2)')}</div>${zIn('Outros bônus','x.ca',c.x.ca,{n:1})}</div>
+ h+=zBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${zSel('arm',c.arm,ARM.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · CA '+a[2]+(a[3]===99?' + DES':a[3]?' + DES (máx. 2)':''):'')]).concat(window.fcAtq?fcAtq.opts('dnd','arm',c.arm):[]),'Armadura')}</div></div>
+  <div class="g2" style="margin-top:8px"><div class="ywp-p">${zChk('esc',c.esc,R.hs?esc(R.hs.n)+' ('+sg(n0(R.hs.def))+')':'Escudo (+2)')}</div>${zIn('Outros bônus','x.ca',c.x.ca,{n:1})}</div>
   <p class="ytip">${R.arm[0]==='Sem armadura'?'Sem armadura: 10 + DES'+(nv('bar')?'; Bárbaro: 10 + DES + CON':'')+(nv('mon')?'; Monge: 10 + DES + SAB (sem escudo)':'')+(R.drc?(e14?'; Resiliência Dracônica: 13 + DES':'; Resiliência Dracônica: 10 + DES + CAR'):'')+'. A ficha usa a maior.':R.arm[5]?'Esta armadura dá desvantagem em Furtividade.':''}${R.forOk?'':R.peso?' Força abaixo do mínimo da armadura (FOR '+R.arm[4]+'): −3 m de deslocamento, já descontados.':' Força abaixo do mínimo da armadura, mas o anão não perde deslocamento por isso.'}</p>`);
  const fu=R.res.find(x=>x.k==='furia');
  if(fu){const l=zLeft(c,R,'furia'),cc=e14?'corpo a corpo ':'';h+=zBox('Fúria',`<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn${c.furia?'':' r'}" data-zx="furia">${c.furia?'Encerrar Fúria':'Entrar em Fúria'}</button>${e14&&lvS(c,'bar')>=3?`<button type="button" class="chip${c.fre?' on':''}" data-zx="fre" aria-pressed="${!!c.fre}">Frenesi</button>`:''}<span class="mut" style="flex:1;min-width:200px">${c.furia?'Em Fúria: +'+R.fd+' no dano dos ataques '+cc+'com Força, resistência a '+TDB().join(', ').toLowerCase()+' e vantagem em testes e salvaguardas de Força. Tudo já somado.':(fu.max>=99?'Fúrias ilimitadas. Entrar em Fúria soma':l+' de '+fu.max+' usos. Entrar em Fúria gasta 1 uso e soma')+' o dano de Fúria nos ataques '+cc+'com Força.'}${e14&&lvS(c,'bar')>=3?' Com Frenesi, você ganha 1 nível de exaustão quando a Fúria acaba.':''}</span></div>${nv('bar')>=11?zLin('Fúria Implacável','ao cair a 0 PV em Fúria: salvaguarda de CON CD '+(10+5*nn(c.ru.fimp))+' para ficar com '+(e14?'1 PV':2*nv('bar')+' PV'),'<button type="button" class="btn r" data-zx="fimp">Rolar</button>'):''}`)}
  h+=zBox('Ataques',`${c.wp.map(wrow).join('')||'<p class="mut">Nenhum ataque.</p>'}
   ${R.px.length?`<div class="zmk"><small>Somar no próximo ataque (toque para ligar; desliga sozinho depois de rolar):</small>${R.px.map(p=>`<button type="button" class="chip${p.on?' on':''}" data-zx="px" data-k="${p.k}" aria-pressed="${p.on}">${esc(p.n)}${p.e?' '+(p.e[0]==='+'?'':'+')+esc(p.e):''}</button>`).join('')}</div>`:''}
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${nv('pal')>=2?'<button type="button" class="btn r" data-zx="smite">Destruição Divina</button>':''}<button type="button" class="btn" data-zx="wadd">+ Arma da lista</button><button type="button" class="btn" data-zx="wnew">+ Ataque livre</button></div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${nv('pal')>=2?'<button type="button" class="btn r" data-zx="smite">Destruição Divina</button>':''}<button type="button" class="btn" data-zx="wadd">+ Arma da lista</button></div>${window.fcAtq?fcAtq.bar('dnd'):''}
   <p class="ytip">Corpo a corpo usa FOR; à distância, DES. Armas com Acuidade podem usar DES.${R.ma?' Desarmado e armas de Monge já usam a DES e o dado de Artes Marciais ('+R.ma+') quando são melhores.':''}${R.ms?' Maestria em Arma: você usa a maestria de '+R.ms+' tipos de arma (escolha e troque no descanso longo).':''}</p>`);
  h+=zBox('Recursos de classe',zRes(c,R));
  h+=zBox('Condições',`<div class="ychips">${c.cond.map((n,i)=>`<button type="button" class="ychip" data-zx="cinfo" data-n="${esc(n)}">${esc(n)}<i data-zx="cdl" data-i="${i}" aria-label="Remover ${esc(n)}">✕</i></button>`).join('')||'<span class="mut">Nenhuma condição.</span>'}</div>
@@ -1398,6 +1398,10 @@ window.dndPC={id:'dnd',key:'fc_pcdock_dnd',on:()=>typeof SYS!=='undefined'&&SYS=
  names:{cls:'Habilidades'},
  body:k=>zc?zBody(k,zc,zCalc(zc)):''};
 window.dndHome=dndHome;window.dndBack=dndBack;window.dndSheetOpen=()=>!!zc||ZL.solo;window.dndReset=()=>{zc=null;ZL.solo=false;zPkClose();const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.dndCur=()=>zc;
+// criar ataque e equipar homebrew (fcAtq, no index.html)
+(window.fcHBad=window.fcHBad||{}).dnd={cur:()=>typeof SYS!=='undefined'&&SYS==='dnd'?zc:null,lv:c=>(c.cls||[]).reduce((s,x)=>s+n0(x.nv),0),render:()=>zRender(),atr:()=>AK.map(k=>[k,AN[k]]),
+ mk:h=>({n:h.n,dn:h.dano||'1d6',ty:h.tdano||'',pr:h.pr||'',at:h.at||(h.w==='dist'?'des':'for'),p:h.prof!=='0',o:n0(h.batk),dmo:n0(h.bdan),di:h.w==='dist'?1:0}),
+ row:h=>[h.n,{leve:'Leve',media:'Média',pesada:'Pesada'}[h.pt]||'Leve',n0(h.def),{media:2,pesada:0}[h.pt]??99,nn(h.fmin),h.dfu==='1'?1:0]};
 window.dndView=(cp,keep)=>{zc=zFix(cp);if(!keep)ZT='geral';ZARM='';ZL.solo=false;zRender()};
 window.DNDDBG={get c(){return zc},calc:c=>zCalc(c||zc),fix:zFix,load:zLoad,get D(){return ZD},DS:ZDS,L:ZL,use:zUse};
 window.dndEd=c=>EDN[edOf(c)];

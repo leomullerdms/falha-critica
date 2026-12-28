@@ -705,13 +705,13 @@ const OP=MOD({id:'op',titulo:'Ordem Paranormal',x:'ox',k:'ok',dbg:'OPDBG',
   corpo:(c,H)=>H.cards(opD().origens.filter(opOn).map(o=>({v:o.n,n:o.n,k:o.skPairs?o.skPairs.map(g=>g.map(opSk).join(' e ')).join(' ou '):o.sk.length?o.sk.map(opSk).join(', '):'Duas perícias à escolha do mestre',d:o.p+': '+o.d})),{key:'origem',passo:'ori'})+(H.PK.ori&&OPORI[c.origem]?H.sec('Escolhas da origem','cfrd')+H.ph({tab:'pod',box:/^Origem/}):''),
   por:(c,v)=>OPDBG.pick('ori','ori',{n:v}),feito:(c,H)=>!!H.PK.ori&&(!OPORI[c.origem]||OPORI[c.origem](c))},
  {id:'cls',n:'Classe',t:'Escolha a classe',d:'A classe diz como o agente enfrenta o paranormal: na luta, no conhecimento ou nos rituais.',falta:'a classe',
-  corpo:(c,H)=>{const L=opD().classes.filter(opOn).map(k=>({v:k.id,n:k.n,k:'PV '+k.pv[0]+' + Vigor · PE '+k.pe[0]+' + Presença · Sanidade '+k.san[0],d:k.stage?(k.nota||''):k.prof,m:[(k.hab||[]).filter(h=>h[0]===5).map(h=>h[1]+': '+h[2]).join(' ')]}));
+  corpo:(c,H)=>{const L=opD().classes.filter(opOn).map(k=>({v:k.id,n:k.n,k:'PV '+k.pv[0]+' + Vigor · PE '+k.pe[0]+' + Presença · Sanidade '+k.san[0]+(k.id==='mun'?' · NEX 0%':''),d:k.stage?(k.nota||''):k.prof,m:[(k.hab||[]).filter(h=>h[0]===(k.stage?1:5)).map(h=>h[1]+': '+h[2]).join(' ')]}));
    return H.cards(L,{key:'cls',passo:'cls'})},
   por:(c,v)=>OPDBG.pick('cls','cls',{id:v})},
- {id:'atr',n:'Atributos',t:'Distribua os atributos',d:'Todos começam em 1 e você tem 4 pontos (3 no Sobrevivente). No começo, o máximo é 3. Você pode baixar um único atributo para 0 e ganhar 1 ponto.',falta:'os atributos',
+ {id:'atr',n:'Atributos',t:'Distribua os atributos',d:'Todos começam em 1 e você tem 4 pontos (3 no Mundano e no Sobrevivente). No começo, o máximo é 3. Você pode baixar um único atributo para 0 e ganhar 1 ponto.',falta:'os atributos',
   corpo:(c,H)=>{const R=H.calc()||{};return H.hint('Pontos usados: <b>'+(R.ptUsed||0)+' de '+(R.ptTot||4)+'</b>.',(R.ptUsed||0)>(R.ptTot||4))+H.ph({box:/^Atributos/})},
   feito:(c,H)=>{const R=H.calc()||{};return (R.ptUsed||0)>=(R.ptTot||4)||!!c.semlim}},
- {id:'per',n:'Perícias',t:'Escolha as perícias',d:'As perícias da origem e da classe já vêm treinadas. Depois, treine as perícias livres: Combatente 1, Especialista 7, Ocultista 3 e Sobrevivente 1, mais o seu Intelecto. O Combatente também escolhe uma de cada par.',falta:'as perícias',
+ {id:'per',n:'Perícias',t:'Escolha as perícias',d:'As perícias da origem e da classe já vêm treinadas. Depois, treine as perícias livres: Combatente 1, Especialista 7, Ocultista 3, Mundano 1 e Sobrevivente 1, mais o seu Intelecto. O Combatente também escolhe uma de cada par.',falta:'as perícias',
   corpo:(c,H)=>{const R=H.calc()||{};return H.hint('Perícias livres treinadas: <b>'+(R.skUsed||0)+' de '+(R.skFree||0)+'</b>.'+((R.skUsed||0)>(R.skFree||0)?' Você treinou mais do que pode.':''),(R.skUsed||0)>(R.skFree||0))+H.ph({tab:'per',box:/^Perícias/})+
    (c.cls==='esp'?H.sec('Perito')+H.hint('O Especialista escolhe <b>duas perícias treinadas</b> (menos Luta e Pontaria) para o Perito: <b>'+(c.per2||[]).length+' de 2</b>.')+H.ph({tab:'pod',css:'#app [data-ox="pop"][data-t="per"]',w:'.row'}):'')},
   feito:(c,H)=>{const R=H.calc()||{};return !!c.cls&&(R.skUsed||0)===(R.skFree||0)&&!(R.escSel||[]).some(x=>!x)&&(c.cls!=='esp'||(c.per2||[]).length>=2)}},

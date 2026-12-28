@@ -609,6 +609,14 @@ const mdOn=c=>{const m=c.md||{};return MDK.some(k=>k!=='inv'&&k!=='inp'&&m[k])||
 // fim do combate: desliga tudo e a empolgação volta ao começo
 const mdEnd=c=>{MDK.forEach(k=>{c.md[k]=0});c.md.pos=[];c.emp=1};
 const tpvUp=(c,v)=>{c.d.tpv=Math.max(c.d.tpv,nn(v))};
+// habilidades que dão PV temporários quando algo acontece na mesa: cada uma vira um botão. s = acumula; e = dados; v = valor
+const tpvL=(c,R)=>{const h=R.has,L=[],nv=c.nv,sm=v=>(v<0?'':'+')+v;
+ if(h('Eliminar e Continuar'))L.push({n:'Eliminar e Continuar',q:'Inimigo caiu',e:(nv>=20?'4d12':nv>=16?'4d8':nv>=12?'4d6':nv>=8?'3d6':'2d6')+sm(nv+R.m[c.key]),s:1});
+ if(h('Aura Drenadora')&&R.apl.au>0)L.push({n:'Aura Drenadora',q:'Matei um inimigo',e:R.apl.au+'d8'+sm(R.m.con),s:1});
+ if(h('Ataque Inconsequente Aprimorado'))L.push({n:'Ataque Inconsequente Aprimorado',q:'Usei o ataque inconsequente',e:'2d6+4'});
+ if(h('Necessidade de Continuar'))L.push({n:'Necessidade de Continuar',q:'Começo do turno, abaixo da metade dos PV',v:Math.max(0,((R.sk['Medicina']||{}).b||0)+Math.max(R.m.pre,R.m.sab))});
+ if(h('Valorizar Invocação'))L.push({n:'Valorizar Invocação',q:'Defendi uma invocação',v:nv,cs:1});
+ return L};
 // ---------- aviso para fichas antigas: números digitados que a ficha agora soma sozinha ----------
 const O81=new Set(['Atenção Infalível','Pré-análise','Técnicas de Reação Rápida','Técnicas de Mobilidade','Seja Água','Mobilidade Avançada','Presença Suprimida','Existência Imperceptível','Reforço Amaldiçoado','Corpo de Aço','Robustez Aprimorada','Aura Maciça','Técnicas de Ocultamento','Empunhadura Dupla','Reflexo Evasivo','Estilo Defensivo'].map(norm));
 const m81L=(c,R)=>{const L=[],W=k=>[...new Set(R.E.why.filter(w=>w.k===k&&!O81.has(norm(w.n))&&!w.hb).map(w=>w.n))],A=(lb,v,k)=>{const w=W(k);if(v&&w.length)L.push(`${lb}: ${sg(v)} digitado. Agora soma sozinho: ${w.join(', ')}.`)};
@@ -757,6 +765,9 @@ function fJogo(c,R){const L=R.L,E=R.E,H=R.has,mo=c.md,un=R.res?'estamina':'PE';l
  if(R.hl){const u=R.scu-c.d.sc,b=R.hl.b?' '+sg(R.hl.b):'';h+=`<div class="fmcr"><span><b>${L.sup?'Cura do Suporte em Combate':'Cura do Adepto de Medicina'}</b><small>${R.hl.d}${b} · ${R.scu} por descanso</small></span>${fStep('sc',u,{dn:u<=0,up:u>=R.scu,lb:'Curas restantes'})}</div><button type="button" class="btn r" data-fx="heal" style="margin:4px 0 6px">Rolar cura</button>`}
  // ligar e desligar: o custo sai na hora
  MODS(c,R).forEach(m=>{const v=mo[m.k];h+=`<label style="margin-top:10px">${esc(m.n)}</label><div class="chips">${m.op.map(([t,cs],i)=>`<button type="button" class="chip${v===i+1?' on':''}" aria-pressed="${v===i+1}" data-fx="mod" data-k="${m.k}" data-i="${i+1}">${esc(t)}${cs?` · ${cs+(v?0:R.cost)} ${un}`:''}</button>`).join('')}</div>${m.k==='surto'&&v?`<button type="button" class="btn" data-fx="surto" style="margin:0 0 6px">Manter por mais uma rodada (−${v===2?2:1} estamina)</button>`:''}<div class="mut">${esc(m.d)}</div>`});
+ {const P=tpvL(c,R),cl4=H('Cobertura Avançada')?8:4,mxc=H('Cobrir-se')?2+2*(R.apl.cl||0):0;
+  if(P.length)h+=`<label style="margin-top:10px">PV temporários</label>${P.map(p=>`<button type="button" class="btn" data-fx="pvt" data-n="${esc(p.n)}" style="margin:0 0 6px">${esc(p.q)}: ${p.e||p.v} PV temporários${p.cs?` (−1 ${un})`:''}</button><div class="mut">${esc(p.n)}</div>`).join('')}`;
+  if(mxc)h+=`<label style="margin-top:10px">Cobrir-se (reação ao sofrer dano)</label><div class="chips">${Array.from({length:mxc},(_,i)=>`<button type="button" class="chip" data-fx="cob" data-v="${i+1}">${i+1+R.cost} ${un} · +${(i+1)*cl4} PV</button>`).join('')}</div>`}
  if(H('Precisão Definitiva')){const mx=1+Math.floor(R.lv('ec')/4);h+=`<div class="fmcr" style="margin-top:8px"><span><b>Precisão Definitiva</b><small>${mo.pd?`${mo.pdt==='d'?sg(4*mo.pd)+' no dano':sg(2*mo.pd)+' no ataque'}; gasta ${mo.pd+R.cost} ${un} a cada ataque rolado`:`${un} por ataque: cada ponto dá +2 no ataque ou +4 no dano`}</small></span>${fStep('md.pd',mo.pd,{dn:mo.pd<=0,up:mo.pd>=mx,lb:'Precisão Definitiva'})}</div>${mo.pd?`<div class="chips"><button type="button" class="chip${mo.pdt==='d'?'':' on'}" data-fx="pdt" data-v="">No ataque</button><button type="button" class="chip${mo.pdt==='d'?' on':''}" data-fx="pdt" data-v="d">No dano</button></div>`:''}`}
  if(H('Assumir Postura')){const lv=R.lv('ec'),nk2=1+(lv>=8?1:0)+(lv>=16?1:0),mx=H('Mestre da Postura')?2:1;
   h+=`<label style="margin-top:10px">Postura${mx>1?' (até 2 juntas)':''}</label><div class="chips">${POST.filter(p=>!p[2]||c.nv>=p[2]).map(([n])=>`<button type="button" class="chip${mo.pos.includes(n)?' on':''}" aria-pressed="${mo.pos.includes(n)}" data-fx="pos" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>${mo.pos.map(n=>`<div class="mut"><b>${esc(n)}:</b> ${esc((POST.find(p=>p[0]===n)||[])[1]||'')}.</div>`).join('')}
@@ -903,6 +914,8 @@ function fClick(e){if(SYS!=='fm')return;const b=e.target&&e.target.closest?e.tar
  if(a==='surto'){const R=fmCalc(c),v=c.md.surto===2?2:1;if(!pay(c,R,v)){toast('Estamina insuficiente');return}save();fRender();toast('Surto mantido: −'+v+' de estamina');return}
  if(a==='pdt'){c.md.pdt=d.v==='d'?'d':'';save();fRender();return}
  if(a==='pos'){const P=c.md.pos,i=P.indexOf(d.n);if(i>=0)P.splice(i,1);else{P.push(d.n);const mx=hasHb(c,'Mestre da Postura')?2:1;while(P.length>mx)P.shift()}if(!P.includes('Devastação'))c.md.dev=0;save();fRender();return}
+ if(a==='pvt'){const R=fmCalc(c),p=tpvL(c,R).find(x=>x.n===d.n);if(!p)return;if(p.cs&&!pay(c,R,1+R.cost)){toast((R.res?'Estamina':'PE')+' insuficiente');return}let v=p.v;if(p.e){const x=fcEx(p.e);v=Math.max(0,x.tot);if(window.fcRoll)fcRoll({t:p.n,d:x.d,b:x.b,tot:v,sub:x.sub,note:'PV temporários'})}if(p.s)c.d.tpv+=v;else tpvUp(c,v);save();fRender();toast(p.n+': +'+v+' PV temporários · total '+c.d.tpv);return}
+ if(a==='cob'){const R=fmCalc(c),q=+d.v,v=q*(hasHb(c,'Cobertura Avançada')?8:4);if(!pay(c,R,q+R.cost)){toast((R.res?'Estamina':'PE')+' insuficiente');return}c.d.tpv+=v;save();fRender();toast('Cobrir-se: +'+v+' PV temporários · −'+(q+R.cost)+(R.res?' de estamina':' PE'));return}
  if(a==='tpv'){tpvUp(c,+d.v);save();fRender();toast('PV temporários: '+c.d.tpv);return}
  if(a==='endc'){mdEnd(c);save();fRender();toast('Combate encerrado: tudo desligado');return}
  if(a==='dad'){const i=c.dad.indexOf(d.n);if(i>=0)c.dad.splice(i,1);else c.dad.push(d.n);save();fRender();return}

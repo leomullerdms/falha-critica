@@ -103,6 +103,11 @@ html.fic-on.fic-on :is(main#app,#cfw) .hb:empty{display:none}
 html.fic-on.fic-on :is(main#app,#cfw) .st input[type=number]{appearance:textfield;-moz-appearance:textfield}html.fic-on.fic-on :is(main#app,#cfw) .st input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 html.fic-on.fic-on :is(main#app,#cfw) .hb.vazio{border-style:dashed!important}
 
+html.fic-on.fic-on :is(main#app,#cfw) .mgg{margin:14px 0 8px;padding:0 0 6px;border:0;border-bottom:1px solid var(--line);letter-spacing:0;text-transform:none;color:var(--ink);font-size:14px;font-weight:700}
+html.fic-on.fic-on :is(main#app,#cfw) :is(.mgc,.eqc,.ocab,.orc,.oit,.clit,.clab,.ytc){border-radius:10px;background:var(--fsoft);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:none;clip-path:none}
+html.fic-on.fic-on :is(main#app,#cfw) :is(.ocab,.oit){margin:8px 0;padding:9px 11px}
+html.fic-on.fic-on :is(main#app,#cfw) .at .big[style]{font-size:18px!important}
+html.fic-on.fic-on :is(main#app,#cfw) label.btn{display:inline-flex;align-items:center;justify-content:center}
 /* atributos do Tormenta20 em cartões, como nos outros sistemas */
 html.fic-on.fic-on :is(main#app,#cfw) .ac{padding:10px 8px;border:1px solid var(--line);border-radius:var(--fr);background:var(--card);box-shadow:none}
 html.fic-on.fic-on :is(main#app,#cfw) .ac .an{margin:0;padding:0;background:none;clip-path:none;color:var(--mut);font-size:13px;font-weight:700}

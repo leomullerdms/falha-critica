@@ -4,14 +4,14 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='5f5de4f5f6e3',U='fcx.bin?t='+TOK;
+var TOK='29bf3c482c48',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
 function hx(s){var a=new Uint8Array(s.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(s.substr(i*2,2),16);return a}
 function get(){return fetch(U,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;var c=r.clone();try{caches.open('fcx').then(function(k){k.put('fcx.bin',c)})}catch(e){}return r.arrayBuffer()}).catch(function(){return caches.open('fcx').then(function(k){return k.match('fcx.bin')}).then(function(r){if(!r)throw 0;return r.arrayBuffer()})})}
 // tema visual novo (tema.css/tema.js) também na versão do código
-function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=30"><script src="tema.js?v=43"><\/script><link rel="stylesheet" href="ficha.css?v=1"><script src="ficha.js?v=1"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
+function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=30"><script src="tema.js?v=43"><\/script><link rel="stylesheet" href="ficha.css?v=2"><script src="ficha.js?v=1"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
 function fail(){try{sessionStorage.setItem('fc_pub','1')}catch(e){}location.reload()}
 function dw(t){window.FC_ONLY=null;document.open();document.write(t);document.close();setTimeout(function(){try{['icon','apple-touch-icon'].forEach(function(r){var l=document.querySelector('link[rel="'+r+'"]');if(l){var c=l.cloneNode();l.parentNode.removeChild(l);document.head.appendChild(c)}})}catch(e){}},60)}
 function viaSW(t){try{sessionStorage.setItem('fc_swt',String(tries+1))}catch(e){}
@@ -2216,7 +2216,7 @@ nav:has(button:nth-child(7)) button{flex:1 0 auto;font-size:12.5px;letter-spacin
 .eqcu .eqcd{flex-basis:100%;margin-top:4px}
 .eqcu .eqcd>summary{font-size:13px;color:var(--mut);cursor:pointer;overflow-wrap:anywhere}
 .eqcu .eqcd textarea{width:100%;margin-top:6px}
-</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="ficha.css?v=1" as="style"><link rel="preload" href="ficha.js?v=1" as="script"><link rel="preload" href="tema.css?v=30" as="style"><link rel="preload" href="tema.js?v=43" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
+</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="ficha.css?v=2" as="style"><link rel="preload" href="ficha.js?v=1" as="script"><link rel="preload" href="tema.css?v=30" as="style"><link rel="preload" href="tema.js?v=43" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
 <style>
 #fcsp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 80% at 50% 42%,#2a1858 0%,#140a2e 55%,#07040f 100%);overflow:hidden;cursor:pointer;transition:opacity .45s ease,visibility .45s}
 #fcsp.out{opacity:0;visibility:hidden}
@@ -2248,7 +2248,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'7c68773492',cl:'b479132e41',cs:'cbf906816f',dnd:'ae5b7db42b',fm:'e24857099d',fu:'232e9bbb20',ij:'114e3721a5',op:'49d2bbedec',opr:'92dce14f45',rn:'1ec06fe032',rup:'292a707c9d',tut:'5e72cc06e9',vm:'e1bf5afac3'};
+const FCM_V={bes:'925ce19e3f',besop:'7c68773492',cl:'b479132e41',cs:'cbf906816f',dnd:'ae5b7db42b',fm:'e24857099d',fu:'232e9bbb20',ij:'114e3721a5',op:'b60ad3774f',opr:'92dce14f45',rn:'1ec06fe032',rup:'292a707c9d',tut:'5e72cc06e9',vm:'e1bf5afac3'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -19005,4 +19005,4 @@ if(WANT==='vazio'){
 })();
 // ===== MIGRAÇÃO DO ENDEREÇO ANTIGO (fim) =====
 hub();
-</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=30"><script src="tema.js?v=43"></script><link rel="stylesheet" href="ficha.css?v=1"><script src="ficha.js?v=1"></script><script src="doacoes.js?v=7"></script></body></html>
+</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=30"><script src="tema.js?v=43"></script><link rel="stylesheet" href="ficha.css?v=2"><script src="ficha.js?v=1"></script><script src="doacoes.js?v=7"></script></body></html>

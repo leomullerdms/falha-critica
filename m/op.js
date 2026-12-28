@@ -1110,10 +1110,10 @@ window.opHome=opHome;window.opBack=opBack;window.opSheetOpen=()=>!!oc;window.opR
 window.OPDBG={get c(){return oc},get t(){return OT},calc:c=>opCalc(c||oc),fix:opFix,wInfo:(i,o)=>{const R=opCalc(oc);return wInfo(oc,R,oW(oc,R,i),o)},get D(){return D},
  on,get cfg(){return OCF},pick:(t,a,d,o)=>{OP=Object.assign({t,q:'',i:-1,src:'',g:'arma',draft:null},o||{});oPopAct(a,{dataset:d||{}})}};
 // resumo que aparece no alto da ficha (ficha.js): at = atributos, rs = barras (dn/up montam o botão de tirar e pôr), st = números de jogo
-window.opHud=c=>{const R=opCalc(c),ok=()=>{save();oRender()},b=(l,r)=>({l,k:r==='pe'?'pe':r,v:R.cur[r],m:R.max[r],t:n0(c.tmp[r]),set:n=>{c.d[r]=Math.max(0,R.max[r]-n);ok()},sm:n=>{ficMx(n,()=>opCalc(c).max[r],c.x,r);ok()},tp:n=>{c.tmp[r]=n;ok()},dn:n=>`data-ox="res" data-r="${r}" data-cld="-${n}"`,up:n=>`data-ox="res" data-r="${r}" data-cld="${n}"`}),s=(id,n)=>{const x=R.sk[id];return x?[n,diceTxt(x.dice)+(x.b?sg(x.b):''),`data-ox="rsk" data-s="${id}"`]:null};
+window.opHud=c=>{const R=opCalc(c),ok=()=>{save();oRender()},b=(l,r)=>({l,k:r==='pe'?'pe':r,v:R.cur[r],m:R.max[r],t:n0(c.tmp[r]),set:n=>{c.d[r]=Math.max(0,R.max[r]-n);ok()},sm:n=>{ficMx(n,()=>opCalc(c).max[r],c.x,r);ok()},tp:n=>{c.tmp[r]=n;ok()},dn:n=>`data-ox="res" data-r="${r}" data-cld="-${n}"`,up:n=>`data-ox="res" data-r="${r}" data-cld="${n}"`});
  return {al:R.k&&R.max.pv&&R.cur.pv<=0?'Morrendo':'',at:['for','agi','int','pre','vig'].map(a=>[AT[a].ab,R.at[a],'',AT[a].n,`data-ox="ratr" data-a="${a}"`]),
  rs:R.k?[b('Vida','pv')].concat(R.semsan?[b('Determinação','pe')]:[b('Esforço','pe'),b('Sanidade','san')]):[],
- st:[['Defesa',R.df],s('iniciativa','Inic.'),['Desloc.',oNum(R.desl)+'m'],s('fortitude','Fort.'),s('reflexos','Refl.'),s('vontade','Vont.')].filter(Boolean)}};
+ st:[['Defesa',R.df],['Deslocamento',oNum(R.desl)+'m']]}};
 })();
 // ===== ORDEM PARANORMAL (fim) =====
 ;FCM.ok('op');

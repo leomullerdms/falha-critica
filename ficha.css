@@ -77,7 +77,7 @@ html.pc #ficrec{align-items:center}html.pc .fic-w{border-bottom:1px solid var(--
 .fic-q{flex-direction:row;justify-content:space-between;gap:4px;padding:7px 9px}
 .fic-q small{font:500 12px var(--fx-sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .fic-q b{font:700 14.5px var(--fx-sans);white-space:nowrap}
-.fic-st:is([data-n="4"],[data-n="8"]){grid-template-columns:repeat(4,minmax(0,1fr))}.fic-st:is([data-n="4"],[data-n="8"]) .fic-q{flex-direction:column;gap:1px;padding:6px 3px}
+.fic-st[data-n="2"]{grid-template-columns:1fr 1fr}.fic-st:is([data-n="4"],[data-n="8"]){grid-template-columns:repeat(4,minmax(0,1fr))}.fic-st:is([data-n="4"],[data-n="8"]) .fic-q{flex-direction:column;gap:1px;padding:6px 3px}
 @media (max-width:389px){html:not(.pc) .fic-b button{padding:4px 8px}html:not(.pc) .fic-b button:not(.fic-min) svg{display:none}html:not(.pc) .fic-q{flex-direction:column;gap:1px;padding:6px 3px}.fic-r button{width:32px}}
 html.ro #fxfhd :is(.fic-r button,[data-fxe="ed"],.fic-p){pointer-events:none}html.ro .fic-r button{opacity:.45}
 .fic-hi{animation:fic-hi 1.3s ease-out}@keyframes fic-hi{0%,45%{box-shadow:0 0 0 3px var(--red)}100%{box-shadow:0 0 0 3px transparent}}
@@ -153,7 +153,7 @@ html.fic-on.pc .fic-b{justify-content:center}html.fic-on.pc .fic-min{display:non
 html.fic-on.pc #fxfhd :is(.fic-at,.fic-st){display:grid!important}
 html.fic-on.pc .fic-at{grid-template-columns:repeat(3,minmax(0,1fr))}html.fic-on.pc .fic-at[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 html.fic-on.pc .fic-at[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}html.fic-on.pc .fic-at[data-n="7"]{grid-template-columns:repeat(4,minmax(0,1fr))}
-html.fic-on.pc .fic-st{grid-template-columns:1fr 1fr!important}html.fic-on.pc .fic-st .fic-q{flex-direction:row;justify-content:space-between;padding:7px 9px}
+html.fic-on.pc .fic-st{grid-template-columns:1fr 1fr!important}html.fic-on.pc .fic-st[data-n="2"]{grid-template-columns:1fr!important}html.fic-on.pc .fic-st .fic-q{flex-direction:row;justify-content:space-between;padding:7px 9px}
 html.fic-on.pc.pc nav#nav,html.fic-on.pc.pc main#app{margin-left:300px;margin-right:0;width:auto;max-width:none}
 html.fic-on.fic-on nav#nav.pcwnav{justify-content:flex-start;padding:0 14px}
 html.fic-on.fic-on nav#nav.pcwnav button{flex:0 0 auto;padding-left:14px;padding-right:14px}

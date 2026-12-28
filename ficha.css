@@ -167,3 +167,4 @@ html.fic-on .pcwb{padding:2px 16px 18px}
 html.fic-on .pcws:not(.pcsim) .pcw{border:1px solid var(--line);border-radius:10px}
 html.fic-on .pcwh{background:var(--fsoft);color:var(--ink)}html.fic-on .pcwh b{font:600 14px var(--fx-sans);font-variant:normal;letter-spacing:0}
 @media (max-width:1180px){html.fic-on.fic-on nav#nav.pcwnav{padding:0 8px}html.fic-on.fic-on nav#nav.pcwnav button{padding-left:9px;padding-right:9px}}
+html.fic-on #vpz{margin:8px 0}

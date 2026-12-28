@@ -34,7 +34,7 @@ function info(c,s){
  // na Ordem a classe é um código e c.nex é a posição na tabela (9 = NEX 45%): os textos vêm do resumo da própria ficha
  if(s==='op')try{const m=window.opSum(JSON.parse(JSON.stringify(c)));cl=m.k;nv=m.lvt}catch(e){}
  const rs=['cl','fu','ij','dnd','rn','rup','fm','opr'].includes(s)?sm(c,s)||{}:{};if(str(rs.k))cl=str(rs.k);if(['fu','ij','dnd','rn','fm','opr'].includes(s)&&rs.nv)nv=str(rs.nv);
- const rc=(['ij','dnd','rn','fm','opr'].includes(s)&&str(rs.r))||lab(pick(c,'raca','especie','org','ancestralidade','povo'));
+ const rc=(['ij','dnd','rn','fm','opr'].includes(s)&&str(rs.r))||(s==='t20'&&window.t20VampNome?str(t20VampNome(c)):'')||lab(pick(c,'raca','especie','org','ancestralidade','povo'));
  // uma classe só: o nível dela já aparece como nível do personagem
  if(!/\//.test(cl))cl=cl.replace(/\s+\d+$/,'');
  return Object.assign(o,{sub:[rc||(['op','cl','rup'].includes(s)?str((rs.r)||'')||lab(pick(c,'origem')):''),lab(cl),nv?(/^\d+$/.test(nv)?'Nível '+nv:nv):'']})}

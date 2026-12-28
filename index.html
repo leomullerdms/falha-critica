@@ -4,14 +4,14 @@ var x=localStorage.getItem('fc_xsys');if(!x)return;var o=JSON.parse(x);if(!o||!o
 if(sessionStorage.getItem('fc_pub'))return;
 if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined')return;
 document.write('<style>html{background:#1a1416}</style><plaintext style="display:none">');
-var TOK='5916b6b9aa1a',U='fcx.bin?t='+TOK;
+var TOK='b61cc77f5835',U='fcx.bin?t='+TOK;
 // versão do código vira uma página de verdade servida pelo service worker (sem document.write); só cai no document.write se não der
 var SW=('serviceWorker' in navigator)&&!!window.caches&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 var tries=0;try{tries=+sessionStorage.getItem('fc_swt')||0}catch(e){}
 function hx(s){var a=new Uint8Array(s.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(s.substr(i*2,2),16);return a}
 function get(){return fetch(U,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;var c=r.clone();try{caches.open('fcx').then(function(k){k.put('fcx.bin',c)})}catch(e){}return r.arrayBuffer()}).catch(function(){return caches.open('fcx').then(function(k){return k.match('fcx.bin')}).then(function(r){if(!r)throw 0;return r.arrayBuffer()})})}
 // tema visual novo (tema.css/tema.js) também na versão do código
-function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=29"><script src="tema.js?v=41"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
+function fxInj(t){var FXH="<script>document.documentElement.classList.add('fcx');document.documentElement.setAttribute('data-theme','dark')<\/script>",FXB='<link rel="stylesheet" href="tema.css?v=29"><script src="tema.js?v=42"><\/script><script src="doacoes.js?v=7"><\/script>';try{var h=t.indexOf('<head>');if(h>=0)t=t.slice(0,h+6)+FXH+t.slice(h+6);var b=t.lastIndexOf('</body>');if(b>=0)t=t.slice(0,b)+FXB+t.slice(b)}catch(e){}return t}
 function fail(){try{sessionStorage.setItem('fc_pub','1')}catch(e){}location.reload()}
 function dw(t){window.FC_ONLY=null;document.open();document.write(t);document.close();setTimeout(function(){try{['icon','apple-touch-icon'].forEach(function(r){var l=document.querySelector('link[rel="'+r+'"]');if(l){var c=l.cloneNode();l.parentNode.removeChild(l);document.head.appendChild(c)}})}catch(e){}},60)}
 function viaSW(t){try{sessionStorage.setItem('fc_swt',String(tries+1))}catch(e){}
@@ -1097,6 +1097,10 @@ textarea.gmi{resize:vertical;line-height:1.4;min-height:84px}
 .gmk-s.on::before{background:#2f9e5e}
 .gmh{display:flex;justify-content:space-between;align-items:baseline;margin:20px 4px 2px;color:var(--mut);font-size:14px}
 .gmh b{font:700 16px var(--text);color:var(--ink)}
+.gmh .gmtj{margin-left:auto;align-self:center;min-height:38px;padding:0 12px;font-size:13.5px}.gmh .gmtj[hidden]{display:none}.gmh span+.gmtj{order:3;margin-left:12px}.gmh:has(.gmtj:not([hidden])){align-items:center}.gmh:has(.gmtj) span{margin-left:auto}
+.gmtl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.gmtl:first-of-type{border-top:0}
+.gmtl>span:nth-child(2){flex:1;min-width:0}.gmtl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmtl small{display:block;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gmtl .btn{flex:none;min-height:42px;padding:0 16px}
 /* cartão de jogador */
 .gmp{align-items:flex-start;gap:12px}
 .gmp-m{flex:1;min-width:0}
@@ -2212,7 +2216,7 @@ nav:has(button:nth-child(7)) button{flex:1 0 auto;font-size:12.5px;letter-spacin
 .eqcu .eqcd{flex-basis:100%;margin-top:4px}
 .eqcu .eqcd>summary{font-size:13px;color:var(--mut);cursor:pointer;overflow-wrap:anywhere}
 .eqcu .eqcd textarea{width:100%;margin-top:6px}
-</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="tema.css?v=29" as="style"><link rel="preload" href="tema.js?v=41" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
+</style><!-- o visual novo começa a baixar junto com a página (mesmas versões das tags do fim do body; ferramentas/partes.js acerta) --><link rel="preload" href="tema.css?v=29" as="style"><link rel="preload" href="tema.js?v=42" as="script"><link rel="preload" href="doacoes.js?v=7" as="script"></head><body><div id="fcsp" aria-hidden="true"><div class="sp-glow"></div><div class="sp-ring"></div><img class="sp-logo" alt="" src="img/logo.webp?v=099d23e198"><div class="sp-nm"><span>Falha</span> <span>Crítica</span></div></div>
 <style>
 #fcsp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 80% at 50% 42%,#2a1858 0%,#140a2e 55%,#07040f 100%);overflow:hidden;cursor:pointer;transition:opacity .45s ease,visibility .45s}
 #fcsp.out{opacity:0;visibility:hidden}
@@ -2244,7 +2248,7 @@ s.addEventListener('click',end);setTimeout(end,T);window.addEventListener('load'
 // e só são baixados quando a pessoa usa (e, depois que a página abre, os sistemas em que ela tem fichas, sem pressa).
 // Cada arquivo termina com FCM.ok('<parte>'). Mudou um arquivo de m/? Rode `node ferramentas/partes.js` (troca o ?v= abaixo).
 // Uma cópia fica guardada no aparelho (Cache Storage) para abrir sem internet. Se a parte já está nesta página, nada é baixado.
-const FCM_V={bes:'925ce19e3f',besop:'7c68773492',cl:'9ca1d01362',cs:'587be2eb24',dnd:'c263e630b8',fm:'d1ff280bc3',fu:'c5cde04c16',ij:'01daa85edd',op:'0ebde369c1',opr:'f345eae800',rn:'280edc62f4',rup:'d8a2d40070',tut:'5e72cc06e9',vm:'be161b765c'};
+const FCM_V={bes:'925ce19e3f',besop:'7c68773492',cl:'9ca1d01362',cs:'587be2eb24',dnd:'c263e630b8',fm:'d1ff280bc3',fu:'c5cde04c16',ij:'01daa85edd',op:'e12b9aada9',opr:'f345eae800',rn:'280edc62f4',rup:'d8a2d40070',tut:'5e72cc06e9',vm:'be161b765c'};
 const FCM=(()=>{
  const V=FCM_V,OK={},P={},CN='fc-partes';
  // a parte já está na página? (ex.: colada de volta no index.html ou na versão com código)
@@ -2392,8 +2396,8 @@ const pgRes=()=>{const r=[],b=pgB(),o=pgO();const A=(n,t)=>{if(pgHas(n))r.push(t
  A('Estou Bem, Pessoal!','Redução de fogo e impacto 5 e metade do dano de quedas (Estou Bem, Pessoal!)');A('Criança da Luz','Redução de eletricidade e frio 5 (Criança da Luz)');A('Criança das Trevas','Redução de fogo e trevas 5 (Criança das Trevas)');if(pgHas('Afinidade Dracônica'))r.push('Redução '+3*Math.max(1,dstCount('Dracomante Real'))+' ao tipo de dano da essência do seu mestre e +2 na CD das magias desse tipo (Afinidade Dracônica)');
  if(laL()){if(hasLa('Escapista'))r.push('Escapista: +5 em Acrobacia para escapar, passar por espaço apertado ou por inimigo e contra efeitos de movimento');if(hasLa('Saqueador de Tumbas'))r.push('Saqueador de Tumbas: +5 em Investigação para achar armadilhas e em resistência contra elas');if(hasLa('Mão na Boca'))r.push('Mão na Boca: +2 em testes de agarrar');if(hasLa('Veneno Potente'))r.push('Veneno Potente: CD dos seus venenos +5')}
  if(paL()&&hasPa('Virtude Paladinesca: Castidade'))r.push('Castidade: imune a efeitos de encantamento; +5 em Intuição para perceber blefes');return r};
-const trH=inb=>{const x=RX[cur.raca]||{};const res=typeof x.res==='function'?x.res():(x.res||[]);const L=[...(x.tr||[]),...res,...pgRes(),...arcRes(),...barRes(),...kvRes(),...drRes(),...guRes(),...laRes(),...luRes(),...paRes(),...eqRes()];if(!L.length)return '';const li=L.map(s=>`<div class="hb" style="padding:4px 0">• ${s}</div>`).join('');return inb?`<div class="dfsep">Traços e resistências</div>`+li:box('Traços e Resistências',li)};
-const mgR=()=>{const x=RX[cur.raca]||{};let L=(x.mg||[]).slice();if(x.mgch)L=L.concat((cur.ch[x.mgch.id]||[]).map(n=>[n,x.mgch.at]));if(x.mgtx&&cur.ex[x.mgtx])L.push([cur.ex[x.mgtx],'Carisma']);const ts=totemSpell();if(ts)L.push([ts,'Sabedoria']);if(!L.length)return '';return box('Magias raciais',L.map(([n,at])=>`<div class="hb"><b>${n}</b><div class="mut">Atributo-chave ${at} · <b>CD ${CDb()+atrT(KA[at])}</b> · custo −1 PM se aprender de novo</div></div>`).join(''))};
+const trH=inb=>{const x=rxC();const res=typeof x.res==='function'?x.res():(x.res||[]);const L=[...(x.tr||[]),...res,...pgRes(),...arcRes(),...barRes(),...kvRes(),...drRes(),...guRes(),...laRes(),...luRes(),...paRes(),...eqRes()];if(!L.length)return '';const li=L.map(s=>`<div class="hb" style="padding:4px 0">• ${s}</div>`).join('');return inb?`<div class="dfsep">Traços e resistências</div>`+li:box('Traços e Resistências',li)};
+const mgR=()=>{const x=rxC();let L=(x.mg||[]).slice();if(x.mgch)L=L.concat((cur.ch[x.mgch.id]||[]).map(n=>[n,x.mgch.at]));if(x.mgtx&&cur.ex[x.mgtx])L.push([cur.ex[x.mgtx],'Carisma']);const ts=totemSpell();if(ts)L.push([ts,'Sabedoria']);if(!L.length)return '';return box('Magias raciais',L.map(([n,at])=>`<div class="hb"><b>${n}</b><div class="mut">Atributo-chave ${at} · <b>CD ${CDb()+atrT(KA[at])}</b> · custo −1 PM se aprender de novo</div></div>`).join(''))};
 const scH=()=>`<div class="fbtns scbt"><button class="btn" data-scene="1">Nova cena (encerra efeitos ativos)</button><button class="btn" data-day="1">Novo dia (descanso)</button></div>`;
 // Classes (serão preenchidas): nome:{pvi:PV no 1º nível (sem CON), pvn:PV por nível seguinte, pmn:PM por nível}
 const CLS={Arcanista:{pvi:8,pvn:2,pmn:6},'Bárbaro':{pvi:24,pvn:6,pmn:3},Bardo:{pvi:12,pvn:3,pmn:4},Bucaneiro:{pvi:16,pvn:4,pmn:3},'Caçador':{pvi:16,pvn:4,pmn:4},Cavaleiro:{pvi:20,pvn:5,pmn:3},'Clérigo':{pvi:16,pvn:4,pmn:5},Druida:{pvi:16,pvn:4,pmn:4},Guerreiro:{pvi:20,pvn:5,pmn:3},Inventor:{pvi:12,pvn:3,pmn:4},Ladino:{pvi:12,pvn:3,pmn:4},Lutador:{pvi:20,pvn:5,pmn:3},Nobre:{pvi:16,pvn:4,pmn:4},Paladino:{pvi:20,pvn:5,pmn:3}};
@@ -2557,7 +2561,7 @@ const barH=()=>{const L=barL();if(!L)return '';cur.pb=cur.pb||[];for(let i=0;i<L
 const L0=()=>'';
 const ORS=['Classe: Arcanista','Classe: Bardo','Classe: Clérigo','Classe: Druida','Classe: Bucaneiro','Classe: Caçador','Poder de ladino: Truque Mágico','Poder de paladino: Orar','Poder de clérigo: Conhecimento Mágico','Poder de druida: Segredos da Natureza','Poder de caçador: Elo com a Natureza','Poder de bucaneiro: Flagelo dos Mares','Poder de arcanista: Conhecimento Mágico','Poder de arcanista: Escriba Arcano','Linhagem sobrenatural','Raça','Item','Outra'];
 const ORG={'Dahllan':'Amiga das Plantas','Suraggel (Aggelus)':'Luz Sagrada','Suraggel (Sulfure)':'Sombras Profanas','Sílfide':'Magia das Fadas','Sereia/Tritão':'Canção dos Mares','Qareen':'Tatuagem Mística'};
-const rSp=()=>{const x=RX[cur.raca]||{},L=[],r=cur.raca,o='Raça: '+r+(ORG[r]?' · '+ORG[r]:'');(x.mg||[]).forEach(([n,at])=>L.push({n,at,o}));if(x.mgch)(cur.ch[x.mgch.id]||[]).forEach(n=>L.push({n,at:x.mgch.at,o}));if(x.mgtx&&cur.ex[x.mgtx])L.push({n:cur.ex[x.mgtx],at:'Carisma',o});const ts=totemSpell();if(ts)L.push({n:ts,at:'Sabedoria',o:'Poder de bárbaro: Totem Espiritual'});if(hasU('Flagelo dos Mares'))L.push({n:'Amedrontar',at:'Carisma',o:'Poder de bucaneiro: Flagelo dos Mares'});if(hasZ('Elo com a Natureza'))L.push({n:'Caminhos da Natureza',at:'Sabedoria',o:'Poder de caçador: Elo com a Natureza'});return L};
+const rSp=()=>{const x=rxC(),L=[],r=cur.raca,o='Raça: '+r+(ORG[r]?' · '+ORG[r]:'');(x.mg||[]).forEach(([n,at])=>L.push({n,at,o}));if(x.mgch)(cur.ch[x.mgch.id]||[]).forEach(n=>L.push({n,at:x.mgch.at,o}));if(x.mgtx&&cur.ex[x.mgtx])L.push({n:cur.ex[x.mgtx],at:'Carisma',o});const ts=totemSpell();if(ts)L.push({n:ts,at:'Sabedoria',o:'Poder de bárbaro: Totem Espiritual'});if(hasU('Flagelo dos Mares'))L.push({n:'Amedrontar',at:'Carisma',o:'Poder de bucaneiro: Flagelo dos Mares'});if(hasZ('Elo com a Natureza'))L.push({n:'Caminhos da Natureza',at:'Sabedoria',o:'Poder de caçador: Elo com a Natureza'});return L};
 
 const arcInfo=()=>{const L=arcL(),c=cam(),k=arcKey(),cd=cdBase(),fbm={Borboleta:'Vontade',Cobra:'Fortitude',Lagarto:'Reflexos'};let fx='';Object.keys(fbm).forEach(f=>{if(famIs(f)&&cd!=null)fx+=` · ${fbm[f]} CD ${cd+1}`});
  let h=`<div class='mut'>Origem: classe Arcanista${c?' · Caminho do '+c:' (escolha o Caminho na aba Habilid.)'}</div><div class='hb'>Círculo máximo: <b>${maxCirc()}º</b> · Atributo-chave: <b>${k?k.toUpperCase():'—'}</b> · CD das magias: <b>${cd==null?'—':cd}</b>${fx}<br>Magias conhecidas: <b>${c?known():'—'}</b> (cadastradas: ${cur.mg.length})${c==='Mago'?`<br>Memorizadas: <b>${cur.mg.filter(m=>m.me).length}</b> de ${Math.floor(known()/2)}`:''}${L>=20?'<br>Alta Arcana: custo das magias pela metade':''}</div>`;
@@ -4507,7 +4511,8 @@ at:[],arm:{a:{n:'',d:0,p:0},e:{n:'',d:0,p:0},o:0,red:0},it:[],tc:0,ts:0,to:0});
 // nomes de poderes que saíam quebrados: a ficha antiga passa para o nome certo sem perder a escolha
 const T20REN=[["Catafr actário","Catafractário"],["Contr a-Ataque","Contra-Ataque"],["Metamor fose Instantânea","Metamorfose Instantânea"],["Sabotage m Corrosiva","Sabotagem Corrosiva"],["Or dens Ag re ssivas","Ordens Agressivas"],["Apre sentação Impactante","Apresentação Impactante"],["Paixão : Amor","Paixão: Amor"],["Truque DA MÃO LESTA","Truque da Mão Lesta"],["Dizimar INFIÉIS","Dizimar Infiéis"],["Auspício DA MADRUGADA","Auspício da Madrugada"],["Auspício DA Meia-Noite","Auspício da Meia-Noite"],["Postura de Combate: QUEBRA-MAGIA","Postura de Combate: Quebra-Magia"],["Explosão Fulgente Aprimoramento","Explosão Fulgente"],["Gênese Elemental Aprimoramento","Gênese Elemental"],["Magia Dividida Aprimoramento","Magia Dividida"],["Miasma Tóxico Aprimoramento","Miasma Tóxico"],["Prisão Gélida Aprimoramento","Prisão Gélida"],["Trovão Retumbante Aprimoramento","Trovão Retumbante"],["Familiar de <Elemento>","Familiar de Elemento"],["Passo Das Ondas","Passo das Ondas"],["Elo Com a Natureza Maior","Elo com a Natureza Maior"],["Vestido Para a Ocasião","Vestido para a Ocasião"],["Içar A Bandeira Preta","Içar a Bandeira Preta"],["Todos Por Um","Todos por Um"],["Instrumentos de <ofício>","Instrumentos de ofício"]];
 const fix=c=>{if(c.sis&&c.sis!=='t20')return c;c.sis='t20';c.hb??=[];{let _s=JSON.stringify(c);const _a=_s;T20REN.forEach(r=>{if(_s.includes(r[0]))_s=_s.replaceAll(r[0],r[1])});if(_s!==_a){const _o=JSON.parse(_s);Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,_o)}}{const _s=JSON.stringify(c);if(_s.includes('Hynnin')){const _o=JSON.parse(_s.replaceAll('Hynnin','Hyninn'));Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,_o)}}c.mg??=[];c.ch??={};c.tg??={};c.ex??={};c.cd??={};if(c.ef!==undefined)c.ef=Array.isArray(c.ef)?c.ef.filter(x=>x&&x.id&&x.n):[];if(c.cnd&&(typeof c.cnd!=='object'||Array.isArray(c.cnd)))c.cnd={};if(!c.cls)c.cls=[{n:c.classe||'',l:+c.nivel||1}];c.pw??=[];c.pb??=[];c.pd??=[];c.pu??=[];c.pz??=[];c.pq??=[];c.pc??=[];c.pr??=[];c.pg??=[];c.pi??=[];c.eng??=[];c.frm??=[];c.gpb??=[];c.pl??=[];c.pt??=[];c.pn??=[];c.pp??=[];if(c.pvAuto===undefined)c.pvAuto=!(+c.pv?.at);if(c.pmAuto===undefined)c.pmAuto=!(+c.pm?.at);{const t=c.tg,mv=(k,f)=>{if(t[k]!==undefined){if(t[k])f();delete t[k]}};mv('ef_missachamadoasarmas',()=>{c.ex.msC=true});mv('ef_missaescudodivino',()=>{c.ex.msS=true});mv('ef_armaamada',()=>{const a=(c.at||[])[0];if(a&&!c.at.some(x=>x.am))a.am=true});mv('ef_posturadecombatearmamentopesado',()=>{if(!t.post){t.post='Postura de Combate: Armamento Pesado';t.postk=0}})}return c};
-const R=()=>RACE[cur.raca]||{};
+const R=()=>window.t20VampR?t20VampR(RACE[cur.raca]||{}):RACE[cur.raca]||{};
+const rxC=()=>{const x=RX[cur.raca]||{};return window.t20VampX?t20VampX(x):x};
 const pk=id=>cur?.ch?.[id]||[];
 const rMod=a=>{const r=R();let v=((r.modf?r.modf():r.mod)||{})[a]||0;if(r.modf)v+=(r.mod||{})[a]||0;return v};
 // Raças abertas (regra adicional): cada modificador da raça pode ir para outro atributo, no máximo um em cada. cur.rab = {de: para}; rabEsc = os +1 já escolhidos pela raça
@@ -4518,11 +4523,11 @@ const rAtr=a=>{const r=R();let v=0;if(rabOn()){const M=rabMap();for(const b in M
 // Idades variadas (regra adicional): o que a faixa etária muda no atributo, preenchido na aba Geral
 const idAt=a=>window.t20Regra&&t20Regra('ha','idade')?num('idd.m.'+a):0;
 // deslocamento e tamanho padrão da raça, já com a escolha feita (herança do moreau, chassi, tamanho do duende, bênção do vampiro)
-const rcDT=()=>{const r=R(),dx=(RX[cur.raca]||{}).dx||'',d=(r.dsF&&r.dsF())||r.desloc||'';return [d+(d&&dx?' · '+dx:''),(r.tmF&&r.tmF())||r.tam||'',d]};
+const rcDT=()=>{const r=R(),dx=rxC().dx||'',d=(r.dsF&&r.dsF())||r.desloc||'';return [d+(d&&dx?' · '+dx:''),(r.tmF&&r.tmF())||r.tam||'',d]};
 // a escolha mudou o padrão: a ficha acompanha, menos quando a pessoa escreveu outro valor à mão (a = padrões de antes)
 const rcSy=a=>{const b=rcDT(),t=v=>String(v||'').trim();if(b[0]&&a[0].includes(t(cur.desloc)))cur.desloc=b[0];if(b[1]&&a[1].includes(t(cur.tamanho)))cur.tamanho=b[1]};
 // ficha de antes da 8.1 (uma vez só): acerta deslocamento e tamanho da raça e devolve o Carisma que a pessoa descontou à mão pelos poderes da Tormenta
-const m81=()=>{if(!cur||(cur.ex||{}).m81)return;cur.ex??={};cur.ex.m81=1;const r=R(),x=RX[cur.raca]||{};
+const m81=()=>{if(!cur||(cur.ex||{}).m81)return;cur.ex??={};cur.ex.m81=1;const r=R(),x=rxC();
  if(r.desloc&&(r.dsF||r.tmF||(Object.getOwnPropertyDescriptor(x,'dx')||{}).get))rcSy([[r.desloc,r.desloc+' · '+(x.dx||'')],[r.tam]]);
  const p=pgCar(),c=num('atrx.car');if(p&&c<0)cur.atrx.car=c+Math.min(-c,p);if(m81L().length)cur.ex.m81=2};
 // bônus digitados à mão: podem ter ficado em dobro com o que a ficha agora soma sozinha
@@ -4556,7 +4561,7 @@ const bt=()=>{const n=num('nivel');return n>=15?6:n>=7?4:2};
 // carga acima do limite: −5 de penalidade de armadura e −3m de deslocamento
 const sobreC=()=>usada()>lim();
 const penal=()=>pgHas('Reconhecimento e infiltração')?0:Math.max(0,(pgHas('Conforto do Aço')?0:num('arm.a.p'))+(fOn()?0:num('arm.e.p'))+(pgHas('Chassi Gracioso')?0:(R().pen||0))+eqPen())+(sobreC()||(window.cdTem&&cdTem('Sobrecarregado'))?5:0);
-const skTot=([k,,a,f])=>(cgOn()?2:0)+Math.floor(num('nivel')/2)+skA(k,a)+((get('tr.'+k)||rTr(k))?bt():0)+num('ou.'+k)+rSk(k)-(f.includes('p')?Math.max(0,penal()-eqIgn(k)):0);
+const skTot=([k,,a,f])=>(cgOn()?2:0)+Math.floor(num('nivel')/2)+skA(k,a)+((get('tr.'+k)||rTr(k))?bt():0)+num('ou.'+k)+rSk(k)-(f.includes('p')&&!(k==='furtividade'&&window.t20VampSorr&&t20VampSorr())?Math.max(0,penal()-eqIgn(k)):0);
 const lim=()=>{const f=atrT('for');return 10+(f>=0?2*f:f)+eqCg()+(window.efCg?efCg():0)};
 const usada=()=>{const h=pgHas('Inventário Organizado');return Math.round((cur.it||[]).reduce((s,i)=>{const c=+i.c||0;return s+(+i.q||0)*(h&&c===.5?.25:c)},0)*100)/100};
 // Defesa do escudo em uso, com o +2 de Estilo de Arma e Escudo; em Forma Selvagem não se empunha escudo
@@ -4576,7 +4581,7 @@ function home(){
  SYS='t20';document.documentElement.classList.remove('cl','hubm');const L=db.filter(isT20);
  $('#ttl').textContent='Tormenta20';$('#bk').hidden=false;$('#bk').setAttribute('aria-label','Voltar aos sistemas');$('#nav').hidden=true;
  $('#app').innerHTML=`<div class="row" style="margin:14px 2px 6px"><button class="btn r" id="nw">+ Nova ficha</button><button class="btn" id="bkp">Backup</button></div>${window.rgCards?rgCards('t20'):''}${bkBanner()}`+
- (L.length?L.map(c=>`<div class="card" data-open="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([c.raca,c.classe].filter(Boolean).join(' \u00b7 '))||'Sem ra\u00e7a e classe'} \u00b7 N\u00edvel ${c.nivel}</div></div><button class="btn" data-del="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">\u2715</button></div>`).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em \u201cNova ficha\u201d para criar o seu primeiro personagem.</p></div>');
+ (L.length?L.map(c=>`<div class="card" data-open="${c.id}"><div class="crest" aria-hidden="true">${esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?')}</div><div><div class="ct">${esc(c.nome)||'Sem nome'}</div><div class="mut">${esc([window.t20VampNome?t20VampNome(c):c.raca,c.classe].filter(Boolean).join(' \u00b7 '))||'Sem ra\u00e7a e classe'} \u00b7 N\u00edvel ${c.nivel}</div></div><button class="btn" data-del="${c.id}" aria-label="Apagar ficha" style="min-width:38px;padding:0">\u2715</button></div>`).join(''):'<div class="empty"><div class="big">Nenhuma ficha ainda</div><p>Toque em \u201cNova ficha\u201d para criar o seu primeiro personagem.</p></div>');
  $('#app').insertAdjacentHTML('beforeend',bkFoot());
 }
 const TABS=[['geral','Geral'],['per','Perícias'],['com','Combate'],['hab','Habilid.'],['mag','Magias'],['equ','Itens']];
@@ -4672,7 +4677,7 @@ const fSheet=()=>{const nv=fnv(),x=fX(),arms=x.arms,dm=(String(arms[0]||'').matc
 function notasH(){cur.nt??={};const T=(k,l,ph,r)=>`<label>${l}</label><textarea data-k="nt.${k}" rows="${r||3}" placeholder="${ph}">${esc(cur.nt[k]||'')}</textarea>`;
  return box('Sobre o personagem',T('ap','Aparência','Altura, traços marcantes, roupas…')+T('pe','Personalidade','Jeito de ser, manias, medos, valores…')+T('hi','História','De onde veio e o que viveu até aqui…',6)+T('ob','Objetivos','O que quer conquistar ou descobrir…'))+box('Pessoas e lugares',T('al','Aliados, contatos e rivais','Quem são e o que significam para você…',4)+T('lu','Lugares','Cidades, esconderijos, lugares importantes…',3))+box('Do mestre','<div id="mdgal"></div>')+box('Anotações',T('ge','Anotações livres','Pistas, segredos, dívidas, resumo das sessões…',10))+(setTimeout(()=>window.mdGallery&&mdGallery(cur.id),0),'')}
 function geral(){return (window.mesaRow?mesaRow(cur):'')+DL('dr',RACAS.filter(r=>!RACE[r]||!RACE[r].src||!window.t20Livro||t20Livro(RACE[r].src)))+DL('dc',CLASSES.filter(c=>!window.T20_CSRC||!T20_CSRC[c]||!window.t20Livro||t20Livro(T20_CSRC[c])))+DL('do',ORIGENS.filter(o=>!OGD[o]||!OGD[o].src||!window.t20Livro||t20Livro(OGD[o].src)))+DL('dd',DIVINDADES)+
- box('Personagem',F('Nome','nome')+F('Jogador','jogador')+`<div class="g2">${F('Raça','raca',{l:'dr'})}${F('Origem','origem',{l:'do'})}</div>${ogBtn()}${clsH()}`+F('Divindade','divindade',{ro:1,ph:'Toque para escolher'})+dvBtn()+`<div class="g3" style="grid-template-columns:1fr 1.8fr .7fr">${F('Tamanho','tamanho')}${F('Deslocamento','desloc')}${F('XP','xp',{t:'n'})}</div>`)+
+ box('Personagem',F('Nome','nome')+F('Jogador','jogador')+`<div class="g2">${F('Raça','raca',{l:'dr'})}${F('Origem','origem',{l:'do'})}</div>${window.t20VampBtn?t20VampBtn():''}${ogBtn()}${clsH()}`+F('Divindade','divindade',{ro:1,ph:'Toque para escolher'})+dvBtn()+`<div class="g3" style="grid-template-columns:1fr 1.8fr .7fr">${F('Tamanho','tamanho')}${F('Deslocamento','desloc')}${F('XP','xp',{t:'n'})}</div>`)+
  `${window.slimSw?slimSw(cur.semlim,'data-t20slim="1"'):''}${(window.t20AtgH&&t20AtgH())||`<p class="ct" ${cur.semlim?'hidden':''} style="margin:20px 0 0;text-align:center">Pontos de atributo: <span class="big" style="font-size:22px" data-c="pts"></span> / ${atgTot()}</p><p class="mut" ${cur.semlim?'hidden':''} style="text-align:center;margin:0">Valor 1=1 pt · 2=2 · 3=4 · 4=7 · −1 devolve 1 ponto</p>`}<div class="g2" style="margin-top:14px">${ATR.map(a=>`${ATC(a)}`).join('')}</div>`+
  box0('Pontos de Vida',`<div class="g2"><div><label>Atuais</label>${ST('pv.at')}</div><div><label>Máx. base (classe)</label>${ST('pv.max')}</div></div><p class="mut" style="margin:6px 0 0">Total máximo: <b data-c="pvt"></b> (raça +<span data-c="rpv"></span>)</p>`)+
  box0('Pontos de Mana',`<div class="g2"><div><label>Atuais</label>${ST('pm.at')}</div><div><label>Máx. base (classe)</label>${ST('pm.max')}</div></div><p class="mut" style="margin:6px 0 0">Total máximo: <b data-c="pmt"></b> (raça +<span data-c="rpm"></span>)</p>`)+
@@ -4701,7 +4706,7 @@ const chHtml0=c=>{if(c.vis&&!c.vis())return '';if(c.type==='hint')return `<p cla
 function hab(){CHQ=[];try{const h=hab0();return h+chDoneBox()}finally{CHQ=null}}
 function hab0(){const r=R();let h;
  if(!r.hab)h=box('Raça',`<p class="mut">${cur.raca?'Ainda não tenho os dados de “'+esc(cur.raca)+'”.':'Escolha a raça na aba Geral.'}</p>`);
- else h=box('Raça: '+esc(cur.raca),`<p class="mut">${esc(r.attr)} · Deslocamento ${rcDT()[2]} · ${rcDT()[1]}</p>`+(r.pv?`<p>PV racial: <b>+<span data-c="rpv"></span></b> (some ao PV máximo)</p>`:'')+(r.pmN?`<p>PM racial: <b>+<span data-c="rpm"></span></b> (some ao PM máximo)</p>`:'')+(r.ch||[]).map(chHtml).join('')+(window.t20RabH?t20RabH():'')+r.hab.map(([t,d,tg])=>abH(t,d)||`<div class="hb"><b class="ct">${t}.</b> ${d}${tg?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-k="tg.${tg}" ${get('tg.'+tg)?'checked':''}> Ativa</label>`:''}</div>`).join('')+(r.hbx?r.hbx():''));
+ else h=box('Raça: '+esc(window.t20VampNome?t20VampNome(cur):cur.raca),`<p class="mut">${esc(r.attr)} · Deslocamento ${rcDT()[2]} · ${rcDT()[1]}</p>`+(r.pv?`<p>PV racial: <b>+<span data-c="rpv"></span></b> (some ao PV máximo)</p>`:'')+(r.pmN?`<p>PM racial: <b>+<span data-c="rpm"></span></b> (some ao PM máximo)</p>`:'')+(r.ch||[]).map(chHtml).join('')+(window.t20RabH?t20RabH():'')+r.hab.map(([t,d,tg])=>abH(t,d)||`<div class="hb"><b class="ct">${t}.</b> ${d}${tg?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-k="tg.${tg}" ${get('tg.'+tg)?'checked':''}> Ativa</label>`:''}</div>`).join('')+(r.hbx?r.hbx():''));
  const L=(k,t,f)=>box(t,cur[k].map((x,i)=>`<div class="hb">${f(i)}<button class="btn" data-rm="${k}.${i}" style="margin-top:6px">Remover</button></div>`).join('')+`<button class="btn r" data-add="${k}" style="margin-top:10px">+ Adicionar</button>`);
  return h+(window.t20CpxBox?t20CpxBox():'')+arcH()+barH()+bardH()+buH()+czH()+kvH()+clH()+drH()+guH()+inH()+laH()+luH()+noH()+paH()+(window.T20X_BOX?T20X_BOX():'')+ogBox()+dvBox()+mtH()+scH()+L('hb','Habilidades e Poderes',i=>F('Nome','hb.'+i+'.n')+`<label>Descrição</label><textarea data-k="hb.${i}.d" rows="3">${esc(cur.hb[i].d)}</textarea>`)+L0('mg','Magias',i=>`<div class="g3" style="grid-template-columns:2fr 1fr 1fr">${F('Nome','mg.'+i+'.n')}${F('Círculo','mg.'+i+'.ci',{t:'n'})}${F('PM','mg.'+i+'.pm')}</div>${cam()==='Mago'?chk('mg.'+i+'.me',cur.mg[i].me,'Memorizada'):''}<label>Descrição</label><textarea data-k="mg.${i}.d" rows="3">${esc(cur.mg[i].d)}</textarea>`)+(window.T20X_END?T20X_END():'')}
 function combate(){const A=(k,t)=>`<div class="row"><div>${F(t,'arm.'+k+'.n')}</div><div class="s">${F('Defesa','arm.'+k+'.d',{t:'n'})}</div><div class="s">${F('Penal.','arm.'+k+'.p',{t:'n'})}</div></div>`;
@@ -8227,7 +8232,7 @@ window.hbClsBlank=o=>{const s=o.sis;
  return o};
 // ---------- classes disponíveis para trilhas ----------
 function clsOpts(s){const L=[];try{
- if(s==='op'){const D=G('OPD');if(D)D.classes.filter(c=>!c.hb&&c.id!=='sob').forEach(c=>L.push([c.id,c.n]))}
+ if(s==='op'){const D=G('OPD');if(D)D.classes.filter(c=>!c.hb&&c.id!=='sob'&&c.id!=='mun').forEach(c=>L.push([c.id,c.n]))}
  if(s==='rup'){const D=G('RUPD');if(D)D.classes.filter(c=>!c.hb).forEach(c=>L.push([c.id,c.n]))}
  if(s==='cl'){const D=G('CLD');if(D)D.classes.filter(c=>!c.hb).forEach(c=>L.push([c.id,c.n]))}}catch(e){}
  (K().all()).filter(h=>h.sis===s&&h.k==='cls').forEach(h=>L.push(['hb_'+h.id,h.n+' (sua)']));return L}
@@ -8677,8 +8682,8 @@ const parse=x=>{try{return JSON.parse(x.x||'null')}catch(e){return null}};
 window.comFSum=(s,f)=>fSum(s,f);window.comCan=s=>{try{return !!SN[s]&&SYSTEMS.some(x=>x.id==='com')&&sysOn().includes(s)}catch(e){return false}};
 function fSum(sis,f){if(!FCM.ready(sis)&&!fSum['w'+sis]){fSum['w'+sis]=1;FCM.need(sis).then(()=>{try{if(typeof SYS!=='undefined'&&SYS==='com')render();else if(SYS==='hb'&&window.hbHome)hbHome(true)}catch(e){}}).catch(()=>{fSum['w'+sis]=0})}
  const A=(window.fcHBad||{})[sis]||{},lv=(()=>{try{return A.lv?A.lv(f):0}catch(e){return 0}})(),L=[];
- try{if(sis==='t20'){L.push([f.raca,f.classe].filter(Boolean).join(' · '));L.push('Nível '+(f.nivel||1))}
-  else if(sis==='op'){const k=(OPD.classes||[]).find(c=>c.id===f.cls);L.push([k&&k.n,f.tri,f.origem].filter(Boolean).join(' · '));L.push(f.cls==='sob'?'Estágio '+(f.nex||1):'NEX '+lv+'%')}
+ try{if(sis==='t20'){L.push([window.t20VampNome?t20VampNome(f):f.raca,f.classe].filter(Boolean).join(' · '));L.push('Nível '+(f.nivel||1))}
+  else if(sis==='op'){const k=(OPD.classes||[]).find(c=>c.id===f.cls);L.push([k&&k.n,f.tri,f.origem].filter(Boolean).join(' · '));L.push(f.cls==='sob'?'Estágio '+(f.nex||1):'NEX '+(f.cls==='mun'?0:lv)+'%')}
   else if(sis==='fm'){const sp=(FMD.sp||{})[f.esp];L.push(sp?sp.n:'');L.push('Nível '+(f.nv||1))}
   else if(sis==='rup'){const k=(f.kl||[])[0],d=k&&(RUPD.classes||[]).find(c=>c.id===k.id);L.push([d&&d.n,f.origem].filter(Boolean).join(' · '));L.push('Nível '+(lv||1))}
   else if(sis==='dnd'){const de=f.ed==='2014'?'14':'24';const D=window.dndData&&dndData(de);if(!D&&window.dndLoad&&!fSum['dl'+de]){fSum['dl'+de]=1;dndLoad(de).then(()=>{try{if(typeof SYS!=='undefined'&&SYS==='com')render();else if(SYS==='hb'&&window.hbHome)hbHome(true)}catch(e){}}).catch(()=>{})}const cl=(f.cls||[]).map(k=>{const d=D&&D.cls&&D.cls.find(x=>x.id===k.id);return (d?d.n:k.id)+' '+(k.nv||1)}).join(' / ');const r=D&&D.rac&&D.rac.find(x=>x.id===f.raca);L.push([r&&r.n,cl].filter(Boolean).join(' · '));L.push('Nível '+((f.cls||[]).reduce((a,k)=>a+(+k.nv||0),0)||1))}
@@ -10503,7 +10508,58 @@ async function imLimpa(){try{const d=new Date().toDateString();if(localStorage.g
  K.forEach(k=>{if(U.has(k)){delete u[k];return}if(!u[k])u[k]=n;else if(n-u[k]>30*864e5){fora.push(k);delete u[k]}});await imDel(fora);imPut('_uso',JSON.stringify(u))}
 const shrink=(file,M,q)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);ok({src:cv.toDataURL('image/jpeg',q),w:cv.width,h:cv.height})};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)});
 // ---------- estado da tela ----------
-const T={on:false,gm:false,c:null,k:'',code:'',pid:'',sid:'',st:null,img:null,vp:{x:0,y:0,z:1},tool:'move',sel:null,ptr:new Map(),drag:null,meas:null,pend:{},ping:[],panel:''};
+const T={on:false,gm:false,c:null,k:'',code:'',pid:'',sid:'',st:null,img:null,vp:{x:0,y:0,z:1},tool:'move',sel:null,ptr:new Map(),drag:null,meas:null,pend:{},ping:[],panel:'',apg:[]};
+// ---------- lápis e borracha ----------
+// cores e grossuras do traço (em pixels do mapa); a borracha é medida na tela, para aproximar o mapa dar mais precisão
+const PCOR=[['#e2533b','Vermelho'],['#f08c2e','Laranja'],['#f2cc3d','Amarelo'],['#3ba55d','Verde'],['#2bb3b0','Turquesa'],['#2f6fd6','Azul'],['#8a4dd6','Roxo'],['#e060a8','Rosa'],['#8b5a2b','Marrom'],['#ffffff','Branco'],['#9aa1ad','Cinza'],['#111318','Preto']];
+const PESP=[[2,'Muito fino'],[6,'Fino'],[12,'Médio'],[20,'Grosso'],[32,'Muito grosso'],[50,'Enorme']];
+const PBOR=[[9,'pequena'],[18,'média'],[34,'grande']];
+const PEN={c:'#e2533b',w:6,b:1,inteiro:0,mapa:0,ap:{o:1,w:1,c:1,r:1}};
+// o que a borracha apaga num mapa feito no editor
+const APAGA=[['o','Móveis e árvores'],['w','Paredes e portas'],['c','Chão e rio'],['r','Relevo']];
+try{const o=JSON.parse(localStorage.getItem('fc_tt_pen')||'{}');if(/^#[0-9a-f]{6}$/i.test(o.c))PEN.c=o.c;if(PESP.some(x=>x[0]===o.w))PEN.w=o.w;if(PBOR[o.b])PEN.b=o.b;PEN.inteiro=o.inteiro?1:0;PEN.mapa=o.mapa?1:0;if(o.ap)APAGA.forEach(([k])=>{PEN.ap[k]=o.ap[k]===0?0:1})}catch(e){}
+const apChips=a=>`<div class="ttpchips" role="group" aria-label="O que apagar no mapa">${APAGA.map(([k,n])=>`<button type="button" data-${a}="apw" data-v="${k}" aria-pressed="${!!PEN.ap[k]}">${n}</button>`).join('')}</div>`;
+const apTroca=k=>{PEN.ap[k]=PEN.ap[k]?0:1;penSalva()};
+const penSalva=()=>{try{localStorage.setItem('fc_tt_pen',JSON.stringify(PEN))}catch(e){}};
+// Desfazer dos desenhos: como estavam antes de cada traço ou apagada, por mapa
+const UN=new Map();
+let FILA=Promise.resolve(); // o que mexe no mapa roda um de cada vez
+const unPoe=(m,antes)=>{const L=UN.get(m.id)||[];L.push(antes);if(L.length>40)L.shift();UN.set(m.id,L)};
+function desfaz(){const m=curMap(),c=T.c;if(!T.gm||!m)return;FILA=FILA.then(async()=>{const L=UN.get(m.id);if(!L||!L.length)return;const x=L.pop();if(typeof x==='string'){m.dr=JSON.parse(x);if(T.on)draw();pubFor(c)}else await mapaVolta(c,m,x)}).catch(()=>toast('Não deu para desfazer'))}
+// distância do ponto ao segmento
+const dSeg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
+// trecho [t0,t1] do segmento PQ que a borracha (de A até B, raio r) cobre, ou null. A distância ao longo de PQ é convexa
+function coberto(P,Q,A,B,r){if(Math.min(P[0],Q[0])>Math.max(A[0],B[0])+r||Math.max(P[0],Q[0])<Math.min(A[0],B[0])-r||Math.min(P[1],Q[1])>Math.max(A[1],B[1])+r||Math.max(P[1],Q[1])<Math.min(A[1],B[1])-r)return null;
+ const f=t=>dSeg(P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t,A,B);let lo=0,hi=1;for(let i=0;i<40;i++){const a=lo+(hi-lo)/3,b=hi-(hi-lo)/3;if(f(a)<f(b))hi=b;else lo=a}
+ const mn=(lo+hi)/2;if(f(mn)>=r-.2)return null;const borda=fora=>{if(f(fora)<r)return fora;let o=fora,d=mn;for(let i=0;i<30;i++){const x=(o+d)/2;if(f(x)<r)d=x;else o=x}return o};return [borda(0),borda(1)]}
+const ptsDe=p=>{const n=(p.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),L=[];for(let i=0;i+1<n.length;i+=2)L.push([n[i],n[i+1]]);return L};
+const caminho=L=>L.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+// passa a borracha de A até B (raio R) nos desenhos do mapa. Devolve true se algo saiu
+function apaga(m,A,B,R){let mudou=false;const out=[];
+ (m.dr||[]).forEach(d=>{const L=ptsDe(d.p),r=R+(d.w||6)/2,pc=[];let c=[],tocou=false;
+  const fecha=()=>{if(c.length>1&&c.some(q=>Math.hypot(q[0]-c[0][0],q[1]-c[0][1])>.5))pc.push(c);c=[]};
+  for(let i=1;i<L.length;i++){const P=L[i-1],Q=L[i],k=coberto(P,Q,A,B,r),em=t=>[P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t];
+   if(!k){if(!c.length)c=[P];c.push(Q);continue}
+   tocou=true;if(k[0]>0){if(!c.length)c=[P];c.push(em(k[0]))}fecha();if(k[1]<1)c=[em(k[1]),Q]}
+  fecha();if(!tocou){out.push(d);return}mudou=true;
+  // traço fechado (um círculo, por exemplo): as pontas que continuam juntas seguem sendo um desenho só
+  const ini=L[0],fim=L[L.length-1];if(pc.length>1&&Math.hypot(ini[0]-fim[0],ini[1]-fim[1])<=(d.w||6)){const a=pc[0][0],z=pc[pc.length-1].slice(-1)[0];if(a===ini&&z===fim){const u=pc.pop();pc[0]=u.concat(pc[0])}}if(!PEN.inteiro)pc.forEach(x=>out.push({p:caminho(x),c:d.c,w:d.w||6}))});
+ if(mudou)m.dr=out;return mudou}
+// opções do lápis e da borracha, em cima da barra de ferramentas
+function penBar(){const el=document.getElementById('ttpen');if(!el)return;const m=curMap(),on=T.gm&&m&&(T.tool==='draw'||T.tool==='erase');let h='';
+ if(on){const un=(UN.get(m.id)||[]).length,des=`<button type="button" class="ttcb ttun" data-t="undo"${un?'':' disabled'}>↶ Desfazer</button>`;
+  if(T.tool==='draw'){const outra=!PCOR.some(x=>x[0]===PEN.c);
+   h=`<div class="ttpcores" role="group" aria-label="Cor do traço">${PCOR.map(([c,n])=>`<button type="button" data-t="penc" data-v="${c}" style="background:${c}" aria-label="${n}" title="${n}" aria-pressed="${PEN.c===c}"></button>`).join('')}<label class="ttpoutra${outra?' on':''}" title="Outra cor"${outra?` style="background:${PEN.c}"`:''}><input type="color" value="${PEN.c}" data-t="pencx" aria-label="Outra cor">${outra?'':'+'}</label></div>
+   <div class="ttpesp" role="group" aria-label="Tamanho do traço">${PESP.map(([w,n])=>`<button type="button" data-t="penw" data-v="${w}" aria-label="Traço ${n.toLowerCase()}" title="${n}" aria-pressed="${PEN.w===w}"><i style="width:${Math.round(4+Math.sqrt(w)*2.9)}px;height:${Math.round(4+Math.sqrt(w)*2.9)}px;background:${PEN.c}"></i></button>`).join('')}</div>${des}`}
+  else{const tam=`<div class="ttpesp" role="group" aria-label="Tamanho da borracha">${PBOR.map(([r,n],i)=>`<button type="button" data-t="penb" data-v="${i}" aria-label="Borracha ${n}" title="Borracha ${n}" aria-pressed="${PEN.b===i}"><i class="ttpbor" style="width:${10+i*7}px;height:${10+i*7}px"></i></button>`).join('')}</div>`,
+   alvo=`<div class="ttpseg" role="group" aria-label="Onde a borracha apaga"><button type="button" data-t="penalvo" data-v="0" aria-pressed="${!PEN.mapa}">Desenhos</button><button type="button" data-t="penalvo" data-v="1" aria-pressed="${!!PEN.mapa}">Mapa</button></div>`;
+   h=alvo+(!PEN.mapa?`<div class="ttpseg" role="group" aria-label="O que a borracha apaga"><button type="button" data-t="penmodo" data-v="0" aria-pressed="${!PEN.inteiro}">Só onde passar</button><button type="button" data-t="penmodo" data-v="1" aria-pressed="${!!PEN.inteiro}">O desenho inteiro</button></div>${tam}${des}`
+    :m.ed?apChips('t')+tam+des:`<span class="ttsm ttpav">Este mapa não foi desenhado no Criador de mapas, então aqui a borracha só apaga desenhos.</span>${des}`)}}
+ if(el._h!==h){el.innerHTML=h;el._h=h;el.hidden=!h;const z=document.querySelector('#ttov .ttzoom');if(z)z.style.bottom=h?`calc(env(safe-area-inset-bottom) + ${el.offsetHeight+92}px)`:''}
+ if(T.tool!=='erase')rubo()}
+// círculo que mostra o tamanho da borracha embaixo do dedo ou do mouse
+function rubo(e){const el=document.getElementById('ttrub'),st=document.getElementById('ttst');if(!el||!st)return;if(!e||!T.gm||T.tool!=='erase'){el.hidden=true;return}
+ const r=PBOR[PEN.b][0],b=st.getBoundingClientRect();el.hidden=false;el.style.width=el.style.height=r*2+'px';el.style.left=e.clientX-b.left-r+'px';el.style.top=e.clientY-b.top-r+'px'}
 const tt=c=>(c.tt=c.tt||{cur:'',maps:[]});
 const ttVe=c=>c&&c.tt||{cur:'',maps:[]}; // só para olhar: não cria nada na campanha
 const curMap=()=>{if(T.gm){const o=tt(T.c);return o.maps.find(m=>m.id===o.cur)||o.maps[0]||null}return T.st&&T.st.m||null};
@@ -10518,7 +10574,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.targe
 new MutationObserver(()=>{const el=document.getElementById('ttth');if(!el||el.dataset.ok)return;el.dataset.ok=1;const c=X()&&X().camp();if(!c)return;const m=curMapOf(c);if(m&&m.img)imGet(m.img).then(s=>{if(s)el.style.backgroundImage=`url(${s})`})}).observe(document.documentElement,{childList:true,subtree:true});
 const curMapOf=c=>{const o=ttVe(c);return o.maps.find(x=>x.id===o.cur)||o.maps[0]||null};
 // ---------- abrir ----------
-function openGM(c){T.gm=true;T.c=c;T.code=c.code;T.k=X().norm(c.code);T.pid='gm';T.sel=null;T.tool='move';T.panel='';limpaToque();build();loadImg();if(!ttVe(c).maps.length)setTimeout(()=>panel('maps'),50);pub();edGuarda(c)}
+function openGM(c){T.gm=true;T.c=c;T.code=c.code;T.k=X().norm(c.code);T.pid='gm';T.sel=null;T.tool='move';T.panel='';UN.clear();T.apg=[];limpaToque();build();loadImg();if(!ttVe(c).maps.length)setTimeout(()=>panel('maps'),50);pub();edGuarda(c)}
 const limpaToque=()=>{T.ptr.clear();T.drag=null;T.meas=null;T.vk=null;T.fitted=0;FXS.key=''};
 function openPlayer(code,pid,sid){T.gm=false;T.c=null;T.code=code;T.k=X().norm(code);T.pid=pid;T.sid=sid;T.sel=null;T.tool='move';T.panel='';T.st=LAST[T.k]||null;limpaToque();X().room(code);build();loadImg()}
 window.ttOpenPlayer=openPlayer;
@@ -10530,12 +10586,13 @@ function build(){let ov=document.getElementById('ttov');if(ov)ov.remove();ov=doc
  ov.fcNiv=()=>1+edNiv()+(T.panel?1:0)+(document.getElementById('ttwx')?1:0);
  ov.fcVolta=()=>{if(document.getElementById('edov')){edVolta();return}const w=document.getElementById('ttwx');if(w)w.remove();else if(T.panel)panel('');else close()};
 
- const tools=T.gm?[['move','Mover','<path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],['meas','Régua','<path d="M3 17L17 3l4 4L7 21z M7 13l2 2M10 10l2 2M13 7l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'],['draw','Desenhar','<path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],['fog','Névoa','<path d="M4 9h12M7 13h13M4 17h10M15 5l2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'],['ping','Marcar','<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>']]
+ const tools=T.gm?[['move','Mover','<path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],['meas','Régua','<path d="M3 17L17 3l4 4L7 21z M7 13l2 2M10 10l2 2M13 7l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'],['draw','Desenhar','<path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],['erase','Borracha','<path d="M9 20h11M4.3 14.2l9-9a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.800L11 19.500a2 2 0 01-2.8 0l-3.9-3.9a1 1 0 010-1.400zM9 9.5l6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'],['fog','Névoa','<path d="M4 9h12M7 13h13M4 17h10M15 5l2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'],['ping','Marcar','<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>']]
   :[['move','Mover','<path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],['meas','Régua','<path d="M3 17L17 3l4 4L7 21z M7 13l2 2M10 10l2 2M13 7l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'],['ping','Marcar','<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>']];
  ov.innerHTML=`<div class="tttop"><button type="button" class="ttb" data-t="close" aria-label="Fechar o tabletop"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" class="ttnm" data-t="${T.gm?'maps':'noop'}"><b id="ttmn">Tabletop</b><small id="ttms"></small></button><span class="ttsp"></span>
   ${T.gm?`<button type="button" class="ttpill" data-t="wx" aria-label="Clima e hora">Clima</button><button type="button" class="ttpill" data-t="tok">+ Token</button><button type="button" class="ttpill" data-t="maps">Mapas</button>`:`<button type="button" class="ttpill ttme" data-t="me">Minha ficha</button>`}</div>
- <div class="ttstage" id="ttst" data-tool="move"><div class="ttw" id="ttw"><img id="ttimg" alt="" draggable="false"><canvas class="ttfx" id="ttfxg"></canvas><canvas class="ttfx" id="ttfxl"></canvas><svg id="ttsvg" xmlns="http://www.w3.org/2000/svg"></svg><div id="tttok"></div><canvas class="ttfx" id="ttvs"></canvas><svg id="ttsv2" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="ttfx" id="ttfxp"></canvas></div><div class="ttload" id="ttld" hidden>Carregando o mapa…</div><div id="ttctx" hidden></div><div id="ttpan" hidden></div></div>
+ <div class="ttstage" id="ttst" data-tool="move"><div class="ttw" id="ttw"><img id="ttimg" alt="" draggable="false"><canvas class="ttfx" id="ttfxg"></canvas><canvas class="ttfx" id="ttfxl"></canvas><svg id="ttsvg" xmlns="http://www.w3.org/2000/svg"></svg><div id="tttok"></div><canvas class="ttfx" id="ttvs"></canvas><svg id="ttsv2" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="ttfx" id="ttfxp"></canvas></div><div class="ttload" id="ttld" hidden>Carregando o mapa…</div><div id="ttrub" hidden></div><div id="ttctx" hidden></div><div id="ttpan" hidden></div></div>
+ <div id="ttpen" role="toolbar" aria-label="Opções do desenho" hidden></div>
  <div class="ttzoom"><button type="button" class="ttb" data-t="zout" aria-label="Afastar">−</button><button type="button" class="ttzv" data-t="fit" title="Ver o mapa inteiro">100%</button><button type="button" class="ttb" data-t="zin" aria-label="Aproximar">+</button></div>
  <div class="tttools" role="toolbar" aria-label="Ferramentas">${tools.map(([k,l,p])=>`<button type="button" class="ttt" data-t="tool" data-v="${k}" aria-pressed="${T.tool===k}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${p}</svg><span>${l}</span></button>`).join('')}</div>
  <input type="file" id="ttfile" accept="image/*" hidden><input type="file" id="tttfile" accept="image/*" hidden>`;
@@ -10548,9 +10605,9 @@ async function loadImg(){const m=curMap(),im=document.getElementById('ttimg'),ld
  if(im.dataset.k===m.img){ld.hidden=true;return}
  const id=m.img,s=await imGet(id);{const q=curMap();if(!im.isConnected||!q||q.img!==id)return} // o mapa mudou enquanto a imagem abria
  clearTimeout(imT);
- if(s){im.src=s;im.dataset.k=id;ld.hidden=true;ESP.id='';draw();if(!T.fitted){T.fitted=1;home()}if(!T.gm)imVista(id);return}
+ if(s){im.src=s;im.dataset.k=id;im.dataset.m=m.id;ld.hidden=true;ESP.id='';draw();if(!T.fitted){T.fitted=1;home()}if(!T.gm)imVista(id);return}
  // a imagem não está neste aparelho: refaz pelo desenho (mapas do editor) ou pede para quem tem
- if(ESP.id!==id)ESP={id,t:Date.now()};im.removeAttribute('src');delete im.dataset.k;ld.hidden=false;
+ if(ESP.id!==id)ESP={id,t:Date.now()};if(im.dataset.m!==m.id){im.removeAttribute('src');delete im.dataset.k}ld.hidden=false;
  const e=IMIN[id],q=e&&e.n?e.ch.filter(Boolean).length/e.n:0,velha=Date.now()-Math.max(ESP.t,VI[id]||0)>12000;
  ldTx(ld,q>0&&!velha?`Carregando o mapa… ${Math.round(q*100)}%`:!velha?'Carregando o mapa…':T.gm?'A imagem deste mapa está no aparelho em que ela foi feita. Abra esta campanha nele, com internet, e ela vem para cá sozinha.':'A imagem do mapa ainda não chegou. Ela vem do aparelho do mestre: quando ele abrir a campanha, o mapa aparece aqui.');
  imT=setTimeout(()=>{if(T.on)loadImg()},q>0&&!velha?1500:7000);
@@ -10633,7 +10690,8 @@ function draw(){const ov=document.getElementById('ttov');if(!ov)return;const m=c
   if(m.gon!==0)s+=`<defs><pattern id="ttgp" width="${g}" height="${g}" patternUnits="userSpaceOnUse" x="${m.gx||0}" y="${m.gy||0}"><path d="M${g} 0H0V${g}" fill="none" stroke="${m.gc||'#000'}" stroke-opacity="${m.go??.35}" stroke-width="${Math.max(1,g/45)}"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#ttgp)"/>`;
   s+=vDoors(m);if(T.gm)(m.stl||[]).forEach(q=>{const d=q.to&&tt(T.c).maps.find(x=>x.id===q.to);if(!d)return;const tx=`↕ ${d.n}`,fs=Math.max(12,14/v.z),tw=tx.length*fs*.56+fs;s+=`<g transform="translate(${q.x} ${q.y-q.r-fs})"><rect x="${-tw/2}" y="${-fs*.95}" width="${tw}" height="${fs*1.5}" rx="${fs*.5}" fill="#1f2430" opacity=".88"/><text x="0" y="${fs*.15}" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="${fs}">${E(tx)}</text></g>`});
   (m.dr||[]).forEach(d=>{s+=`<path d="${d.p}" fill="none" stroke="${d.c}" stroke-width="${d.w||6}" stroke-linecap="round" stroke-linejoin="round"/>`});
-  if(T.drag&&T.drag.k==='draw')s+=`<path d="${T.drag.p}" fill="none" stroke="${T.drag.c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(T.drag&&T.drag.k==='draw')s+=`<path d="${T.drag.p}" fill="none" stroke="${T.drag.c}" stroke-width="${T.drag.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  T.apg.concat(T.drag&&T.drag.k==='apm'?[{m:m.id,pts:T.drag.pts,R:T.drag.R}]:[]).forEach(q=>{if(q.m===m.id)s+=`<path d="${caminho(q.pts)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="${q.R*2}" stroke-linecap="round" stroke-linejoin="round"/>`});
   if(m.fog&&m.fog.on){const holes=(m.fog.rev||[]).map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="#000"/>`).join('');
    s+=`<mask id="ttfm"><rect width="${W}" height="${H}" fill="#fff"/>${holes}${T.drag&&T.drag.k==='fog'?`<rect x="${T.drag.r[0]}" y="${T.drag.r[1]}" width="${T.drag.r[2]}" height="${T.drag.r[3]}" fill="#000"/>`:''}</mask><rect width="${W}" height="${H}" fill="#0b0d12" fill-opacity="${T.gm?.55:1}" mask="url(#ttfm)"/>`}
   if(T.meas){const [a,b]=T.meas,cells=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))/g,u=UNIT[(T.gm&&T.c&&T.c.sy)||'t20']||[1.5,'m'];const n=Math.round(cells);
@@ -10648,7 +10706,7 @@ function draw(){const ov=document.getElementById('ttov');if(!ov)return;const m=c
   h+=`<div class="tttk${T.sel===o.id?' on':''}${o.hid?' hid':''}${mine?' mine':''}" data-id="${o.id}" style="left:${o.x-sz/2}px;top:${o.y-sz/2}px;width:${sz}px;height:${sz}px;--tc:${o.c||'#d33a3a'}">${o.im?`<img src="${E(o.im)}" alt="" draggable="false">`:`<span style="font-size:${Math.max(12,sz*.42)}px">${E((o.n||'?').trim().charAt(0).toUpperCase())}</span>`}<b style="font-size:${Math.max(11,13/v.z)}px">${E(o.n||'')}</b>${hp&&hp[1]>0?`<i><u style="width:${Math.max(0,Math.min(100,hp[0]/hp[1]*100))}%"></u></i>`:''}</div>`});
  document.getElementById('tttok').innerHTML=h;
  const zv=ov.querySelector('.ttzv');if(zv)zv.textContent=Math.round(v.z*100)+'%';
- ov.querySelectorAll('.ttt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.tool));document.getElementById('ttst').dataset.tool=T.tool;ctx();try{fxSync()}catch(e){}}
+ ov.querySelectorAll('.ttt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.tool));document.getElementById('ttst').dataset.tool=T.tool;ctx();penBar();try{fxSync()}catch(e){}}
 // a barrinha de vida do token de um personagem segue a ficha dele
 const hpOf=(c,o)=>{if(!o.pid)return o.hp||null;const p=c&&c.pl&&c.pl[o.pid],s=p&&p.sm;if(!s)return o.hp||null;return !s.priv&&s.pv&&s.pv[1]>0?[s.pv[0],s.pv[1]]:null};
 // ---------- barra do token selecionado ----------
@@ -11280,7 +11338,7 @@ async function edDados(m){let d=null;try{d=JSON.parse(await imGet(m.ed)||'null')
 async function edGuarda(c){let ch=false;for(const m of ttVe(c).maps.slice()){if(!m.ed||m.ezi===m.img&&m.ez)continue;const im=m.img,d=await edDados(m);if(!d||m.img!==im)continue;d.i=im;const s=JSON.stringify(d);await edPoeZ(m,s);imPut(m.ed,s);if(m.ez)ch=true}if(ch)X().save()}
 // refaz a imagem de um mapa do editor a partir do desenho, sem abrir o editor
 async function edRefaz(m){const E=ED;if(E.on)return false;const id=m.img,d=await edDados(m);if(!d||E.on)return false;
- Object.assign(E,{c:d.c,r:d.r,G:d.g||edG(d.c,d.r),SW:d.c*EQ,SH:d.r*EQ,sel:null,selW:null,era:d.era||'fan'});if(E.dq)E.dq.clear();const tk=E.tk=(E.tk||0)+1,W=E.c*E.G,H=E.r*E.G,B=Math.max(48,E.G),nv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+ Object.assign(E,{mesa:'',c:d.c,r:d.r,G:d.g||edG(d.c,d.r),SW:d.c*EQ,SH:d.r*EQ,sel:null,selW:null,era:d.era||'fan'});if(E.dq)E.dq.clear();const tk=E.tk=(E.tk||0)+1,W=E.c*E.G,H=E.r*E.G,B=Math.max(48,E.G),nv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
  edPoe(d);E.cv=nv();E.g=E.cv.getContext('2d');E.oc=nv();E.og=E.oc.getContext('2d');
  for(let y=0;y<H;){const t0=performance.now();while(y<H&&performance.now()-t0<30){edRender(0,y,W,y+B);y+=B}await new Promise(r=>setTimeout(r));if(E.tk!==tk||E.on)return false}
  E.bake=true;edObjsDraw();E.bake=false;const f=nv(),g=f.getContext('2d');g.drawImage(E.cv,0,0);g.drawImage(E.oc,0,0);await imPut(id,f.toDataURL('image/jpeg',.85));E.cv=E.oc=E.g=E.og=null;return true}
@@ -11290,8 +11348,65 @@ function edPoe(d){const E=ED;E.ter=new Uint8Array(E.SW*E.SH);E.alt=new Uint8Arra
 async function edOpen(mapId,z,lib){const E=ED,lm=lib!=null;let d=null;const m=!lm&&mapId&&ttVe(T.c).maps.find(x=>x.id===mapId),L=lm&&lib?lbAll().find(x=>x.id===lib):null;
  if(m&&m.ed){d=await edDados(m);if(!d){toast('O desenho deste mapa está no aparelho em que ele foi feito. Abra a campanha nele uma vez, com internet, para poder editar aqui.');return}}
  if(L){try{d=JSON.parse(await imGet('lbd_'+L.id)||'null')}catch(e){}if(!d){toast('Não achei o desenho deste mapa neste aparelho. Ele não foi aberto para não ser trocado por um mapa em branco.');return}}
- const zz=Array.isArray(z)?z:ED_Z[z||0],c=d?d.c:zz[0],r=d?d.r:zz[1];Object.assign(E,{on:true,mapId:m?m.id:'',c,r,G:(d&&d.g)||edG(c,r),redo:[],SW:c*EQ,SH:r*EQ,tool:'terr',terr:3,size:1.2,rel:1,tree:'carvalho',tgrp:'arv',rock:'pedra',shape:'brush',omode:'one',era:(d&&d.era)||'fan',bmode:'sala',roof:'telha',tpl:'casa',rshape:'ret',wshape:'reta',snap:'grade',pts:[],floor:5,wall:'pedra',door:'porta',furn:'mesa',fth:'med',fmode:'one',selW:null,sel:null,undo:[],dirty:false,grid:true,ptr:new Map(),drag:null,lm,lib:L?L.id:'',nm:L?L.n:m?m.n:'Mapa '+((lm?lbAll():tt(T.c).maps).length+1)});
+ const zz=Array.isArray(z)?z:ED_Z[z||0],c=d?d.c:zz[0],r=d?d.r:zz[1];Object.assign(E,{on:true,mesa:'',mapId:m?m.id:'',c,r,G:(d&&d.g)||edG(c,r),redo:[],SW:c*EQ,SH:r*EQ,tool:'terr',terr:3,size:1.2,rel:1,tree:'carvalho',tgrp:'arv',rock:'pedra',shape:'brush',omode:'one',era:(d&&d.era)||'fan',bmode:'sala',roof:'telha',tpl:'casa',rshape:'ret',wshape:'reta',snap:'grade',pts:[],floor:5,wall:'pedra',door:'porta',furn:'mesa',fth:'med',fmode:'one',selW:null,sel:null,undo:[],dirty:false,grid:true,ptr:new Map(),drag:null,lm,lib:L?L.id:'',nm:L?L.n:m?m.n:'Mapa '+((lm?lbAll():tt(T.c).maps).length+1)});
  edPoe(d);edBuild();edRenderAll()}
+// ---------- borracha do mapa ----------
+// o chão natural que mais aparece: é o que fica onde o piso ou a água saem
+function edBase(){const E=ED,n=[0,0,0,0,0];for(let i=0;i<E.ter.length;i++){const t=E.ter[i];if(t<5&&t!==3)n[t]++}return [0,1,2,4].reduce((a,t)=>n[t]>n[a]?t:a,0)}
+// passa a borracha de A até B (raio R, em pixels do mapa). Devolve null se nada mudou, ou {obj, rc: área do chão a redesenhar}
+function edApaga(A,B,R,base){const E=ED,G=E.G,m=G/EQ,ap=PEN.ap,t=WT(G);let obj=false,chao=false;
+ if(ap.w){const antes=E.wl,cortadas=new Set(),wl=[];
+  antes.forEach(w=>{const k=coberto(w.a,w.b,A,B,R+t/2);if(!k){wl.push(w);return}if(w.g)cortadas.add(w.g);obj=true;const em=f=>[Math.round(w.a[0]+(w.b[0]-w.a[0])*f),Math.round(w.a[1]+(w.b[1]-w.a[1])*f)];
+   [[0,k[0]],[k[1],1]].forEach(([f,g])=>{const a=em(f),b=em(g);if(g>f&&Math.hypot(b[0]-a[0],b[1]-a[1])>G*.15)wl.push(Object.assign({},w,{a,b}))})});
+  if(obj){E.wl=wl;E.rm=(E.rm||[]).filter(q=>!cortadas.has(q.g))} // sala com parede derrubada perde o telhado
+  const naParede=(o,L)=>L.some(w=>segD([o.x,o.y],w.a,w.b)[0]<t);
+  const n=E.obj.length;E.obj=E.obj.filter(o=>!ED_DR[o.k]||!(dSeg(o.x,o.y,A,B)<=R+objRad(o,G)*.5||obj&&naParede(o,antes)&&!naParede(o,wl)));if(E.obj.length!==n)obj=true}
+ if(ap.o){const n=E.obj.length;E.obj=E.obj.filter(o=>ED_DR[o.k]||dSeg(o.x,o.y,A,B)>R+objRad(o,G)*.5);if(E.obj.length!==n)obj=true}
+ if(ap.c||ap.r){const x0=Math.max(0,Math.floor((Math.min(A[0],B[0])-R)/m)),y0=Math.max(0,Math.floor((Math.min(A[1],B[1])-R)/m)),x1=Math.min(E.SW-1,Math.ceil((Math.max(A[0],B[0])+R)/m)),y1=Math.min(E.SH-1,Math.ceil((Math.max(A[1],B[1])+R)/m));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(dSeg((x+.5)*m,(y+.5)*m,A,B)>R)continue;const i=y*E.SW+x;
+   if(ap.c&&E.ter[i]!==base){E.ter[i]=base;chao=true}
+   if(ap.r&&(E.alt[i]||E.rp[i])){E.alt[i]=0;E.rp[i]=0;chao=true}}
+  if(chao)edWater(x0,y0,x1,y1)}
+ if(!obj&&!chao)return null;
+ return {obj,rc:chao?[Math.min(A[0],B[0])-R-G,Math.min(A[1],B[1])-R-G,Math.max(A[0],B[0])+R+G,Math.max(A[1],B[1])+R+G]:null}}
+const edJunta=(a,b)=>!a?b:!b?a:[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
+// o mesmo, dentro do editor, enquanto o dedo passa
+function edBorra(a,b){const E=ED,d=E.drag,r=edApaga(a,b,E.size*E.G,d.base);if(!r)return;d.ch=1;if(r.obj){E.sel=null;E.selW=null;edObjsDraw()}if(r.rc){d.rc=edJunta(d.rc,r.rc);edQueue(...r.rc)}}
+// ----- na mesa: o desenho do mapa é aberto por trás, sem abrir o editor -----
+const edDadosDe=img=>{const E=ED,pk=new Uint8Array(E.ter.length);for(let i=0;i<pk.length;i++)pk[i]=E.ter[i]|(E.rp[i]<<3)|(E.alt[i]<<4);
+ return JSON.stringify({v:2,i:img,era:E.era,c:E.c,r:E.r,g:E.G,s:b64e(pk),t3:b64e(E.ter),o:E.obj,w:E.wl,rm:E.rm})};
+async function mapaAbre(m){const E=ED;if(E.on)return false;if(E.mesa===m.id+' '+m.img&&E.cv)return true;const d=await edDados(m);if(E.on)return false;
+ if(!d){toast('O desenho deste mapa está no aparelho em que ele foi feito. Abra a campanha nele uma vez, com internet, para poder apagar aqui.');return false}
+ Object.assign(E,{mesa:'',c:d.c,r:d.r,G:d.g||edG(d.c,d.r),SW:d.c*EQ,SH:d.r*EQ,sel:null,selW:null,era:d.era||'fan'});if(E.dq)E.dq.clear();const tk=E.tk=(E.tk||0)+1,W=E.c*E.G,H=E.r*E.G,B=Math.max(48,E.G),nv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+ edPoe(d);E.cv=nv();E.g=E.cv.getContext('2d');E.oc=nv();E.og=E.oc.getContext('2d');
+ const av=setTimeout(()=>toast('Preparando o mapa para apagar…'),700);
+ for(let y=0;y<H;){const t0=performance.now();while(y<H&&performance.now()-t0<30){edRender(0,y,W,y+B);y+=B}await new Promise(r=>setTimeout(r));if(E.tk!==tk||E.on){clearTimeout(av);return false}}
+ clearTimeout(av);E.mesa=m.id+' '+m.img;return true}
+// o que muda no mapa quando o desenho dele muda
+const MCAMPOS=['env','lt','vw','wn','dw','rf','stl'];
+let imgT=0;
+const mapaPub=(c,m)=>{pubFor(c);clearTimeout(imgT);imgT=setTimeout(()=>{if(m.img)pubImg(c.code,m.img)},900)};
+function mapaTroca(m,id){if(curMap()===m){const im=document.getElementById('ttimg');if(im){im.src=MEMT.get(id)||im.src;im.dataset.k=id;im.dataset.m=m.id}T.vk=null;FXS.key='';draw()}}
+const MEMT=new Map(); // a imagem recém-feita, para trocar na tela sem piscar
+async function mapaApaga(c,mapId,pts,R){const m=ttVe(c).maps.find(x=>x.id===mapId);if(!m||!m.ed||!await mapaAbre(m))return;const E=ED,tk=E.tk;
+ const velha=m.img,antes={img:await imGet(velha),ed:edDadosDe(velha),campos:JSON.stringify(MCAMPOS.map(k=>m[k]??null))};if(E.tk!==tk||E.on)return;if(!antes.img){toast('Espere o mapa carregar para apagar');return}
+ const base=edBase();let ch=false,rc=null;for(let i=1;i<pts.length;i++){const r=edApaga(pts[i-1],pts[i],R,base);if(r){ch=true;rc=edJunta(rc,r.rc)}}
+ if(!ch)return;E.mesa='';
+ // área grande é redesenhada em faixas, para não travar o toque
+ if(rc){const B=Math.max(48,E.G);for(let y=rc[1];y<rc[3];){const t0=performance.now();while(y<rc[3]&&performance.now()-t0<30){edRender(rc[0],y,rc[2],Math.min(rc[3],y+B));y+=B}if(y<rc[3]){await new Promise(r=>setTimeout(r));if(E.tk!==tk||E.on)return}}}
+ E.sel=null;E.selW=null;E.bake=true;edObjsDraw();E.bake=false;
+ const cv=document.createElement('canvas');cv.width=E.c*E.G;cv.height=E.r*E.G;const g=cv.getContext('2d');g.drawImage(E.cv,0,0);g.drawImage(E.oc,0,0);
+ const src=cv.toDataURL('image/jpeg',.85),id=uid(),js=edDadosDe(id),env=edEnv();
+ if(!await imPut(id,src)||!await imPut(m.ed,js)){toast('Não deu para salvar o mapa. Veja se o aparelho ainda tem espaço.');return}
+ // portas abertas continuam abertas e escadas continuam ligadas
+ const ab=new Map((m.dw||[]).map(d=>[d.id,d.o])),lig=new Map((m.stl||[]).map(q=>[q.id,q.to]));
+ Object.assign(m,env,{img:id});(m.dw||[]).forEach(d=>{if(ab.get(d.id))d.o=1});(m.stl||[]).forEach(q=>{if(lig.get(q.id))q.to=lig.get(q.id)});
+ await edPoeZ(m,js);if(E.tk===tk)E.mesa=m.id+' '+id;
+ const L=UN.get(m.id)||[];L.push(antes);if(L.length>40)L.shift();let n=0;for(let i=L.length-1;i>=0;i--)if(typeof L[i]!=='string'&&++n>8)L.splice(i,1);UN.set(m.id,L); // poucas voltas do mapa: cada uma guarda uma imagem
+ MEMT.clear();MEMT.set(id,src);mapaTroca(m,id);mapaPub(c,m);imFora(c.code,velha)}
+async function mapaVolta(c,m,x){if(ED.on)return;const velha=m.img,id=uid(),d=JSON.parse(x.ed);d.i=id;const js=JSON.stringify(d);
+ if(!await imPut(id,x.img)||!await imPut(m.ed,js)){toast('Não deu para desfazer');return}
+ JSON.parse(x.campos).forEach((v,i)=>{m[MCAMPOS[i]]=v});m.img=id;await edPoeZ(m,js);ED.mesa='';MEMT.clear();MEMT.set(id,x.img);mapaTroca(m,id);mapaPub(c,m);imFora(c.code,velha)}
 // ambiente para o clima: grade 2×2 por quadrado (água, nível, terra/areia, rampa), copas das árvores e luzes
 const ED_TR=new Set(['carvalho','floresta','pinheiro','cerejeira','palmeira','arbusto','seca','matagal','arbustoflorido','folhagem','samambaia']),ED_LT={fogueira:[4.5,'#ffb347'],tocha:[3,'#ffc766']};Object.entries(FURN).forEach(([k,f])=>{if(f[3])ED_LT[k]=f[3]});
 // visão na mesa: trechos de parede que bloqueiam a vista (vw), janelas (wn: deixam ver, não deixam passar),
@@ -11427,7 +11542,7 @@ document.addEventListener('click',async e=>{const b=e.target&&e.target.closest?e
  if(a==='to'){const c=(X().camps()||[]).find(x=>x.id===v);if(!c)return;b.disabled=true;const m=await lbToCamp(LB.send,c);if(!m){b.disabled=false;toast('Não deu para levar o mapa. Abra e salve de novo.');return}
   LB.send='';X().save();if(X().goTT)X().goTT(c.id);openGM(c);if(m.img)pubImg(c.code,m.img);toast('Mapa na mesa. Os jogadores já veem.')}});
 // ---------- tela do editor ----------
-const ED_ICO={build:'<path d="M3 21V9l9-6 9 6v12z M9 21v-7h6v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',furn:'<path d="M4 10h16v4H4z M6 14v6M18 14v6M7 10V6h10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',move:'<path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+const ED_ICO={erase:'<path d="M9 20h11M4.3 14.2l9-9a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.800L11 19.500a2 2 0 01-2.8 0l-3.9-3.9a1 1 0 010-1.400zM9 9.5l6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>',build:'<path d="M3 21V9l9-6 9 6v12z M9 21v-7h6v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',furn:'<path d="M4 10h16v4H4z M6 14v6M18 14v6M7 10V6h10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',move:'<path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  terr:'<path d="M14.5 4.5l5 5L10 19H5v-5z M12.5 6.5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
  rel:'<path d="M2 19l6-9 4 5 3-4 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
  tree:'<circle cx="12" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16.5V21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -11439,7 +11554,7 @@ function edBuild(){let ov=document.getElementById('edov');if(ov)ov.remove();cons
  <div class="edmenu" id="edmn" role="menu" hidden><button type="button" role="menuitemcheckbox" data-e="grid" aria-checked="${E.grid}"><span class="edck"></span>Mostrar a grade</button><button type="button" role="menuitem" data-e="ren">Renomear o mapa</button>${E.lm?`<button type="button" role="menuitem" data-e="rsz">Mudar o tamanho <small>${E.c}×${E.r}</small></button>`:''}${edCanDl()?`<button type="button" role="menuitem" data-e="png">Baixar como imagem</button>`:''}</div>
  <div class="ttstage" id="edst"><div class="ttw" id="edw" style="width:${W}px;height:${H}px"><canvas id="edcv" width="${W}" height="${H}"></canvas><canvas id="edoc" width="${W}" height="${H}"></canvas><div id="edgr" style="background-size:${E.G}px ${E.G}px"></div><div id="edbr"></div><div id="edrc" hidden></div><div id="edln" hidden></div><svg id="edsv" aria-hidden="true"></svg></div><div class="ttload" id="edld">Desenhando o chão…</div></div>
  <div class="edopt" id="edopt"></div><div class="ttzoom edzoom"><button type="button" class="ttb" data-e="zout" aria-label="Afastar">−</button><button type="button" class="ttzv" data-e="fit" title="Ver o mapa inteiro">Tudo</button><button type="button" class="ttb" data-e="zin" aria-label="Aproximar">+</button></div>
- <div class="tttools" role="toolbar" aria-label="Ferramentas do editor">${[['move','Mover'],['terr','Terreno'],['rel','Relevo'],['tree','Árvores'],['rock','Detalhes'],['build','Construir'],['furn','Móveis']].map(([k,l])=>`<button type="button" class="ttt" data-e="tool" data-v="${k}" aria-pressed="${E.tool===k}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${ED_ICO[k]}</svg><span>${l}</span></button>`).join('')}</div>`;
+ <div class="tttools" role="toolbar" aria-label="Ferramentas do editor">${[['move','Mover'],['erase','Borracha'],['terr','Terreno'],['rel','Relevo'],['tree','Árvores'],['rock','Detalhes'],['build','Construir'],['furn','Móveis']].map(([k,l])=>`<button type="button" class="ttt" data-e="tool" data-v="${k}" aria-pressed="${E.tool===k}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${ED_ICO[k]}</svg><span>${l}</span></button>`).join('')}</div>`;
  (E.lm?edHost():document.getElementById('ttov')).append(ov);E.cv=document.getElementById('edcv');E.g=E.cv.getContext('2d');E.oc=document.getElementById('edoc');E.og=E.oc.getContext('2d');
  E.g.fillStyle='#4f8f43';E.g.fillRect(0,0,W,H);edObjsDraw();edBind(ov);edOpt();edFit()}
 const E_=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11453,6 +11568,7 @@ function edOpt(){const E=ED,el=document.getElementById('edopt');if(!el)return;cl
   const wsel=!o&&E.selW;if(wsel)h=`<b class="edtt">Parede de ${E_((ED_W.find(x=>x[0]===wsel.k)||[])[1]||'')}</b>${ED_W.map(([k,n])=>`<button type="button" class="ttcb" data-e="wtype" data-v="${k}" aria-pressed="${wsel.k===k}">${n}</button>`).join('')}${wsel.g&&E.wl.some(w=>w!==wsel&&w.g===wsel.g)?'<button type="button" class="ttcb ttdel" data-e="wdel1">Apagar este trecho</button><button type="button" class="ttcb ttdel" data-e="wdel">Apagar a parede toda</button>':'<button type="button" class="ttcb ttdel" data-e="wdel">Apagar</button>'}`;
   else h=o?`<b class="edtt">${E_(([...ED_TREES,...ED_ROCKS].find(x=>x[0]===o.k)||[])[1]||(FURN[o.k]&&FURN[o.k][0])||(ED_DR[o.k]&&ED_DR[o.k][0])||(o.k==='floresta'?'Carvalho escuro':'Objeto'))}</b><button type="button" class="ttcb" data-e="osz" data-v="-1">Menor</button><button type="button" class="ttcb" data-e="osz" data-v="1">Maior</button><button type="button" class="ttcb" data-e="orot">Girar</button>${ED_LINK.has(o.k)&&(E.lm||T.c)?`<label class="edlnk">Leva para <select data-e="sto"><option value="">nenhum mapa</option>${(E.lm?lbAll().filter(x=>x.id!==E.lib):tt(T.c).maps.filter(x=>x.id!==E.mapId)).map(x=>`<option value="${x.id}"${o.to===x.id?' selected':''}>${E_(x.n)}</option>`).join('')}</select></label>`:''}<button type="button" class="ttcb" data-e="odup">Duplicar</button><button type="button" class="ttcb ttdel" data-e="odel">Apagar</button>`
    :`<span class="edhint">Arraste um objeto ou móvel para mudar de lugar. Toque nele (ou numa parede) para girar, mudar o tamanho ou apagar. Arraste o chão para andar pelo mapa. Ctrl+Z desfaz.</span>`}
+ if(E.tool==='erase')h=apChips('e')+sz+'<span class="edhint edsmh">Passe por cima do que quer apagar.</span>';
  if(E.tool==='terr')h=`<div class="edsw">${ED_T.map(([n,c],i)=>`<button type="button" data-e="terr" data-v="${i}" aria-pressed="${E.terr===i}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>${shp}${E.shape==='brush'?sz:E.shape==='fill'?'<span class="edhint edsmh">Toque numa área: tudo do mesmo chão ligado a ela muda de uma vez.</span>':''}`;
  if(E.tool==='rel')h=`<div class="edsw"><button type="button" data-e="rel" data-v="1" aria-pressed="${E.rel===1}"><i class="edup"></i>Subir</button><button type="button" data-e="rel" data-v="-1" aria-pressed="${E.rel===-1}"><i class="eddn"></i>Descer</button><button type="button" data-e="rel" data-v="0" aria-pressed="${E.rel===0}"><i class="edrp"></i>Rampa</button></div>${E.rel===0?`<span class="edhint edsmh">Arraste do nível de baixo até o de cima.</span>${sz}`:shp+(E.shape==='brush'?sz:E.shape==='fill'?'<span class="edhint edsmh">Toque numa área: todo o trecho da mesma altura sobe ou desce junto.</span>':'')}`;
  if(E.tool==='tree'||E.tool==='rock'){const L=E.tool==='tree'?(E.tgrp==='veg'?ED_PLANTS:ED_TREES):ED_ROCKS,cur=E.tool==='tree'?E.tree:E.rock;
@@ -11475,7 +11591,7 @@ function edOpt(){const E=ED,el=document.getElementById('edopt');if(!el)return;cl
  el.innerHTML=h;edBrush()}
 function edFit(){const st=document.getElementById('edst');if(!st)return;const E=ED,W=E.c*E.G,H=E.r*E.G,cw=st.clientWidth,ch=st.clientHeight-170;const z=Math.max(.08,Math.min(2,Math.min(cw/W,ch/H)));E.vp={z,x:(cw-W*z)/2,y:Math.max(8,(ch-H*z)/2)};edView()}
 function edView(){const E=ED,w=document.getElementById('edw');if(!w)return;w.style.transform=`translate(${E.vp.x}px,${E.vp.y}px) scale(${E.vp.z})`;const gr=document.getElementById('edgr');gr.hidden=!E.grid;gr.style.setProperty('--lw',Math.max(1,1/E.vp.z)+'px')}
-function edBrush(p){const E=ED,b=document.getElementById('edbr');if(!b)return;if(!p||!(((E.tool==='terr'||E.tool==='rel'||(E.tool==='build'&&E.bmode==='piso'))&&E.shape==='brush'&&!(E.tool==='rel'&&E.rel===0))||((E.tool==='tree'||E.tool==='rock')&&E.omode!=='one')||(E.tool==='furn'&&E.fmode==='erase'))){b.hidden=true;return}const r=E.size*E.G;b.hidden=false;b.style.cssText=`left:${p[0]-r}px;top:${p[1]-r}px;width:${r*2}px;height:${r*2}px`}
+function edBrush(p){const E=ED,b=document.getElementById('edbr');if(!b)return;if(!p||!(E.tool==='erase'||((E.tool==='terr'||E.tool==='rel'||(E.tool==='build'&&E.bmode==='piso'))&&E.shape==='brush'&&!(E.tool==='rel'&&E.rel===0))||((E.tool==='tree'||E.tool==='rock')&&E.omode!=='one')||(E.tool==='furn'&&E.fmode==='erase'))){b.hidden=true;return}const r=E.size*E.G;b.hidden=false;b.style.cssText=`left:${p[0]-r}px;top:${p[1]-r}px;width:${r*2}px;height:${r*2}px`}
 const edW=(cx,cy)=>{const st=document.getElementById('edst').getBoundingClientRect(),v=ED.vp;return [(cx-st.left-v.x)/v.z,(cy-st.top-v.y)/v.z]};
 function edZoom(f,cx,cy){const E=ED,v=E.vp,st=document.getElementById('edst').getBoundingClientRect();const nz=Math.max(.08,Math.min(4,v.z*f)),px=cx-st.left,py=cy-st.top;v.x=px-(px-v.x)*nz/v.z;v.y=py-(py-v.y)*nz/v.z;v.z=nz;edView()}
 const edState=(k,t)=>{const E=ED;return {k,ter:t?E.ter.slice():null,alt:t?E.alt.slice():null,rp:t?E.rp.slice():null,obj:JSON.stringify(E.obj),wl:JSON.stringify(E.wl),rm:JSON.stringify(E.rm||[]),rc:null}};
@@ -11533,6 +11649,7 @@ function edBind(ov){const E=ED,st=document.getElementById('edst');
   if(a==='rszm'){E.rszm=b.dataset.v;document.querySelectorAll('#edrsz [data-e=rszm]').forEach(x=>x.setAttribute('aria-pressed',x===b));edRszUpd();return}
   if(a==='rszok'){const [c,r]=edRszVal();if(!edZOk(c,r))return;edRszClose();if(c===E.c&&r===E.r)return;edResize(c,r,E.rszm==='ctr');return}
   if(a==='tool'){E.tool=b.dataset.v;if(E.tool!=='build'&&E.shape==='poly')E.shape='brush';E.pts=[];edSvg('');if(E.tool!=='move')E.sel=null;edObjsDraw();edOpt();return}
+  if(a==='apw'){apTroca(b.dataset.v);edOpt();return}
   if(a==='terr'){E.terr=+b.dataset.v;edOpt();return}
   if(a==='shape'){E.shape=b.dataset.v;edOpt();return}
   if(a==='omode'){E.omode=b.dataset.v;edOpt();return}
@@ -11578,6 +11695,7 @@ function edBind(ov){const E=ED,st=document.getElementById('edst');
   else if(E.tool==='build'&&(E.bmode==='sala'||E.bmode==='parede')){E.drag.k=E.bmode;if(E.bmode==='sala'){if(E.snap==='grade')edRect(p,p,1);else{E.drag.b=p}}else edWallPrev(p,p)}
   else if(E.tool==='build'&&E.bmode==='porta')E.drag.k='place';
   else if(E.tool==='build'&&E.bmode==='modelo'){E.drag.k='tpl';edTplPrev(p)}
+  else if(E.tool==='erase'){edSnap('t');E.drag.u=E.undo[E.undo.length-1];E.drag.k='apaga';E.drag.base=edBase();E.drag.last=p;edBorra(p,p);edBrush(p)}
   else if(E.tool==='furn'){if(E.fmode==='one')E.drag.k='place';else{edSnap('o');E.drag.k='erase';edSpray(p);edBrush(p)}}
   else if(E.tool==='build'){edSnap('t');E.drag.u=E.undo[E.undo.length-1];if(E.shape==='fill')E.drag.k='fill';else if(E.shape==='rect'){E.drag.k='rect';edRect(p,p)}else{E.drag.k='paint';E.drag.last=p;edStamp(p[0],p[1]);edBrush(p)}}
   else if(E.tool==='terr'||E.tool==='rel'){edSnap('t');E.drag.u=E.undo[E.undo.length-1];
@@ -11601,6 +11719,7 @@ function edBind(ov){const E=ED,st=document.getElementById('edst');
   else if(d.k==='parede')edWallPrev(d.p,p);
   else if(d.k==='ramp')edRamp(d.p,p);
   else if(d.k==='spray'||d.k==='erase'){edSpray(p);edBrush(p)}
+  else if(d.k==='apaga'){edBorra(d.last,p);d.last=p;edBrush(p)}
   else if(d.k==='paint'){const l=d.last,dist=Math.hypot(p[0]-l[0],p[1]-l[1]),stp=Math.max(2,E.size*E.G*.35),n=Math.ceil(dist/stp);for(let i=1;i<=n;i++)edStamp(l[0]+(p[0]-l[0])*i/n,l[1]+(p[1]-l[1])*i/n);d.last=p;edBrush(p)}});
  const up=e=>{if(!E.ptr.has(e.pointerId))return;E.ptr.delete(e.pointerId);if(E.pinch){if(E.ptr.size<2)E.pinch=null;E.drag=null;return}edEnd(false);if(e.pointerType!=='mouse')edBrush(null)};
  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
@@ -11620,6 +11739,7 @@ function edEnd(cancel){const E=ED,d=E.drag;E.drag=null;if(!d)return;
  if(d.k==='fill'&&!d.moved&&!cancel)edBucket(d);
  if(d.k==='paint'||d.k==='rect'||d.k==='ramp'||d.k==='fill'){if(d.u)d.u.rc=d.rc||null;if(!d.rc)E.undo.pop()}
  if((d.k==='spray'||d.k==='erase')&&!d.ch)E.undo.pop();
+ if(d.k==='apaga'){if(!d.ch)E.undo.pop();else d.u.rc=d.rc||null}
  if(d.k==='pan'&&!d.moved&&!cancel&&E.sel){E.sel=null;edObjsDraw();edOpt()}
  if(d.k==='place'&&!d.moved&&!cancel){const k=E.tool==='tree'?E.tree:E.tool==='rock'?E.rock:E.tool==='furn'?E.furn:E.door;edSnap('o');
   const o=edNew(k,d.p[0],d.p[1]);if(ED_DR[k])edDoorSnap(o);E.obj.push(o);edObjsDraw()}}
@@ -11939,7 +12059,9 @@ function goStair(m,q){const o2=tt(T.c),d=o2.maps.find(x=>x.id===q.to);if(!d){toa
 const snapC=(m,v,s)=>{const g=m.gs||70,o=(s||1)%2?g/2:0;return Math.round((v-o-(0))/g)*g+o};
 // ---------- eventos ----------
 function bind(ov){const st=document.getElementById('ttst');
- ov.addEventListener('input',e=>{const t=e.target;if(!T.gm||!t.dataset||!t.dataset.t)return;const m=curMap();if(!m)return;const a=t.dataset.t;
+ ov.addEventListener('input',e=>{const t=e.target;if(!T.gm||!t.dataset||!t.dataset.t)return;
+  if(t.dataset.t==='pencx'){PEN.c=t.value;penSalva();return} // sem redesenhar: o seletor de cor continua aberto
+  const m=curMap();if(!m)return;const a=t.dataset.t;
   if(a==='gs'){m.gs=+t.value;const l=document.getElementById('ttgsv');if(l)l.textContent=m.gs+'px';draw();pub()}
   if(a==='gx'){m.gx=+t.value;draw();pub()}if(a==='gy'){m.gy=+t.value;draw();pub()}});
  ov.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.t,m=curMap(),o=T.sel&&toks().find(x=>x.id===T.sel);
@@ -11954,6 +12076,13 @@ function bind(ov){const st=document.getElementById('ttst');
   if(a==='wxclose'){const w=document.getElementById('ttwx');if(w)w.remove();return}
   if(!T.gm)return;
   if(a==='wx'){wxWheel();return}
+  if(a==='penc'){PEN.c=b.dataset.v;penSalva();draw();return}
+  if(a==='penw'){PEN.w=+b.dataset.v;penSalva();draw();return}
+  if(a==='penb'){PEN.b=+b.dataset.v;penSalva();draw();return}
+  if(a==='penmodo'){PEN.inteiro=+b.dataset.v;penSalva();draw();return}
+  if(a==='penalvo'){PEN.mapa=+b.dataset.v;penSalva();draw();if(PEN.mapa&&m&&m.ed)FILA=FILA.then(()=>mapaAbre(m)).catch(()=>{});return}
+  if(a==='apw'){apTroca(b.dataset.v);draw();return}
+  if(a==='undo'){desfaz();return}
   if(a==='novo'){panel('novo');return}
   if(a==='lbget'){const m=await lbToCamp(b.dataset.v,T.c);if(!m){toast('Não deu para trazer o mapa');return}T.sel=null;T.fitted=0;T.vk=null;loadImg();fit();panel('');pub();if(m.img)pubImg(T.c.code,m.img);toast('Mapa na mesa. Os jogadores já veem.');return}
   if(a==='lbopen'){close();if(window.openSys)openSys('mapa');return}
@@ -11970,7 +12099,7 @@ function bind(ov){const st=document.getElementById('ttst');
   if(a==='rfx'){m.rfx=m.rfx?0:1;draw();panel('maps');panel('maps');pub();return}
   if(a==='dclose'){(m.dw||[]).forEach(d=>d.o=0);draw();pub();toast('Portas fechadas');return}
   if(a==='fogreset'){m.fog.rev=[];draw();pub();return}
-  if(a==='drclr'){m.dr=[];draw();panel('maps');panel('maps');pub();return}
+  if(a==='drclr'){unPoe(m,JSON.stringify(m.dr||[]));m.dr=[];draw();panel('maps');panel('maps');pub();return}
   if(a==='addp'){if(!m)return;const p=T.c.pl[b.dataset.v]||{},sm=p.sm||{};const v=T.vp,stb=st.getBoundingClientRect();const cx=(stb.width/2-v.x)/v.z,cy=(stb.height/2-v.y)/v.z;
    const [fx,fy]=freeAt(m,snapC(m,cx,1),snapC(m,cy,1));const t={id:uid(),n:sm.n||p.jn||'Jogador',pid:b.dataset.v,c:COLS[toks().filter(x=>x.pid).length%COLS.length],s:1,x:fx,y:fy,hp:sm.pv?[sm.pv[0],sm.pv[1]]:null};toks().push(t);T.sel=t.id;panel('');draw();pub();return}
   if(a==='addc'){if(!m)return;const n=(document.getElementById('ttnn')||{}).value||'';const v=T.vp,stb=st.getBoundingClientRect();const cx=(stb.width/2-v.x)/v.z,cy=(stb.height/2-v.y)/v.z;
@@ -11989,11 +12118,13 @@ function bind(ov){const st=document.getElementById('ttst');
   const t={id:uid(),n:n.trim()||'Token',c:'#1f2430',s:1,im:r.src,x:snapC(m,(stb.width/2-v.x)/v.z,1),y:snapC(m,(stb.height/2-v.y)/v.z,1)};toks().push(t);T.sel=t.id;panel('');draw();pub()}catch(err){toast('Não deu para abrir essa imagem')}});
  st.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey||Math.abs(e.deltaY)>40)zoomAt(Math.exp(-e.deltaY*.0025),e.clientX,e.clientY);else{T.vp.x-=e.deltaX;T.vp.y-=e.deltaY;draw()}},{passive:false});
  st.addEventListener('pointerdown',e=>{if(e.target.closest('#ttctx,#ttpan,#ttwx'))return;e.preventDefault();st.setPointerCapture(e.pointerId);T.ptr.set(e.pointerId,[e.clientX,e.clientY]);
-  if(T.ptr.size===2){const [a,b]=[...T.ptr.values()];const d=T.drag;if(d&&d.k==='tok'){d.o.x=d.ox;d.o.y=d.oy}T.meas=null;T.drag={k:'pinch',d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],z:T.vp.z,x:T.vp.x,y:T.vp.y};draw();return}
+  if(T.ptr.size===2){const [a,b]=[...T.ptr.values()];const d=T.drag;if(d&&d.k==='tok'){d.o.x=d.ox;d.o.y=d.oy}if(d&&d.k==='erase'&&d.mudou)d.m.dr=JSON.parse(d.antes);rubo();T.meas=null;T.drag={k:'pinch',d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],z:T.vp.z,x:T.vp.x,y:T.vp.y};draw();return}
   const [wx,wy]=W2(e.clientX,e.clientY),tk=e.target.closest('.tttk'),m=curMap();
   if(T.tool==='ping'){addPing(wx,wy,T.gm?'#e2533b':'#2f6fd6');X().room(T.code).pubX('tt/p',{x:wx,y:wy,c:T.gm?'#e2533b':'#2f6fd6',by:T.pid},false);T.drag=null;return}
   if(T.tool==='meas'){T.meas=[[wx,wy],[wx,wy]];T.drag={k:'meas'};draw();return}
-  if(T.tool==='draw'&&T.gm&&m){T.drag={k:'draw',p:`M${wx.toFixed(1)} ${wy.toFixed(1)}`,c:'#e2533b',lx:wx,ly:wy};return}
+  if(T.tool==='draw'&&T.gm&&m){T.drag={k:'draw',p:`M${wx.toFixed(1)} ${wy.toFixed(1)}`,c:PEN.c,w:PEN.w,lx:wx,ly:wy};return}
+  if(T.tool==='erase'&&PEN.mapa&&T.gm&&m){rubo(e);if(!m.ed){toast('Aqui a borracha só apaga desenhos: este mapa não foi feito no Criador de mapas');return}T.drag={k:'apm',m,R:PBOR[PEN.b][0]/T.vp.z,pts:[[wx,wy],[wx,wy]]};draw();return}
+  if(T.tool==='erase'&&T.gm&&m){const R=PBOR[PEN.b][0]/T.vp.z;T.drag={k:'erase',m,antes:JSON.stringify(m.dr||[]),R,l:[wx,wy]};rubo(e);if(apaga(m,[wx,wy],[wx,wy],R)){T.drag.mudou=1;draw()}return}
   if(T.tool==='fog'&&T.gm&&m){T.drag={k:'fog',sx:wx,sy:wy,r:[wx,wy,0,0]};return}
   if(tk){const o=toks().find(x=>x.id===tk.dataset.id);const can=T.gm||(o&&o.pid&&o.pid===T.pid);T.sel=o?o.id:null;if(o&&can){T.drag={k:'tok',o,sx:wx,sy:wy,ox:o.x,oy:o.y,mv:0}}else T.drag={k:'pan',sx:e.clientX,sy:e.clientY,x:T.vp.x,y:T.vp.y};draw();return}
   // porta ou escada embaixo do dedo: age só se for um toque (ao soltar, sem arrastar nem fazer pinça)
@@ -12003,23 +12134,28 @@ function bind(ov){const st=document.getElementById('ttst');
   if(T.gm){d.o=d.o?0:1;draw();pub();return}
   if(!toks().some(o=>o.pid===T.pid&&Math.hypot(o.x-d.x,o.y-d.y)<(m.gs||70)*2.6)){toast('Chegue perto da porta para abrir');return}
   d.o=d.o?0:1;draw();X().room(T.code).pubX('tt/d',{id:d.id,pid:T.pid,o:d.o},false);portaEsp(T.k,d)};
- st.addEventListener('pointermove',e=>{if(!T.ptr.has(e.pointerId)||!T.drag)return;T.ptr.set(e.pointerId,[e.clientX,e.clientY]);const d=T.drag,v=T.vp;
+ st.addEventListener('pointerleave',()=>rubo());
+ st.addEventListener('pointermove',e=>{if(T.tool==='erase'&&T.ptr.size<2&&(e.pointerType==='mouse'||T.ptr.has(e.pointerId)))rubo(e);if(!T.ptr.has(e.pointerId)||!T.drag)return;T.ptr.set(e.pointerId,[e.clientX,e.clientY]);const d=T.drag,v=T.vp;
   if(d.k==='pinch'&&T.ptr.size>=2){const [a,b]=[...T.ptr.values()];const nd=Math.hypot(a[0]-b[0],a[1]-b[1]),mm=[(a[0]+b[0])/2,(a[1]+b[1])/2];const s0=st.getBoundingClientRect();const nz=Math.max(.08,Math.min(5,d.z*nd/d.d));const px=d.m[0]-s0.left,py=d.m[1]-s0.top;v.z=nz;v.x=px-(px-d.x)*nz/d.z+(mm[0]-d.m[0]);v.y=py-(py-d.y)*nz/d.z+(mm[1]-d.m[1]);draw();return}
   if(d.k==='pan'){v.x=d.x+e.clientX-d.sx;v.y=d.y+e.clientY-d.sy;draw();return}
   const [wx,wy]=W2(e.clientX,e.clientY);
   if(d.k==='tok'){d.o.x=d.ox+wx-d.sx;d.o.y=d.oy+wy-d.sy;if(Math.abs(wx-d.sx)+Math.abs(wy-d.sy)>3)d.mv=1;if(d.mv)T.meas=[[d.ox,d.oy],[d.o.x,d.o.y]];draw();return}
   if(d.k==='meas'){T.meas[1]=[wx,wy];draw();return}
+  if(d.k==='apm'){const l=d.pts[d.pts.length-1];if(Math.hypot(wx-l[0],wy-l[1])>d.R/4){d.pts.push([wx,wy]);draw()}return}
+  if(d.k==='erase'){if(d.m!==curMap())return;const a=d.l;d.l=[wx,wy];if(apaga(d.m,a,d.l,d.R)){d.mudou=1;draw()}return}
   if(d.k==='draw'){if(Math.hypot(wx-d.lx,wy-d.ly)>3/v.z){d.p+=`L${wx.toFixed(1)} ${wy.toFixed(1)}`;d.lx=wx;d.ly=wy;draw()}return}
   if(d.k==='fog'){d.r=[Math.min(wx,d.sx),Math.min(wy,d.sy),Math.abs(wx-d.sx),Math.abs(wy-d.sy)];draw();return}});
- const up=e=>{T.ptr.delete(e.pointerId);const d=T.drag;if(!d)return;if(d.k==='pinch'){if(!T.ptr.size)T.drag=null;return}if(T.ptr.size)return;T.drag=null;const m=curMap();
+ const up=e=>{T.ptr.delete(e.pointerId);if(e.pointerType!=='mouse')rubo();const d=T.drag;if(!d)return;if(d.k==='pinch'){if(!T.ptr.size)T.drag=null;return}if(T.ptr.size)return;T.drag=null;const m=curMap();
   if(d.k==='pan'&&d.alvo&&e.type==='pointerup'&&m&&m===d.m&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8){T.vp.x=d.x;T.vp.y=d.y;toca(d.alvo,m);if(T.on)draw();return}
   if(d.k==='tok'){if(d.mv&&m){d.o.x=snapC(m,d.o.x,d.o.s);d.o.y=snapC(m,d.o.y,d.o.s);T.meas=null;if(!T.gm&&vBlocked(m,d.ox,d.oy,d.o.x,d.o.y)){d.o.x=d.ox;d.o.y=d.oy;toast('Tem uma parede no caminho');draw();return}if(T.gm)pub();else{clearTimeout((MVP[T.k]||{}).tm);MVP[T.k]={id:d.o.id,pid:T.pid,code:T.code,m:m.id,x:d.o.x,y:d.o.y,t:Date.now(),n:0};mvGo(T.k)}}else T.meas=null}
   if(d.k==='meas'){setTimeout(()=>{if(!T.drag){T.meas=null;draw()}},1600)}
-  if(d.k==='draw'&&m){if(d.p.includes('L')){(m.dr=m.dr||[]).push({p:d.p,c:d.c,w:6});pub()}}
+  if(d.k==='draw'&&m){if(d.p.includes('L')){unPoe(m,JSON.stringify(m.dr||[]));(m.dr=m.dr||[]).push({p:d.p,c:d.c,w:d.w});pub()}}
+  if(d.k==='erase'&&m===d.m&&d.mudou){unPoe(m,d.antes);pub()}
+  if(d.k==='apm'&&m===d.m){const c=T.c,job={m:m.id,pts:d.pts,R:d.R};T.apg.push(job);FILA=FILA.then(()=>mapaApaga(c,job.m,job.pts,job.R)).catch(()=>toast('Não deu para apagar o mapa')).then(()=>{T.apg=T.apg.filter(x=>x!==job);if(T.on)draw()})}
   if(d.k==='fog'&&m){if(d.r[2]>8&&d.r[3]>8){m.fog=m.fog||{on:1,rev:[]};m.fog.rev.push(d.r.map(Math.round));pub()}}
   draw()};
  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('dragstart',e=>e.preventDefault());
- ov.addEventListener('keydown',e=>{if(e.key==='Escape'){if(T.panel)panel('');else close()}if((e.key==='Delete'||e.key==='Backspace')&&T.gm&&T.sel&&!/INPUT|TEXTAREA/.test(e.target.tagName)){const mm=curMap();mm.tok=mm.tok.filter(x=>x.id!==T.sel);T.sel=null;draw();pub()}});
+ ov.addEventListener('keydown',e=>{if(e.key==='Escape'){if(T.panel)panel('');else close()}if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();desfaz();return}if((e.key==='Delete'||e.key==='Backspace')&&T.gm&&T.sel&&!/INPUT|TEXTAREA/.test(e.target.tagName)){const mm=curMap();mm.tok=mm.tok.filter(x=>x.id!==T.sel);T.sel=null;draw();pub()}});
  ov.tabIndex=-1;ov.focus()}
 // jogador: abre a ficha completa por cima, com um botão para voltar ao tabletop
 function openFull(){const ov=document.getElementById('ttov');if(!ov)return;ov.classList.add('ttmin');document.body.style.overflow='';
@@ -12137,6 +12273,21 @@ const st=document.createElement('style');st.textContent=`
 .tttools{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:3;display:flex;gap:2px;background:#252932;border-radius:16px;padding:5px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .ttt{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;padding:6px 4px;border:0;border-radius:11px;background:none;color:#c7ccd6;cursor:pointer;font:600 11px Inter,system-ui,sans-serif}.ttt[aria-pressed=true]{background:#e2533b;color:#fff}
 .ttstage[data-tool=meas],.ttstage[data-tool=draw],.ttstage[data-tool=fog],.ttstage[data-tool=ping]{cursor:crosshair}
+.ttstage[data-tool=erase]{cursor:crosshair}@media (pointer:fine){.ttstage[data-tool=erase]{cursor:none}}
+#ttrub{position:absolute;z-index:4;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.65),inset 0 0 0 1.5px rgba(0,0,0,.65);background:rgba(255,255,255,.18);pointer-events:none}#ttrub[hidden],#ttpen[hidden]{display:none!important}
+#ttpen{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);width:max-content;max-width:calc(100% - 16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;background:#252932;border-radius:14px;padding:9px 10px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.ttpcores{display:grid;grid-template-columns:repeat(13,28px);gap:7px}@media (max-width:760px){.ttpcores{grid-template-columns:repeat(7,32px);gap:9px}}
+.ttpcores button,.ttpoutra{aspect-ratio:1;border-radius:50%;border:2px solid #252932;box-shadow:0 0 0 1px #6b7280;cursor:pointer;padding:0}
+.ttpcores button[aria-pressed=true],.ttpoutra.on{box-shadow:0 0 0 2.5px #fff}
+.ttpoutra{margin:0;position:relative;display:grid;place-items:center;font:700 17px Inter,system-ui,sans-serif;color:#eef0f4;background:#353a45}.ttpoutra input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.ttpesp{display:flex;gap:4px}.ttpesp button{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:#353a45;cursor:pointer;padding:0}.ttpesp button[aria-pressed=true]{background:#4a505c;box-shadow:inset 0 0 0 2px #fff}
+.ttpesp i{display:block;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.45)}.ttpesp i.ttpbor{border:2px solid #eef0f4;box-shadow:none}
+.ttpseg{display:flex;background:#1b1e25;border-radius:10px;padding:3px;gap:2px}.ttpseg button{border:0;background:none;color:#c7ccd6;font:600 13px Inter,system-ui,sans-serif;padding:9px 11px;border-radius:8px;cursor:pointer;white-space:nowrap}.ttpseg button[aria-pressed=true]{background:#e2533b;color:#fff}
+.ttun:disabled{opacity:.4;cursor:default}
+.ttpchips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}@media (max-width:760px){#ttpen .ttpchips{flex-basis:100%}}.ttpchips button{border:0;border-radius:99px;background:#353a45;color:#9aa1ad;font:600 12.5px Inter,system-ui,sans-serif;padding:8px 11px;cursor:pointer;white-space:nowrap}.ttpchips button[aria-pressed=true]{background:#e2533b;color:#fff}.ttpchips button[aria-pressed=true]::before{content:'✓ '}
+.ttpav{max-width:420px;text-align:center}
+@media (max-width:560px){#edov .tttools .ttt{min-width:44px}}
+@media (max-width:400px){#ttov>.tttools .ttt{min-width:52px}}
 .ttsum{margin:4px 0 6px}.ttbar{position:relative;height:26px;border-radius:8px;background:#2e333d;overflow:hidden;margin-top:8px}.ttbar i{position:absolute;inset:0 auto 0 0;background:#3ccf6e}.ttbar.pm i{background:#4f8cff}.ttbar.san i{background:#a77bff}.ttbar span{position:relative;display:block;padding:4px 10px;font-weight:700;font-size:13.5px}
 .ttgx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.ttgx div{background:#262a33;border-radius:10px;padding:8px;text-align:center}.ttgx b{display:block;font-size:17px}.ttgx span{font-size:11.5px;color:#9aa1ad}
 .ttopen{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}.ttopen .btn{width:100%}
@@ -12837,7 +12988,7 @@ try{document.documentElement.style.setProperty('--fclogo','url('+FC_LOGO.s+')')}
 // ===== NOVIDADES (o que mudou em cada versão; o publicar.sh acrescenta a nova no topo) =====
 const NOVID=[
 //NOVID_TOPO
-{v:'8.1',d:'23/12/2026',i:['Todas as fichas: o botão novo Criar ataque, em Ataques, monta um ataque com nome, dado, bônus e crítico, e ele já rola ataque e dano na ficha. O botão Equipar homebrew põe na ficha as armas, armaduras e escudos que você criou: a arma aparece nos ataques e a armadura entra na conta da defesa.','Homebrews: agora também dá para criar armas, armaduras e escudos para D&D 5e, Império de Jade, Runarcana, Fabula Ultima e Vampiro.','Tormenta20: PV temporários de duas magias diferentes não se somam mais (vale o maior), como no livro.','Correção: agora dá para tirar uma magia da ficha no próprio cartão dela, pelo botão Remover (toque duas vezes para confirmar). Vale para Tormenta20 e Clarissima Luceat; antes, a opção ficava escondida em Aprimorar ou Editar.','PV temporários: a Alma de Bronze (e outras habilidades) agora soma com os PV temporários que você já tinha. Mais habilidades dão PV temporários sozinhas ou com um botão, no Tormenta20, D&D, Ordem Paranormal, Runarcana, Império de Jade e Feiticeiros & Maldições.','Ordem Paranormal: agora dá para escolher na ficha os rituais e poderes de personagens oficiais. De Labirinto: Rajada Caótica, Capturar Momento, Labirinto Mental e Mapa Sanguíneo. De Juan: Liturgia de Fortalecimento Ritualístico e Engolir Sangue. Ligue os Arquivos Secretos nos complementos e use o filtro “Só de personagens oficiais”.','Correção: Ordem Paranormal, trilha Possuído. O poder Ele Me Ensina (NEX 65%) agora deixa escolher entre Transcender e o primeiro poder de outra trilha de ocultista, e o escolhido já entra nas contas da ficha. Não gasta poder de classe e soma com a Versatilidade. Os poderes de outra trilha também passaram a mostrar as escolhas que pedem, como o ritual da Lâmina Maldita.','Correção: Ordem Paranormal, conferida com a errata oficial 1.2. Estabilizar quem está morrendo é sempre Medicina DT 20, sem aumentar a cada tentativa. A condição Asfixiado agora mostra a DT e o dano, o Controle Mental deixa o alvo pasmo só uma vez por cena, e a habilidade Sadismo do Comandante Mercenário ganhou o texto.','Cores da ficha: toque em “Cores”, no card do personagem, e escolha um conjunto pronto ou mude cada cor (destaque, topo, fundo, caixas e texto). Vale só para aquela ficha.','Peso dos itens: agora dá para mudar o peso de cada item. No Tormenta20, toque nos espaços do item. D&D, Império de Jade e Runarcana ganharam o peso em kg de cada item, com o total e o limite.','Mestre: nova aba Música na campanha. Cole links do YouTube, monte a sua lista (Taverna, Combate, Floresta) e dê play: a música toca no aparelho de cada jogador, no mesmo ponto. Cada um toca em “Ouvir a música da mesa” e escolhe o próprio volume.','Esta versão corrige centenas de erros, achados numa revisão do site inteiro. Abaixo vai o resumo de cada parte.','Correção: fichas e conta. A mesma ficha aberta em dois aparelhos não perde mais nada, nem com o relógio errado ou sem internet. “Sair da conta” e “Excluir conta” voltaram, em Configurações. O backup agora leva tudo: homebrews, sistemas da comunidade, mapas e imagens.','Correção: Mestre. Editar a ficha de um jogador não desfaz mais o que ele mudou ao mesmo tempo, e funciona com ele fora. O combate não some mais ao trocar de aparelho, e a vez passa para o próximo quando alguém sai. Apagar a campanha libera os jogadores.','Correção: Tabletop, mapas e quadro branco. O mapa abre inteiro em outro aparelho, o que está escondido na névoa continua escondido, a vida do token acompanha a ficha, e o clima e a parte já explorada não somem mais.','Correção: botão Voltar. Ele fecha uma coisa por vez, e o site pergunta antes de sair de algo que não foi salvo.','Correção: Comunidade, homebrews e sistemas criados. Publicar não mostra mais o nome do jogador, a ficha leva junto os homebrews que usa, renomear não tira os bônus, e fórmulas, críticos e poderes com “Usar” contam certo.','Correção: Chat e Mesas. O filtro não corta mais palavras comuns, a mensagem só conta como lida quando você vê, e quatro sistemas que faltavam já podem ser anunciados nas Mesas.','Correção: Tormenta20. Defesa, ataque, dano, crítico, resistências, deslocamento e carga foram conferidos com os livros, e o que somava duas vezes ou no lugar errado foi arrumado. Raças, poderes, itens, encantos, condições, magias ativas e as regras opcionais agora somam sozinhos.','Tormenta20: os bônus fixos da base do grupo (PV, PM, Defesa, deslocamento, carga e outros) entram sozinhos na ficha dos jogadores. Os de teste e de rolagem ficam listados na caixa Bônus da base, na aba Geral.','Correção: Feiticeiros & Maldições. Habilidades, talentos, aptidões e origens somam sozinhos ou têm botão, já gastando a energia. Chegaram as armas, os uniformes e os escudos do livro, o descanso curto e os três núcleos do Corpo Mutante.','Correção: D&D 2014 e 2024. CA com armadura pesada, crítico, descanso, tabelas de magia e conjuração em multiclasse estão certos. O bestiário de 2014 foi refeito, com 334 monstros, e 106 monstros de 2024 ganharam a iniciativa certa.','Correção: Runarcana. Bônus de classes, origens, heranças e runas entram sozinhos nas contas, as 34 runas rolam os próprios dados, os recursos voltam no descanso certo, e há 49 armas novas.','Correção: Ordem Paranormal. Proteções não somam mais em dobro, as condições mudam os números da ficha, e poderes, rituais e itens têm o custo e o bônus certos.','Correção: Império de Jade. Jutsus rolam o dano inteiro e ligam os bônus sozinhos, a Honra e os descontos de PM seguem o livro, e os golpes especiais já vêm calculados.','Correção: Fabula Ultima. Habilidades, engenhocas e feitiços mudam os números de verdade, com a errata brasileira, e Quimerista e Dois Escudos estão completos.','Correção: Vampiro e Clarissima Luceat. Paradas, Fome e perdições seguem o livro, e Vampiro ganhou o quadro de Ataques. Em Clarissima, as magias rolam dano ou cura com a CD, e os bônus que duram turnos somam e acabam sozinhos.','Fichas antigas: se você digitou à mão algum bônus que agora entra sozinho, tire o seu para não contar duas vezes.','Correção: a impressão das fichas mantém os nomes das habilidades e os espaços entre os textos.']},
+{v:'8.1',d:'23/12/2026',i:['Tormenta20: agora o personagem pode virar vampiro sem deixar de ser da raça dele. Toque em “Virar vampiro”, abaixo da raça (precisa do Bestiário de Arton ligado). Dá para fazer como no livro ou manter a raça inteira, e dá para desfazer.','Ordem Paranormal: chegou a classe Mundano, a pessoa comum em NEX 0%, na ficha e na Assistência para criar fichas. Ela tem 3 pontos de atributo, a habilidade Empenho e não precisa de complemento ligado.','Tabletop: o lápis do mestre ganhou 12 cores (e a opção de escolher qualquer outra) e 6 tamanhos de traço. Chegou a Borracha, que apaga só onde você passar ou um desenho inteiro, sem apagar o resto. Errou? O botão Desfazer volta.','A Borracha também apaga o mapa: paredes, portas, móveis, árvores, chão, rios e relevo dos mapas feitos no Criador de mapas. Funciona no editor de mapas e direto no Tabletop, e a visão e os telhados se ajustam sozinhos.','Mestre: agora dá para tirar um jogador da campanha direto na aba Jogadores, no botão Tirar jogador. Funciona também com quem está offline ou com a ficha privada. O jogador recebe um aviso, e a ficha continua com ele.','Todas as fichas: o botão novo Criar ataque, em Ataques, monta um ataque com nome, dado, bônus e crítico, e ele já rola ataque e dano na ficha. O botão Equipar homebrew põe na ficha as armas, armaduras e escudos que você criou: a arma aparece nos ataques e a armadura entra na conta da defesa.','Homebrews: agora também dá para criar armas, armaduras e escudos para D&D 5e, Império de Jade, Runarcana, Fabula Ultima e Vampiro.','Tormenta20: PV temporários de duas magias diferentes não se somam mais (vale o maior), como no livro.','Correção: agora dá para tirar uma magia da ficha no próprio cartão dela, pelo botão Remover (toque duas vezes para confirmar). Vale para Tormenta20 e Clarissima Luceat; antes, a opção ficava escondida em Aprimorar ou Editar.','PV temporários: a Alma de Bronze (e outras habilidades) agora soma com os PV temporários que você já tinha. Mais habilidades dão PV temporários sozinhas ou com um botão, no Tormenta20, D&D, Ordem Paranormal, Runarcana, Império de Jade e Feiticeiros & Maldições.','Ordem Paranormal: agora dá para escolher na ficha os rituais e poderes de personagens oficiais. De Labirinto: Rajada Caótica, Capturar Momento, Labirinto Mental e Mapa Sanguíneo. De Juan: Liturgia de Fortalecimento Ritualístico e Engolir Sangue. Ligue os Arquivos Secretos nos complementos e use o filtro “Só de personagens oficiais”.','Correção: Ordem Paranormal, trilha Possuído. O poder Ele Me Ensina (NEX 65%) agora deixa escolher entre Transcender e o primeiro poder de outra trilha de ocultista, e o escolhido já entra nas contas da ficha. Não gasta poder de classe e soma com a Versatilidade. Os poderes de outra trilha também passaram a mostrar as escolhas que pedem, como o ritual da Lâmina Maldita.','Correção: Ordem Paranormal, conferida com a errata oficial 1.2. Estabilizar quem está morrendo é sempre Medicina DT 20, sem aumentar a cada tentativa. A condição Asfixiado agora mostra a DT e o dano, o Controle Mental deixa o alvo pasmo só uma vez por cena, e a habilidade Sadismo do Comandante Mercenário ganhou o texto.','Cores da ficha: toque em “Cores”, no card do personagem, e escolha um conjunto pronto ou mude cada cor (destaque, topo, fundo, caixas e texto). Vale só para aquela ficha.','Peso dos itens: agora dá para mudar o peso de cada item. No Tormenta20, toque nos espaços do item. D&D, Império de Jade e Runarcana ganharam o peso em kg de cada item, com o total e o limite.','Mestre: nova aba Música na campanha. Cole links do YouTube, monte a sua lista (Taverna, Combate, Floresta) e dê play: a música toca no aparelho de cada jogador, no mesmo ponto. Cada um toca em “Ouvir a música da mesa” e escolhe o próprio volume.','Esta versão corrige centenas de erros, achados numa revisão do site inteiro. Abaixo vai o resumo de cada parte.','Correção: fichas e conta. A mesma ficha aberta em dois aparelhos não perde mais nada, nem com o relógio errado ou sem internet. “Sair da conta” e “Excluir conta” voltaram, em Configurações. O backup agora leva tudo: homebrews, sistemas da comunidade, mapas e imagens.','Correção: Mestre. Editar a ficha de um jogador não desfaz mais o que ele mudou ao mesmo tempo, e funciona com ele fora. O combate não some mais ao trocar de aparelho, e a vez passa para o próximo quando alguém sai. Apagar a campanha libera os jogadores.','Correção: Tabletop, mapas e quadro branco. O mapa abre inteiro em outro aparelho, o que está escondido na névoa continua escondido, a vida do token acompanha a ficha, e o clima e a parte já explorada não somem mais.','Correção: botão Voltar. Ele fecha uma coisa por vez, e o site pergunta antes de sair de algo que não foi salvo.','Correção: Comunidade, homebrews e sistemas criados. Publicar não mostra mais o nome do jogador, a ficha leva junto os homebrews que usa, renomear não tira os bônus, e fórmulas, críticos e poderes com “Usar” contam certo.','Correção: Chat e Mesas. O filtro não corta mais palavras comuns, a mensagem só conta como lida quando você vê, e quatro sistemas que faltavam já podem ser anunciados nas Mesas.','Correção: Tormenta20. Defesa, ataque, dano, crítico, resistências, deslocamento e carga foram conferidos com os livros, e o que somava duas vezes ou no lugar errado foi arrumado. Raças, poderes, itens, encantos, condições, magias ativas e as regras opcionais agora somam sozinhos.','Tormenta20: os bônus fixos da base do grupo (PV, PM, Defesa, deslocamento, carga e outros) entram sozinhos na ficha dos jogadores. Os de teste e de rolagem ficam listados na caixa Bônus da base, na aba Geral.','Correção: Feiticeiros & Maldições. Habilidades, talentos, aptidões e origens somam sozinhos ou têm botão, já gastando a energia. Chegaram as armas, os uniformes e os escudos do livro, o descanso curto e os três núcleos do Corpo Mutante.','Correção: D&D 2014 e 2024. CA com armadura pesada, crítico, descanso, tabelas de magia e conjuração em multiclasse estão certos. O bestiário de 2014 foi refeito, com 334 monstros, e 106 monstros de 2024 ganharam a iniciativa certa.','Correção: Runarcana. Bônus de classes, origens, heranças e runas entram sozinhos nas contas, as 34 runas rolam os próprios dados, os recursos voltam no descanso certo, e há 49 armas novas.','Correção: Ordem Paranormal. Proteções não somam mais em dobro, as condições mudam os números da ficha, e poderes, rituais e itens têm o custo e o bônus certos.','Correção: Império de Jade. Jutsus rolam o dano inteiro e ligam os bônus sozinhos, a Honra e os descontos de PM seguem o livro, e os golpes especiais já vêm calculados.','Correção: Fabula Ultima. Habilidades, engenhocas e feitiços mudam os números de verdade, com a errata brasileira, e Quimerista e Dois Escudos estão completos.','Correção: Vampiro e Clarissima Luceat. Paradas, Fome e perdições seguem o livro, e Vampiro ganhou o quadro de Ataques. Em Clarissima, as magias rolam dano ou cura com a CD, e os bônus que duram turnos somam e acabam sozinhos.','Fichas antigas: se você digitou à mão algum bônus que agora entra sozinho, tire o seu para não contar duas vezes.','Correção: a impressão das fichas mantém os nomes das habilidades e os espaços entre os textos.']},
 {v:'8.0',d:'22/12/2026',i:['No celular, a logo do site entrou no lugar das três barrinhas no topo. Toque nela para abrir o menu.','Início: no celular, o Acesso rápido entrou no lugar da Atividade recente. Ele ganhou Criar campanha, e Nova ficha agora pergunta se você quer a ficha do zero ou com a assistência.','Assistência para criar fichas: chegou Vampiro: A Máscara, com clã, idade, atributos, habilidades, predador, Disciplinas, vantagens e Convicções. Em Ordem Paranormal, os livros e as regras opcionais agora são escolhidos no primeiro passo, na mesma tela.','Visual novo no site todo, em grafite e laranja. O menu agora tem Início, Minhas fichas, Biblioteca, Comunidade, Ferramentas e Configurações, cada um com a sua tela (no celular, na barra de baixo; no computador, no menu do lado). O Início mostra Continuar de onde parou, Acesso rápido, Suas mesas e Atividade recente. A Comunidade junta Explorar e Mesas, e o Chat virou item próprio do menu, com o número de mensagens não lidas.','Ficha com cabeçalho novo em todos os sistemas: retrato, nome, raça, nível e classe num card no topo, com as escolhas do personagem dentro dele e na cor de cada sistema. No computador o card ficou compacto, e no celular e no computador dá para recolher ou esconder o card (os campos voltam para a aba Geral).','Criador de fichas: o botão no canto da tela agora abre duas opções. Ficha do zero abre a ficha em branco, do jeito de sempre. Assistência para criar fichas monta o personagem passo a passo, com barra de progresso e a explicação de cada escolha: do conceito à revisão, com um resumo no fim. Funciona em Tormenta20, D&D 5e, Ordem Paranormal, Império de Jade, Runarcana, Fabula Ultima, Feiticeiros & Maldições e Clarissima Luceat, cada um com os seus passos e regras.','Novo (beta): Sistemas da comunidade. Crie o seu próprio RPG na tela inicial: atributos, perícias, vida e mana com contas, o dado do jogo (d20, soma de dados, parada de dados ou d100), habilidades, itens, magias e condições com efeitos. A ficha se monta sozinha, faz as contas, desconta os custos e rola os dados, com histórico das rolagens para mostrar ao mestre. Compartilhe o sistema na Comunidade para outras pessoas jogarem.','Fichas no mesmo padrão: em todos os sistemas as abas seguem a ordem Geral, Perícias, Combate, Habilid., Magias, Itens e Notas, com as abas próprias de cada um. Vida, defesa, ataques e condições ficam em Combate; dinheiro e equipamento, em Itens; foto, história, aliados, lugares e o que o mestre envia, em Notas. No computador, todas abrem em painéis lado a lado.','D&D 5e, Runarcana e Feiticeiros & Maldições: os PV de cada nível agora podem ser rolados no próprio site. Em Vida, escolha “Rolar no site”: o site rola o dado, soma a Constituição e guarda cada resultado com dia e hora num registro que o mestre vê na ficha. Com a ficha na mesa, cada rolagem também chega na hora para o mestre, em Rolagens. Refazer uma rolagem fica marcado, e um número mudado fora do site aparece com aviso. No F&M, o Clã Kamo rola de novo sozinho quando o dado sai abaixo da média.','D&D 5e: agora dá para jogar com as regras de 2024 ou de 2014. Ao criar a ficha, escolha a versão (a de 2014 tem raças, classes, magias e regras próprias). No Mestre, a campanha também escolhe a versão e só aceita fichas da mesma, e o Bestiário mostra os monstros da versão dela: são 341 monstros novos das regras de 2024 e 334 de 2014.','Runarcana: na aba Perícias, escolha Automático ou Manual. No automático, você escolhe as perícias da classe, a da origem, o idioma, a perícia e as atividades da região e o passado, e as Heranças saem de uma lista com 207 opções (com resumo, pré-requisito e pontos de Origem e Região). O que dá para calcular entra sozinho na ficha: perícias, salvaguarda, Ki, PV, deslocamento e Percepção passiva. As Regras ganharam a aba Heranças. Fichas antigas abrem no modo manual.','Ordem Paranormal: chegou o Arquivos Secretos #11. Na ficha, a nova origem Gaudério Abutre. Na campanha, ligue os Arquivos Secretos e escolha as regras de Mestrando nas Estradas: viagens com encontros aleatórios e acidentes, contador de perseguição, dado de caçada, rituais em testes estendidos e os aliados da missão Carcaças Vermelhas.','Novo sistema: Vampiro: A Máscara (5ª edição). Ficha com clãs, Atributos e Habilidades em bolinhas, Vitalidade e Força de Vontade com dano superficial e agravado, Fome com dados vermelhos nas rolagens, Checagem de Sangue, Humanidade com Máculas e teste de Remorso, Potência de Sangue, Disciplinas com os poderes do Livro Básico, tipo de predador, vantagens, Convicções e Pilares. Também funciona no Mestre e na mesa online.']},
 {v:'7.13',d:'16/12/2026',i:['Sugestões: no campo Sobre, agora aparecem todos os sistemas do site (D&D 5e, Império de Jade, Runarcana, Fabula Ultima, Clarissima Luceat e os outros) e também Homebrews, Comunidade, Mesas, Chat e Criador de mapas.','Correção: Runarcana. Na aba Runas, cada Runa escolhida agora tem um ✕ ao lado do nome para tirá-la da ficha. O espaço fica livre para escolher outra Runa, e as Maestrias e os usos dela são zerados.','Ordem Paranormal: na Patente da ficha, agora dá para escolher a patente direto na lista, e os pontos de prestígio vão para o mínimo dela. Também dá para digitar os pontos de prestígio no campo, em vez de só tocar em + e −, e a patente muda sozinha conforme os pontos.','Correção: Ordem Paranormal com a regra Separar nível e NEX (Sobrevivendo ao Horror). Os poderes paranormais voltam a contar pelo nível: o Transcender pode ser escolhido nos poderes de classe do nível e tira Sanidade como na regra normal. Os Transcender ganhos pela exposição ao paranormal (NEX 25, 35, 50, 60, 75 e 90%) continuam como bônus, sem custo de Sanidade.','Site mais rápido no celular: a página principal ficou com quase metade do tamanho, e a tela inicial abre em cerca de 6,6 s no 4G fraco (antes, 10,9 s). Cada sistema, os bestiários do Mestre e o Tutorial agora só são baixados quando você usa, e os sistemas em que você já tem fichas vão chegando sozinhos logo depois que o site abre. Na primeira vez que você abre um sistema aparece "Carregando…" por um instante. Depois ele fica guardado no aparelho e abre até sem internet.','Agenda da próxima sessão: na aba Jogadores da campanha, o mestre marca o dia e a hora da próxima sessão, com um recado opcional. Os jogadores veem a data e a contagem regressiva na Mesa online da ficha, mesmo que o mestre esteja offline, e recebem um aviso na véspera e uma hora antes. O botão Pôr na agenda leva a sessão para o Google Agenda ou para a agenda do celular.','App de Android 1.0.4: a agenda da sessão chega como notificação do celular na véspera e uma hora antes, mesmo com o app fechado e sem internet.','Ficha para imprimir ou salvar em PDF: dentro da ficha, toque em Compartilhar e escolha Imprimir ou salvar em PDF. Abre uma folha branca no tamanho A4 com o nome, a foto e todas as abas da ficha, pronta para a mesa presencial. Campo vazio vira linha para escrever à mão. Dá para tirar abas da folha e escolher se vão os textos completos dos poderes. No app de Android, abra o site pelo navegador para imprimir. Vale para todos os sistemas.','Diário da campanha: o mestre ganhou a aba Diário na campanha. Depois de cada sessão, ele escreve o número, a data, um título e o resumo do que aconteceu, e pode publicar na hora ou guardar como rascunho (só ele vê). Os jogadores leem tudo numa linha do tempo pelo novo botão Diário da campanha, logo abaixo da Mesa online na ficha, que avisa quando há sessão nova. Quem entra depois na campanha recebe o diário inteiro. Vale para todos os sistemas.','Lixeira de fichas: ficha apagada não some mais na hora. Logo depois de apagar aparece o botão Desfazer, e a ficha fica 30 dias na Lixeira (no fim da lista de fichas), de onde volta com um toque em Restaurar. Depois de 30 dias ela some sozinha. A lixeira fica no aparelho onde a ficha foi apagada. Vale para todos os sistemas.','Busca e ordem na lista de fichas: com 3 fichas ou mais num sistema, aparece um campo para buscar por nome, raça ou classe (sem ligar para acento) e a escolha da ordem: última edição, nome (A a Z), mais novas ou mais antigas. A ordem escolhida fica guardada. Vale para todos os sistemas.']},
 {v:'7.9',d:'15/12/2026',i:['Ficha privada: dentro da ficha, o novo botão de cadeado (no topo) deixa a ficha privada. Ligada, o mestre e os outros jogadores da campanha veem só o nome do personagem e o seu, sem a ficha, os PV ou qualquer outro dado. Dá para ligar e desligar quando quiser, também pela janela Mesa online.']},
@@ -13319,6 +13470,78 @@ try{
   if(typeof COND!=='undefined'){COND['Golem Desperto']=(COND['Golem Desperto']||[]).concat([{id:'palha',lb:'Chassi de Palha em floresta (+2 Furtividade)',sk:{furtividade:2}}])}
  }
 }catch(e){console.error('raças do Bestiário de Arton',e)}
+// ----- virar vampiro (Bestiário de Arton, "Tornando-se um Vampiro") -----
+// cur.vamp={m:'raca'}: a raça continua inteira e o vampiro entra por cima.
+// cur.vamp={m:'livro',de,habs,...}: como no livro, a raça vira Vampiro e sobra uma habilidade da antiga (e o tamanho).
+try{
+const V=X.Vampiro,CH0=V.ch.slice(),ch0=id=>CH0.find(c=>c.id===id);
+const vm=()=>(typeof cur!=='undefined'&&cur&&cur.vamp)||null;
+const junto=()=>!!(vm()&&vm().m==='raca'&&cur.raca!=='Vampiro'&&RACE[cur.raca]);
+const livro=()=>!!(vm()&&vm().m==='livro'&&cur.raca==='Vampiro');
+const outra=()=>livro()&&vm().de!=='Humano';
+ch0('vrh').vis=()=>!livro();ch0('vrt').vis=()=>!livro();ch0('vrs').vis=ch0('vrp').vis=()=>!outra();
+const extras={id:'vbx',type:'hint',vis:()=>pk('vab').length>1,get lb(){const n=pk('vab').length-1;return n>1?`Você tem ${n} bênçãos além da primeira. Cada uma fica no lugar de um poder de classe (uma por patamar): deixe ${n} poderes de classe sem escolher.`:'Você tem 1 bênção além da primeira. Ela fica no lugar de um poder de classe (uma por patamar): deixe 1 poder de classe sem escolher.'}};
+const humano={id:'vrhl',type:'hint',vis:()=>livro()&&!outra(),lb:'Resquícios da Outra Vida: escolha só uma das duas opções abaixo.'};
+const habil={id:'vra',type:'opt',n:1,vis:outra,get opts(){return ((vm()||{}).habs||[]).map(h=>h[0])},get lb(){return `Resquícios da Outra Vida: uma habilidade de ${(vm()||{}).de} (com aprovação do mestre)`}};
+V.ch=CH0.slice(0,2).concat([extras,humano,habil],CH0.slice(2));
+const hab0=Object.getOwnPropertyDescriptor(V,'hab').get,atk0=Object.getOwnPropertyDescriptor(V,'atk').get;
+const resq=()=>{const h=(vm().habs||[]).find(h=>h[0]===pk('vra')[0]);if(!h)return ['Resquícios da Outra Vida',`Falta escolher qual habilidade de ${vm().de} você manteve.`];
+ return [h[0],`<i>Resquício de ${vm().de}.</i> ${h[1]}`+(/\+\d/.test(h[1])?' <span class="mut">Se ela soma números, anote-os à mão.</span>':'')]};
+Object.defineProperty(V,'hab',{get(){const L=hab0.call(V);return outra()?L.map(h=>h[0]==='Resquícios da Outra Vida'?resq():h):L},configurable:true,enumerable:true});
+// arma natural da raça antiga, quando é ela a habilidade que ficou
+Object.defineProperty(V,'atk',{get(){const a=atk0.call(V);return outra()?a.concat((vm().atk||[]).filter(x=>x.n===pk('vra')[0])):a},configurable:true,enumerable:true});
+V.tmF=()=>livro()&&vm().tam!=='Médio'?vm().tam:'';
+// raça inteira + vampiro
+const mais3=d=>String(d).replace(/^\s*(\d+(?:[.,]\d+)?)/,(m,n)=>String(+n.replace(',','.')+3).replace('.',','));
+const soma=(a,b)=>{const o=Object.assign({},a||{});for(const k in b||{})o[k]=(o[k]||0)+b[k];return o};
+window.t20VampR=o=>{if(!junto()||o!==RACE[cur.raca])return o;const r=Object.create(o),P=(k,get)=>Object.defineProperty(r,k,{get,configurable:true,enumerable:true});
+ P('attr',()=>`${o.attr} · vampiro: ${V.attr}`);
+ P('mod',()=>soma(o.mod,V.mod));
+ P('ch',()=>(o.ch||[]).concat([Object.assign({},ch0('vat'),{lb:'Vampiro: +1 em dois atributos (exceto Constituição)'}),ch0('vab'),extras]));
+ P('atk',()=>(o.atk||[]).concat(atk0.call(V)));
+ P('hab',()=>(o.hab||[]).concat(hab0.call(V).filter(h=>h[0]!=='Resquícios da Outra Vida')));
+ P('skf',()=>()=>soma(o.skf?o.skf():{},V.skf()));
+ P('dsF',()=>()=>{const d=(o.dsF&&o.dsF())||'';return pk('vab').includes('Passo Vampírico')?mais3(d||o.desloc):d});
+ return r};
+window.t20VampX=x=>{if(!junto())return x;const y=RXX.Vampiro,res=typeof x.res==='function'?x.res():(x.res||[]),tr=(x.tr||[]).filter(t=>!/^Tipo:/.test(t));
+ return {tr:tr.concat(y.tr.filter(t=>!tr.includes(t))),res:res.concat(y.res),mg:(x.mg||[]).concat(y.mg),mgch:x.mgch,mgtx:x.mgtx,dx:[x.dx,y.dx].filter(Boolean).join(' · ')}};
+window.t20VampSorr=()=>(junto()||(typeof cur!=='undefined'&&!!cur&&cur.raca==='Vampiro'))&&pk('vab').includes('Predador Sorrateiro');
+window.t20VampNome=c=>{const v=c&&c.vamp;if(v&&v.m==='raca'&&c.raca&&c.raca!=='Vampiro')return c.raca+' vampiro';if(v&&v.m==='livro'&&c.raca==='Vampiro')return 'Vampiro (era '+v.de+')';return (c&&c.raca)||''};
+// transformar e desfazer
+const tira=()=>{const v=cur.vamp;if(!v)return;const z=rcDT();
+ if(v.m==='livro'){const a=v.ant||{};['vat','vab','vra','vrs'].forEach(k=>delete cur.ch[k]);delete cur.ex.vrt;
+  if(cur.raca==='Vampiro'){cur.raca=a.raca||'';cur.desloc=a.desloc;cur.tamanho=a.tamanho;Object.assign(cur.ch,a.ch);Object.assign(cur.ex,a.ex);if(a.rp)cur.rp=a.rp;else delete cur.rp;if(a.rab)cur.rab=a.rab}
+  delete cur.vamp}
+ else{delete cur.vamp;delete cur.ch.vat;delete cur.ch.vab;rcSy([[z[0],z[2]],[z[1]]])}};
+const vira=m=>{tira();const de=cur.raca,o=RACE[de];if(!o||de==='Vampiro')return;cur.ch??={};cur.ex??={};const z=rcDT();
+ if(m==='raca'){cur.vamp={m};rcSy([[z[0],z[2]],[z[1]]]);return}
+ const habs=(o.hab||[]).concat(o.habx||[]).map(h=>[h[0],String(h[1]).replace(/ \(já somado\)/g,'')]),atk=(o.atk||[]).map(x=>Object.assign({},x));
+ const ant={raca:de,desloc:cur.desloc,tamanho:cur.tamanho,ch:{},ex:{},rp:cur.rp||null,rab:cur.rab||null};
+ (o.ch||[]).forEach(c=>{if(cur.ch[c.id]!==undefined){ant.ch[c.id]=cur.ch[c.id];delete cur.ch[c.id]}if(cur.ex[c.id]!==undefined){ant.ex[c.id]=cur.ex[c.id];delete cur.ex[c.id]}});
+ if((o.ch||[]).some(c=>c.type==='pw'))delete cur.rp;delete cur.rab;
+ cur.vamp={m,de,habs,atk,tam:z[1]||o.tam||'Médio',ant};cur.raca='Vampiro';const n=rcDT();cur.desloc=n[0];cur.tamanho=n[1]};
+window.t20VampTira=tira;
+const botao=()=>{if(junto()||livro())return `<div><button type='button' class='btn' data-vp='abrir'>${junto()?'Vampiro: desfazer a transformação':`Vampiro (era ${esc(vm().de)}): desfazer`}</button></div>`;
+ if(!cur.raca||cur.raca==='Vampiro'||!RACE[cur.raca]||(window.t20Livro&&!t20Livro('ba')))return '';
+ return `<div><button type='button' class='btn' data-vp='abrir'>Virar vampiro</button></div>`};
+window.t20VampBtn=()=>`<div id='vpz'>${botao()}</div>`;
+const fecha=()=>{const w=document.getElementById('vpmodal');if(w)w.remove()};
+const abre=()=>{fecha();const des=junto()||livro(),raca=esc(cur.raca),hum=cur.raca==='Humano';
+ const op=(v,t,d)=>`<button type='button' class='btn vpop' data-vp='${v}'><b>${t}</b><small>${d}</small></button>`;
+ const corpo=des?`<p>Desfazer serve para um personagem que se curou. ${livro()?`Ele volta a ser ${esc(vm().de)}, como era antes.`:'As bênçãos e os bônus de vampiro saem da ficha.'}</p>${op('desfaz','Deixar de ser vampiro','A ficha volta ao que era.')}`
+  :`<p>Como fica a raça <b>${raca}</b>?</p>${op('raca',`Continuar ${raca} e virar vampiro`,'Fica com tudo da raça e ganha tudo do vampiro. É mais forte do que no livro: combine com o mestre.')}${op('livro','Como no livro',hum?'A raça vira Vampiro e sobra uma perícia treinada ou um poder geral.':'A raça vira Vampiro. Da antiga sobram uma habilidade, à sua escolha, e o tamanho.')}<p class='mut'>Dá para desfazer depois.</p>`;
+ const w=document.createElement('div');w.className='gmw';w.id='vpmodal';
+ w.innerHTML=`<div class="pgw" role="dialog" aria-modal="true" aria-label="Vampiro"><div class="pgh"><b>${des?'Vampiro':'Virar vampiro'}</b><button type="button" data-vp="fecha" aria-label="Fechar">✕</button></div><div class="gmb">${corpo}</div></div>`;
+ w.addEventListener('click',e=>{if(e.target===w)fecha()});document.body.appendChild(w)};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vp]');if(!b||!cur)return;const a=b.dataset.vp;
+ if(a==='abrir'){abre();return}if(a==='fecha'){fecha();return}
+ if(a==='desfaz')tira();else vira(a);save();fecha();
+ const cf=document.getElementById('cfw');if(cf&&!cf.hidden){if(window.fcCfRender)fcCfRender()}else if(window.pcWinOn&&pcWinOn()){sheet();if(a!=='desfaz'){pcOpenPanel('hab');const c=document.querySelector('.pcw[data-pk="hab"] [data-ch^="vat:"]');if(c)c.scrollIntoView({block:'center'})}}
+ else{if(a!=='desfaz')tab='hab';sheet();scrollTo(0,0)}
+ toast(a==='desfaz'?'Não é mais vampiro':'Agora é vampiro: escolha os atributos e a bênção')});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.k==='raca'&&cur){const z=document.getElementById('vpz');if(z)z.innerHTML=botao()}});
+const st=document.createElement('style');st.textContent='.gmw .vpop{display:block;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;text-transform:none;letter-spacing:0;height:auto}.gmw .vpop b{display:block;font-size:16px;margin-bottom:4px}.gmw .vpop small{display:block;font-size:13px;font-weight:400;line-height:1.4;opacity:.85;white-space:normal}';document.head.appendChild(st);
+}catch(e){console.error('virar vampiro',e)}
 })();
 // ===== RAÇAS DOS COMPLEMENTOS (fim) =====
 // ===== ORIGENS DE HERÓIS DE ARTON =====
@@ -14404,7 +14627,7 @@ const S={st:'idle',files:0,read:0,found:[],skip:0,sel:{},hb:[],cs:[]};
 const canDir=()=>typeof window.showDirectoryPicker==='function';
 const canWkd=()=>{try{return 'webkitdirectory' in document.createElement('input')&&!/Android|iPhone|iPad/i.test(navigator.userAgent)}catch(e){return false}};
 const dt=t=>{try{return new Date(t).toLocaleDateString('pt-BR')}catch(e){return ''}};
-const desc=c=>{const cl=(c.cls||[]).filter(x=>x&&x.n).map(x=>x.n+' '+(x.l||'')).join(' / ')||c.classe||'';return [c.raca,cl].filter(Boolean).join(' · ')};
+const desc=c=>{const cl=(c.cls||[]).filter(x=>x&&x.n).map(x=>x.n+' '+(x.l||'')).join(' / ')||c.classe||'';return [window.t20VampNome?t20VampNome(c):c.raca,cl].filter(Boolean).join(' · ')};
 const same=c=>{try{const ex=db.find(x=>x.id===c.id);return !!ex&&JSON.stringify(ex)===JSON.stringify(fix(JSON.parse(JSON.stringify(c))))}catch(e){return false}};
 // a ficha já está no app, com diferenças: true se a do arquivo for mais nova que a última mudança feita aqui
 const difere=x=>!same(x.c)&&db.some(c=>c.id===x.c.id),nova=x=>x.when>(fcEdGet(x.c.id)||Infinity);
@@ -15027,7 +15250,7 @@ const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}c
 // ---------- resumo da ficha (calculado no aparelho do jogador, com as regras de cada sistema) ----------
 const withCur=(c,fn)=>{const k=cur;cur=c;try{return fn()}finally{cur=k}};
 const _sg=v=>(v>=0?'+':'−')+Math.abs(v);
-const sumT20=c=>withCur(fix(c),()=>({sis:'t20',n:c.nome||'',jg:c.jogador||'',r:c.raca||'',k:c.classe||'',nv:+c.nivel||1,pv:[num('pv.at'),pvT(),n0(c.tpv)],pm:[num('pm.at'),pmT(),n0(c.tpm)],df:calcDef(),cd:window.cdSh?cdSh():[],gx:(()=>{const sk=k=>{const s=SK.find(z=>z[0]===k);return s?_sg(skTot(s)):'—'};let cd=null;try{cd=typeof cdBase==='function'?cdBase():null}catch(e){}return [['CD magia',cd==null?'—':String(cd)],['Fort',sk('fortitude')],['Ref',sk('reflexos')],['Von',sk('vontade')],['Perc',sk('percepcao')],['Inic',sk('iniciativa')]]})()}));
+const sumT20=c=>withCur(fix(c),()=>({sis:'t20',n:c.nome||'',jg:c.jogador||'',r:(window.t20VampNome?t20VampNome(c):c.raca)||'',k:c.classe||'',nv:+c.nivel||1,pv:[num('pv.at'),pvT(),n0(c.tpv)],pm:[num('pm.at'),pmT(),n0(c.tpm)],df:calcDef(),cd:window.cdSh?cdSh():[],gx:(()=>{const sk=k=>{const s=SK.find(z=>z[0]===k);return s?_sg(skTot(s)):'—'};let cd=null;try{cd=typeof cdBase==='function'?cdBase():null}catch(e){}return [['CD magia',cd==null?'—':String(cd)],['Fort',sk('fortitude')],['Ref',sk('reflexos')],['Von',sk('vontade')],['Perc',sk('percepcao')],['Inic',sk('iniciativa')]]})()}));
 const summary=c=>c.sis==='cl'?window.clSum(c):c.sis==='rup'?window.rupSum(c):c.sis==='op'?window.opSum(c):c.sis==='fm'?window.fmSum(c):c.sis==='opr'&&window.oprSum?window.oprSum(c):c.sis==='dnd'&&window.dndSum?window.dndSum(c):c.sis==='ij'&&window.ijSum?window.ijSum(c):c.sis==='fu'&&window.fuSum?window.fuSum(c):c.sis==='rn'&&window.rnSum?window.rnSum(c):c.sis==='vm'&&window.vmSum?window.vmSum(c):sumT20(c);
 const PRVI='<svg class="gmprv" viewBox="0 0 24 24" width="13" height="13" role="img" aria-label="Ficha privada"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.2" fill="currentColor"/></svg>';
 const smOf=pl=>{if(pl.sm)return pl.sm;const s=pl.s||{};return {sis:sisId(s),n:s.nome||'',jg:s.jogador||'',r:'',k:'',nv:s.nivel||1,pv:[0,0,0],pm:[0,0,0],df:0}};
@@ -15084,6 +15307,8 @@ setInterval(hbNow,20000);
 const GMSEEN={};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;RM.forEach(e=>e.room.poke());setTimeout(()=>{hbNow();pushAll(false)},1500);const c=camp();if(c&&isHost(c)&&!GMS.view)wakeOn()});
 // ---------- eventos recebidos ----------
+// a tela inicial mostra as mesas do jogador: redesenha quando ele sai de uma
+const hubMesas=()=>{try{if(SYS===null&&document.querySelector('#app .hubg')&&!document.querySelector('.gmw,.pgw')){const y=scrollY;hub();scrollTo(0,y)}}catch(e){}};
 function onGM(k,o){
  if(!o)return;
  if('cb' in o&&(o.h!==DEV||CBP[k]===undefined)){const novo=JSON.stringify(CBP[k]||null)!==JSON.stringify(o.cb||null);CBP[k]=o.cb||null;const c=camp();if(novo&&c&&c.cbx&&FC.norm(c.code)===k&&!GMS.view&&tabOn('cb')&&!document.querySelector('.pgw'))campRender()}
@@ -15097,7 +15322,7 @@ function onGM(k,o){
    else if(c.host!==o.h||c.hn!==(o.hn||'')){c.host=o.h;c.hn=o.hn||'';c.hts=o.ht||0;gmSave();if(GMS.camp===c.id&&!GMS.view&&tabOn('jg'))campRender()}
    if(!isHost(c)){if(Array.isArray(o.rm))c.ban=o.rm;if(o.n)c.nome=o.n;if('ag' in o&&JSON.stringify(c.ag||null)!==JSON.stringify(o.ag||null)){c.ag=o.ag||null;gmSave();agSync();if(GMS.camp===c.id&&!GMS.view&&tabOn('jg'))campRender()}}}});
  linksBy(k).forEach(id=>{const lk=LK[id];
-  if(Array.isArray(o.rm)&&o.rm.includes(lk.pid)){const nm=(sheetBy(id)||{}).nome||'A ficha';delete LK[id];lkSave();roomSync();agSync();rgSai(id,lk);toast(nm+' foi removida da campanha pelo mestre');return}
+  if(Array.isArray(o.rm)&&o.rm.includes(lk.pid)){const nm=(sheetBy(id)||{}).nome||'seu personagem';delete LK[id];lkSave();roomSync();agSync();rgSai(id,lk);hubMesas();toast('O mestre tirou '+nm+' da campanha. A ficha continua com você.');return}
   {const sh=sheetBy(id);if(o.sy==='dnd'&&o.ed&&sh&&sh.sis==='dnd'&&edSheet(sh)!==o.ed){delete LK[id];lkSave();roomSync();agSync();edBlock(sh,o);return}}
   if(lk.cn!==o.n||lk.gmn!==o.m||(lk.sy||'')!==(o.sy||'')||(lk.ed||'')!==(o.ed||'')){lk.cn=o.n||'';lk.gmn=o.m||'';lk.sy=o.sy||'';lk.ed=o.ed||'';lkSave()}
   if('rg' in o&&JSON.stringify(lk.rg||null)!==JSON.stringify(o.rg||null)){const novo='rg' in lk;lk.rg=o.rg||null;lkSave();pushOne(id,true);const s=sheetBy(id);if(s){bzOpenRefresh(s);if(novo&&typeof cur!=='undefined'&&cur&&cur.id===id)toast('O mestre mudou as regras adicionais da mesa. A ficha já está com elas')}}
@@ -15432,7 +15657,7 @@ function onFim(k,o){
   if((+o.ht||0)>(+c.hts||0)){c.host=o.h;c.hn=o.hn||'';c.hts=+o.ht||0;c.ha=0;gmSaveNow();toast('A campanha “'+c.nome+'” foi apagada no seu outro aparelho. A cópia daqui continua, sem os jogadores.');if(GMS.camp===c.id&&!GMS.view)campRender()}}),contaOn()||nuvFalta()?9000:0);
  const L=linksBy(k);if(!L.length)return;const cb=CBS[k],rgF=L.filter(id=>LK[id].rg||LK[id].ba);delete CBS[k];delete LASTV[k];turnOff(k);
  L.forEach(id=>{if(cb)try{window.efOnEnd&&efOnEnd(sheetBy(id))}catch(e){}delete LK[id];delete LAST[id]});
- lkSave();roomSync();agSync();playerWake();mesaRefresh();mesaPopRender();pillSync();if(window.ttFimJog)ttFimJog(k);rgF.forEach(id=>rgSai(id,{rg:1,ba:1}));
+ lkSave();roomSync();agSync();playerWake();mesaRefresh();mesaPopRender();pillSync();if(window.ttFimJog)ttFimJog(k);rgF.forEach(id=>rgSai(id,{rg:1,ba:1}));hubMesas();
  toast('A campanha “'+(o.n||'')+'” foi apagada pelo mestre. '+(L.length>1?'Suas fichas continuam':'Sua ficha continua')+' com você.')}
 // ---------- mestre: dentro da campanha ----------
 const CTABS=[['jg','Jogadores'],['tt','Tabletop'],['cb','Combate'],['bs','Bestiário'],['ba','Base'],['qd','Quadro'],['rl','Rolagens'],['mu','Música'],['dr','Diário'],['nt','Notas']];
@@ -15617,7 +15842,7 @@ function tabJg(c){
  const s=stTxt(c);
  let h=`<div class="gmk"><div class="gmk-l">Código da campanha · ${esc(sysOf(c).nome+edN(c))}</div><div class="gmk-c">${esc(fmtCode(c.code))}</div><div class="gmk-b"><button type="button" class="btn r" data-gm="invite">${navigator.share?'Compartilhar convite':'Copiar convite'}</button><button type="button" class="btn" data-gm="code">Copiar código</button></div><div class="gmk-s ${s.on?'on':'off'}" id="gmst">${esc(s.t)}</div></div>`;
  h+=hostBox(c)+agBox(c);
- h+=`<button type="button" class="mdsend" data-gm="media"><span class="mdsend-i" aria-hidden="true">${MDICO}</span><span><b>Enviar imagem ou documento</b><small>Abre na hora na tela dos jogadores</small></span></button><div class="gmh"><b>Jogadores</b><span>${ids.length?ids.length+(ids.length>1?' fichas':' ficha'):''}</span></div><div id="gmlist">${listHtml(c,ids)}</div>`;
+ h+=`<button type="button" class="mdsend" data-gm="media"><span class="mdsend-i" aria-hidden="true">${MDICO}</span><span><b>Enviar imagem ou documento</b><small>Abre na hora na tela dos jogadores</small></span></button><div class="gmh"><b>Jogadores</b><span>${ids.length?ids.length+(ids.length>1?' fichas':' ficha'):''}</span><button type="button" class="btn gmtj" data-gm="prml"${ids.length?'':' hidden'}>Tirar jogador</button></div><div id="gmlist">${listHtml(c,ids)}</div>`;
  return h}
 function grpHtml(c,ids){if(!ids.length)return '';const M=ids.map(id=>({id,m:smOf(c.pl[id]),on:isOn(c.pl[id])}));const L=slOf(c.sy||M[0].m.sis);
  const ex=[];M.forEach(x=>(x.m.gx||[]).forEach(([k])=>{if(!ex.includes(k))ex.push(k)}));const hasSan=M.some(x=>x.m.san),hasPe=M.some(x=>x.m.pe);
@@ -15636,14 +15861,16 @@ function inspJg(c,ids){if(!window.fcInsp||!fcInsp.on()||(c.sy||'t20')!=='t20')re
  ${P.map(id=>{const p=c.pl[id],m=smOf(p),s=p.s||{},ok=!!s.inspR,n=+s.insp||0,on=isOn(p);
   return `<div class="gmir"><div class="gmin"><b>${esc(m.n||'Sem nome')}</b><small>${ok?(on?(p.jn||m.jg||'online'):'offline: o ponto chega quando ele abrir a ficha'):'Precisa ter a regra (baixar na Comunidade)'}</small></div><span class="gmic" aria-label="${n} ponto${n===1?'':'s'}">${S}${n}</span><button type="button" class="btn${ok?' r':''}" data-gm="insp" data-pid="${esc(id)}" ${ok?'':'disabled'}>${S}Dar 1 ponto</button></div>`}).join('')}</section>`}
 let lsT=0;
-function listSoon(now){clearTimeout(lsT);lsT=setTimeout(()=>{const c=camp();if(!c||GMS.view)return;if(tabOn('jg')){const el=document.getElementById('gmlist');if(el){const ids=Object.keys(c.pl).sort((a,b)=>{const A=c.pl[a],B=c.pl[b];return (isOn(B)-isOn(A))||(smOf(A).n||'').localeCompare(smOf(B).n||'','pt-BR')});el.innerHTML=listHtml(c,ids);const sp=document.querySelector('.gmh span');if(sp)sp.textContent=ids.length?ids.length+(ids.length>1?' fichas':' ficha'):''}}
+function listSoon(now){clearTimeout(lsT);lsT=setTimeout(()=>{const c=camp();if(!c||GMS.view)return;if(tabOn('jg')){const el=document.getElementById('gmlist');if(el){const ids=Object.keys(c.pl).sort((a,b)=>{const A=c.pl[a],B=c.pl[b];return (isOn(B)-isOn(A))||(smOf(A).n||'').localeCompare(smOf(B).n||'','pt-BR')});el.innerHTML=listHtml(c,ids);const sp=document.querySelector('.gmh span');if(sp)sp.textContent=ids.length?ids.length+(ids.length>1?' fichas':' ficha'):'';const tj=document.querySelector('.gmh .gmtj');if(tj)tj.hidden=!ids.length}}
   if(tabOn('cb')&&!popOn('gcw')&&!popOn('gdw')&&!popOn('gaw')&&!popOn('giw')&&!popOn('gvw')){const f=document.activeElement;if(f&&(f.classList&&f.classList.contains('gmini')||f.id==='fcq')){listSoon();return}const y=scrollY;campRender();scrollTo(0,y)}},now?0:350)}
 setInterval(()=>{if(GMS.camp&&!GMS.view&&tabOn('jg')){listSoon();stRefresh()}},20000);
 setInterval(()=>{if(popOn('msw'))mesaPopRender()},10000);
-// remover jogador
+// remover jogador: a lista tem todos da campanha, também quem está offline ou com a ficha privada
+function prmList(){const c=camp();if(!c)return;const ids=Object.keys(c.pl).sort((a,b)=>(smOf(c.pl[a]).n||'').localeCompare(smOf(c.pl[b]).n||'','pt-BR'));if(!ids.length)return;
+ popOpen('gpl','Tirar jogador da campanha',ids.map(id=>{const p=c.pl[id],m=smOf(p),on=isOn(p);return `<div class="gmtl"><span class="gmdot${on?' on':''}" aria-hidden="true"></span><span><b>${esc(m.n||'Sem nome')}</b><small>${esc([p.jn||m.jg,m.priv?'ficha privada':'',on?'online':'offline'].filter(Boolean).join(' · '))}</small></span><button type="button" class="btn" data-gmp="rm" data-pid="${esc(id)}" aria-label="Tirar ${esc(m.n||'jogador')}">Tirar</button></div>`}).join(''),(a,b)=>{if(a==='rm'){popClose('gpl');prmOpen(b.dataset.pid)}})}
 function prmOpen(pid){const c=camp(),p=c&&c.pl[pid];if(!p)return;if(!isHost(c)){toast('Só o servidor da campanha remove jogadores');return}const m=smOf(p);
- popOpen('gpw','Remover jogador',`<div class="bkc"><b>Remover ${esc(m.n||'este jogador')}?</b><div class="mut">A ficha some desta campanha e o app do jogador sai dela sozinho. Ele pode voltar entrando de novo com o código.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Remover da campanha</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
-  if(a!=='ok')return;c.ban=(c.ban||[]).concat([pid]).slice(-60);cbTira(c,x=>x.pid===pid);delete c.pl[pid];gmSaveNow();roomFor(c.code).clearP(pid);roomFor(c.code).clearSub('gp/'+pid);gmPub(c);popClose('gpw');campRender();toast('Jogador removido')})}
+ popOpen('gpw','Tirar jogador',`<div class="bkc"><b>Tirar ${esc(m.n||'este jogador')} da campanha?</b><div class="mut">Ele sai da campanha${(c.cb&&c.cb.ord||[]).some(x=>x.pid===pid)?' e do combate':''} e recebe um aviso. Se estiver offline, sai quando abrir o site. A ficha continua com ele, e ele só volta se entrar de novo com o código.</div><div class="bkbt"><button type="button" class="go" data-gmp="ok">Tirar da campanha</button><button type="button" data-gmp="x">Cancelar</button></div></div>`,a=>{
+  if(a!=='ok')return;c.ban=(c.ban||[]).concat([pid]).slice(-60);cbTira(c,x=>x.pid===pid);delete c.pl[pid];gmSaveNow();roomFor(c.code).clearP(pid);roomFor(c.code).clearSub('gp/'+pid);gmPub(c);popClose('gpw');if(GMS.view===pid)gmBack();else campRender();toast((m.n||'O jogador')+' saiu da campanha')})}
 // convite
 async function invite(share){const c=camp();if(!c)return;
  const web=/^https?:$/.test(location.protocol)&&!/claude|anthropic/i.test(location.hostname)?location.href.split('#')[0]:'';
@@ -15655,7 +15882,7 @@ const ROALLOW='#nav,.fold,.clsk .cla-n,.rsk .cla-n,summary,#gmro';
 function ROset(on){RO=on;document.documentElement.classList.toggle('ro',on);if(!on){const b=document.getElementById('gmro');if(b)b.remove()}}
 function roBanner(){const c=camp(),p=c&&c.pl[GMS.view];if(!p)return '';const m=smOf(p);
  if(GMS.ed)return `<div id="gmro" class="gmed"><div><b>Editando a ficha de ${esc(m.n||'jogador')}</b><div class="mut">${isOn(p)?'Cada mudança vai na hora para o jogador.':'O jogador está offline: ele recebe as mudanças quando abrir o site.'}</div></div><button type="button" class="btn r" data-gm="gedx">Concluir</button></div>`;
- return `<div id="gmro"><div><b>Modo mestre · somente leitura</b><div class="mut">${isOn(p)?'Online':'Offline'} · ficha atualizada ${esc(ago(p.t))}${p.ge?' · suas mudanças ainda não chegaram no jogador':''}</div></div><div class="gmrob"><button type="button" class="btn r" data-gm="ged">Editar ficha</button><button type="button" class="btn" data-gm="pnote" data-pid="${esc(GMS.view)}">Anotações</button>${isHost(c)?`<button type="button" class="btn" data-gm="prm" data-pid="${esc(GMS.view)}">Remover da campanha</button>`:''}</div></div>`}
+ return `<div id="gmro"><div><b>Modo mestre · somente leitura</b><div class="mut">${isOn(p)?'Online':'Offline'} · ficha atualizada ${esc(ago(p.t))}${p.ge?' · suas mudanças ainda não chegaram no jogador':''}</div></div><div class="gmrob"><button type="button" class="btn r" data-gm="ged">Editar ficha</button><button type="button" class="btn" data-gm="pnote" data-pid="${esc(GMS.view)}">Anotações</button>${isHost(c)?`<button type="button" class="btn" data-gm="prm" data-pid="${esc(GMS.view)}">Tirar da campanha</button>`:''}</div></div>`}
 function roLock(a){a.querySelectorAll('input,textarea').forEach(i=>{i.readOnly=true;i.setAttribute('inputmode','none');if(i.type==='checkbox'||i.type==='radio'||i.type==='file')i.disabled=true});a.querySelectorAll('select').forEach(s=>s.disabled=true)}
 ['click','input','change'].forEach(t=>document.addEventListener(t,e=>{
  if(!RO)return;const el=e.target&&e.target.closest?e.target:null;if(!el||!el.closest('#app,#fxfhd'))return;
@@ -16115,6 +16342,7 @@ document.addEventListener('click',e=>{
   p.ig=(+p.ig||0)+1;p.s.insp=(+p.s.insp||0)+1;gmSaveNow();try{roomFor(c.code).pubX('in/'+d.pid,{g:p.ig},true)}catch(x){}
   const y=scrollY;const el=document.getElementById('gmlist');if(el){const ids=Object.keys(c.pl).sort((a,b)=>{const A=c.pl[a],B=c.pl[b];return (isOn(B)-isOn(A))||(smOf(A).n||'').localeCompare(smOf(B).n||'','pt-BR')});el.innerHTML=listHtml(c,ids)}else campRender();scrollTo(0,y);
   toast('Ponto de Inspiração para '+(smOf(p).n||'o jogador'))}
+ else if(a==='prml')prmList();
  else if(a==='prm'){e.stopPropagation();prmOpen(d.pid)}
  else if(a==='pnote')pnote(d.pid);
  else if(a==='ged')gedStart();
@@ -17526,8 +17754,8 @@ const op={
    ...OPD.sk.map(s=>({n:s.n,s:'Perícia · '+(OPD.atr.find(a=>a.id===s.a)||{}).ab,h:P(s.d)})),
    {n:'Condições',h:OPD.cond.map(c=>B(c.n,c.x)).join('')},
    {n:'Patentes',h:OPD.pat.map(p=>`<p><b>${E(p.n)}</b> · ${p.pp} PP · crédito ${E(p.cr)} · itens por categoria (I a IV): ${p.lim.join(', ')}</p>`).join('')}]],
-  ['cls','Classes',()=>OPD.classes.map(k=>({n:k.n,src:k.src,s:`PV ${k.pv[0]}+VIG (+${k.pv[1]}) · PE ${k.pe[0]}+PRE (+${k.pe[1]}) · SAN ${k.san[0]} (+${k.san[1]})${opS(k)?' · '+opS(k):''}`,k:[].concat(k.pw||[],k.tri||[]).map(x=>x.n).join(' '),
-   h:L('Proficiências',k.prof)+(k.hab||[]).map(x=>B(x[1]+' (NEX '+x[0]+'%)',x[2])).join('')+H5('Poderes de '+k.n)+(k.pw||[]).map(x=>B(x.n,x.d)).join('')+
+  ['cls','Classes',()=>OPD.classes.map(k=>({n:k.n,src:k.src,s:`PV ${k.pv[0]}+VIG${k.pv[1]?` (+${k.pv[1]})`:''} · PE ${k.pe[0]}+PRE${k.pe[1]?` (+${k.pe[1]})`:''} · SAN ${k.san[0]}${k.san[1]?` (+${k.san[1]})`:''}${opS(k)?' · '+opS(k):''}`,k:[].concat(k.pw||[],k.tri||[]).map(x=>x.n).join(' '),
+   h:L('Proficiências',k.prof)+(k.hab||[]).map(x=>B(x[1]+' (NEX '+(k.id==='mun'?0:x[0])+'%)',x[2])).join('')+((k.pw||[]).length?H5('Poderes de '+k.n):'')+(k.pw||[]).map(x=>B(x.n,x.d)).join('')+
     (k.tri||[]).map(t=>H5('Trilha: '+t.n+(opS(t)?' ('+opS(t)+')':''))+(t.h||[]).map(x=>B(x[1]+' (NEX '+x[0]+'%)',x[2])).join('')).join('')})),[opF]],
   ['ori','Origens',()=>OPD.origens.map(o=>({n:o.n,src:o.src,s:['Perícias: '+opSk(o),opS(o)].filter(Boolean).join(' · '),h:B(o.p,o.d)})),[opF]],
   ['pod','Poderes',()=>[].concat(OPD.pwg.map(p=>({n:p.n,src:p.src,c:'g',s:['Poder geral',opS(p)].filter(Boolean).join(' · '),h:P(p.d)})),OPD.ppar.map(p=>({n:p.n,src:p.src,c:'p',s:['Paranormal',p.el&&OE(p.el),opS(p)].filter(Boolean).join(' · '),h:P(p.d)+B('Afinidade',p.af)}))),
@@ -18199,7 +18427,7 @@ const xSys=c=>c.sis==='cs'?(window.csName?csName(c):'Sistema da comunidade'):c.s
 const xInfo=c=>{try{if(c.sis==='op'&&window.opSum){const s=window.opSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'NEX '+s.nex+'%'}
  if(c.sis==='dnd'&&window.dndSum){const s=window.dndSum(c);return [s.r,s.k].filter(Boolean).join(' · ')||'Nível '+s.nv}  if((c.sis==='ij'&&window.ijSum)||(c.sis==='fu'&&window.fuSum)||(c.sis==='rn'&&window.rnSum)||(c.sis==='vm'&&window.vmSum)){const s=window[c.sis+'Sum'](c);return [s.r,s.k].filter(Boolean).join(' · ')||'Nível '+s.nv}  if(c.sis==='opr'&&window.oprSum){const s=window.oprSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'Nível '+s.nv}  if(c.sis==='fm'&&window.fmSum){const s=window.fmSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'Nível '+s.nv}  if(c.sis==='rup'&&window.rupSum){const s=window.rupSum(c);return [s.r,s.k].filter(Boolean).join(' · ')+(s.r||s.k?' · ':'')+'Nível '+s.nv}
  if(c.sis==='cl'){const k=typeof CLC==='function'?CLC(c.cls):null;return [c.origem,k&&k.n].filter(Boolean).join(' · ')+(c.origem||k?' · ':'')+'Nível '+(typeof clNv==='function'?clNv(c):c.nivel||1)}
- return ([c.raca,c.classe].filter(Boolean).join(' · ')||'Sem raça e classe')+' · Nível '+(c.nivel||1)}catch(e){return ''}};
+ return ([window.t20VampNome?t20VampNome(c):c.raca,c.classe].filter(Boolean).join(' · ')||'Sem raça e classe')+' · Nível '+(c.nivel||1)}catch(e){return ''}};
 const xClone=o=>JSON.parse(JSON.stringify(o));
 const xClean=room=>{try{room.clearSub('x/t');room.clearSub('x/a')}catch(e){}setTimeout(()=>{try{room.close()}catch(e){}},6000)};
 // ---------- estado ----------
@@ -18758,4 +18986,4 @@ if(WANT==='vazio'){
 })();
 // ===== MIGRAÇÃO DO ENDEREÇO ANTIGO (fim) =====
 hub();
-</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=29"><script src="tema.js?v=41"></script><script src="doacoes.js?v=7"></script></body></html>
+</script><script type="application/octet-stream" id="fcxe" data-src="fcxe.txt?v=8d8b8e887c"></script><link rel="stylesheet" href="tema.css?v=29"><script src="tema.js?v=42"></script><script src="doacoes.js?v=7"></script></body></html>

@@ -14913,7 +14913,7 @@ const GMSEEN={};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;RM.forEach(e=>e.room.poke());setTimeout(()=>{hbNow();pushAll(false)},1500);const c=camp();if(c&&isHost(c)&&!GMS.view)wakeOn()});
 // ---------- eventos recebidos ----------
 // a tela inicial mostra as mesas do jogador: redesenha quando ele sai de uma
-const hubMesas=()=>{try{if(SYS===null&&document.getElementById('cld')&&!document.querySelector('.gmw,.pgw')){const y=scrollY;hub();scrollTo(0,y)}}catch(e){}};
+const hubMesas=()=>{try{if(SYS===null&&document.querySelector('#app .hubg')&&!document.querySelector('.gmw,.pgw')){const y=scrollY;hub();scrollTo(0,y)}}catch(e){}};
 function onGM(k,o){
  if(!o)return;
  if('cb' in o&&(o.h!==DEV||CBP[k]===undefined)){const novo=JSON.stringify(CBP[k]||null)!==JSON.stringify(o.cb||null);CBP[k]=o.cb||null;const c=camp();if(novo&&c&&c.cbx&&FC.norm(c.code)===k&&!GMS.view&&tabOn('cb')&&!document.querySelector('.pgw'))campRender()}

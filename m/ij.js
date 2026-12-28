@@ -37,7 +37,7 @@ const jLoad=()=>{if(JD)return Promise.resolve(JD);if(JLD)return JLD;
 window.ijLoad=jLoad;window.ijData=()=>JD;
 const RAC=id=>JD&&JD.rac.find(x=>x.id===id)||null;
 const CLS=id=>JD&&JD.cls.find(x=>x.id===id)||null;
-const ARM=n=>JD?(JD.arm.find(a=>a[0]===n)||JD.arm[0]):['Sem armadura','',0,0,99,0];
+const ARM=n=>(window.fcAtq&&fcAtq.row('ij',n))||(JD?(JD.arm.find(a=>a[0]===n)||JD.arm[0]):['Sem armadura','',0,0,99,0]);
 const esc1=(e,lv)=>{if(!e)return '';let v='';Object.keys(e).map(Number).sort((a,b)=>a-b).forEach(l=>{if(lv>=l)v=e[l]});return v};
 const dice=s=>{const m=String(s||'').replace(/\s/g,'').match(/\d*d\d+(?:[+-]\d+)?/i);return m?m[0]:''};
 // dano da arma por inteiro: "1d8+1d6+2" (de "1d6/1d4" usa a primeira parte)
@@ -59,7 +59,7 @@ const jRacT=c=>jFree(c,'rac',JRT[c.raca]||[]);
 // ficha antiga: o que a pessoa já tinha anotado vira o talento de graça, e só entra o que falta
 const jFalta=c=>{const L=[];[['cls',JCT[c.cls[0].id]||[]],['rac',JRT[c.raca]||[]]].forEach(([o,N])=>{const tem={};c.tal.forEach(t=>{if(!t.o)tem[t.n]=(tem[t.n]||0)+1});N.forEach(n=>{if(tem[n])tem[n]--;else L.push([n,o])})});return L};
 const jPorFalta=c=>{[['cls',JCT[c.cls[0].id]||[]],['rac',JRT[c.raca]||[]]].forEach(([o,N])=>N.forEach(n=>{const t=c.tal.find(x=>x.n===n&&!x.o);if(t)t.o=o;else c.tal.push({n,o})}));c.v=2};
-const jFix=c=>{c.sis='ij';
+const jFix=c=>{c.sis='ij';if(window.fcAtq)fcAtq.load(c);
  ['nome','jogador','campanha','xp','fam','dai','notas','apar','hist','idi','arm'].forEach(k=>{c[k]??=''});if(!c.arm)c.arm='Sem armadura';c.v=n0(c.v)||1;c.arx??='';if(!Array.isArray(c.ef))c.ef=[];
  if(!Array.isArray(c.rb))c.rb=['',''];
  if(!Array.isArray(c.cls)||!c.cls.length)c.cls=[{id:'samurai',nv:1}];c.cls=c.cls.filter(x=>x&&x.id);if(!c.cls.length)c.cls=[{id:'samurai',nv:1}];c.cls.forEach(x=>{x.nv=cl(n0(x.nv)||1,1,20)});
@@ -67,7 +67,7 @@ const jFix=c=>{c.sis='ij';
  c.hd=n0(c.hd);c.pk??={};c.ch??={};AK.forEach(k=>{c.ch[k]=cl(n0(c.ch[k]),0,5)});
  c.x??={};['pv','pm','ca','fort','ref','von','desl','atq','cd','lim','rd'].forEach(k=>{c.x[k]=n0(c.x[k])});
  c.r??={};c.r.pv??=null;c.r.pm??=null;c.r.tpv=nn(c.r.tpv);
- c.esc=cl(n0(c.esc),0,2);
+ c.esc=cl(n0(c.esc),0,3);if(c.esc===3&&!c.hbs)c.esc=0;
  if(!Array.isArray(c.wp))c.wp=[{id:jUid(),n:'Ataque desarmado',dn:'1d3',cr:'x2',ty:'E',at:'for',o:0,dmo:0}];
  if(!Array.isArray(c.ju))c.ju=[];if(!Array.isArray(c.tal))c.tal=[];if(!Array.isArray(c.cond))c.cond=[];if(!Array.isArray(c.inv))c.inv=[];
  c.mo??={};['o','p'].forEach(k=>{c.mo[k]=nn(c.mo[k])});c.rf=c.rf?1:0;c.salv=c.salv?1:0;c.us??={};
@@ -134,7 +134,7 @@ function jCalc(c){const R={},S=RAC(c.raca),fx=tFx(c),E=(k,g)=>window.FCEF?FCEF.s
  // armadura
  const A=ARM(c.arm),X=c.arx&&c.arx!==A[0]&&(A[1]==='Leve'||A[1]==='Média')?ARM(c.arx):null;R.arm=A;R.arx=X;const noArm=!A[1];
  const foc=n=>jTe(c,n).some(t=>t===A[1]||(X&&t===X[1]));
- const escB=c.esc===2?2:c.esc===1?1:0,escP=c.esc?Math.min(0,-c.esc+(c.eop?1:0)):0,faM=!noArm&&foc('Foco em Armadura');
+ const HS=window.fcAtq?fcAtq.sh(c,'ij'):null,escB=HS?n0(HS.def):c.esc===2?2:c.esc===1?1:0,escP=c.esc?Math.min(0,-(HS?Math.abs(n0(HS.pen)):c.esc)+(c.eop?1:0)):0,faM=!noArm&&foc('Foco em Armadura');
  const pa=x=>x?x[5]:0;R.pen=Math.min(0,pa(A)+pa(X)+(noArm?0:(c.aop?1:0)+(faM?1:0)))+escP+E('pen');
  R.dexM=Math.min(A[4],X?X[4]:99);
  R.ca5=[];const cab=(n,v)=>{if(v)R.ca5.push([n,v])};
@@ -144,7 +144,7 @@ function jCalc(c){const R={},S=RAC(c.raca),fx=tFx(c),E=(k,g)=>window.FCEF?FCEF.s
  R.refx=0;const livre=c.ef.some(x=>x.lv);
  if(K.in){cab('Indefeso (CA 5)',-5);cab('Tamanho',tz)}
  else{
- cab('Metade do nível',R.half);cab('Destreza',Math.min(M.des,R.dexM));cab(A[0],A[3]);if(X)cab(X[0],X[3]);cab('Escudo',escB);if(faM)cab('Foco em Armadura',1);
+ cab('Metade do nível',R.half);cab('Destreza',Math.min(M.des,R.dexM));cab(A[0],A[3]);if(X)cab(X[0],X[3]);cab(HS?HS.n:'Escudo',escB);if(faM)cab('Foco em Armadura',1);
  cab('Tamanho',tz);
  if(mo&&noArm&&!c.esc)cab('Sexto sentido',Math.max(1,M.sab)+Math.floor(mo/5));
  if(ni&&noArm&&!c.esc)cab('Esquiva engenhosa',Math.max(1,M.int)+Math.floor(ni/5));
@@ -444,9 +444,9 @@ function jCom(c,R){let h='';
   <details class="ytoc" data-jo="jogo"${JO.jogo?' open':''}><summary>Ajustes</summary><div class="g4" style="grid-template-columns:repeat(4,minmax(0,1fr))">${jIn('CA','x.ca',c.x.ca,{n:1})}${jIn('Fortitude','x.fort',c.x.fort,{n:1})}${jIn('Reflexos','x.ref',c.x.ref,{n:1})}${jIn('Vontade','x.von',c.x.von,{n:1})}</div><div class="g3">${jIn('Deslocamento','x.desl',c.x.desl,{n:1})}${jIn('Ataque','x.atq',c.x.atq,{n:1})}${jIn('Redução de dano','x.rd',c.x.rd,{n:1})}</div></details>`);
  if(window.FCEF)h+=jBox('Efeitos em andamento',FCEF.html(c));
  const A=R.arm,X=R.arx,cima=A[1]==='Leve'||A[1]==='Média',an=x=>x&&D().armn[x[0]]?`<p class="ytip">${esc(D().armn[x[0]])}</p>`:'';
- h+=jBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${jSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · +'+a[3]+(a[4]<99?' (Des máx. +'+a[4]+')':'')+(a[5]?' · pen. '+a[5]:''):'')]),'Armadura')}</div></div>
+ h+=jBox('Defesa',`<div class="ycr"><b>${R.ca}</b><div><label>Armadura</label>${jSel('arm',c.arm,D().arm.map(a=>[a[0],a[0]+(a[1]?' · '+a[1]+' · +'+a[3]+(a[4]<99?' (Des máx. +'+a[4]+')':'')+(a[5]?' · pen. '+a[5]:''):'')]).concat(window.fcAtq?fcAtq.opts('ij','arm',c.arm):[]),'Armadura')}</div></div>
   ${cima?`<div style="margin-top:8px"><label>Por cima da armadura</label>${jSel('arx',X?X[0]:'',[['','Nada'],...['Char-aina','Carapaça kappa'].filter(n=>n!==A[0]).map(n=>{const a=ARM(n);return [n,n+(a[3]?' · +'+a[3]:'')+' · pen. '+a[5]]})],'Por cima da armadura')}</div>`:''}
-  <div style="margin-top:8px"><label>Escudo</label>${jSel('esc',c.esc,[[0,'Sem escudo'],[1,'Escudo leve (+1, pen. −1)'],[2,'Escudo pesado (+2, pen. −2)']],'Escudo')}</div>
+  <div style="margin-top:8px"><label>Escudo</label>${jSel('esc',c.esc,[[0,'Sem escudo'],[1,'Escudo leve (+1, pen. −1)'],[2,'Escudo pesado (+2, pen. −2)'],...(c.esc===3&&window.fcAtq&&fcAtq.sh(c,'ij')?[[3,fcAtq.sh(c,'ij').n+' (homebrew)']]:[])],'Escudo')}</div>
   ${A[1]||c.esc?`<div class="ywp-p" style="margin-top:8px;flex-wrap:wrap;gap:6px 16px">${A[1]?jChk('aop',c.aop,'Armadura obra-prima'):''}${c.esc?jChk('eop',c.eop,'Escudo obra-prima'):''}${jChk('ast',c.ast,'Não sei usar esta armadura ou escudo')}</div>`:''}
   <div class="ykv jca">${R.ca5.map(([n,v])=>`<span><small>${esc(n)}</small><b>${sg(v)}</b></span>`).join('')}</div>
   ${an(A)}${an(X)}${c.ast?`<p class="ytip jwarn">Sem saber usar, a penalidade de ${R.pen} também vale nos ataques, em todas as perícias de Força e Destreza e em Identificar Magia para executar jutsus.</p>`:''}<p class="ytip">CA = 10 + tudo acima.${[A,X].some(x=>x&&(x[1]==='Média'||x[1]==='Pesada'))?' Esta armadura tira 3m de deslocamento.':''}${lvOf(c,'monge')||lvOf(c,'ninja')?' Sexto sentido e esquiva engenhosa só valem sem armadura e sem escudo.':''} Obra-prima diminui a penalidade em 1.</p>`);
@@ -463,7 +463,7 @@ function jCom(c,R){let h='';
   ${NT.length?`<div class="mut ywpr">Já somado: ${esc(NT.join(' · '))}</div>`:''}${op?'<div class="mut ywpr">Esta arma só existe como obra-prima: marque em “Mais opções” para somar +1 no ataque, se você ainda não somou no Bônus.</div>':''}</div>`};
  const as=ancB(c),am=c.wp.filter(w=>/katana|wakizashi/i.test(w.n||'')).reduce((s,w)=>s+n0(w.mag),0);
  h+=jBox('Ataques',`${c.wp.map(wrow).join('')||'<p class="mut">Nenhum ataque.</p>'}
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-jx="wadd">+ Arma da lista</button><button type="button" class="btn" data-jx="wnew">+ Ataque livre</button></div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-jx="wadd">+ Arma da lista</button></div>${window.fcAtq?fcAtq.bar('ij'):''}
   <p class="ytip">Ataque = BBA ${sg(R.bba)} + Força (corpo a corpo) ou Destreza (arremesso, disparo ou Acuidade)${R.atkB?' '+sg(R.atkB)+' de tamanho':''}. No dano, corpo a corpo e arremesso somam Força; disparo não. No crítico, dados e bônus da arma multiplicam juntos; dados extras entram uma vez só.${as?` Espadas ancestrais: você tem +${as} para dividir entre a katana e a wakizashi, ou trocar por poderes de arma (use “Bônus mágico”${am?'; já usou +'+am:''}).`:''}</p>`);
  h+=jBox('Poderes de classe',jActs(c,R));
  h+=jBox('Condições',`${c.cond.map((n,i)=>`<div class="zres"><div><b>${esc(n)}</b>${JCD[n]?`<small>${esc(JCD[n].t)}</small>`:''}</div><div class="zresr"><button type="button" class="fsx" data-jx="cdl" data-i="${i}" aria-label="Remover ${esc(n)}">✕</button></div></div>`).join('')||'<p class="mut">Nenhuma condição.</p>'}<button type="button" class="btn" style="margin-top:8px" data-jx="condadd">+ Condição</button>${c.cond.length?'<p class="ytip">As penalidades já entram na CA, nos ataques, nas resistências, nas perícias e no deslocamento.</p>':''}`);
@@ -908,6 +908,10 @@ window.ijPC={id:'ij',key:'fc_pcdock_ij',on:()=>typeof SYS!=='undefined'&&SYS==='
  body:k=>jc?jBody(k,jc,jCalc(jc)):''};
 (()=>{const s=document.createElement('style');s.textContent='.jdx{background:none;border:0;border-bottom:1.5px dotted var(--red);color:var(--red);font:inherit;font-weight:700;padding:0 1px;cursor:pointer}';document.head.append(s)})();
 window.ijHome=ijHome;window.ijBack=ijBack;window.ijSheetOpen=()=>!!jc||JL.solo;window.ijReset=()=>{jc=null;JL.solo=false;jPkClose();document.documentElement.classList.remove('ij');const n=document.getElementById('nav');if(n)n.classList.remove('ynav')};window.ijCur=()=>jc;
+// criar ataque e equipar homebrew (fcAtq, no index.html)
+(window.fcHBad=window.fcHBad||{}).ij={cur:()=>typeof SYS!=='undefined'&&SYS==='ij'?jc:null,lv:c=>(c.cls||[]).reduce((s,x)=>s+n0(x.nv),0),render:()=>jRender(),atr:()=>AK.map(k=>[k,AN[k]]),
+ mk:h=>({n:h.n,dn:h.dano||'1d6',cr:h.cr||'x2',ty:h.tdano||'',k:h.ka||'u',at:h.at||(h.ka==='a'||h.ka==='t'?'des':'for'),o:n0(h.batk),dmo:n0(h.bdan)}),
+ row:h=>[h.n,{leve:'Leve',media:'Média',pesada:'Pesada'}[h.pt]||'Leve',0,n0(h.def),String(h.dmx??'').trim()===''?99:n0(h.dmx),-Math.abs(n0(h.pen))]};
 window.ijView=(cp,keep)=>{jc=jFix(cp);if(!keep)JT='geral';JARM='';JL.solo=false;jRender()};
 window.IJDBG={get c(){return jc},calc:c=>jCalc(c||jc),fix:jFix,load:jLoad,get D(){return JD}};
 })();

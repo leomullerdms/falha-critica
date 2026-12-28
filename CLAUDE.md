@@ -101,6 +101,12 @@ da lista `i` da versão atual; só crie versão nova quando o leonardo pedir. A 
   site normal (hoje: Ordem Paranormal e bestiário de T20), essa parte fica dentro do html dela e o `FCM` não baixa.
   Então mudança em `m/op.js` precisa ser repetida na OP embutida da versão com código.
 
+## Criar ataque e equipar homebrew (todas as fichas)
+- `window.fcAtq` (`index.html`, "ATAQUES E EQUIPAR HOMEBREW"): `fcAtq.bar('<sis>')` desenha os dois botões na caixa Ataques.
+  Os campos de cada sistema estão em `W` (armas) e `P` (proteções).
+- Cada sistema registra o seu adaptador `fcHBad.<sis>` (`mk`, `row`, `li`, `solto`…), no arquivo dele. Sistema novo precisa de um.
+- Ataque criado na ficha não é homebrew: fica só naquela ficha.
+
 ## Testar
 - Servidor local na raiz (`python3 -m http.server`) e Playwright (já instalado: `require('playwright')`).
   Sem a nuvem ligada, o site roda só com `localStorage`; use `FC_FBMOCK` para testar conta, chat e comunidade.

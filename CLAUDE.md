@@ -122,6 +122,9 @@ Detalhes em `app/LEIA-ME.md`. Resumo:
   `index.html`, como o login nativo). `app/nativo/app-nativo.js` é o que o app soma (nuvem, login, notificações, `FC_ATUALIZAR`).
   Se você mudar um trecho que um item do `ajustes.json` procura, atualize o item.
 - Android: Capacitor 9 (`app/android`, plugin Java `AtualizadorPlugin.java`). PC: Electron (`app/electron`) + NSIS.
+- O app pode abrir com o `index.html` que veio dentro do APK (o Capacitor começa a carregar a página antes de o `MainActivity`
+  trocar o cliente que busca no site); os outros arquivos vêm novos. **Arquivo novo na raiz** (js/css citado no `index.html` ou no `fxInj`)
+  não chega nesse caso: faça o `tema.js` pedir por ele, como no bloco "O visual novo das fichas", no fim do arquivo.
 - **Mudou só o site:** não precisa de APK nem de mexer em `baixar/versao-android.json`.
 - **Mudou algo nativo:** subir `versionCode`/`versionName` em `app/android/app/build.gradle` e `version` em `app/package.json`,
   gerar o APK, trocar `baixar/FalhaCritica.apk`, atualizar `baixar/versao-android.json` e, se o site depender disso,

@@ -845,3 +845,17 @@ function mk(){if(fab)return;fab=D.createElement('button');fab.type='button';fab.
  addEventListener('resize',pos);addEventListener('scroll',pos,{passive:true})}
 if(D.body)mk();else D.addEventListener('DOMContentLoaded',mk);
 })();
+// ===== O visual novo das fichas (ficha.css/ficha.js) sempre na página =====
+// O app de Android às vezes abre com a cópia do index.html que veio dentro dele: ela não conhece os arquivos criados depois,
+// então a página fica sem eles. Aqui, se ficha.js ou ficha.css não chegou (ou a conexão falhou), pede de novo.
+(()=>{
+const D=document;let n=0;
+const css=()=>[...D.querySelectorAll('link[rel="stylesheet"][href*="ficha.css"]')].some(l=>{try{return l.sheet.cssRules.length>0}catch(e){return false}});
+const js=()=>typeof window.ficMx==='function';
+function pede(){if(css()&&js()||n>=6)return;const q=n?'?r='+n:'';n++;
+ const jv=()=>{if(js())return;const s=D.createElement('script');s.src='ficha.js'+q;s.onerror=()=>s.remove();D.body.appendChild(s)};
+ // primeiro o visual, depois o resumo, para ele não aparecer desarrumado
+ if(css())jv();else{const l=D.createElement('link');l.rel='stylesheet';l.href='ficha.css'+q;l.onload=()=>css()&&jv();l.onerror=()=>l.remove();D.body.appendChild(l)}
+ setTimeout(pede,4000*n)}
+if(D.readyState==='complete')pede();else addEventListener('load',pede);
+})();

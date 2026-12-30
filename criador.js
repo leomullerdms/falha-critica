@@ -670,13 +670,14 @@ const OPA={agi:'Agilidade',for:'Força',int:'Intelecto',pre:'Presença',vig:'Vig
 const opD=()=>{try{return OPDBG.D}catch(e){return null}};
 const opOn=x=>{try{return OPDBG.on(x)}catch(e){return true}};
 const opSk=id=>{const s=(opD().sk||[]).find(x=>x.id===id);return s?s.n:id};
-// livros e regras ligados: é o mesmo objeto que a ficha usa (guardado em fc_opcfg)
+// livros e regras ligados: é o objeto da própria ficha (c.ocf)
 const opF=()=>{try{return OPDBG.cfg||null}catch(e){return null}};
 let opNew='';// livro que acabou de ser ligado (as regras dele aparecem com animação)
 function opSw(k,c,H){const F=opF();if(!F)return;F[k]=F[k]?0:1;opNew=F[k]&&(k==='sah'||k==='as')?k:'';
  // livro desligado leva junto as regras dele e as escolhas que vinham dele
  if(!F.sah)F.nivel=0;if(!F.as){F.modular=0;F.trgeral=0;F.reter=0}
- try{localStorage.setItem('fc_opcfg',JSON.stringify(F))}catch(e){}
+ // opCfgFicha: as regras já são de cada ficha; sem ele (cópia antiga da página) ainda valem para o aparelho
+ if(!W.opCfgFicha)try{localStorage.setItem('fc_opcfg',JSON.stringify(F))}catch(e){}
  const D=opD(),o=D.origens.find(x=>x.n===c.origem),cl=D.classes.find(x=>x.id===c.cls);
  if(o&&!opOn(o)){OPDBG.pick('ori','orix');delete H.PK.ori}
  if(cl&&!opOn(cl)){OPDBG.pick('cls','cls',{id:D.classes.find(opOn).id});delete H.PK.cls}
@@ -698,7 +699,7 @@ const OP=MOD({id:'op',titulo:'Ordem Paranormal',x:'ox',k:'ok',dbg:'OPDBG',
     (F.sah?g('sah','Regras de Sobrevivendo ao Horror',[['nivel','Separar nível e NEX','O nível (1 a 20) mede a experiência e dá PV, PE, Sanidade, poderes e trilha. O NEX vira só a exposição ao paranormal: começa em 0% e sobe com eventos na mesa.']]):'')+
     (as&&F.as?g('as','Regras dos Arquivos Secretos',[['modular','Evolução Modular','Um poder de classe a cada NEX a partir de 10% (utilidade nos NEX pares, combate nos ímpares), no lugar de Poder de classe.'],['trgeral','Trilha geral','Combatente Performático também pode ser escolhida por especialistas e ocultistas.'],['reter','Reter Ritual','Rituais de duração cena podem ficar retidos, prendendo os PE enquanto durarem. Libera o poder Reter Ritual de Combate.']]):'')+
     g('','Outras regras opcionais',[['semsan','Jogando sem Sanidade','Sanidade e PE viram uma só reserva: Pontos de Determinação (PD).'],['vest4','Limite de itens vestidos','Só quatro itens vestidos dão benefício ao mesmo tempo.']])+
-    H.hint('Estas escolhas valem para <b>todas as fichas de Ordem Paranormal deste aparelho</b>. Dá para mudar depois, na ficha.')},
+    H.hint('Estas escolhas valem <b>só para esta ficha</b>. Dá para mudar depois, na engrenagem no alto da ficha.')},
   feito:()=>!!(S&&S.vis&&(S.i>0||S.vis.size>1))},
  {id:'con',n:'Conceito',t:'Quem é o seu agente?',d:'Comece pelo nome. Pense em como ele descobriu o paranormal e por que entrou na Ordem.',corpo:(c,H)=>conceito(c,H),feito:c=>!!String(c.nome||'').trim()},
  {id:'ori',n:'Origem',t:'Escolha a origem',d:'A origem é o que o agente fazia antes da Ordem. Ela treina duas perícias e dá um poder.',falta:'a origem',
